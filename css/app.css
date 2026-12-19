@@ -404,6 +404,17 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 .plegable::details-content { height: 0; overflow: clip; transition: height .35s ease, content-visibility .35s allow-discrete; }
 .plegable[open]::details-content { height: auto; }
 .sin-animar .plegable::details-content { transition: none; }
+.plegable-lista { margin-bottom: 10px; }
+.plegable-lista summary { min-height: 72px; padding: 10px 16px 10px 20px; border-radius: 24px; }
+.plegable-texto { flex: 1; min-width: 0; } .plegable-texto strong { display: block; font-size: 1.1rem; font-weight: 500; } .plegable-texto small { display: block; color: var(--suave); font-size: .84rem; font-weight: 400; }
+.plegable-caras { display: flex; flex: none; transition: opacity .25s; } .plegable-caras .avatar { width: 34px; height: 34px; font-size: .74rem; box-shadow: 0 0 0 3px var(--sup); } .plegable-caras .avatar + .avatar { margin-left: -10px; }
+.plegable-lista[open] .plegable-caras { opacity: 0; }
+.plegable-lista > .lista { padding: 8px 0 14px; }
+.partido-gestion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 18px; }
+.conv-once + .partido-gestion { margin-top: -10px; }
+.partido-gestion > * { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 80px; border-radius: 22px; background: var(--sup); color: inherit; font-size: .92rem; font-weight: 500; cursor: pointer; transition: background .2s; }
+.partido-gestion > :hover { background: var(--sup-2); }
+.partido-gestion .icono { width: 23px; height: 23px; color: var(--cielo); }
 
 /* ---- Podio ---- */
 .lugar-1 { order: 2; } .lugar-2 { order: 1; } .lugar-3 { order: 3; }
@@ -544,6 +555,22 @@ body:has(.flotante, .barra-guardar) .subir { --sobre: 70px; }
 .campo select { appearance: none; padding-right: 42px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f6f8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 20px; }
 .campo option, .temporada option { background: var(--sup-2); color: var(--texto); }
 .campo :is(input, select, textarea):focus { border-color: var(--cielo); outline: none; }
+/* Desplegables con el estilo de la app donde el navegador lo permite (Chrome y Edge recientes). En el resto, la lista del sistema. */
+@supports (appearance: base-select) {
+  .campo select, .campo select::picker(select) { appearance: base-select; }
+  .campo select { display: flex; align-items: center; gap: 12px; padding-right: 18px; background-image: none; text-align: left; }
+  .campo select > button { flex: 1; min-width: 0; text-align: left; } .campo selectedcontent { display: flex; align-items: center; gap: 12px; }
+  .campo select::picker-icon { content: ''; flex: none; width: 10px; height: 10px; margin: -5px 4px 0 auto; border: solid var(--texto); border-width: 0 2px 2px 0; border-radius: 1px; rotate: 45deg; transition: rotate .35s var(--muelle), margin .35s; }
+  .campo select:open::picker-icon { rotate: 225deg; margin-top: 5px; }
+  .campo select::picker(select) { width: anchor-size(width); max-height: min(390px, 55dvh); margin: 8px 0; padding: 7px; overflow-y: auto; scrollbar-width: none; border: 0; border-radius: 26px; background: #2a2e3b; color: var(--texto); box-shadow: 0 24px 60px rgb(0 0 0 / .7), inset 0 0 0 1px rgb(255 255 255 / .09); opacity: 0; translate: 0 -10px; transition: opacity .18s, translate .4s var(--muelle), display .18s allow-discrete, overlay .18s allow-discrete; }
+  .campo select:open::picker(select) { opacity: 1; translate: 0; }
+  @starting-style { .campo select:open::picker(select) { opacity: 0; translate: 0 -10px; } }
+  .campo option { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 14px; border-radius: 19px; background: none; font-weight: 500; line-height: 1.25; white-space: normal; cursor: pointer; }
+  .campo option .icono, .campo selectedcontent .icono { flex: none; width: 21px; height: 21px; color: var(--cielo); }
+  .campo option:is(:hover, :focus-visible) { background: rgb(255 255 255 / .08); outline: none; }
+  .campo option:checked { background: var(--azul); color: #fff; } .campo option:checked .icono { color: #fff; }
+  .campo option::checkmark { order: 1; margin-left: auto; content: '✓'; }
+}
 .campo ::placeholder { color: #8d93a1; }
 .campo .segmentos { background: var(--sup-2); }
 .fila-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

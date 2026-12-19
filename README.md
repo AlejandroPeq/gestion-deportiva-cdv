@@ -1,6 +1,6 @@
 # Gestión CDV · Aficionado A
 
-Aplicación web del equipo Aficionado A (sénior) del Centro Deportivo de Vallecas. Reúne en un solo sitio la plantilla, los partidos, las convocatorias, las multas y los datos de la temporada.
+Aplicación web del equipo Aficionado A (sénior) del Centro Deportivo Vallecas. Reúne en un solo sitio la plantilla, los partidos, las convocatorias, las multas y los datos de la temporada.
 
 Está pensada sobre todo para el móvil, donde se puede instalar como una app más. Sin conexión, muestra los últimos datos guardados.
 

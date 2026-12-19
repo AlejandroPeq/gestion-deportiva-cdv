@@ -2,9 +2,9 @@
 // en que figura en el acta (supabase/10_tecnicos_partido.sql). Los gestores
 // editan foto, nombre a mostrar, rol y si sigue (supabase/11_cuerpo_tecnico_editable.sql).
 import { estado } from '../datos.js';
-import { partidosTemporada, funcionTecnico, estadisticasTecnico, FUNCION_ACTA } from '../calculos.js';
-import { html, vacio, plural, dia, icono, alias } from '../ui.js';
-import { volver, racha, equipos, marcaResultado, nombreEquipo } from './comunes.js';
+import { partidosTemporada, funcionTecnico, estadisticasTecnico, FUNCION_ACTA, multasTemporada, recientes, total } from '../calculos.js';
+import { html, vacio, plural, dia, icono, alias, euros } from '../ui.js';
+import { volver, racha, equipos, marcaResultado, nombreEquipo, filaMulta, dato } from './comunes.js';
 import { anillo, leyenda } from '../graficos.js';
 import { cromoTecnico, inclinar } from './cromo.js';
 
@@ -46,6 +46,10 @@ export default {
     const s = estadisticasTecnico(estado, m, partidosTemporada(estado));
     const chips = [funcionTecnico(m), m.activo === false && 'Ya no está en el equipo',
       s.totales > 0 && `En el acta de ${s.pj} de ${plural(s.totales, 'partido')}`].filter(Boolean);
+    // Sus multas (supabase/18): las de la temporada y las pendientes de cualquiera.
+    const deTemporada = new Set(multasTemporada(estado).map(x => x.id));
+    const multas = estado.sanciones.filter(x => x.tecnico_id === m.id && (deTemporada.has(x.id) || !x.pagada)).sort(recientes);
+    const pendientes = multas.filter(x => !x.pagada);
     const otraFuncion = x => x.funcion === 'OTRO' ? x.detalle ?? 'Técnico' : FUNCION_ACTA[x.funcion];
 
     return html`
@@ -67,6 +71,10 @@ export default {
           </section>
           <section><header class="titulo-seccion"><h2 class="con-contador">Partidos<span class="contador"><b>${s.pj}</b><span class="oculto"> partidos</span></span></h2></header>
             <ul class="lista">${[...s.partidos].reverse().map(x => fila(x.partido, otraFuncion(x)))}</ul>
+          </section>`}
+          ${multas.length > 0 && html`<section><header class="titulo-seccion"><h2>Multas</h2></header>
+            <div class="datos dos">${dato(euros(total(pendientes)), 'Debe', pendientes.length ? 'azul' : '')}${dato(euros(total(multas.filter(x => x.pagada))), 'Ha pagado')}</div>
+            <ul class="lista">${multas.map(x => filaMulta(x))}</ul>
           </section>`}
         </div>
       </div>`;

@@ -3,8 +3,9 @@
 // nombre. Cada jugador dice quién es una vez (js/identidad.js) y confirma con un
 // toque. Lo usan la vista Convocatoria y la del partido. Clases con prefijo conv-.
 import { estado, jugador, hayTabla, confirmarLectura, desmarcarLectura, anularLectura } from '../datos.js';
-import { participacionesDe, porPlantilla, demarcacion, dorsalesActas } from '../calculos.js';
+import { participacionesDe, porPlantilla, demarcacion, dorsales } from '../calculos.js';
 import { html, icono, alias, avatar, confirmar, mensaje, hora, dia, diaISO } from '../ui.js';
+import { listaPlegable } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
 
 const publicada = p => !!p.convocatoria_publicada_at;
@@ -62,16 +63,17 @@ function fila({ j, leida }, dorsal, p) {
     ${estadoLectura}</li>`;
 }
 
-const grupo = (titulo, filas, p, dorsal) => filas.length > 0 && html`<section class="conv-grupo">
-  <header class="titulo-seccion"><h2>${titulo}</h2><span>${filas.filter(x => x.leida).length} de ${filas.length}</span></header>
-  <ul class="lista compacta conv-lecturas">${filas.map(x => fila(x, dorsal(x.j), p))}</ul></section>`;
+const grupo = (titulo, filas, p, dorsal, abierta) => filas.length > 0 && listaPlegable({
+  clave: `${abierta === undefined ? 'partido' : 'convocatoria'}-${p.id}-${titulo}`, titulo, abierta, jugadores: filas.map(x => x.j),
+  detalle: `Leída por ${filas.filter(x => x.leida).length} de ${filas.length}`,
+  contenido: html`<ul class="lista compacta conv-lecturas">${filas.map(x => fila(x, dorsal(x.j), p))}</ul>`,
+});
 
-/** Resumen, tarjeta propia y las dos listas (convocados y no convocados). */
-export function bloqueLecturas(p) {
+/** Resumen, tarjeta propia y las dos listas plegables. En la vista Convocatoria la de convocados sale abierta. */
+export function bloqueLecturas(p, { abierta } = {}) {
   const { convocados, fuera, todos } = plantillaLectura(p);
   const leidas = todos.filter(x => x.leida).length;
-  const usados = dorsalesActas(estado);
-  const dorsal = j => j.dorsal ?? usados.get(j.id);
+  const dorsal = dorsales(estado);
   const pct = todos.length ? Math.round(leidas / todos.length * 100) : 0;
   return html`
     ${miTarjeta(p, todos)}
@@ -79,8 +81,8 @@ export function bloqueLecturas(p) {
       <p><strong>${leidas}</strong><span> de ${todos.length} la han leído</span></p>
       <span class="conv-barra-lectura" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span>
     </section>
-    ${grupo('Convocados', convocados, p, dorsal)}
-    ${grupo('No convocados', fuera, p, dorsal)}`;
+    ${grupo('Convocados', convocados, p, dorsal, abierta)}
+    ${grupo('No convocados', fuera, p, dorsal, abierta && false)}`;
 }
 
 /** Acciones para las vistas que muestran el bloque. */

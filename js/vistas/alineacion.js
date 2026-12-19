@@ -1,7 +1,7 @@
 // Editor de convocatoria, once y datos de cada jugador en un partido.
 // Trabaja sobre un borrador que solo se envía al pulsar Guardar.
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
-import { porPlantilla, impedimentos, FORMACIONES, huecos, huecoLibre } from '../calculos.js';
+import { porPlantilla, impedimentos, dorsales, FORMACIONES, huecos, huecoLibre } from '../calculos.js';
 import { html, icono, alias, vacio, mensaje, fichas, confirmar } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
 
@@ -40,11 +40,11 @@ function ponerValor(jugadorId, c, n) {
   borrador.get(jugadorId)[c] = limitar(Math.round(Number(n)) || 0, 0, max);
 }
 
-function filaJugador(j, p) {
+function filaJugador(j, p, dorsal) {
   const v = borrador.get(j.id);
   const papel = !v ? 'FUERA' : v.titular ? 'TITULAR' : 'SUPLENTE';
   return html`<li class="convocable ${v && 'dentro'}">
-    <div class="convocable-arriba"><b class="puesto">${j.dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(j)}</strong>
+    <div class="convocable-arriba"><b class="puesto">${dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(j)}</strong>
       ${impedimentos(estado, j.id, p).map(a => html`<small class="texto-mal">${a}</small>`)}</span>
       <div class="segmentos mini" role="group" aria-label="Papel de ${alias(j)}">${[['FUERA', 'No'], ['SUPLENTE', 'Supl.'], ['TITULAR', 'Once']].map(([k, t]) =>
         html`<button type="button" data-accion="papel" data-id="${j.id}" data-valor="${k}" aria-pressed="${String(k === papel)}">${t}</button>`)}</div></div>
@@ -113,6 +113,7 @@ export default {
     // Sin cambios propios se muestra siempre lo último que haya en la base de datos.
     if (!cambiado()) leer();
     const jugadores = estado.jugadores.filter(j => j.activo || borrador.has(j.id)).sort(porPlantilla);
+    const dorsal = dorsales(estado);
     const once = titulares();
     const jugado = p.estado === 'JUGADO';
     const goles = [...borrador.values()].reduce((t, v) => t + v.goles, 0);
@@ -122,12 +123,12 @@ export default {
       <div class="columnas editor">
         <section><header class="titulo-seccion"><h2>Once</h2><span>${once.length} de ${MAX_TITULARES}</span></header>
           ${fichas('formacion', FORMACIONES.map(f => [f, f]), formacion, 'Formación')}
-          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), x: v.pos_x, y: v.pos_y })), true)}
+          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y })), true)}
           <p class="nota">${once.length ? 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p></section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
           ${jugado && once.some(([, v]) => !v.minutos) && html`<button type="button" class="boton ancho" data-accion="noventa">Poner 90 minutos a los titulares</button>`}
           ${!jugado && html`<p class="nota">Los minutos, goles y tarjetas se rellenan cuando el partido esté marcado como jugado.</p>`}
-          ${jugadores.length ? html`<ul class="convocables">${jugadores.map(j => filaJugador(j, p))}</ul>` : vacio('Sin jugadores', 'Añádelos primero en Plantilla.')}</section>
+          ${jugadores.length ? html`<ul class="convocables">${jugadores.map(j => filaJugador(j, p, dorsal(j)))}</ul>` : vacio('Sin jugadores', 'Añádelos primero en Plantilla.')}</section>
       </div>
       <div class="barra-guardar"><button type="button" class="boton principal ancho" data-accion="guardar" ${!cambiado() && 'disabled'}>${icono('hecho')}Guardar alineación</button></div>`;
   },

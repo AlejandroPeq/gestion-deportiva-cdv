@@ -1,5 +1,5 @@
-import { estado, jugador, recargar } from '../datos.js';
-import { morosos, multasTemporada, recientes, total, recargables } from '../calculos.js';
+import { estado, recargar } from '../datos.js';
+import { morosos, multasTemporada, recientes, total, recargables, multado, rutaFicha } from '../calculos.js';
 import { DIAS_PARA_PAGAR } from '../normativa.js';
 import { html, icono, alias, avatar, euros, plural, vacio, confirmar, mensaje, fichas } from '../ui.js';
 import { caja, filaMulta, flotante } from './comunes.js';
@@ -16,7 +16,7 @@ function pendientes() {
       <small>Han pasado más de ${DIAS_PARA_PAGAR} días. Aplica el recargo una vez en cada sesión.</small></span>
       <button type="button" class="boton mini" data-accion="recargar">Recargar</button></div>`}
     <div class="columnas">${deudas.map(m => html`<section class="deuda">
-      <a class="deuda-jugador" href="#/jugador/${m.jugador?.id}">${avatar(m.jugador)}<span class="cuerpo"><strong>${alias(m.jugador)}</strong>
+      <a class="deuda-jugador" href="${rutaFicha(m.jugador)}">${avatar(m.jugador)}<span class="cuerpo"><strong>${alias(m.jugador)}</strong>
         <small class="${m.bloqueado && 'texto-mal'}">${m.bloqueado ? 'No convocable' : plural(m.multas.length, 'multa')}</small></span><b>${euros(m.total)}</b></a>
       <ul class="lista">${m.multas.map(s => filaMulta(s))}</ul></section>`)}</div>`;
 }
@@ -38,7 +38,7 @@ export default {
     filtrar: b => { filtro = b.dataset.valor; return 'repintar'; },
     async recargar() {
       const lista = recargables(estado);
-      const nombres = [...new Set(lista.map(s => alias(jugador(s.jugador_id))))].join(', ');
+      const nombres = [...new Set(lista.map(s => alias(multado(estado, s))))].join(', ');
       if (!await confirmar({
         titulo: 'Aplicar recargo', boton: 'Duplicar', peligro: false,
         texto: `Se duplicará el importe de ${plural(lista.length, 'multa')} sin pagar (${nombres}). Son ${euros(total(lista))} más en total. Hazlo una sola vez por sesión.`,

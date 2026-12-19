@@ -1,7 +1,7 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
 import { estado, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, borrarFotoJugador, fotoTecnico, hayColumna } from './datos.js';
-import { POSICION, DEMARCACION, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO } from './calculos.js';
+import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
 import { html, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, paraCampo, dia, euros, plural } from './ui.js';
 
@@ -10,6 +10,7 @@ const campo = (texto, control, clase = '') => html`<label class="campo ${clase}"
 const radios = (nombre, texto, lista, actual) => html`<fieldset class="campo"><legend>${texto}</legend><div class="segmentos">${lista.map(([v, t]) =>
   html`<label><input type="radio" name="${nombre}" value="${v}" ${v === actual && 'checked'}><span>${t}</span></label>`)}</div></fieldset>`;
 const interruptor = (nombre, texto, activo) => html`<label class="interruptor"><span>${texto}</span><input type="checkbox" role="switch" name="${nombre}" ${activo && 'checked'}></label>`;
+const conDorsal = j => [dorsales(estado)(j), alias(j)].filter(Boolean).join(' · ');
 const texto = v => v?.trim() || null;
 const numero = v => (v === '' || v == null ? null : Number(v));
 
@@ -201,6 +202,11 @@ const nombrePartido = p => `${dia(p.fecha)} · ${p.local_visitante === 'LOCAL' ?
 export function formMulta(s, previo = {}) {
   const jugadores = estado.jugadores.filter(j => j.activo || j.id === s?.jugador_id || j.id === previo.jugador_id).sort(porPlantilla);
   if (!jugadores.length) return mensaje('Añade primero algún jugador a la plantilla.', { error: true });
+  // El cuerpo técnico también paga multas (supabase/18): sus opciones van como "t:<id>".
+  const tecnicos = hayColumna('sanciones', 'tecnico_id')
+    ? estado.cuerpo_tecnico.filter(t => t.activo !== false || t.id === s?.tecnico_id).sort((a, b) => a.orden - b.orden) : [];
+  const deQuien = x => (x?.tecnico_id != null ? `t:${x.tecnico_id}` : x?.jugador_id ?? '');
+  const opcionesJugadores = () => opciones(jugadores.map(j => [j.id, conDorsal(j)]), deQuien(ini));
   const partidos = [...estado.partidos].sort(porFecha).reverse();
   const ultimo = partidos.find(p => aFecha(p.fecha) <= Date.now());
   const ini = s ?? {
@@ -214,7 +220,9 @@ export function formMulta(s, previo = {}) {
     boton: s ? 'Guardar' : 'Poner multa',
     extra: s && botonEliminar,
     cuerpo: html`
-      ${campo('Jugador', html`<select name="jugador_id" required><option value="">Elige un jugador</option>${opciones(jugadores.map(j => [j.id, `${j.dorsal ? `${j.dorsal} · ` : ''}${alias(j)}`]), ini.jugador_id)}</select>`)}
+      ${campo(tecnicos.length ? 'Quién' : 'Jugador', html`<select name="multado" required><option value="">${tecnicos.length ? 'Elige a quién' : 'Elige un jugador'}</option>${tecnicos.length
+        ? html`<optgroup label="Jugadores">${opcionesJugadores()}</optgroup><optgroup label="Cuerpo técnico">${opciones(tecnicos.map(t => [`t:${t.id}`, alias(t)]), deQuien(ini))}</optgroup>`
+        : opcionesJugadores()}</select>`)}
       ${radios('contexto', 'Dónde ha sido', Object.entries(CONTEXTOS), ini.contexto)}
       ${campo('Motivo', html`<select name="motivo" required></select>`)}
       <div data-partido>${campo('Partido', html`<select name="partido_id"><option value="">Sin asociar</option>${opciones(partidos.map(p => [p.id, nombrePartido(p)]), ini.partido_id)}</select>`)}</div>
@@ -255,8 +263,8 @@ export function formMulta(s, previo = {}) {
         const n = norma();
         if (n?.opcional && c.sancion_deportiva.value === 'NINGUNA') notas.push(`La normativa permite añadir "${DEPORTIVAS[n.opcional]}" a este motivo.`);
         if (Number(c.recargos.value) === MAX_RECARGOS && !c.pagada.checked) notas.push('Con dos recargos, el jugador no es convocable hasta que pague.');
-        if (c.jugador_id.value && c.motivo.value && c.fecha.value) {
-          const previas = estado.sanciones.filter(x => x.id !== s?.id && x.jugador_id === c.jugador_id.value && x.motivo === c.motivo.value
+        if (c.multado.value && c.motivo.value && c.fecha.value) {
+          const previas = estado.sanciones.filter(x => x.id !== s?.id && deQuien(x) === c.multado.value && x.motivo === c.motivo.value
             && temporadaDe(x.fecha) === temporadaDe(c.fecha.value)).length;
           if (previas) notas.push(`Reincide: ya tiene ${plural(previas, 'multa')} por este motivo esta temporada. La reiteración puede llevar una sanción mayor.`);
         }
@@ -289,14 +297,15 @@ export function formMulta(s, previo = {}) {
     },
     async alEnviar(d) {
       const pagada = d.has('pagada');
+      const quien = d.get('multado'), esTecnico = quien.startsWith('t:');
       const fila = await guardar('sanciones', {
-        id: s?.id, jugador_id: d.get('jugador_id'), contexto: d.get('contexto'), motivo: d.get('motivo'),
+        id: s?.id, jugador_id: esTecnico ? null : quien, ...(tecnicos.length && { tecnico_id: esTecnico ? Number(quien.slice(2)) : null }), contexto: d.get('contexto'), motivo: d.get('motivo'),
         partido_id: d.get('contexto') === 'PARTIDO' ? d.get('partido_id') || null : null,
         fecha: d.get('fecha'), importe_base: Number(d.get('importe_base')), recargos: Number(d.get('recargos')),
         sancion_deportiva: d.get('sancion_deportiva'), pagada, fecha_pago: pagada ? d.get('fecha_pago') : null,
         observaciones: texto(d.get('observaciones')),
       });
-      mensaje(bloquea(fila) ? 'Guardada. El jugador no es convocable hasta que pague.' : s ? 'Multa actualizada' : 'Multa puesta');
+      mensaje(bloquea(fila) && !esTecnico ? 'Guardada. El jugador no es convocable hasta que pague.' : s ? 'Multa actualizada' : 'Multa puesta');
     },
   });
 }
@@ -309,8 +318,8 @@ export function formBaja(b, previo = {}) {
     titulo: b ? 'Editar baja' : 'Nueva baja',
     extra: b && botonEliminar,
     cuerpo: html`
-      ${campo('Jugador', html`<select name="jugador_id" required><option value="">Elige un jugador</option>${opciones(jugadores.map(j => [j.id, `${j.dorsal ? `${j.dorsal} · ` : ''}${alias(j)}`]), ini.jugador_id)}</select>`)}
-      ${campo('Motivo', html`<select name="motivo" required>${opciones(Object.entries(MOTIVOS_BAJA), ini.motivo)}</select>`)}
+      ${campo('Jugador', html`<select name="jugador_id" required><option value="">Elige un jugador</option>${opciones(jugadores.map(j => [j.id, conDorsal(j)]), ini.jugador_id)}</select>`)}
+      ${campo('Motivo', html`<select name="motivo" required><button><selectedcontent></selectedcontent></button>${Object.entries(MOTIVOS_BAJA).map(([v, t]) => html`<option value="${v}" ${v === ini.motivo && 'selected'}>${icono(v)}${t}</option>`)}</select>`)}
       <div class="fila-campos">
         ${campo('Desde', html`<input name="desde" type="date" required value="${ini.desde}">`)}
         ${campo('Hasta (si se sabe)', html`<input name="hasta" type="date" value="${ini.hasta}">`)}

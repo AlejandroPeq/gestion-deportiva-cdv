@@ -4,7 +4,7 @@
 // Publicada, toda la plantilla confirma que la ha leído (lecturas.js, SQL 14).
 // Clases con prefijo conv-.
 import { estado, partido, jugador, guardar, guardarConvocatoria, hayColumna } from '../datos.js';
-import { POSICIONES, porPlantilla, impedimentos, demarcacion, dorsalesActas, participacionesDe } from '../calculos.js';
+import { POSICIONES, porPlantilla, impedimentos, demarcacion, dorsales, participacionesDe } from '../calculos.js';
 import { html, icono, alias, avatar, vacio, mensaje, confirmar, diaLargo, dia, hora } from '../ui.js';
 import { volver, nombreEquipo, lugar, capitalizar } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
@@ -111,8 +111,7 @@ export default {
   pintar([partidoId]) {
     const p = partido(partidoId);
     if (!p) return html`${volver('partidos', 'Partidos')}${vacio('Partido no encontrado', 'Puede que se haya eliminado.')}`;
-    const usados = dorsalesActas(estado);
-    const dorsal = j => j.dorsal ?? usados.get(j.id);
+    const dorsal = dorsales(estado);
     const conColumna = hayColumna('partidos', 'convocatoria_publicada_at');
     const gestiona = estado.esEditor && p.estado !== 'JUGADO';
     const editar = gestiona && (editando || !conColumna || !publicada(p));
@@ -128,11 +127,11 @@ export default {
 
     if (!editar) {
       return html`${cabecera}
+        ${estado.esEditor && html`<a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Alineación y datos</strong><small>Once, suplentes y estadísticas del partido</small></span>${icono('siguiente')}</a>`}
         ${!visible || !lista.length ? vacio('Aún no hay convocatoria', 'Aparecerá aquí en cuanto los entrenadores la publiquen.')
-          : pideLectura(p) ? bloqueLecturas(p)
+          : pideLectura(p) ? bloqueLecturas(p, { abierta: true })
           : grupos(lista).map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2><span>${js.length}</span></header>
             <ul class="lista compacta">${js.map(j => filaVer(j, dorsal(j)))}</ul></section>`)}
-        ${estado.esEditor && html`<a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Alineación y datos</strong><small>Once, suplentes y estadísticas del partido</small></span>${icono('siguiente')}</a>`}
         ${gestiona && lista.length > 0 && html`<button type="button" class="conv-cancelar" data-accion="cancelar-convocatoria">${icono('cerrar')}Cancelar convocatoria</button>`}
         ${gestiona && html`<div class="barra-guardar conv-barra">
           <button type="button" class="boton" data-accion="guardar-convocatoria" data-valor="retirar">Retirar</button>

@@ -46,15 +46,25 @@ export const multasTemporada = e => e.sanciones.filter(s => temporadaDe(s.fecha)
 export const recientes = (a, b) => b.fecha.localeCompare(a.fecha);
 
 function agrupar(filas, clave) {
-  const m = new Map();
-  filas.forEach(f => { if (m.has(f[clave])) m.get(f[clave]).push(f); else m.set(f[clave], [f]); });
+  const m = new Map(), k = typeof clave === 'function' ? clave : f => f[clave];
+  filas.forEach(f => { if (m.has(k(f))) m.get(k(f)).push(f); else m.set(k(f), [f]); });
   return [...m];
 }
 const buscar = (e, id) => e.jugadores.find(j => j.id === id);
+// Una multa es de un jugador o de alguien del cuerpo técnico (supabase/18_carga_multas_excel.sql).
+const multadoClave = s => (s.tecnico_id != null ? `t${s.tecnico_id}` : s.jugador_id);
+/** Quién paga la multa. Los técnicos llevan `esTecnico` y el tono de su cromo. */
+export function multado(e, s) {
+  if (s.tecnico_id == null) return buscar(e, s.jugador_id);
+  const t = e.cuerpo_tecnico.find(m => m.id === s.tecnico_id);
+  return t && { ...t, esTecnico: true, posicion: t.cargo === 'DELEGADO' ? 'DLG' : 'TEC' };
+}
+/** Ficha de quien sea: jugador o técnico. */
+export const rutaFicha = p => (p?.esTecnico ? `#/tecnico/${p.id}` : `#/jugador/${p?.id}`);
 
 /** Deudas por jugador, de mayor a menor. Cuentan las de cualquier temporada. */
-export const morosos = e => agrupar(e.sanciones.filter(s => !s.pagada), 'jugador_id')
-  .map(([id, multas]) => ({ jugador: buscar(e, id), multas: multas.sort(recientes), total: total(multas), bloqueado: multas.some(bloquea) }))
+export const morosos = e => agrupar(e.sanciones.filter(s => !s.pagada), multadoClave)
+  .map(([, multas]) => ({ jugador: multado(e, multas[0]), multas: multas.sort(recientes), total: total(multas), bloqueado: multas.some(bloquea) }))
   .sort((a, b) => b.total - a.total);
 
 /** Ordena por valor y añade el puesto respetando empates: 1, 1, 3... */
@@ -62,11 +72,11 @@ export function clasificar(lista) {
   const orden = lista.filter(f => f.valor > 0).sort((a, b) => b.valor - a.valor || alias(a.jugador).localeCompare(alias(b.jugador), 'es'));
   return orden.map(f => ({ ...f, puesto: orden.findIndex(o => o.valor === f.valor) + 1 }));
 }
-const rankingMultas = (e, multas, valor) => clasificar(agrupar(multas, 'jugador_id')
-  .map(([id, m]) => ({ jugador: buscar(e, id), valor: valor(m), multas: m.length })));
+const rankingMultas = (e, multas, valor) => clasificar(agrupar(multas, multadoClave)
+  .map(([, m]) => ({ jugador: multado(e, m[0]), valor: valor(m), multas: m.length })));
 
 export const podioPagadores = e => rankingMultas(e, multasTemporada(e).filter(s => s.pagada), total);
-export const podioMotivo = (e, motivo) => rankingMultas(e, multasTemporada(e).filter(s => s.motivo === motivo), m => m.length);
+export const podioMotivo = (e, esDelMotivo) => rankingMultas(e, multasTemporada(e).filter(s => esDelMotivo(s.motivo)), m => m.length);
 export const sinMultas = e => {
   const con = new Set(multasTemporada(e).map(s => s.jugador_id));
   return e.jugadores.filter(j => j.activo && !con.has(j.id)).sort(porPlantilla);
@@ -84,7 +94,7 @@ export function impedimentos(e, jugadorId, p) {
 }
 
 // ---- Bajas (solo las ven los editores) ----------------------------------------
-export const MOTIVOS_BAJA = { LESION: 'Lesión', ENFERMEDAD: 'Enfermedad', TRABAJO: 'Trabajo', ESTUDIOS: 'Estudios', PERSONAL: 'Motivos personales', OTRO: 'Otro' };
+export const MOTIVOS_BAJA = { LESION: 'Lesión', ENFERMEDAD: 'Enfermedad', SANCION: 'Sanción', VACACIONES: 'Vacaciones', TRABAJO: 'Trabajo', ESTUDIOS: 'Estudios', PERSONAL: 'Motivos personales', OTRO: 'Otro' };
 /** Baja de un jugador que cubre ese día (AAAA-MM-DD), si la hay. */
 export const bajaEn = (e, jugadorId, dia) => (e.bajas ?? []).find(b => b.jugador_id === jugadorId && b.desde <= dia && (!b.hasta || b.hasta >= dia));
 /** Bajas de un jugador que siguen vigentes o están por venir, de la más próxima a la más lejana. */
@@ -125,6 +135,12 @@ export function dorsalesActas(e) {
     m.set(id, agrupar(filas, 'dorsal').sort((a, b) => b[1].length - a[1].length)[0][0]);
   }
   return m;
+}
+
+/** Función jugador → su dorsal: el de su ficha o, si no tiene, el que más usa en las actas. */
+export function dorsales(e) {
+  const usados = dorsalesActas(e);
+  return j => j?.dorsal ?? usados.get(j?.id);
 }
 
 /** Totales por jugador en los partidos jugados que se pasen. */

@@ -28,8 +28,8 @@ export default {
   pintar: () => html`<section class="cubierta">
     <div class="luz" data-fluido></div>
     <canvas class="cubierta-particulas" aria-hidden="true"></canvas>
-    <p class="oculto">Centro Deportivo de Vallecas</p>
-    <p class="cubierta-club" aria-hidden="true"><span><b>C</b><i>entro</i></span><span><b>D</b><i>eportivo de</i></span><span><b>V</b><i>allecas</i></span></p>
+    <p class="oculto">Centro Deportivo Vallecas</p>
+    <p class="cubierta-club" aria-hidden="true"><span><b>C</b><i>entro</i></span><span><b>D</b><i>eportivo</i></span><span><b>V</b><i>allecas</i></span></p>
     <div class="cubierta-pie">
       <h1>Aficionado A</h1>
       <div data-cita></div>

@@ -248,6 +248,7 @@ $('saltar').addEventListener('click', e => { e.preventDefault(); el.focus(); });
 alCambiar(() => { if (vista?.sucio?.()) pintarMarco(); else pintar(); });
 addEventListener('hashchange', navegar);
 addEventListener('online', refrescar);
+addEventListener('empieza', () => { if (!vista?.sucio?.()) pintar(); refrescar(); }); // empieza el partido: ya se ve el once
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarSiToca(); });
 addEventListener('beforeunload', e => { if (vista?.sucio?.()) e.preventDefault(); });
 

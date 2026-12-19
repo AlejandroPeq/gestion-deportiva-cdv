@@ -1,6 +1,6 @@
 // Podio de multas: quién ha pagado más y quién repite más en cada concepto.
 import { estado } from '../datos.js';
-import { multasTemporada, total, podioPagadores, podioMotivo, sinMultas, dorsalesActas } from '../calculos.js';
+import { multasTemporada, total, podioPagadores, podioMotivo, sinMultas, dorsalesActas, rutaFicha } from '../calculos.js';
 import { MOTIVOS } from '../normativa.js';
 import { html, icono, alias, avatar, euros, plural, partirNombre } from '../ui.js';
 import { miniCromo } from './cromo.js';
@@ -9,13 +9,16 @@ import { anillo, leyenda } from '../graficos.js';
 // Cada concepto pertenece a una familia, con color e icono fijos en todos los gráficos.
 const FAMILIAS = {
   puntualidad: { texto: 'Puntualidad', color: 'var(--gana)', icono: 'reloj', motivos: ['TARDE', 'TARDE_15', 'TARDE_30'] },
-  tarjetas: { texto: 'Tarjetas', color: 'var(--amarilla)', icono: 'tarjeta', motivos: ['AMARILLA', 'DOBLE_AMARILLA', 'ROJA'] },
+  amarillas: { texto: 'Amarillas', color: 'var(--amarilla)', icono: 'tarjeta', motivos: ['AMARILLA', 'DOBLE_AMARILLA'] },
+  rojas: { texto: 'Rojas', color: 'var(--roja)', icono: 'tarjeta', motivos: ['ROJA'] },
   ausencias: { texto: 'Ausencias', color: '#c4a3ff', icono: 'ausencia', motivos: ['AUSENCIA_AVISO', 'AUSENCIA_SIN_AVISO', 'NO_CONVOCADO'] },
   ropa: { texto: 'Ropa', color: 'var(--del)', icono: 'plantilla', motivos: ['ROPA', 'ROPA_CLUB'] },
   movil: { texto: 'Móvil', color: '#a8e6ff', icono: 'movil', motivos: ['MOVIL'] },
-  respeto: { texto: 'Respeto', color: 'var(--roja)', icono: 'respeto', motivos: ['RESPETO'] },
+  respeto: { texto: 'Respeto', color: '#f07be0', icono: 'respeto', motivos: ['RESPETO'] },
 };
 const familia = m => Object.values(FAMILIAS).find(f => f.motivos.includes(m)) ?? FAMILIAS.respeto;
+// En el podio, la ropa de los entrenos y la del club en los partidos cuentan como un solo concepto.
+const concepto = m => (m === 'ROPA_CLUB' ? 'ROPA' : m);
 const veces = n => plural(n, 'vez', 'veces');
 
 let elegido = null;  // 'PAGADO' o un motivo; null: lo decide la app
@@ -37,13 +40,13 @@ const pilaCorta = j => { const n = nombres(j).grande; return n.length > 8 ? n.re
 /** Los tres primeros, cada cromo con su medalla. Los puestos sin jugador se ven libres. */
 const podio = (lista, fmt, dorsales) => html`<ol class="podio-cromos">${[0, 1, 2].map(i => {
   const f = lista[i], j = f?.jugador, n = j ? nombres(j) : { grande: f ? alias() : 'Libre', pequeno: '' }, puesto = f?.puesto ?? i + 1;
-  const dentro = html`<span class="podio-carta">${miniCromo(j, j && (j.dorsal ?? dorsales.get(j.id)))}<b class="medalla m-${puesto}">${puesto}</b></span>
+  const dentro = html`<span class="podio-carta">${miniCromo(j, j && !j.esTecnico ? j.dorsal ?? dorsales.get(j.id) : null)}<b class="medalla m-${puesto}">${puesto}</b></span>
     <strong>${n.grande}</strong><small>${n.pequeno}</small><b class="podio-valor">${f ? fmt(f.valor) : '–'}</b>`;
-  return html`<li class="lugar-${i + 1}">${j ? html`<a href="#/jugador/${j.id}">${dentro}</a>` : html`<span class="${!f && 'libre'}">${dentro}</span>`}</li>`;
+  return html`<li class="lugar-${i + 1}">${j ? html`<a href="${rutaFicha(j)}">${dentro}</a>` : html`<span class="${!f && 'libre'}">${dentro}</span>`}</li>`;
 })}</ol>`;
 
 /** El resto de la clasificación, en barras a la misma escala que el primero. */
-const carrera = (lista, fmt, max) => html`<ol class="carrera" start="4">${lista.map((f, i) => html`<li style="--i:${i}"><a href="#/jugador/${f.jugador?.id}">
+const carrera = (lista, fmt, max) => html`<ol class="carrera" start="4">${lista.map((f, i) => html`<li style="--i:${i}"><a href="${rutaFicha(f.jugador)}">
   <b class="carrera-puesto">${f.puesto}</b>${avatar(f.jugador)}<span class="carrera-cuerpo"><span><strong>${alias(f.jugador)}</strong><b>${fmt(f.valor)}</b></span>
   <span class="carrera-barra"><i style="width:${f.valor / max * 100}%"></i></span></span></a></li>`)}</ol>`;
 
@@ -79,8 +82,8 @@ function reparto(todas, conceptos, actual) {
 
 export function podioMultas() {
   const todas = multasTemporada(estado);
-  const conceptos = [...new Set(todas.map(s => s.motivo))].map(m => {
-    const suyas = todas.filter(s => s.motivo === m);
+  const conceptos = [...new Set(todas.map(s => concepto(s.motivo)))].map(m => {
+    const suyas = todas.filter(s => concepto(s.motivo) === m);
     return [m, suyas.length, total(suyas)];
   }).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   const pagadores = podioPagadores(estado);
@@ -88,8 +91,8 @@ export function podioMultas() {
   const valido = elegido === 'PAGADO' || conceptos.some(([m]) => m === elegido);
   const actual = valido ? elegido : pagadores.length || !conceptos.length ? 'PAGADO' : conceptos[0][0];
   const pagado = actual === 'PAGADO';
-  const lista = pagado ? pagadores : podioMotivo(estado, actual);
-  const suyas = todas.filter(s => (pagado ? s.pagada : s.motivo === actual));
+  const lista = pagado ? pagadores : podioMotivo(estado, m => concepto(m) === actual);
+  const suyas = todas.filter(s => (pagado ? s.pagada : concepto(s.motivo) === actual));
   const fmt = pagado ? euros : veces;
   const fam = pagado ? { color: 'var(--gana)', icono: 'trofeo' } : familia(actual);
   const limpios = sinMultas(estado);

@@ -1,6 +1,6 @@
 // Piezas que comparten varias vistas.
-import { estado, jugador, campoRffm } from '../datos.js';
-import { fueraDePlazo, bloquea, resultado } from '../calculos.js';
+import { estado, campoRffm } from '../datos.js';
+import { fueraDePlazo, bloquea, resultado, multado } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono } from '../ui.js';
 
@@ -30,7 +30,7 @@ export const filaPartido = p => {
 
 // ---- Cuenta atrás: app.js la actualiza cada segundo ----------------------------
 function falta(fecha) {
-  const s = Math.floor((aFecha(fecha) - Date.now()) / 1000);
+  const s = Math.ceil((aFecha(fecha) - Date.now()) / 1000); // llega a cero justo a la hora
   if (s <= 0) return null;
   const dos = n => String(n).padStart(2, '0');
   return [[Math.floor(s / 86400), 'días'], [dos(Math.floor(s / 3600) % 24), 'horas'], [dos(Math.floor(s / 60) % 60), 'min'], [dos(s % 60), 'seg']];
@@ -41,13 +41,16 @@ export function latir() {
   document.querySelectorAll('[data-cuenta]').forEach(el => {
     const f = falta(el.dataset.cuenta), b = el.querySelectorAll('b');
     if (f && b.length === f.length) b.forEach((x, i) => { if (x.textContent !== String(f[i][0])) x.textContent = f[i][0]; });
-    else el.innerHTML = html`${cifras(el.dataset.cuenta)}`;
+    else {
+      el.innerHTML = html`${cifras(el.dataset.cuenta)}`;
+      if (!f && b.length > 1) dispatchEvent(new Event('empieza')); // acaba de llegar a cero: app.js repinta
+    }
   });
 }
 
 /** Una multa. `conJugador` muestra de quién es. */
 export function filaMulta(s, conJugador = false) {
-  const j = jugador(s.jugador_id);
+  const j = multado(estado, s);
   const situacion = s.pagada ? html`<span class="etiqueta bien">Pagada</span>`
     : bloquea(s) ? html`<span class="etiqueta mal">No convocable</span>`
     : fueraDePlazo(s) ? html`<span class="etiqueta aviso">Fuera de plazo</span>`
@@ -85,11 +88,11 @@ export function volver(ruta, texto) {
   return html`<a class="volver" data-volver href="#/${ruta}">${icono('atras')}<span>${texto}</span></a>`;
 }
 
-/** Campo de fútbol con jugadores. `fichas`: [{ jugador, x, y }] */
+/** Campo de fútbol con jugadores. `fichas`: [{ jugador, dorsal, x, y }] */
 export const campo = (fichas, editable = false) => html`<div class="campo-futbol ${editable && 'editable'}">
   <svg viewBox="0 0 68 88" aria-hidden="true"><path d="M2 2h64v84H2zM2 44h64M34 53a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 2v13h38V2M25 2v5h18V2M15 86V73h38v13M25 86v-5h18v5"/></svg>
-  ${fichas.map(({ jugador: j, x, y }) => {
-    const dentro = html`<b class="${tono(j)}">${j?.dorsal ?? '–'}</b><span>${aliasCorto(j)}</span>`;
+  ${fichas.map(({ jugador: j, dorsal, x, y }) => {
+    const dentro = html`<b class="${tono(j)}">${dorsal ?? '–'}</b><span>${aliasCorto(j)}</span>`;
     return editable
       ? html`<button type="button" class="ficha" data-jugador="${j.id}" style="left:${x}%;top:${y}%" aria-label="${alias(j)}. Mueve con las flechas">${dentro}</button>`
       : html`<a class="ficha" href="#/jugador/${j?.id}" style="left:${x}%;top:${y}%">${dentro}</a>`;
@@ -133,6 +136,16 @@ export const convocatoria = p => {
   const sitio = p.lugar_convocatoria && p.lugar_convocatoria.trim().toLowerCase() !== (p.campo ?? '').trim().toLowerCase() ? capitalizar(p.lugar_convocatoria) : '';
   return html`<p class="convocatoria"><span class="convocatoria-titulo">Convocatoria</span><strong>${p.hora_convocatoria.slice(0, 5)}</strong>${sitio && html`<span class="convocatoria-lugar">${sitio}</span>`}</p>`;
 };
+
+// ---- Listas plegables ---------------------------------------------------------
+// Se recuerda cuáles están abiertas para que no se cierren al repintar la vista.
+const abiertas = new Map();
+document.addEventListener('toggle', e => { const k = e.target.dataset?.plegable; if (k) abiertas.set(k, e.target.open); }, true);
+/** Lista que se abre al pulsar. Cerrada enseña el título, un detalle y las caras de los primeros. */
+export const listaPlegable = ({ clave, titulo, detalle, jugadores, abierta = false, contenido }) => html`
+  <details class="plegable plegable-lista" data-plegable="${clave}" ${(abiertas.get(clave) ?? abierta) && 'open'}>
+    <summary><span class="plegable-texto"><strong>${titulo}</strong><small>${detalle}</small></span>
+      <span class="plegable-caras" aria-hidden="true">${jugadores.slice(0, 4).map(j => avatar(j))}</span>${icono('abajo')}</summary>${contenido}</details>`;
 
 // ---- Campo del partido --------------------------------------------------------
 const MAYUS = new Set(['S/N', 'IDB', 'PVO.', 'CDM', 'IDM']);
