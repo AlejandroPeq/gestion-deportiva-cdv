@@ -99,8 +99,8 @@ export function podioMultas() {
   const enEntreno = suyas.filter(s => s.contexto === 'ENTRENAMIENTO').length, pagadas = suyas.filter(s => s.pagada).length;
 
   return html`<div class="podio-multas ${clase}">
-    <div class="fichas" role="group" aria-label="Clasificación">${[['PAGADO', 'Más pagado', 'trofeo'], ...conceptos.map(([m]) => [m, MOTIVOS[m] ?? m, familia(m).icono])].map(([v, t, i]) =>
-      html`<button type="button" data-accion="podio" data-valor="${v}" data-sitio="tira" aria-pressed="${String(v === actual)}">${icono(i)}${t}</button>`)}</div>
+    <div class="fichas" role="group" aria-label="Clasificación">${[['PAGADO', 'Más pagado'], ...conceptos.map(([m]) => [m, MOTIVOS[m] ?? m])].map(([v, t]) =>
+      html`<button type="button" data-accion="podio" data-valor="${v}" data-sitio="tira" aria-pressed="${String(v === actual)}">${t}</button>`)}</div>
     <div class="podio-paneles">
     <section class="escenario-podio" style="--c:${fam.color}"><div class="luz" data-fluido></div>
       <header><span class="concepto-icono">${icono(fam.icono)}</span><div><h2>${pagado ? 'Los que más pagan' : MOTIVOS[actual] ?? actual}</h2>

@@ -1,6 +1,6 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // IMPORTANTE: sube VERSION en cada publicación para que los móviles se actualicen.
-const VERSION = '2026-12-19.57';
+const VERSION = '2026-12-19.62';
 const APP = `cdv-app-${VERSION}`;
 const CDN = 'cdv-cdn-v1';
 

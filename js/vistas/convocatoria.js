@@ -63,6 +63,23 @@ export default {
       return 'repintar';
     },
     'todos-fuera'() { seleccion.clear(); return 'repintar'; },
+    async 'cancelar-convocatoria'(b) {
+      const p = partido(id);
+      const filas = estado.participaciones.filter(x => x.partido_id === id);
+      if (!await confirmar({
+        titulo: 'Cancelar la convocatoria', boton: 'Cancelar convocatoria',
+        texto: `Se quitará a ${filas.length === 1 ? 'el jugador citado' : `los ${filas.length} jugadores citados`}${publicada(p) ? ' y dejará de estar publicada' : ''}. La hora y el lugar de la cita se mantienen.`,
+      })) return;
+      b.disabled = true;
+      try {
+        await guardarConvocatoria([], filas.map(x => x.id));
+        if (publicada(p) && hayColumna('partidos', 'convocatoria_publicada_at')) await guardar('partidos', { id, convocatoria_publicada_at: null });
+        seleccion = null;
+        editando = false;
+        mensaje('Convocatoria cancelada');
+        return 'repintar';
+      } catch (e) { mensaje(e.message, { error: true }); b.disabled = false; }
+    },
     async 'guardar-convocatoria'(b) {
       const p = partido(id);
       const publicar = b.dataset.valor === 'publicar';
@@ -116,6 +133,7 @@ export default {
           : grupos(lista).map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2><span>${js.length}</span></header>
             <ul class="lista compacta">${js.map(j => filaVer(j, dorsal(j)))}</ul></section>`)}
         ${estado.esEditor && html`<a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Alineación y datos</strong><small>Once, suplentes y estadísticas del partido</small></span>${icono('siguiente')}</a>`}
+        ${gestiona && lista.length > 0 && html`<button type="button" class="conv-cancelar" data-accion="cancelar-convocatoria">${icono('cerrar')}Cancelar convocatoria</button>`}
         ${gestiona && html`<div class="barra-guardar conv-barra">
           <button type="button" class="boton" data-accion="guardar-convocatoria" data-valor="retirar">Retirar</button>
           <button type="button" class="boton principal" data-accion="modificar">${icono('editar')}Modificar convocatoria</button></div>`}`;
@@ -128,6 +146,7 @@ export default {
       ${grupos(plantilla).map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2>
         <span>${js.filter(j => seleccion.has(j.id)).length} de ${js.length}</span></header>
         <ul class="lista compacta">${js.map(j => filaEditar(j, dorsal(j), p))}</ul></section>`)}
+      ${convocados().length > 0 && html`<button type="button" class="conv-cancelar" data-accion="cancelar-convocatoria">${icono('cerrar')}Cancelar convocatoria</button>`}
       <a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Preparar el once</strong><small>El día del partido: titulares, suplentes y posiciones</small></span>${icono('siguiente')}</a>
       <div class="barra-guardar conv-barra">
         ${conColumna && !publicada(p)
