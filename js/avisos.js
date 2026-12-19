@@ -81,28 +81,20 @@ async function revisar() {
   } catch (e) { console.warn('Avisos sin confirmar', e); }
 }
 
-// ---- Tarjeta de Inicio --------------------------------------------------------
-const resumen = a => {
-  const equipo = a.filter(t => !esPersonal(t)).length, mios = a.length - equipo;
-  return [equipo && 'Convocatoria', mios && 'Personales'].filter(Boolean).join(' · ');
-};
-const contenido = () => {
-  const a = activos();
-  return html`${icono('campana')}<span class="avisos-texto"><strong>${a ? 'Avisos activados' : 'Avisos en el móvil'}</strong>
-    <small>${a ? resumen(a) : 'Convocatoria, multas y logros'}</small></span>
-    <button type="button" class="boton mini" data-avisos-abrir>${a ? 'Ajustar' : 'Activar'}</button>`;
-};
-// En un iPhone sin la app instalada también se ofrece: la hoja explica cómo instalarla.
-const visible = () => !!activos() || (!!clave && (soportado || esIOS));
-
-export function tarjetaAvisos() {
-  if (soportado || esIOS) pedirClave();
-  return html`<div class="pieza ancha avisos" data-avisos ${!visible() && 'hidden'}>${contenido()}</div>`;
-}
+// ---- Acceso -------------------------------------------------------------------
+// Sin sesión: el botón de ajustes de la cabecera. Con sesión: «Tu cuenta» (formularios.js).
+const boton = document.getElementById('ajustes');
+// Supabase tarda en confirmar la sesión: si hay una guardada, el botón no llega a aparecer.
+const conSesion = () => { try { return !!estado.usuario || Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch { return !!estado.usuario; } };
 function repintar() {
-  document.querySelectorAll('[data-avisos]').forEach(d => { d.hidden = !visible(); d.innerHTML = contenido(); });
+  const a = activos();
+  boton.hidden = conSesion();
+  boton.classList.toggle('pendiente', !a);
+  boton.setAttribute('aria-label', a ? 'Ajustes: avisos activados' : 'Ajustes: activar avisos');
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-avisos-abrir]')) abrir(); });
+export const avisosActivos = () => !!activos();
+boton.innerHTML = html`${icono('ajustes')}`;
+boton.addEventListener('click', () => abrirAvisos());
 
 // ---- Hojas --------------------------------------------------------------------
 const explicar = (titulo, texto, pasos) => hoja({
@@ -110,16 +102,18 @@ const explicar = (titulo, texto, pasos) => hoja({
   cuerpo: html`<p>${texto}</p><ol class="pasos">${pasos.map(p => html`<li>${p}</li>`)}</ol>`,
 });
 
-function abrir() {
+export function abrirAvisos() {
+  pedirClave(); // para tenerla lista al pulsar Activar
   if (esIOS && !instalada) {
     return explicar('Instala la app', 'En el iPhone, los avisos solo llegan si la app está en la pantalla de inicio. Hace falta iOS 16.4 o posterior.', [
-      'Abre esta página en Safari y pulsa Compartir.', 'Elige "Añadir a pantalla de inicio".', 'Abre la app desde su icono y vuelve a pulsar Activar.']);
+      'Abre esta página en Safari y pulsa Compartir.', 'Elige "Añadir a pantalla de inicio".', 'Abre la app desde su icono y vuelve a entrar en estos ajustes.']);
   }
+  if (!soportado && !esIOS) return explicar('Avisos no disponibles', 'Este navegador no admite avisos.', ['Abre la app con Chrome, Edge o Firefox actualizados.']);
   if (!soportado) return explicar('Actualiza tu iPhone', 'Los avisos necesitan iOS 16.4 o posterior.', ['Abre Ajustes > General > Actualización de software.']);
   if (Notification.permission === 'denied') {
     return explicar('Avisos bloqueados', 'Este dispositivo tiene bloqueados los avisos de la app.', esIOS
-      ? ['Abre Ajustes > Notificaciones > CDV A.', 'Activa "Permitir notificaciones".', 'Vuelve aquí y pulsa Activar.']
-      : ['Abre los ajustes del sitio: icono junto a la dirección o, en la app instalada, mantén pulsado su icono > Información.', 'Permite las notificaciones.', 'Vuelve aquí y pulsa Activar.']);
+      ? ['Abre Ajustes > Notificaciones > CDV A.', 'Activa "Permitir notificaciones".', 'Vuelve a entrar en estos ajustes.']
+      : ['Abre los ajustes del sitio: icono junto a la dirección o, en la app instalada, mantén pulsado su icono > Información.', 'Permite las notificaciones.', 'Vuelve a entrar en estos ajustes.']);
   }
   const a = activos();
   const interruptor = ([t, nombre, detalle], marcado) => html`<label class="interruptor"><span>${nombre}<br><small>${detalle}</small></span><input type="checkbox" name="avisos" value="${t}" ${marcado && 'checked'}></label>`;
@@ -162,6 +156,7 @@ function abrir() {
 // ---- Arranque -----------------------------------------------------------------
 // Al llegar un aviso con la app abierta, se actualizan los datos.
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'aviso') refrescar(); });
-alCambiar(revisar);
+alCambiar(() => { repintar(); revisar(); });
+repintar();
 addEventListener('cdv:jugador', revisar); // se ha elegido en otra pantalla
 revisar();

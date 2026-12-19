@@ -3,6 +3,7 @@
 // Cada vista exporta por defecto:
 //   seccion              apartado del menú que se marca como activo
 //   titulo(params)       título de la página
+//   pestanas             opcional: [[ruta, texto]], se pintan unidas al menú de abajo
 //   pintar(params)       devuelve el contenido con `html`
 //   acciones             { nombre(elemento) } para los [data-accion]
 //   montar(el, params)   opcional, tras pintar
@@ -13,6 +14,7 @@ import { estado, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTempora
 import { temporadas } from './calculos.js';
 import { latir } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
+import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, icono, mensaje, vacio, confirmar, diaISO, aFecha, dia, hora } from './ui.js';
 
 const RUTAS = [
@@ -85,6 +87,10 @@ function pintarMarco() {
 }
 
 function pintarMenu() {
+  const pestanas = vista?.pestanas, caja = document.querySelector('.pestanas');
+  document.body.classList.toggle('con-pestanas', !!pestanas); // sube lo que flota sobre el menú
+  caja.hidden = !pestanas;
+  caja.innerHTML = html`${pestanas?.map(([ruta, texto]) => html`<a href="#/${ruta}" ${ruta === rutaActual && html`aria-current="page"`}>${texto}</a>`)}`;
   document.querySelector('.navegacion').innerHTML = html`${MENU.map(([ruta, nombre, texto]) =>
     html`<a href="#/${ruta}" ${vista?.seccion === nombre && html`aria-current="page"`}>${icono(nombre)}<span>${texto}</span></a>`)}`;
 }
@@ -220,6 +226,19 @@ el.addEventListener('click', async e => {
   finally { b.removeAttribute('aria-busy'); }
 });
 $('cuenta').addEventListener('click', () => formulario('formCuenta').catch(() => mensaje('No hay conexión.', { error: true })));
+// Volver arriba: aparece al bajar casi una pantalla, para tener las pestañas a un toque.
+const subir = $('subir');
+subir.innerHTML = html`${icono('subir')}`;
+const verSubir = () => { subir.inert = scrollY < innerHeight * .8; }; // el estilo depende de [inert]
+addEventListener('scroll', verSubir, { passive: true });
+addEventListener('resize', verSubir);
+const irArriba = () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+subir.addEventListener('click', () => {
+  el.focus({ preventScroll: true }); // el botón va a desaparecer
+  irArriba();
+});
+// Pulsar la pestaña en la que ya se está también lleva arriba.
+document.querySelector('.pestanas').addEventListener('click', e => { if (e.target.closest('[aria-current]')) irArriba(); });
 $('temporada').addEventListener('change', e => elegirTemporada(e.target.value));
 // Escudos de la RFFM que no cargan: se quita la imagen y queda la inicial del equipo.
 addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.closest('.escudo, #cuenta, .perfil-foto, .cromo-dentro, .avatar')) e.target.remove(); }, true);

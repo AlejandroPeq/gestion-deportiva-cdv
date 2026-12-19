@@ -6,7 +6,6 @@ import { html, vacio, fichas, plural, dia, alias, aliasCorto, partirNombre, avat
 import { COMPETICION, nombreEquipo, tablaLiga } from './comunes.js';
 import { leyenda } from '../graficos.js';
 
-const PESTANAS = [[undefined, 'estadisticas', 'Equipo'], ['jugadores', 'estadisticas/jugadores', 'Jugadores']];
 const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', amarillas: 'Amarillas', rojas: 'Rojas' };
 let campo = 'minutos', competicion = 'TODAS';
 let ritmo = 1;          // puesto con el que se compara la carrera de puntos (0 = media del grupo)
@@ -153,6 +152,7 @@ function ranking(ps) {
 
 export default {
   seccion: 'estadisticas',
+  pestanas: [['estadisticas', 'Equipo'], ['estadisticas/jugadores', 'Jugadores']],
   titulo: () => 'Datos',
   acciones: {
     ranking: b => { campo = b.dataset.valor; return 'repintar'; },
@@ -174,7 +174,6 @@ export default {
     const sinActas = vacio('Aún no hay actas', 'Los datos de los jugadores llegan con el acta de cada partido.');
     return html`<div class="dt">
       <header class="titulo-vista"><h1>Datos</h1></header>
-      <nav class="segmentos" aria-label="Datos">${PESTANAS.map(([id, ruta, texto]) => html`<a href="#/${ruta}" ${id === pestana && html`aria-current="page"`}>${texto}</a>`)}</nav>
       ${hay.length > 1 && fichas('competicion', [['TODAS', 'Todas'], ...hay], competicion, 'Competición')}
       ${!b.pj ? vacio('Aún no hay partidos jugados', 'Los datos aparecerán con el primer resultado.')
         : pestana ? (!m.filas.length ? sinActas : html`${titulares(titularesJugadores(estado, ps))}

@@ -10,9 +10,9 @@ import { anillo, leyenda } from '../graficos.js';
 const FAMILIAS = {
   puntualidad: { texto: 'Puntualidad', color: 'var(--gana)', icono: 'reloj', motivos: ['TARDE', 'TARDE_15', 'TARDE_30'] },
   tarjetas: { texto: 'Tarjetas', color: 'var(--amarilla)', icono: 'tarjeta', motivos: ['AMARILLA', 'DOBLE_AMARILLA', 'ROJA'] },
-  ausencias: { texto: 'Ausencias', color: 'var(--med)', icono: 'ausencia', motivos: ['AUSENCIA_AVISO', 'AUSENCIA_SIN_AVISO', 'NO_CONVOCADO'] },
+  ausencias: { texto: 'Ausencias', color: '#c4a3ff', icono: 'ausencia', motivos: ['AUSENCIA_AVISO', 'AUSENCIA_SIN_AVISO', 'NO_CONVOCADO'] },
   ropa: { texto: 'Ropa', color: 'var(--del)', icono: 'plantilla', motivos: ['ROPA', 'ROPA_CLUB'] },
-  movil: { texto: 'Móvil', color: 'var(--por)', icono: 'movil', motivos: ['MOVIL'] },
+  movil: { texto: 'Móvil', color: '#a8e6ff', icono: 'movil', motivos: ['MOVIL'] },
   respeto: { texto: 'Respeto', color: 'var(--roja)', icono: 'respeto', motivos: ['RESPETO'] },
 };
 const familia = m => Object.values(FAMILIAS).find(f => f.motivos.includes(m)) ?? FAMILIAS.respeto;

@@ -2,7 +2,6 @@ import { estado, config, hayColumna } from '../datos.js';
 import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos } from '../calculos.js';
 import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
-import { tarjetaAvisos } from '../avisos.js';
 import { pideLectura, lecturas } from './lecturas.js';
 import { miJugador } from '../identidad.js';
 
@@ -125,7 +124,6 @@ export default {
       ${b.pj > 0 && html`<a class="pieza" href="#/estadisticas"><span class="pieza-titulo">Goles</span>
         <strong class="pieza-cifra">${dif > 0 ? `+${dif}` : dif}</strong>
         <span class="pieza-pie">${b.gf} a favor · ${b.gc} en contra<br>${plural(b.cero, 'portería a cero', 'porterías a cero')}</span></a>`}
-      ${tarjetaAvisos()}
     </div>`;
   },
 };

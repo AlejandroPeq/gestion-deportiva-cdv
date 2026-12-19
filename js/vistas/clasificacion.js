@@ -1,9 +1,10 @@
 // Clasificación del grupo, tal y como la publica la RFFM (sincronización semanal).
-// Tabla con goles a favor y en contra; cada equipo se despliega con su detalle.
+// Dos formas de verla: nuestro puesto con la tabla (cada equipo se despliega con su
+// detalle) y los goles a favor y en contra de todo el grupo.
 // Clases propias con prefijo cla-.
 import { estado, config } from '../datos.js';
 import { html, icono, vacio, dia, hora, plural } from '../ui.js';
-import { pestanasLiga, nombreEquipo, tablaLiga, rachaLiga } from './comunes.js';
+import { PESTANAS_LIGA, nombreEquipo, tablaLiga, rachaLiga } from './comunes.js';
 
 // La inicial queda debajo del escudo: si la imagen no carga, app.js la quita y se ve la inicial.
 const escudo = f => html`<span class="escudo" aria-hidden="true">${nombreEquipo(f.equipo).charAt(0)}${f.escudo_url
@@ -17,6 +18,9 @@ function puestos(filas, campo, menos = false) {
   const orden = [...filas].sort((a, b) => (menos ? a[campo] - b[campo] : b[campo] - a[campo]));
   return new Map(filas.map(f => [f, orden.findIndex(o => o[campo] === f[campo]) + 1]));
 }
+
+const VISTAS = [['tabla', 'Tabla'], ['goles', 'Goles']];
+let vista = 'tabla';
 
 /** Tarjeta grande con la posición del equipo. */
 function miPuesto(f, filas, ataque, defensa) {
@@ -72,7 +76,9 @@ function fila(f, nuestro, ataque, defensa, total) {
 
 export default {
   seccion: 'partidos',
+  pestanas: PESTANAS_LIGA,
   titulo: () => 'Clasificación',
+  acciones: { 'ver-como'(b) { vista = b.dataset.valor; return 'repintar'; } },
   pintar() {
     const c = config();
     const filas = tablaLiga(estado, c);
@@ -80,10 +86,7 @@ export default {
     const jornada = filas[0]?.jornada;
     const cuando = filas[0]?.actualizado_at;
     const ataque = puestos(filas, 'gf'), defensa = puestos(filas, 'gc', true);
-    return html`
-      <header class="titulo-vista"><h1>Clasificación</h1>${jornada && html`<span>J${jornada}</span>`}</header>
-      ${pestanasLiga('clasificacion')}
-      ${!filas.length ? vacio('Aún no hay clasificación', `La clasificación de la temporada ${estado.temporada} aparecerá con la próxima actualización desde la RFFM.`) : html`
+    const cuerpo = () => (vista === 'goles' ? goles(filas, c?.rffm_equipo) : html`
         ${nuestra && miPuesto(nuestra, filas, ataque.get(nuestra), defensa.get(nuestra))}
         <section>
           <header class="titulo-seccion"><h2>${nombreEquipo(c?.grupo) || 'Liga'}</h2><span>${plural(filas.length, 'equipo')}</span></header>
@@ -92,7 +95,12 @@ export default {
             <ol aria-label="Clasificación">${filas.map(f => fila(f, f.rffm_equipo === c?.rffm_equipo, ataque.get(f), defensa.get(f), filas.length))}</ol>
           </div>
           <p class="nota">Toca un equipo para ver su detalle.${cuando && ` ${c?.competicion ? `${nombreEquipo(c.competicion)}. ` : ''}Datos de la RFFM, actualizados el ${dia(cuando)} a las ${hora(cuando)}.`}</p>
-        </section>
-        ${goles(filas, c?.rffm_equipo)}`}`;
+        </section>`);
+    return html`
+      <header class="titulo-vista"><h1>Clasificación</h1>${jornada && html`<span>J${jornada}</span>`}</header>
+      ${!filas.length ? vacio('Aún no hay clasificación', `La clasificación de la temporada ${estado.temporada} aparecerá con la próxima actualización desde la RFFM.`) : html`
+        <div class="partidos-vista" role="group" aria-label="Forma de ver">${VISTAS.map(([v, t]) =>
+          html`<button type="button" data-accion="ver-como" data-valor="${v}" aria-pressed="${String(v === vista)}">${t}</button>`)}</div>
+        <div class="partidos-cuerpo">${cuerpo()}</div>`}`;
   },
 };

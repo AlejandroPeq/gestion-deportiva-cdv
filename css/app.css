@@ -15,7 +15,7 @@
   --azul: #3d6bff;
   --cielo: #8fb4ff;
   /* Un color por posición: identifica al jugador en toda la app. */
-  --por: #a8e6ff; --def: #4f7dff; --med: #c4a3ff; --del: #ff9a85; --otro: #c7cef5;
+  --por: #d9f26a; --def: #3fe3dc; --med: #f07be0; --del: #ff9a85; --otro: #c7cef5;
   /* Resultados: se distinguen también con daltonismo. */
   --gana: #4c78ff; --empata: #c7cef5; --pierde: #ff7f98;
   --bien: #8fb4ff; --aviso: #d9d0ff; --mal: #ff7f98;
@@ -69,6 +69,10 @@ main:focus { outline: none; }
 .cabecera-acciones { display: flex; gap: 8px; align-items: center; }
 .temporada select { appearance: none; background: var(--sup); border: 0; border-radius: 99px; padding: 0 16px; height: 44px; font-size: .9rem; text-align: center; }
 .boton-icono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sup); flex: none; }
+/* Ajustes (js/avisos.js): el punto indica que los avisos aún no están activados. */
+#ajustes { position: relative; }
+#ajustes.pendiente::after { content: ''; position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 3px var(--fondo); }
+@media (max-width: 430px) { .cabecera:has(#ajustes:not([hidden])) { .marca { gap: 8px; font-size: max(.8rem, 3.65vw); } .marca img { width: 34px; height: auto; } .cabecera-acciones { gap: 5px; } gap: 8px; } }
 .boton-icono.activo { color: var(--tinta); background: #fff; }
 #cuenta > *, .perfil-foto > * { grid-area: 1 / 1; }
 #cuenta img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
@@ -87,10 +91,18 @@ main:focus { outline: none; }
 .aviso-red { margin: 0 var(--margen) 8px; padding: 10px 18px; border-radius: 99px; background: var(--sup); color: var(--aviso); font-size: .875rem; }
 main { max-width: 1160px; margin: 0 auto; padding: 4px var(--margen) 0; }
 
-.navegacion { position: fixed; left: 50%; bottom: calc(14px + var(--abajo)); translate: -50%; z-index: 10; display: flex; gap: 2px; padding: 6px; background: rgb(31 34 42 / .94); backdrop-filter: blur(20px); border-radius: 99px; view-transition-name: menu; }
-.navegacion a { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; min-width: 54px; border-radius: 99px; font-weight: 500; font-size: .95rem; }
+/* Muelle: el menú y, encima, las pestañas de la sección (`pestanas` de cada vista). */
+.muelle { position: fixed; left: 50%; bottom: calc(14px + var(--abajo)); translate: -50%; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: min(100% - 24px, 400px); padding: 6px; background: #1d2028; border-radius: 32px; view-transition-name: menu; } /* sin backdrop-filter: en las transiciones se pinta sin las esquinas redondeadas */
+.con-pestanas .muelle { box-shadow: 0 -8px 44px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .07); }
+body.con-pestanas { --nav: 134px; }
+.pestanas { display: flex; gap: 2px; }
+.pestanas a { flex: 1 1 auto; display: grid; place-items: center; height: 48px; padding: 0 10px; border-radius: 26px; color: #c3c9de; font-weight: 500; font-size: .93rem; letter-spacing: -.01em; transition: color .25s; }
+.pestanas a:hover { color: #fff; }
+.pestanas [aria-current] { background: var(--azul); color: #fff; view-transition-name: pestana; }
+.navegacion { display: flex; justify-content: space-between; gap: 2px; }
+.navegacion a { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 auto; height: 52px; min-width: 36px; padding-inline: 4px; border-radius: 99px; font-weight: 500; font-size: .95rem; }
 .navegacion span { display: none; }
-.navegacion [aria-current] { padding: 0 20px 0 16px; background: #fff; color: var(--tinta); }
+.navegacion [aria-current] { flex: none; padding: 0 20px 0 16px; background: #fff; color: var(--tinta); view-transition-name: seccion; }
 .navegacion [aria-current] span { display: inline; }
 
 /* ---- Estructura de las vistas ---- */
@@ -244,9 +256,12 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
   linear-gradient(118deg, transparent 22%, rgb(255 255 255 / .09) 22.2% 33%, transparent 33.2% 41%, rgb(255 255 255 / .06) 41.2% 45%, transparent 45.2%),
   radial-gradient(75% 46% at 68% 26%, color-mix(in srgb, var(--tono) 82%, transparent), transparent),
   linear-gradient(168deg, #2a4fe0, #12237a 46%, #070d30 78%); }
+.cromo-fondo:has(+ .cromo-foto) { display: none; } /* con foto, el dorsal de fondo se transparentaría */
 .cromo-dentro::after { content: ''; position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, rgb(7 12 42 / .9) 30%, #070c2a 62%); }
 .cromo-fondo { position: absolute; right: 2cqw; top: 8cqw; color: transparent; -webkit-text-stroke: .5cqw rgb(255 255 255 / .3); font-size: 78cqw; font-weight: 700; line-height: 1; letter-spacing: -.08em; padding-right: .08em; }
-.cromo-foto { position: absolute; right: -2cqw; top: 10cqw; width: 77cqw; height: 88cqw; object-fit: cover; object-position: top; mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(transparent, #000 9%, #000 76%, transparent); mask-composite: intersect; }
+/* La foto se funde en óvalo con la tarjeta: ni lados ni esquinas que delaten el rectángulo. */
+.cromo-foto { position: absolute; right: -5cqw; top: 8cqw; width: 84cqw; height: 92cqw; object-fit: cover; object-position: top;
+  mask-image: radial-gradient(50% 64% at 52% 44%, #000 42%, rgb(0 0 0 / .86) 54%, rgb(0 0 0 / .55) 68%, rgb(0 0 0 / .22) 82%, rgb(0 0 0 / .06) 92%, transparent), linear-gradient(transparent, rgb(0 0 0 / .5) 6%, #000 14%, #000 62%, rgb(0 0 0 / .5) 78%, transparent 94%); mask-composite: intersect; }
 .cromo-silueta { position: absolute; right: -1cqw; top: 19cqw; width: 74cqw; height: 81cqw; mask-image: linear-gradient(#000 62%, transparent); }
 .cromo-silueta path { fill: #0a1440; stroke: var(--hielo); stroke-width: 1.6; stroke-linecap: round; }
 .cromo-silueta path + path { fill: none; stroke-opacity: .45; }
@@ -498,7 +513,11 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .acciones .principal { flex: 1 0 100%; } .acciones .boton { flex-grow: 1; }
 .flotante { position: fixed; z-index: 9; right: var(--margen); bottom: calc(var(--nav) + var(--abajo) + 8px); display: flex; align-items: center; gap: 8px; height: 58px; padding: 0 24px 0 18px; border-radius: 99px; background: var(--azul); color: #fff; font-weight: 500; transition: scale .45s var(--muelle); }
-.fichas { display: flex; gap: 2px; overflow-x: auto; margin-inline: calc(var(--margen) * -1); padding-inline: calc(var(--margen) - 10px); scrollbar-width: none; }
+/* Volver arriba. Con «+ Multa» o «Guardar alineación» en pantalla, se coloca encima. */
+.subir { --sobre: 0px; position: fixed; z-index: 9; right: var(--margen); bottom: calc(var(--nav) + var(--abajo) + 8px + var(--sobre)); display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--tinta); box-shadow: 0 8px 28px rgb(0 0 0 / .55); transition: opacity .25s, translate .5s var(--muelle), scale .45s var(--muelle); }
+.subir[inert] { opacity: 0; translate: 0 20px; scale: .6; }
+.subir:active { scale: .9; }
+body:has(.flotante, .barra-guardar) .subir { --sobre: 70px; }
 .segmentos { display: flex; gap: 2px; padding: 5px; border-radius: 99px; background: var(--sup); }
 .segmentos > * { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 99px; color: var(--suave); font-weight: 500; font-size: .95rem; text-align: center; cursor: pointer; }
 .segmentos > [aria-current], .segmentos > [aria-pressed=true], .segmentos > :has(:checked) { background: #fff; color: var(--tinta); }
@@ -585,7 +604,7 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 
 /* ---- Portada ---- */
 .en-portada { overflow: hidden; padding: 0; }
-.en-portada :is(.cabecera, .navegacion, .aviso-red) { display: none; }
+.en-portada :is(.cabecera, .muelle, .aviso-red, .subir) { display: none; }
 .en-portada main { max-width: none; padding: 0; }
 .cubierta { position: fixed; inset: 0; isolation: isolate; overflow: hidden; background: var(--fondo); }
 .cubierta::after { content: ''; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgb(4 6 16 / .9) 75%); pointer-events: none; }
@@ -630,12 +649,18 @@ main.entra .caja-barra i { animation: llena .9s .15s cubic-bezier(.2, .8, .2, 1)
 @keyframes llena { from { width: 0; } }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+/* El muelle cambia al instante y solo se deslizan los dos resaltados, siempre redondeados. */
+::view-transition-group(menu), ::view-transition-new(menu) { animation: none; } ::view-transition-old(menu) { display: none; }
+::view-transition-group(pestana), ::view-transition-group(seccion) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 1.2, .4, 1); }
+::view-transition-old(pestana), ::view-transition-old(seccion) { display: none; }
+::view-transition-new(pestana), ::view-transition-new(seccion) { animation: none; width: 100%; height: 100%; object-fit: none; overflow: clip; border-radius: 26px; background: #fff; } ::view-transition-new(pestana) { background: var(--azul); }
 ::view-transition-group(cromo) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, 1.25, .4, 1); }
 ::view-transition-old(cromo), ::view-transition-new(cromo) { height: 100%; object-fit: cover; object-position: top; }
 
 /* ---- Escritorio ---- */
 @media (min-width: 900px) {
-  :root { --margen: 32px; --nav: 92px; }
+  :root { --margen: 32px; --nav: 92px; } body.con-pestanas { --nav: 146px; }
+  .muelle { width: max-content; }
   .navegacion a { padding: 0 20px 0 16px; }
   .navegacion span { display: inline; }
   .navegacion a:not([aria-current]):hover { background: var(--sup-2); }
@@ -659,6 +684,7 @@ main.entra .caja-barra i { animation: llena .9s .15s cubic-bezier(.2, .8, .2, 1)
   .acciones .principal, .acciones .boton { flex: none; }
   .hoja { margin: auto; border-radius: 36px; }
   .flotante { right: 40px; bottom: 22px; }
+  .subir { right: 40px; bottom: calc(22px + var(--sobre)); }
   .barra-guardar { max-width: 420px; margin-inline: auto; }
   .cubierta-club { top: 36px; left: 48px; font-size: min(5rem, 10vh); }
   .cubierta-pie { padding: 0 48px 48px; max-width: 1000px; }
@@ -668,7 +694,6 @@ main.entra .caja-barra i { animation: llena .9s .15s cubic-bezier(.2, .8, .2, 1)
 }
 
 /* ---- Liga: clasificación de la RFFM ---- */
-nav.segmentos { max-width: 420px; }
 .racha.mini { gap: 3px; }
 .racha.mini .marca-resultado { width: 20px; height: 20px; font-size: .62rem; }
 .mi-puesto { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-height: 320px; padding: 22px; border-radius: 36px; }
@@ -769,10 +794,6 @@ nav.segmentos { max-width: 420px; }
 .aviso-cita .pieza-pie { color: var(--tinta); opacity: .75; }
 .aviso-cita .boton.mini { background: var(--tinta); color: #fff; }
 /* Avisos push (js/avisos.js) */
-.pieza.avisos { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
-.avisos > .icono { color: var(--cielo); }
-.avisos-texto { flex: 1; min-width: 0; line-height: 1.25; } .avisos-texto small { display: block; }
-.avisos .boton.mini { background: var(--sup-2); color: var(--texto); }
 .hoja .pasos { display: grid; gap: 12px; padding-left: 1.3em; list-style: decimal; }
 .avisos-grupo { display: grid; gap: 10px; }
 .hoja .interruptor { gap: 16px; } .hoja .interruptor input { flex: none; }
@@ -809,7 +830,7 @@ nav.segmentos { max-width: 420px; }
 .dt-carrera h2 { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 3.2rem; line-height: 1; letter-spacing: -.05em; }
 .dt-carrera h2 small { font-size: 1.1rem; letter-spacing: -.01em; color: var(--texto); }
 .dt-carrera header p { margin: 4px 0 14px; color: var(--suave); }
-.dt-carrera .fichas { margin-inline: -20px; padding-inline: 10px; }
+.dt-carrera .fichas { margin-inline: -20px; padding-inline: 20px; }
 .dt-pista { position: relative; height: 190px; margin: 18px 0 14px; border-bottom: 1px solid rgb(255 255 255 / .22); }
 .dt-pista svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dt-pista :is(polyline, line) { fill: none; stroke: var(--azul); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -872,14 +893,13 @@ nav.segmentos { max-width: 420px; }
 .dt-hilo { position: relative; display: block; height: 8px; margin: 9px 8px 10px; border-radius: 9px; background: var(--sup-2); }
 .dt-hilo::before { content: ''; position: absolute; inset-block: 0; left: calc(var(--a) * 100%); right: calc(100% - var(--b) * 100%); background: var(--gana); }
 .dt-hilo i { position: absolute; top: 50%; width: 16px; height: 16px; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--sup); } .dt-hilo .sin { background: #6a7290; }
-.dt-ranking .fichas { margin: -6px -20px 6px; padding-inline: 10px; }
+.dt-ranking .fichas { margin: -6px -20px 6px; padding-inline: 20px; }
 @media (prefers-reduced-motion: no-preference) {
   main.entra .dt-pista polyline { animation: dt-revela 1.1s .1s cubic-bezier(.3, .7, .2, 1) backwards; }
   main.entra .dt-titulares li { animation: cae .5s var(--muelle) backwards; } main.entra .dt-titulares li:nth-child(2) { animation-delay: .07s; } main.entra .dt-titulares li:nth-child(n + 3) { animation-delay: .14s; }
   @keyframes dt-revela { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
 }
 @media (min-width: 900px) {
-  .dt > .segmentos { width: 420px; }
   .dt-rejilla { display: block; columns: 2; column-gap: 12px; } .dt-rejilla > * { break-inside: avoid; margin-bottom: 12px; }
   .dt-titulares { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } .dt-titulares li { flex: 1 1 240px; min-height: 200px; }
   .dt-titulares li:first-child:nth-last-child(5), .dt-titulares li:first-child:nth-last-child(5) ~ li { flex-basis: 190px; }
@@ -888,16 +908,13 @@ nav.segmentos { max-width: 420px; }
 }
 
 /* ---- Partidos: formas de ver (prefijos partidos-, tl-, mes-, evo-, marc-) ---- */
-.partidos-vista { display: flex; width: 100%; margin: 6px 0 2px; gap: 2px; }
-/* Segundo nivel bajo unas pestañas: el mismo aspecto en toda la app (aquí y en `fichas` de ui.js). */
-:is(.partidos-vista, .fichas) > * { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-height: 40px; padding: 0 8px; border-radius: 14px; color: var(--suave); font-size: .9rem; font-weight: 400; transition: color .25s; }
-:is(.partidos-vista, .fichas) > :hover { color: var(--texto); }
-:is(.partidos-vista, .fichas) > ::before { content: ''; flex: none; width: 6px; height: 6px; margin-left: -13px; border-radius: 50%; background: var(--cielo); opacity: 0; transform: scale(0); transition: opacity .25s, transform .35s var(--muelle); }
-:is(.partidos-vista, .fichas) > [aria-pressed=true] { color: var(--texto); font-weight: 500; }
-:is(.partidos-vista, .fichas) > [aria-pressed=true]::before { opacity: 1; transform: scale(1); }
-.fichas > * { flex: 1 0 auto; padding: 0 16px; }
-nav.segmentos + :is(.fichas, .podio-multas) { margin-top: 6px; } .dt > nav.segmentos + .fichas { margin-top: -6px; } /* a la misma distancia que en Partidos */
-@media (min-width: 720px) { .fichas > * { flex-grow: 0; } .partidos-vista { max-width: 420px; } }
+/* Subpestañas: el mismo aspecto en toda la app (aquí y en `fichas` de ui.js). */
+:is(.partidos-vista, .fichas) { display: flex; gap: 22px; overflow-x: auto; margin-inline: calc(var(--margen) * -1); padding-inline: var(--margen); scrollbar-width: none; }
+:is(.partidos-vista, .fichas) > * { flex: none; min-height: 44px; color: #7c84a3; font-size: 1.25rem; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; transition: color .25s; }
+:is(.partidos-vista, .fichas) > :hover { color: #b9c0da; }
+:is(.partidos-vista, .fichas) > [aria-pressed=true] { color: #fff; }
+.panel .fichas { gap: 18px; } .panel .fichas > * { font-size: 1.05rem; letter-spacing: -.02em; }
+main > .titulo-vista + .partidos-vista, .dt > .titulo-vista + .fichas { margin-top: 4px; }
 .partidos-cuerpo { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .partidos-cuerpo > section > .lista, .partidos-cuerpo > .lista { margin-top: 0; }
 

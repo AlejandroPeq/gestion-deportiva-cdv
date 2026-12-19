@@ -1,4 +1,5 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
+import { abrirAvisos, avisosActivos } from './avisos.js';
 import { estado, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, borrarFotoJugador, fotoTecnico, hayColumna } from './datos.js';
 import { POSICION, DEMARCACION, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
@@ -344,8 +345,10 @@ export async function formCuenta() {
         : 'Has entrado, pero tu usuario no tiene permiso de edición. Hay que añadirlo a la tabla "editores" en Supabase.'}</p>
         ${estado.esEditor && html`<label class="boton ancho elegir-foto">${fotoPerfil() ? 'Cambiar foto' : 'Añadir foto'}<input class="oculto" type="file" accept="image/*" data-foto></label>
           ${fotoPerfil() && html`<button type="button" class="boton ancho" data-quitar-foto>Quitar foto</button>`}`}
+        <button type="button" class="boton ancho" data-avisos>${icono('campana')}${avisosActivos() ? 'Ajustar avisos del móvil' : 'Activar avisos en el móvil'}</button>
         <button type="button" class="boton ancho" data-clave>Cambiar contraseña</button>`,
       alMontar(form, { cerrar, fallo }) {
+        form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
         form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); formClave(); });
         form.querySelector('[data-foto]')?.addEventListener('change', async e => {
           const [fichero] = e.target.files;

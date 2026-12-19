@@ -97,10 +97,8 @@ export const campo = (fichas, editable = false) => html`<div class="campo-futbol
 </div>`;
 
 // ---- Datos de la RFFM ----------------------------------------------------------
-/** Pestañas Calendario / Resultados / Clasificación, comunes a las dos pantallas. */
-export const pestanasLiga = actual => html`<nav class="segmentos" aria-label="Liga">${[
-  ['partidos', 'Calendario'], ['partidos/resultados', 'Resultados'], ['clasificacion', 'Clasificación'],
-].map(([ruta, texto]) => html`<a href="#/${ruta}" ${actual === ruta && html`aria-current="page"`}>${texto}</a>`)}</nav>`;
+/** Pestañas comunes a Partidos y Clasificación: [ruta, texto]. */
+export const PESTANAS_LIGA = [['partidos', 'Calendario'], ['partidos/resultados', 'Resultados'], ['clasificacion', 'Clasificación']];
 
 const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
 // La RFFM escribe sin tildes: se corrigen las palabras más habituales en nombres de clubes.

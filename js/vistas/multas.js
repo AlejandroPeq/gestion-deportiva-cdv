@@ -7,8 +7,6 @@ import { podioMultas, elegirPodio, estrenarPodio, montarPodio } from './podio-mu
 
 let filtro = 'TODAS';
 
-const PESTANAS = [[undefined, 'multas', 'Pendientes'], ['historial', 'multas/historial', 'Historial'], ['podio', 'multas/podio', 'Podio']];
-
 function pendientes() {
   const deudas = morosos(estado);
   const atrasadas = recargables(estado);
@@ -33,6 +31,7 @@ function historial() {
 
 export default {
   seccion: 'multas',
+  pestanas: [['multas', 'Pendientes'], ['multas/historial', 'Historial'], ['multas/podio', 'Podio']],
   titulo: () => 'Multas',
   acciones: {
     podio: b => { elegirPodio(b.dataset); return 'repintar'; },
@@ -54,7 +53,6 @@ export default {
     return html`
       <header class="titulo-vista"><h1>Multas</h1></header>
       <div class="caja">${caja(total(estado.sanciones.filter(s => !s.pagada)), cobrado, `${euros(cobrado)} cobrados en la temporada ${estado.temporada}`)}</div>
-      <nav class="segmentos" aria-label="Multas">${PESTANAS.map(([id, ruta, texto]) => html`<a href="#/${ruta}" ${id === pestana && html`aria-current="page"`}>${texto}</a>`)}</nav>
       ${pestana === 'podio' ? podioMultas() : pestana === 'historial' ? historial() : pendientes()}
       ${flotante('nueva-multa', 'Multa')}`;
   },

@@ -33,12 +33,14 @@
     <a class="marca" href="#/"><img src="resources/iconos/icono.svg" alt="" width="38" height="43"><span><span class="marca-larga">Centro Deportivo de Vallecas</span><span class="marca-corta">C.D. Vallecas</span><small>Aficionado A</small></span></a>
     <div class="cabecera-acciones">
       <label class="temporada" hidden><span class="oculto">Temporada</span><select id="temporada"></select></label>
+      <button class="boton-icono" id="ajustes" type="button" hidden></button>
       <button class="boton-icono" id="cuenta" type="button" aria-label="Gestión del equipo"></button>
     </div>
   </header>
   <p id="aviso" class="aviso-red" role="status" hidden></p>
   <main id="vista" tabindex="-1"><div class="cargando"><i></i><i></i><i></i></div></main>
-  <nav class="navegacion" aria-label="Principal"></nav>
+  <div class="muelle"><nav class="pestanas" aria-label="Pestañas" hidden></nav><nav class="navegacion" aria-label="Principal"></nav></div>
+  <button class="subir" id="subir" type="button" aria-label="Volver arriba" inert></button>
   <div id="mensajes" aria-live="polite"></div>
   <noscript>Esta aplicación necesita JavaScript.</noscript>
 </body>

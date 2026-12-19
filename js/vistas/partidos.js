@@ -5,7 +5,7 @@
 import { estado } from '../datos.js';
 import { partidosTemporada, balance, jugados } from '../calculos.js';
 import { html, vacio, plural } from '../ui.js';
-import { filaPartido, racha, flotante, pestanasLiga } from './comunes.js';
+import { filaPartido, racha, flotante, PESTANAS_LIGA } from './comunes.js';
 import { lineaTiempo, centrarLinea, mes, mesInicial, otroMes, evolucion, marcadores } from './temporada.js';
 
 const VISTAS = {
@@ -22,6 +22,7 @@ const selector = (pestana) => html`<div class="partidos-vista" role="group" aria
 
 export default {
   seccion: 'partidos',
+  pestanas: PESTANAS_LIGA,
   titulo: ([pestana]) => (pestana === 'resultados' ? 'Resultados' : 'Calendario'),
   acciones: {
     'ver-como'(b) {
@@ -58,7 +59,6 @@ export default {
 
     return html`
       <header class="titulo-vista"><h1>Partidos</h1>${b.racha.length > 0 && racha(b.racha)}</header>
-      ${pestanasLiga(resultados ? 'partidos/resultados' : 'partidos')}
       ${ps.length > 0 && selector(clave)}
       <div class="partidos-cuerpo">${cuerpo}</div>
       ${flotante('nuevo-partido', 'Partido')}`;
