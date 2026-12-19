@@ -1,0 +1,193 @@
+// Cálculos puros a partir de las tablas en caché (sin red ni DOM).
+import { MES_INICIO_TEMPORADA } from './config.js';
+import { DIAS_PARA_PAGAR, MAX_RECARGOS } from './normativa.js';
+import { aFecha, diaISO, alias } from './ui.js';
+
+export const POSICIONES = { POR: 'Porteros', DEF: 'Defensas', MED: 'Centrocampistas', DEL: 'Delanteros' };
+export const POSICION = { POR: 'Portero', DEF: 'Defensa', MED: 'Centrocampista', DEL: 'Delantero' };
+/** Posición exacta: [nombre, línea, x, y]; x e y la sitúan en el campo del formulario (0-100). */
+export const DEMARCACION = {
+  DC: ['Delantero centro', 'DEL', 50, 9], EI: ['Extremo izquierdo', 'DEL', 14, 18], ED: ['Extremo derecho', 'DEL', 86, 18], SD: ['Segundo delantero', 'DEL', 50, 23],
+  MCO: ['Mediapunta', 'MED', 50, 37], MI: ['Medio izquierdo', 'MED', 14, 46], MC: ['Mediocentro', 'MED', 50, 51], MD: ['Medio derecho', 'MED', 86, 46], MCD: ['Pivote', 'MED', 50, 65],
+  LI: ['Lateral izquierdo', 'DEF', 14, 74], DFC: ['Defensa central', 'DEF', 50, 79], LD: ['Lateral derecho', 'DEF', 86, 74], POR: ['Portero', 'POR', 50, 92],
+};
+/** Posición exacta en texto o, si no se sabe, la línea. */
+export const demarcacion = j => DEMARCACION[j.posicion_detalle]?.[0] ?? POSICION[j.posicion] ?? '';
+const ORDEN = Object.keys(POSICIONES);
+
+const suma = (filas, campo) => filas.reduce((t, f) => t + Number(f[campo]), 0);
+export const total = filas => suma(filas, 'importe_total');
+
+/** 'AAAA-MM-DD' -> '2026/27' */
+export function temporadaDe(dia) {
+  const [a, m] = dia.split('-').map(Number);
+  const inicio = m >= MES_INICIO_TEMPORADA ? a : a - 1;
+  return `${inicio}/${String((inicio + 1) % 100).padStart(2, '0')}`;
+}
+export const temporadas = e => [...new Set([temporadaDe(diaISO()), e.temporada,
+  ...e.partidos.map(p => p.temporada), ...e.sanciones.map(s => temporadaDe(s.fecha))])].sort().reverse();
+
+export const edad = nacimiento => {
+  const [a, m, d] = nacimiento.split('-').map(Number), h = new Date();
+  const cumplidos = h.getMonth() + 1 > m || (h.getMonth() + 1 === m && h.getDate() >= d);
+  return h.getFullYear() - a - (cumplidos ? 0 : 1);
+};
+
+const linea = j => (j.posicion ? ORDEN.indexOf(j.posicion) : ORDEN.length);
+export const porPlantilla = (a, b) => linea(a) - linea(b) || (a.dorsal ?? 100) - (b.dorsal ?? 100) || alias(a).localeCompare(alias(b), 'es');
+
+// ---- Multas -----------------------------------------------------------------
+export const diasDesde = dia => Math.round((aFecha(diaISO()) - aFecha(dia)) / 864e5);
+export const fueraDePlazo = s => !s.pagada && diasDesde(s.fecha) > DIAS_PARA_PAGAR;
+/** Nota 1: agotados los recargos, el jugador no puede ir convocado hasta que pague. */
+export const bloquea = s => !s.pagada && s.recargos >= MAX_RECARGOS;
+export const recargables = e => e.sanciones.filter(s => fueraDePlazo(s) && s.recargos < MAX_RECARGOS);
+export const multasTemporada = e => e.sanciones.filter(s => temporadaDe(s.fecha) === e.temporada);
+export const recientes = (a, b) => b.fecha.localeCompare(a.fecha);
+
+function agrupar(filas, clave) {
+  const m = new Map();
+  filas.forEach(f => { if (m.has(f[clave])) m.get(f[clave]).push(f); else m.set(f[clave], [f]); });
+  return [...m];
+}
+const buscar = (e, id) => e.jugadores.find(j => j.id === id);
+
+/** Deudas por jugador, de mayor a menor. Cuentan las de cualquier temporada. */
+export const morosos = e => agrupar(e.sanciones.filter(s => !s.pagada), 'jugador_id')
+  .map(([id, multas]) => ({ jugador: buscar(e, id), multas: multas.sort(recientes), total: total(multas), bloqueado: multas.some(bloquea) }))
+  .sort((a, b) => b.total - a.total);
+
+/** Ordena por valor y añade el puesto respetando empates: 1, 1, 3... */
+export function clasificar(lista) {
+  const orden = lista.filter(f => f.valor > 0).sort((a, b) => b.valor - a.valor || alias(a.jugador).localeCompare(alias(b.jugador), 'es'));
+  return orden.map(f => ({ ...f, puesto: orden.findIndex(o => o.valor === f.valor) + 1 }));
+}
+const rankingMultas = (e, multas, valor) => clasificar(agrupar(multas, 'jugador_id')
+  .map(([id, m]) => ({ jugador: buscar(e, id), valor: valor(m), multas: m.length })));
+
+export const podioPagadores = e => rankingMultas(e, multasTemporada(e).filter(s => s.pagada), total);
+export const podioMotivo = (e, motivo) => rankingMultas(e, multasTemporada(e).filter(s => s.motivo === motivo), m => m.length);
+export const sinMultas = e => {
+  const con = new Set(multasTemporada(e).map(s => s.jugador_id));
+  return e.jugadores.filter(j => j.activo && !con.has(j.id)).sort(porPlantilla);
+};
+
+/** Motivos por los que un jugador no debería ir convocado a un partido. */
+export function impedimentos(e, jugadorId, p) {
+  const avisos = [];
+  const suyas = e.sanciones.filter(s => s.jugador_id === jugadorId);
+  if (suyas.some(bloquea)) avisos.push('No convocable hasta que pague');
+  if (suyas.some(s => s.sancion_deportiva !== 'NINGUNA' && partidoDeSancion(e, s)?.id === p.id)) avisos.push('Sanción deportiva para este partido');
+  const baja = bajaEn(e, jugadorId, diaISO(aFecha(p.fecha)));
+  if (baja) avisos.push(`De baja: ${MOTIVOS_BAJA[baja.motivo].toLowerCase()}`);
+  return avisos;
+}
+
+// ---- Bajas (solo las ven los editores) ----------------------------------------
+export const MOTIVOS_BAJA = { LESION: 'Lesión', ENFERMEDAD: 'Enfermedad', TRABAJO: 'Trabajo', ESTUDIOS: 'Estudios', PERSONAL: 'Motivos personales', OTRO: 'Otro' };
+/** Baja de un jugador que cubre ese día (AAAA-MM-DD), si la hay. */
+export const bajaEn = (e, jugadorId, dia) => (e.bajas ?? []).find(b => b.jugador_id === jugadorId && b.desde <= dia && (!b.hasta || b.hasta >= dia));
+/** Bajas de un jugador que siguen vigentes o están por venir, de la más próxima a la más lejana. */
+export const bajasVigentes = (e, jugadorId) => (e.bajas ?? []).filter(b => b.jugador_id === jugadorId && (!b.hasta || b.hasta >= diaISO()))
+  .sort((a, b) => a.desde.localeCompare(b.desde));
+// "Sin convocar" afecta al partido de la multa; "1 partido de sanción", al siguiente.
+function partidoDeSancion(e, s) {
+  const mismo = s.sancion_deportiva === 'SIN_CONVOCAR';
+  if (mismo && s.partido_id) return e.partidos.find(p => p.id === s.partido_id);
+  return e.partidos.filter(p => {
+    const d = diaISO(aFecha(p.fecha));
+    return p.estado !== 'APLAZADO' && p.id !== s.partido_id && (mismo ? d >= s.fecha : d > s.fecha);
+  }).sort(porFecha)[0];
+}
+
+// ---- Partidos ---------------------------------------------------------------
+export const porFecha = (a, b) => aFecha(a.fecha) - aFecha(b.fecha);
+export const partidosTemporada = e => e.partidos.filter(p => p.temporada === e.temporada).sort(porFecha);
+// Un resultado con fecha futura (p. ej. un rival retirado) no cuenta hasta que llegue su fecha.
+export const jugados = ps => ps.filter(p => p.estado === 'JUGADO' && aFecha(p.fecha) <= Date.now());
+export const resultado = p => (p.goles_favor > p.goles_contra ? 'V' : p.goles_favor < p.goles_contra ? 'D' : 'E');
+/** Próximo partido: sigue siéndolo hasta 3 horas después de empezar. */
+export const proximo = ps => ps.find(p => p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() - 3 * 36e5);
+
+export function balance(ps) {
+  const r = jugados(ps);
+  const n = x => r.filter(p => resultado(p) === x).length;
+  return { pj: r.length, v: n('V'), e: n('E'), d: n('D'), gf: suma(r, 'goles_favor'), gc: suma(r, 'goles_contra'),
+    cero: r.filter(p => p.goles_contra === 0).length, racha: r.slice(-5) };
+}
+
+export const participacionesDe = (e, partidoId) => e.participaciones.filter(p => p.partido_id === partidoId && p.convocado);
+
+/** Dorsal que más ha llevado cada jugador según las actas: se usa si no tiene uno asignado. */
+export function dorsalesActas(e) {
+  const m = new Map();
+  for (const [id, filas] of agrupar(e.participaciones.filter(p => p.dorsal != null), 'jugador_id')) {
+    m.set(id, agrupar(filas, 'dorsal').sort((a, b) => b[1].length - a[1].length)[0][0]);
+  }
+  return m;
+}
+
+/** Totales por jugador en los partidos jugados que se pasen. */
+export function estadisticas(e, ps) {
+  const ids = new Set(jugados(ps).map(p => p.id));
+  return agrupar(e.participaciones.filter(p => p.convocado && ids.has(p.partido_id)), 'jugador_id').map(([id, f]) => ({
+    jugador: buscar(e, id),
+    convocatorias: f.length,
+    partidos: f.filter(p => p.minutos > 0 || p.titular).length,
+    titular: f.filter(p => p.titular).length,
+    suplente: f.filter(p => !p.titular).length, // convocado sin ser titular (como lo cuenta la RFFM)
+    minutos: suma(f, 'minutos'), goles: suma(f, 'goles'), asistencias: suma(f, 'asistencias'),
+    amarillas: suma(f, 'amarillas'), rojas: f.filter(p => p.roja).length,
+  }));
+}
+
+// ---- Alineación -------------------------------------------------------------
+// Coordenadas 0-100: x de izquierda a derecha; y desde la portería rival (0)
+// hasta la propia (100).
+export const FORMACIONES = ['4-4-2', '4-3-3', '4-2-3-1', '3-5-2', '5-3-2'];
+export function huecos(formacion) {
+  const lineas = formacion.split('-').map(Number);
+  const lista = [{ x: 50, y: 90, posicion: 'POR' }];
+  lineas.forEach((n, l) => {
+    const borde = n >= 4 ? 12 : n === 3 ? 22 : 34;
+    for (let i = 0; i < n; i++) {
+      lista.push({
+        x: n === 1 ? 50 : borde + i * ((100 - 2 * borde) / (n - 1)),
+        y: 71 - l * (57 / (lineas.length - 1)),
+        posicion: l === 0 ? 'DEF' : l === lineas.length - 1 ? 'DEL' : 'MED',
+      });
+    }
+  });
+  return lista;
+}
+export function huecoLibre(formacion, ocupados, posicion) {
+  const libres = huecos(formacion).filter(h => !ocupados.some(o => Math.hypot(o.x - h.x, o.y - h.y) < 8));
+  return libres.find(h => h.posicion === posicion) ?? libres.find(h => h.posicion !== 'POR') ?? libres[0] ?? { x: 50, y: 50 };
+}
+
+// ---- Cuerpo técnico -------------------------------------------------------------
+export const CARGO = { TECNICO: 'Técnico', DELEGADO: 'Delegado', AUXILIAR: 'Auxiliar' };
+export const FUNCION_ACTA = { PRIMER_ENTRENADOR: 'Primer entrenador', SEGUNDO_ENTRENADOR: 'Segundo entrenador', DELEGADO: 'Delegado', OTRO: 'Técnico' };
+/** Roles que puede elegir un gestor (la misma lista que el check de supabase/11). */
+export const ROLES_TECNICO = ['Primer entrenador', 'Segundo entrenador', 'Entrenador de porteros', 'Preparador físico',
+  'Delegado', 'Encargado de material', 'Fisioterapeuta', 'Auxiliar'];
+/** Función en el equipo: la elegida por un gestor, la del acta (primer entrenador...) o, si no, su cargo. */
+export const funcionTecnico = m => m.funcion_manual ?? m.funcion ?? CARGO[m.cargo];
+/** Orden del cuerpo técnico: primero los entrenadores. */
+export const pesoTecnico = m => {
+  const i = ROLES_TECNICO.indexOf(funcionTecnico(m));
+  return i >= 0 ? i : ROLES_TECNICO.length + ({ TECNICO: 0, DELEGADO: 1, AUXILIAR: 2 }[m.cargo] ?? 3);
+};
+/** Balance de un miembro del cuerpo técnico en los partidos jugados en que figura en el acta. */
+export function estadisticasTecnico(e, m, ps) {
+  const suyas = new Map((e.tecnicos_partido ?? []).filter(t => t.rffm_tecnico != null && t.rffm_tecnico === m.rffm_codigo).map(t => [t.partido_id, t]));
+  const lista = jugados(ps).filter(p => suyas.has(p.id));
+  const b = balance(lista);
+  const puntos = b.v * 3 + b.e;
+  return {
+    ...b, puntos, posibles: b.pj * 3, porcentaje: b.pj ? Math.round(puntos / (b.pj * 3) * 100) : null,
+    totales: jugados(ps).length,
+    primero: lista.filter(p => suyas.get(p.id).funcion === 'PRIMER_ENTRENADOR').length,
+    partidos: lista.map(p => ({ partido: p, funcion: suyas.get(p.id).funcion, detalle: suyas.get(p.id).detalle })),
+  };
+}

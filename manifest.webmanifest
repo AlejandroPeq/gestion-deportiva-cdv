@@ -1,0 +1,17 @@
+{
+  "name": "CDV Aficionado A",
+  "short_name": "CDV A",
+  "description": "Plantilla, partidos, estadísticas y multas del Aficionado A.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060709",
+  "theme_color": "#060709",
+  "icons": [
+    { "src": "resources/iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "resources/iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "resources/iconos/icono-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

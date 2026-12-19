@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CDV Aficionado A</title>
+  <meta name="description" content="Plantilla, partidos, estadísticas y multas del Aficionado A del Centro Deportivo de Vallecas.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060709">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CDV A">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="resources/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="resources/iconos/icono-180.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://xvljdztcblnzybglrvpm.supabase.co" crossorigin>
+  <link rel="preload" href="resources/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/datos.js">
+  <link rel="modulepreload" href="js/calculos.js">
+  <link rel="modulepreload" href="js/normativa.js">
+  <link rel="modulepreload" href="js/config.js">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#vista" id="saltar">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="#/"><img src="resources/iconos/icono.svg" alt="" width="38" height="43"><span><span class="marca-larga">Centro Deportivo de Vallecas</span><span class="marca-corta">C.D. Vallecas</span><small>Aficionado A</small></span></a>
+    <div class="cabecera-acciones">
+      <label class="temporada" hidden><span class="oculto">Temporada</span><select id="temporada"></select></label>
+      <button class="boton-icono" id="cuenta" type="button" aria-label="Gestión del equipo"></button>
+    </div>
+  </header>
+  <p id="aviso" class="aviso-red" role="status" hidden></p>
+  <main id="vista" tabindex="-1"><div class="cargando"><i></i><i></i><i></i></div></main>
+  <nav class="navegacion" aria-label="Principal"></nav>
+  <div id="mensajes" aria-live="polite"></div>
+  <noscript>Esta aplicación necesita JavaScript.</noscript>
+</body>
+</html>

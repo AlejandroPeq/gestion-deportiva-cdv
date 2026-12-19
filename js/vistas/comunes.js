@@ -1,0 +1,150 @@
+// Piezas que comparten varias vistas.
+import { estado, jugador, campoRffm } from '../datos.js';
+import { fueraDePlazo, bloquea, resultado } from '../calculos.js';
+import { textoMotivo, DEPORTIVAS } from '../normativa.js';
+import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono } from '../ui.js';
+
+export const COMPETICION = { LIGA: 'Liga', COPA: 'Copa', AMISTOSO: 'Amistoso' };
+const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
+export const marcaResultado = p => html`<b class="marca-resultado ${resultado(p)}" title="${RESULTADO[resultado(p)]}">${resultado(p)}</b>`;
+export const racha = ps => html`<span class="racha" role="img" aria-label="Últimos resultados: ${ps.map(p => RESULTADO[resultado(p)]).join(', ')}">${ps.map(marcaResultado)}</span>`;
+
+export const equipos = p => (p.local_visitante === 'LOCAL'
+  ? [['CDV', p.goles_favor], [nombreEquipo(p.rival), p.goles_contra]]
+  : [[nombreEquipo(p.rival), p.goles_contra], ['CDV', p.goles_favor]]);
+
+export const etiquetaPartido = p => [COMPETICION[p.competicion], p.jornada && `Jornada ${p.jornada}`].filter(Boolean).join(' · ');
+export const lugar = p => p.campo || (p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera');
+
+/** Resultado publicado antes de la fecha del partido: la RFFM lo ha adjudicado (rival retirado...). */
+export const adjudicado = p => p.estado === 'JUGADO' && aFecha(p.fecha) > Date.now();
+export const filaPartido = p => {
+  const [numero, mes] = dia(p.fecha).split(' ');
+  return html`<li><a class="fila partido" href="#/partido/${p.id}">
+    <span class="cuando"><strong>${numero}</strong><small>${mes}</small></span>
+    <span class="cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${etiquetaPartido(p)} · ${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}${adjudicado(p) && ' · Adjudicado'}</small></span>
+    ${p.estado === 'JUGADO' ? html`<span class="marcador">${equipos(p)[0][1]}-${equipos(p)[1][1]}</span>${marcaResultado(p)}`
+      : html`<span class="etiqueta">${p.estado === 'APLAZADO' ? 'Aplazado' : hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha)}</span>`}
+  </a></li>`;
+};
+
+// ---- Cuenta atrás: app.js la actualiza cada segundo ----------------------------
+function falta(fecha) {
+  const s = Math.floor((aFecha(fecha) - Date.now()) / 1000);
+  if (s <= 0) return null;
+  const dos = n => String(n).padStart(2, '0');
+  return [[Math.floor(s / 86400), 'días'], [dos(Math.floor(s / 3600) % 24), 'horas'], [dos(Math.floor(s / 60) % 60), 'min'], [dos(s % 60), 'seg']];
+}
+const cifras = fecha => falta(fecha)?.map(([n, u]) => html`<span><b>${n}</b><small>${u}</small></span>`) ?? html`<b>Es hoy</b>`;
+export const cuentaAtras = fecha => html`<span class="cuenta-atras" role="timer" data-cuenta="${fecha}">${cifras(fecha)}</span>`;
+export function latir() {
+  document.querySelectorAll('[data-cuenta]').forEach(el => {
+    const f = falta(el.dataset.cuenta), b = el.querySelectorAll('b');
+    if (f && b.length === f.length) b.forEach((x, i) => { if (x.textContent !== String(f[i][0])) x.textContent = f[i][0]; });
+    else el.innerHTML = html`${cifras(el.dataset.cuenta)}`;
+  });
+}
+
+/** Una multa. `conJugador` muestra de quién es. */
+export function filaMulta(s, conJugador = false) {
+  const j = jugador(s.jugador_id);
+  const situacion = s.pagada ? html`<span class="etiqueta bien">Pagada</span>`
+    : bloquea(s) ? html`<span class="etiqueta mal">No convocable</span>`
+    : fueraDePlazo(s) ? html`<span class="etiqueta aviso">Fuera de plazo</span>`
+    : html`<span class="etiqueta">Pendiente</span>`;
+  const detalle = [dia(s.fecha), s.contexto === 'PARTIDO' ? 'Partido' : 'Entrenamiento', s.recargos > 0 && plural(s.recargos, 'recargo')].filter(Boolean).join(' · ');
+  const centro = html`<span class="cuerpo"><strong>${conJugador ? alias(j) : textoMotivo(s)}</strong>
+    <small>${conJugador && html`${textoMotivo(s)}<br>`}${detalle}</small>
+    ${s.sancion_deportiva !== 'NINGUNA' && html`<small class="texto-aviso">${DEPORTIVAS[s.sancion_deportiva]}</small>`}
+    ${s.observaciones && html`<small>${s.observaciones}</small>`}</span>`;
+  return html`<li class="fila multa">
+    ${conJugador && avatar(j)}
+    ${estado.esEditor ? html`<button type="button" class="cuerpo-boton" data-accion="editar-multa" data-id="${s.id}" aria-label="Editar multa: ${textoMotivo(s)}">${centro}</button>` : centro}
+    <span class="importe"><strong>${euros(s.importe_total)}</strong>${!(estado.esEditor && !s.pagada) && situacion}</span>
+    ${estado.esEditor && !s.pagada && html`<button type="button" class="boton mini" data-accion="cobrar" data-id="${s.id}">Cobrar</button>`}
+  </li>`;
+}
+
+export const dato = (valor, texto, clase = '') => html`<div class="dato ${clase}"><strong>${valor}</strong><span>${texto}</span></div>`;
+
+/** Cuánto se debe y cuánto se ha cobrado, con su barra. */
+export const caja = (pendiente, cobrado, pie) => html`<span class="caja-titulo">Multas por cobrar</span>
+  <strong class="caja-cifra">${euros(pendiente)}</strong>
+  <span class="caja-barra"><i style="width:${pendiente + cobrado ? cobrado / (pendiente + cobrado) * 100 : 0}%"></i></span>
+  <span class="caja-pie">${pie}</span>`;
+
+export const flotante = (accion, texto) => estado.esEditor && html`<button type="button" class="flotante" data-accion="${accion}">${icono('mas')}<span>${texto}</span></button>`;
+
+/** Botón de volver a la pantalla de la que se viene. Si no hay ninguna (enlace directo), a la indicada. */
+export function volver(ruta, texto) {
+  const origen = history.state?.rastro?.at(-1);
+  if (origen) {
+    ruta = origen.ruta;
+    texto = ruta.startsWith('jugador/') ? `Ficha de ${origen.titulo}` : origen.titulo;
+  }
+  return html`<a class="volver" data-volver href="#/${ruta}">${icono('atras')}<span>${texto}</span></a>`;
+}
+
+/** Campo de fútbol con jugadores. `fichas`: [{ jugador, x, y }] */
+export const campo = (fichas, editable = false) => html`<div class="campo-futbol ${editable && 'editable'}">
+  <svg viewBox="0 0 68 88" aria-hidden="true"><path d="M2 2h64v84H2zM2 44h64M34 53a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 2v13h38V2M25 2v5h18V2M15 86V73h38v13M25 86v-5h18v5"/></svg>
+  ${fichas.map(({ jugador: j, x, y }) => {
+    const dentro = html`<b class="${tono(j)}">${j?.dorsal ?? '–'}</b><span>${aliasCorto(j)}</span>`;
+    return editable
+      ? html`<button type="button" class="ficha" data-jugador="${j.id}" style="left:${x}%;top:${y}%" aria-label="${alias(j)}. Mueve con las flechas">${dentro}</button>`
+      : html`<a class="ficha" href="#/jugador/${j?.id}" style="left:${x}%;top:${y}%">${dentro}</a>`;
+  })}
+</div>`;
+
+// ---- Datos de la RFFM ----------------------------------------------------------
+/** Pestañas Calendario / Resultados / Clasificación, comunes a las dos pantallas. */
+export const pestanasLiga = actual => html`<nav class="segmentos" aria-label="Liga">${[
+  ['partidos', 'Calendario'], ['partidos/resultados', 'Resultados'], ['clasificacion', 'Clasificación'],
+].map(([ruta, texto]) => html`<a href="#/${ruta}" ${actual === ruta && html`aria-current="page"`}>${texto}</a>`)}</nav>`;
+
+const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
+// La RFFM escribe sin tildes: se corrigen las palabras más habituales en nombres de clubes.
+const TILDES = {
+  atletico: 'Atlético', huracan: 'Huracán', fermin: 'Fermín', seccion: 'Sección', union: 'Unión', olimpico: 'Olímpico',
+  alcala: 'Alcalá', leganes: 'Leganés', mostoles: 'Móstoles', tetuan: 'Tetuán', chamartin: 'Chamartín', vicalvaro: 'Vicálvaro',
+  sebastian: 'Sebastián', martin: 'Martín', maria: 'María', jose: 'José', angel: 'Ángel', america: 'América',
+};
+/** "RAYO VALLECANO DE MADRID S.A.D. 'D'" -> "Rayo Vallecano de Madrid D" */
+export const nombreEquipo = nombre => (nombre ?? '').trim().split(/\s+/)
+  .filter(p => !/^[A-Z]\.([A-Z]\.)+$/.test(p))              // C.D., A.D.C., S.A.D....
+  .map((p, i) => /^'.'$/.test(p) ? p.slice(1, 2)             // 'B' -> B
+    : /^(CF|FC|CD|CDV|AD|ADC|UD|SD|SAD|RSD|EF|ED|EMF|AF)$/.test(p) ? p // siglas
+    : MINUSCULAS.has(p.toLowerCase()) && i > 0 ? p.toLowerCase()
+    : TILDES[p.toLowerCase()] ?? p.charAt(0) + p.slice(1).toLowerCase())
+  .join(' ') || nombre;
+
+/** Clasificación de la temporada elegida, del grupo configurado si lo hay. */
+export function tablaLiga(e, c) {
+  const filas = e.clasificacion.filter(f => f.temporada === e.temporada);
+  const grupo = filas.some(f => f.rffm_grupo === c?.rffm_grupo) ? c.rffm_grupo : filas[0]?.rffm_grupo;
+  return filas.filter(f => f.rffm_grupo === grupo).sort((a, b) => a.posicion - b.posicion);
+}
+
+const RACHA_TEXTO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
+export const rachaLiga = (r = '') => r && html`<span class="racha mini" role="img" aria-label="Últimos resultados: ${[...r].map(x => RACHA_TEXTO[x]).join(', ')}">${[...r].map(x => html`<b class="marca-resultado ${x}">${x}</b>`)}</span>`;
+
+/** Cita de los jugadores (la ponen los entrenadores en la app). Solo en partidos por jugar. */
+/** Cita en la cabecera del partido, como texto: "Convocatoria 09:45 · lugar" (el lugar, solo si no es el campo). */
+export const convocatoria = p => {
+  if (!p.hora_convocatoria || p.estado === 'JUGADO') return '';
+  const sitio = p.lugar_convocatoria && p.lugar_convocatoria.trim().toLowerCase() !== (p.campo ?? '').trim().toLowerCase() ? capitalizar(p.lugar_convocatoria) : '';
+  return html`<p class="convocatoria"><span class="convocatoria-titulo">Convocatoria</span><strong>${p.hora_convocatoria.slice(0, 5)}</strong>${sitio && html`<span class="convocatoria-lugar">${sitio}</span>`}</p>`;
+};
+
+// ---- Campo del partido --------------------------------------------------------
+const MAYUS = new Set(['S/N', 'IDB', 'PVO.', 'CDM', 'IDM']);
+/** "CALLE PUERTO DE BALBARÁN 18" -> "Calle Puerto de Balbarán 18" */
+export const capitalizar = t => (t ?? '').trim().split(/\s+/).map((p, i) => MAYUS.has(p) ? p
+  : MINUSCULAS.has(p.toLowerCase()) && i > 0 ? p.toLowerCase() : p.charAt(0) + p.slice(1).toLowerCase()).join(' ');
+/** Nombre y dirección del campo de un partido. */
+export function destino(p) {
+  const c = campoRffm(p.rffm_campo);
+  const nombre = capitalizar(c?.nombre ?? p.campo ?? '');
+  const direccion = c?.direccion ? [capitalizar(c.direccion), [c.codigo_postal, c.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
+  return { nombre, direccion };
+}

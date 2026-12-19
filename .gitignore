@@ -1,0 +1,11 @@
+# SQL y funciones de Supabase: solo en local
+supabase/
+
+# Claves y configuración local
+.env*
+.vscode/
+
+# Sistema y dependencias
+.DS_Store
+Thumbs.db
+node_modules/

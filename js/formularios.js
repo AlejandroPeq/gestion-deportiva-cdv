@@ -1,0 +1,456 @@
+// Formularios de alta y edición. Se cargan solo cuando se usan.
+import { estado, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, borrarFotoJugador, fotoTecnico, hayColumna } from './datos.js';
+import { POSICION, DEMARCACION, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO } from './calculos.js';
+import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
+import { html, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, paraCampo, dia, euros, plural } from './ui.js';
+
+const opciones = (lista, actual) => lista.map(([v, t]) => html`<option value="${v}" ${v === actual && 'selected'}>${t}</option>`);
+const campo = (texto, control, clase = '') => html`<label class="campo ${clase}"><span>${texto}</span>${control}</label>`;
+const radios = (nombre, texto, lista, actual) => html`<fieldset class="campo"><legend>${texto}</legend><div class="segmentos">${lista.map(([v, t]) =>
+  html`<label><input type="radio" name="${nombre}" value="${v}" ${v === actual && 'checked'}><span>${t}</span></label>`)}</div></fieldset>`;
+const interruptor = (nombre, texto, activo) => html`<label class="interruptor"><span>${texto}</span><input type="checkbox" role="switch" name="${nombre}" ${activo && 'checked'}></label>`;
+const texto = v => v?.trim() || null;
+const numero = v => (v === '' || v == null ? null : Number(v));
+
+const botonEliminar = html`<button type="button" class="boton discreto-peligro" data-eliminar>Eliminar</button>`;
+function montarEliminar(form, cerrar, { tabla, id, titulo, aviso, hecho }) {
+  form.querySelector('[data-eliminar]')?.addEventListener('click', async () => {
+    if (!await confirmar({ titulo, texto: aviso, boton: 'Eliminar' })) return;
+    try { await eliminar(tabla, id); cerrar(); hecho?.(); mensaje('Eliminado'); }
+    catch (e) { mensaje(e.message, { error: true }); form.querySelector('.error-formulario').textContent = e.message; form.querySelector('.error-formulario').hidden = false; }
+  });
+}
+
+// ---- Jugador ----------------------------------------------------------------
+export function formJugador(j) {
+  const nuevo = !j;
+  let foto; // undefined: no se toca; null: quitarla; Blob: la nueva
+  hoja({
+    titulo: nuevo ? 'Nuevo jugador' : 'Editar jugador',
+    extra: j && botonEliminar,
+    cuerpo: html`
+      <div class="foto-jugador"><span class="foto-jugador-marco" data-vista-foto></span><div>
+        <label class="boton ancho elegir-foto"><span data-texto-foto></span><input class="oculto" type="file" accept="image/*" data-foto></label>
+        <button type="button" class="boton discreto-peligro" data-sin-foto hidden>Quitar foto</button>
+        <small>De cintura para arriba queda mejor. Si la recortas antes en el móvil y la guardas sin fondo, el jugador sale recortado en el cromo.</small></div></div>
+      ${campo('Nombre y apellidos', html`<input name="nombre" required maxlength="80" autocomplete="off" value="${j?.nombre}">`)}
+      <div class="fila-campos">
+        ${campo('Apodo', html`<input name="apodo" maxlength="30" autocomplete="off" value="${j?.apodo}">`)}
+        ${campo('Dorsal', html`<input name="dorsal" type="number" inputmode="numeric" min="1" max="99" placeholder="${j && dorsalesActas(estado).get(j.id)}" value="${j?.dorsal}">`)}
+      </div>
+      ${campoPosicion(j)}
+      ${campo('Fecha de nacimiento', html`<input name="fecha_nacimiento" type="date" max="${diaISO()}" value="${j?.fecha_nacimiento}">`)}
+      ${j && interruptor('activo', 'En la plantilla', j.activo)}`,
+    alMontar(form, { cerrar, fallo }) {
+      montarPosicion(form);
+      montarFoto(form, fallo, j?.foto_url, f => { foto = f; });
+      if (j) montarEliminar(form, cerrar, {
+      tabla: 'jugadores', id: j.id, titulo: `Eliminar a ${alias(j)}`,
+      aviso: 'Se borrará su ficha y no se puede deshacer. Si ha dejado el equipo, es mejor quitarle de la plantilla.',
+      hecho() {
+        location.hash = '#/plantilla';
+        if (j.foto_url) borrarFotoJugador(j.id).catch(e => mensaje(`Jugador eliminado, pero su foto no: ${e.message}`, { error: true }));
+      },
+      });
+    },
+    async alEnviar(d) {
+      const nombre = texto(d.get('nombre'));
+      if (!nombre) throw new Error('Escribe el nombre del jugador.');
+      const fila = await guardar('jugadores', {
+        id: j?.id, nombre, apodo: texto(d.get('apodo')), dorsal: numero(d.get('dorsal')), ...posicionElegida(d, j),
+        fecha_nacimiento: d.get('fecha_nacimiento') || null, activo: j ? d.has('activo') : true,
+      });
+      j = fila; // si falla la foto y se reintenta, no se crea dos veces
+      if (foto !== undefined) await fotoJugador(fila.id, foto);
+      mensaje(nuevo ? 'Jugador añadido' : 'Jugador actualizado');
+    },
+  });
+}
+
+// ---- Cuerpo técnico -----------------------------------------------------------
+// Nombre, cargo y partidos vienen de la RFFM y no se tocan; el club pone el
+// resto (supabase/11_cuerpo_tecnico_editable.sql), que la sincronización respeta.
+export function formTecnico(m) {
+  if (!hayColumna('cuerpo_tecnico', 'activo')) {
+    mensaje('Para editar el cuerpo técnico falta ejecutar en Supabase 11_cuerpo_tecnico_editable.sql.', { error: true });
+    return;
+  }
+  let foto; // undefined: no se toca; null: quitarla; Blob: la nueva
+  const rffm = m.funcion ?? CARGO[m.cargo];
+  hoja({
+    titulo: 'Editar cuerpo técnico',
+    cuerpo: html`
+      <div class="foto-jugador"><span class="foto-jugador-marco" data-vista-foto></span><div>
+        <label class="boton ancho elegir-foto"><span data-texto-foto></span><input class="oculto" type="file" accept="image/*" data-foto></label>
+        <button type="button" class="boton discreto-peligro" data-sin-foto hidden>Quitar foto</button>
+        <small>De cintura para arriba queda mejor en el cromo.</small></div></div>
+      <p class="tec-rffm"><small>Nombre en la RFFM</small><strong>${m.nombre}</strong></p>
+      ${campo('Nombre a mostrar', html`<input name="apodo" maxlength="30" autocomplete="off" placeholder="Como en la RFFM" value="${m.apodo}">`)}
+      ${campo('Rol en el equipo', html`<select name="funcion_manual"><option value="">Según la RFFM: ${rffm}</option>${opciones(ROLES_TECNICO.map(r => [r, r]), m.funcion_manual)}</select>`)}
+      ${interruptor('activo', 'Sigue en el equipo', m.activo)}`,
+    alMontar(form, { fallo }) { montarFoto(form, fallo, m.foto_url, f => { foto = f; }); },
+    async alEnviar(d) {
+      await guardar('cuerpo_tecnico', { id: m.id, apodo: texto(d.get('apodo')), funcion_manual: d.get('funcion_manual') || null, activo: d.has('activo') });
+      if (foto !== undefined) await fotoTecnico(m.id, foto);
+      mensaje('Cuerpo técnico actualizado');
+    },
+  });
+}
+
+// ---- Posición: se elige tocando el campo ---------------------------------------
+const hayDetalle = () => hayColumna('jugadores', 'posicion_detalle');
+const campoPosicion = j => (!hayDetalle()
+  ? campo('Posición', html`<select name="posicion"><option value="">Sin definir</option>${opciones(Object.entries(POSICION), j?.posicion)}</select>`)
+  : html`<fieldset class="campo posiciones"><legend>Posición</legend>
+      <div class="posiciones-campo"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50h100M50 62a14 12 0 1 0 0-24 14 12 0 0 0 0 24zM24 0v15h52V0M24 100V85h52v15"/></svg>
+        ${Object.entries(DEMARCACION).map(([v, [t, linea, x, y]]) => html`<label class="p-${linea}" style="left:${x}%;top:${y}%"><input type="radio" name="posicion_detalle" value="${v}" aria-label="${t}" data-texto="${t}" ${v === j?.posicion_detalle && 'checked'}><span aria-hidden="true">${v}</span></label>`)}</div>
+      <p class="posiciones-pie"><output>${DEMARCACION[j?.posicion_detalle]?.[0] ?? (j?.posicion ? `${POSICION[j.posicion]}, sin concretar` : 'Toca una posición')}</output>
+        <label><input type="radio" name="posicion_detalle" value="" data-texto="Sin definir"><span>Sin definir</span></label></p></fieldset>`);
+function montarPosicion(form) {
+  form.querySelector('.posiciones')?.addEventListener('change', e => { form.querySelector('.posiciones output').textContent = e.target.dataset.texto; });
+}
+function posicionElegida(d, j) {
+  if (!hayDetalle()) return { posicion: d.get('posicion') || null };
+  const v = d.get('posicion_detalle');
+  if (v === null) return { posicion: j?.posicion ?? null }; // no ha tocado nada
+  return { posicion_detalle: v || null, posicion: DEMARCACION[v]?.[1] ?? null };
+}
+
+/** Foto del formulario: se elige, se encuadra y se sube al guardar. `alCambiar(Blob | null)`. */
+function montarFoto(form, fallo, actual, alCambiar) {
+  const vista = form.querySelector('[data-vista-foto]'), quitar = form.querySelector('[data-sin-foto]');
+  const ver = url => {
+    vista.innerHTML = url ? html`<img src="${url}" alt="Foto del jugador" referrerpolicy="no-referrer">` : icono('camara');
+    form.querySelector('[data-texto-foto]').textContent = url ? 'Cambiar foto' : 'Subir foto';
+    quitar.hidden = !url;
+  };
+  ver(actual);
+  quitar.addEventListener('click', () => { ver(''); alCambiar(null); });
+  form.querySelector('[data-foto]').addEventListener('change', async e => {
+    const [fichero] = e.target.files;
+    e.target.value = '';
+    if (!fichero) return;
+    try {
+      const imagen = await leerImagen(fichero);
+      encuadrar(imagen, {
+        titulo: 'Foto del cromo', boton: 'Usar esta foto', ancho: 560, alto: 640,
+        alEnviar(blob) { ver(URL.createObjectURL(blob)); alCambiar(blob); },
+      });
+    } catch (err) { fallo(err.message); }
+  });
+}
+
+// ---- Partido ----------------------------------------------------------------
+export function formPartido(p) {
+  hoja({
+    titulo: p ? 'Editar partido' : 'Nuevo partido',
+    extra: p && botonEliminar,
+    cuerpo: html`
+      ${campo('Rival', html`<input name="rival" required maxlength="80" autocomplete="off" value="${p?.rival}">`)}
+      ${campo('Fecha y hora', html`<input name="fecha" type="datetime-local" required value="${p && paraCampo(p.fecha)}">`)}
+      ${radios('local_visitante', 'Dónde se juega', [['LOCAL', 'En casa'], ['VISITANTE', 'Fuera']], p?.local_visitante ?? 'LOCAL')}
+      <div class="fila-campos">
+        ${campo('Competición', html`<select name="competicion">${opciones([['LIGA', 'Liga'], ['COPA', 'Copa'], ['AMISTOSO', 'Amistoso']], p?.competicion ?? 'LIGA')}</select>`)}
+        ${campo('Jornada', html`<input name="jornada" type="number" inputmode="numeric" min="1" max="99" value="${p?.jornada}">`)}
+      </div>
+      ${campo('Campo', html`<input name="campo" maxlength="80" autocomplete="off" value="${p?.campo}">`)}
+      ${hayColumna('partidos', 'hora_convocatoria') && html`<div class="fila-campos convocatoria-campos">
+        ${campo('Convocatoria', html`<input name="hora_convocatoria" type="time" value="${p?.hora_convocatoria?.slice(0, 5)}">`)}
+        ${campo('Lugar de la cita', html`<input name="lugar_convocatoria" maxlength="120" autocomplete="off" placeholder="En el campo" value="${p?.lugar_convocatoria}">`)}
+      </div>`}
+      ${radios('estado', 'Estado', [['PROGRAMADO', 'Por jugar'], ['JUGADO', 'Jugado'], ['APLAZADO', 'Aplazado']], p?.estado ?? 'PROGRAMADO')}
+      <div class="fila-campos" data-resultado>
+        ${campo('Goles CDV', html`<input name="goles_favor" type="number" inputmode="numeric" min="0" max="99" value="${p?.goles_favor}">`)}
+        ${campo('Goles rival', html`<input name="goles_contra" type="number" inputmode="numeric" min="0" max="99" value="${p?.goles_contra}">`)}
+      </div>`,
+    alMontar(form, { cerrar }) {
+      const ver = () => {
+        const jugado = form.elements.estado.value === 'JUGADO';
+        form.querySelector('[data-resultado]').hidden = !jugado;
+        form.elements.goles_favor.required = form.elements.goles_contra.required = jugado;
+        form.elements.goles_favor.disabled = form.elements.goles_contra.disabled = !jugado;
+      };
+      form.addEventListener('change', ver);
+      ver();
+      if (p) montarEliminar(form, cerrar, {
+        tabla: 'partidos', id: p.id, titulo: 'Eliminar partido', aviso: `Se borrará el partido contra ${p.rival} y no se puede deshacer.`,
+        hecho: () => { location.hash = '#/partidos'; },
+      });
+    },
+    async alEnviar(d) {
+      const rival = texto(d.get('rival'));
+      if (!rival) throw new Error('Escribe el nombre del rival.');
+      const fecha = new Date(d.get('fecha'));
+      await guardar('partidos', {
+        id: p?.id, rival, fecha: fecha.toISOString(), temporada: temporadaDe(diaISO(fecha)),
+        local_visitante: d.get('local_visitante'), competicion: d.get('competicion'), jornada: numero(d.get('jornada')),
+        campo: texto(d.get('campo')), estado: d.get('estado'), goles_favor: numero(d.get('goles_favor')), goles_contra: numero(d.get('goles_contra')),
+        ...(hayColumna('partidos', 'hora_convocatoria') && {
+          hora_convocatoria: d.get('hora_convocatoria') || null, lugar_convocatoria: texto(d.get('lugar_convocatoria')),
+        }),
+      });
+      mensaje(p ? 'Partido actualizado' : 'Partido añadido');
+    },
+  });
+}
+
+// ---- Multa ------------------------------------------------------------------
+const nombrePartido = p => `${dia(p.fecha)} · ${p.local_visitante === 'LOCAL' ? `CDV - ${p.rival}` : `${p.rival} - CDV`}`;
+
+export function formMulta(s, previo = {}) {
+  const jugadores = estado.jugadores.filter(j => j.activo || j.id === s?.jugador_id || j.id === previo.jugador_id).sort(porPlantilla);
+  if (!jugadores.length) return mensaje('Añade primero algún jugador a la plantilla.', { error: true });
+  const partidos = [...estado.partidos].sort(porFecha).reverse();
+  const ultimo = partidos.find(p => aFecha(p.fecha) <= Date.now());
+  const ini = s ?? {
+    jugador_id: previo.jugador_id, partido_id: previo.partido_id ?? null, fecha: diaISO(),
+    contexto: previo.partido_id ? 'PARTIDO' : 'ENTRENAMIENTO', recargos: 0, sancion_deportiva: 'NINGUNA', pagada: false,
+  };
+  if (!s && previo.partido_id) ini.fecha = diaISO(aFecha(partidos.find(p => p.id === previo.partido_id).fecha));
+
+  hoja({
+    titulo: s ? 'Editar multa' : 'Nueva multa',
+    boton: s ? 'Guardar' : 'Poner multa',
+    extra: s && botonEliminar,
+    cuerpo: html`
+      ${campo('Jugador', html`<select name="jugador_id" required><option value="">Elige un jugador</option>${opciones(jugadores.map(j => [j.id, `${j.dorsal ? `${j.dorsal} · ` : ''}${alias(j)}`]), ini.jugador_id)}</select>`)}
+      ${radios('contexto', 'Dónde ha sido', Object.entries(CONTEXTOS), ini.contexto)}
+      ${campo('Motivo', html`<select name="motivo" required></select>`)}
+      <div data-partido>${campo('Partido', html`<select name="partido_id"><option value="">Sin asociar</option>${opciones(partidos.map(p => [p.id, nombrePartido(p)]), ini.partido_id)}</select>`)}</div>
+      <div class="fila-campos">
+        ${campo('Fecha', html`<input name="fecha" type="date" required value="${ini.fecha}">`)}
+        ${campo('Importe (€)', html`<input name="importe_base" type="number" inputmode="decimal" min="0" max="9999" step="0.01" required value="${ini.importe_base}">`)}
+      </div>
+      ${radios('recargos', 'Recargos por no pagar a tiempo', [['0', 'Ninguno'], ['1', '×2'], ['2', '×4']], String(ini.recargos))}
+      ${campo('Sanción deportiva', html`<select name="sancion_deportiva">${opciones(Object.entries(DEPORTIVAS), ini.sancion_deportiva)}</select>`)}
+      <p class="nota" data-nota hidden></p>
+      ${interruptor('pagada', 'Pagada', ini.pagada)}
+      <div data-pago>${campo('Fecha de pago', html`<input name="fecha_pago" type="date" value="${ini.fecha_pago}">`)}</div>
+      ${campo('Observaciones', html`<textarea name="observaciones" rows="2" maxlength="500">${ini.observaciones}</textarea>`)}
+      <p class="total-multa"><span>Total</span><strong data-total></strong></p>`,
+    alMontar(form, { cerrar }) {
+      const c = form.elements;
+      const norma = () => NORMATIVA[c.contexto.value][c.motivo.value];
+      const motivos = actual => {
+        const lista = Object.entries(NORMATIVA[c.contexto.value]).map(([v, n]) => [v, `${n.texto} · ${euros(n.importe)}`]);
+        // Una multa antigua puede tener un motivo que ya no esté en la normativa.
+        if (s && actual === s.motivo && c.contexto.value === s.contexto && !lista.some(([v]) => v === actual)) lista.push([actual, textoMotivo(s)]);
+        c.motivo.innerHTML = html`<option value="">Elige un motivo</option>${opciones(lista, actual)}`;
+      };
+      const proponer = () => {
+        const n = norma();
+        c.importe_base.value = n?.importe ?? '';
+        c.sancion_deportiva.value = n?.deportiva ?? 'NINGUNA';
+      };
+      const ver = () => {
+        form.querySelector('[data-partido]').hidden = c.contexto.value !== 'PARTIDO';
+        form.querySelector('[data-pago]').hidden = !c.pagada.checked;
+        c.fecha_pago.required = c.pagada.checked;
+        c.fecha_pago.disabled = !c.pagada.checked;
+        c.fecha_pago.min = c.fecha.value;
+        form.querySelector('[data-total]').textContent = euros((Number(c.importe_base.value) || 0) * 2 ** Number(c.recargos.value));
+
+        const notas = [];
+        const n = norma();
+        if (n?.opcional && c.sancion_deportiva.value === 'NINGUNA') notas.push(`La normativa permite añadir "${DEPORTIVAS[n.opcional]}" a este motivo.`);
+        if (Number(c.recargos.value) === MAX_RECARGOS && !c.pagada.checked) notas.push('Con dos recargos, el jugador no es convocable hasta que pague.');
+        if (c.jugador_id.value && c.motivo.value && c.fecha.value) {
+          const previas = estado.sanciones.filter(x => x.id !== s?.id && x.jugador_id === c.jugador_id.value && x.motivo === c.motivo.value
+            && temporadaDe(x.fecha) === temporadaDe(c.fecha.value)).length;
+          if (previas) notas.push(`Reincide: ya tiene ${plural(previas, 'multa')} por este motivo esta temporada. La reiteración puede llevar una sanción mayor.`);
+        }
+        const nota = form.querySelector('[data-nota]');
+        nota.textContent = notas.join(' ');
+        nota.hidden = !notas.length;
+      };
+      form.addEventListener('change', e => {
+        const n = e.target.name;
+        if (n === 'contexto') {
+          const previoMotivo = c.motivo.value;
+          motivos(previoMotivo in NORMATIVA[c.contexto.value] ? previoMotivo : '');
+          proponer();
+          if (c.contexto.value === 'PARTIDO' && !c.partido_id.value && ultimo && !s) {
+            c.partido_id.value = ultimo.id;
+            c.fecha.value = diaISO(aFecha(ultimo.fecha));
+          }
+        }
+        if (n === 'motivo') proponer();
+        if (n === 'partido_id' && c.partido_id.value) c.fecha.value = diaISO(aFecha(partidos.find(p => p.id === c.partido_id.value).fecha));
+        if (n === 'pagada' && c.pagada.checked && !c.fecha_pago.value) c.fecha_pago.value = diaISO() < c.fecha.value ? c.fecha.value : diaISO();
+        ver();
+      });
+      form.addEventListener('input', e => { if (e.target.name === 'importe_base') ver(); });
+      motivos(s?.motivo);
+      ver();
+      if (s) montarEliminar(form, cerrar, {
+        tabla: 'sanciones', id: s.id, titulo: 'Eliminar multa', aviso: 'Dejará de contar en las deudas y en los podios. No se puede deshacer.',
+      });
+    },
+    async alEnviar(d) {
+      const pagada = d.has('pagada');
+      const fila = await guardar('sanciones', {
+        id: s?.id, jugador_id: d.get('jugador_id'), contexto: d.get('contexto'), motivo: d.get('motivo'),
+        partido_id: d.get('contexto') === 'PARTIDO' ? d.get('partido_id') || null : null,
+        fecha: d.get('fecha'), importe_base: Number(d.get('importe_base')), recargos: Number(d.get('recargos')),
+        sancion_deportiva: d.get('sancion_deportiva'), pagada, fecha_pago: pagada ? d.get('fecha_pago') : null,
+        observaciones: texto(d.get('observaciones')),
+      });
+      mensaje(bloquea(fila) ? 'Guardada. El jugador no es convocable hasta que pague.' : s ? 'Multa actualizada' : 'Multa puesta');
+    },
+  });
+}
+
+// ---- Baja (lesión, trabajo...) ------------------------------------------------
+export function formBaja(b, previo = {}) {
+  const ini = { jugador_id: previo.jugador_id, motivo: 'LESION', desde: diaISO(), ...b };
+  const jugadores = estado.jugadores.filter(j => j.activo || j.id === ini.jugador_id).sort(porPlantilla);
+  hoja({
+    titulo: b ? 'Editar baja' : 'Nueva baja',
+    extra: b && botonEliminar,
+    cuerpo: html`
+      ${campo('Jugador', html`<select name="jugador_id" required><option value="">Elige un jugador</option>${opciones(jugadores.map(j => [j.id, `${j.dorsal ? `${j.dorsal} · ` : ''}${alias(j)}`]), ini.jugador_id)}</select>`)}
+      ${campo('Motivo', html`<select name="motivo" required>${opciones(Object.entries(MOTIVOS_BAJA), ini.motivo)}</select>`)}
+      <div class="fila-campos">
+        ${campo('Desde', html`<input name="desde" type="date" required value="${ini.desde}">`)}
+        ${campo('Hasta (si se sabe)', html`<input name="hasta" type="date" value="${ini.hasta}">`)}
+      </div>
+      ${campo('Nota', html`<input name="nota" maxlength="200" autocomplete="off" placeholder="Opcional. Solo la ven los editores" value="${ini.nota}">`)}`,
+    alMontar: (form, { cerrar }) => {
+      const desde = form.elements.desde, hasta = form.elements.hasta;
+      const ajustar = () => { hasta.min = desde.value; };
+      desde.addEventListener('change', ajustar);
+      ajustar();
+      if (b) montarEliminar(form, cerrar, { tabla: 'bajas', id: b.id, titulo: 'Eliminar baja', aviso: 'Se borrará esta baja y el jugador volverá a contar como disponible.' });
+    },
+    async alEnviar(d) {
+      if (!d.get('jugador_id')) throw new Error('Elige el jugador.');
+      const desde = d.get('desde'), hasta = d.get('hasta') || null;
+      if (!desde) throw new Error('Pon desde cuándo está de baja.');
+      if (hasta && hasta < desde) throw new Error('La fecha de vuelta no puede ser anterior a la de inicio.');
+      await guardar('bajas', { id: b?.id, jugador_id: d.get('jugador_id'), motivo: d.get('motivo'), desde, hasta, nota: texto(d.get('nota')) });
+      mensaje(b ? 'Baja actualizada' : 'Baja apuntada');
+    },
+  });
+}
+
+// ---- Cuenta -----------------------------------------------------------------
+export async function formCuenta() {
+  if (estado.usuario) {
+    hoja({
+      titulo: 'Tu cuenta', boton: 'Cerrar sesión',
+      cuerpo: html`<div class="perfil"><span class="perfil-foto">${icono('usuario')}${fotoPerfil() && html`<img src="${fotoPerfil()}" alt="Tu foto de perfil">`}</span>
+          <strong>${estado.usuario.email}</strong></div><p>${estado.esEditor
+        ? 'Puedes añadir y modificar jugadores, partidos y multas.'
+        : 'Has entrado, pero tu usuario no tiene permiso de edición. Hay que añadirlo a la tabla "editores" en Supabase.'}</p>
+        ${estado.esEditor && html`<label class="boton ancho elegir-foto">${fotoPerfil() ? 'Cambiar foto' : 'Añadir foto'}<input class="oculto" type="file" accept="image/*" data-foto></label>
+          ${fotoPerfil() && html`<button type="button" class="boton ancho" data-quitar-foto>Quitar foto</button>`}`}
+        <button type="button" class="boton ancho" data-clave>Cambiar contraseña</button>`,
+      alMontar(form, { cerrar, fallo }) {
+        form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); formClave(); });
+        form.querySelector('[data-foto]')?.addEventListener('change', async e => {
+          const [fichero] = e.target.files;
+          e.target.value = '';
+          if (!fichero) return;
+          try { const imagen = await leerImagen(fichero); cerrar(); formFoto(imagen); } catch (err) { fallo(err.message); }
+        });
+        form.querySelector('[data-quitar-foto]')?.addEventListener('click', async e => {
+          e.target.disabled = true;
+          try { await quitarFoto(); cerrar(); mensaje('Foto quitada'); } catch (err) { fallo(err.message); e.target.disabled = false; }
+        });
+      },
+      alEnviar: async () => { await salir(); mensaje('Sesión cerrada'); },
+    });
+    return;
+  }
+  hoja({
+    titulo: 'Gestión del equipo', boton: 'Entrar',
+    cuerpo: html`<p>Acceso controlado para los gestores de la información del equipo.</p>
+      ${campo('Email', html`<input name="email" type="email" required autocomplete="username" autocapitalize="none">`)}
+      ${campo('Contraseña', html`<input name="clave" type="password" required autocomplete="current-password">`)}`,
+    async alEnviar(d) {
+      await entrar(d.get('email').trim(), d.get('clave'));
+      mensaje(estado.esEditor ? 'Ya puedes editar' : 'Has entrado, pero sin permiso de edición', { error: !estado.esEditor });
+    },
+  });
+}
+
+// ---- Foto de perfil ---------------------------------------------------------
+const LADO = 256; // píxeles de la foto que se guarda
+
+async function leerImagen(fichero) {
+  const imagen = new Image();
+  imagen.src = URL.createObjectURL(fichero);
+  try { await imagen.decode(); } catch { throw new Error('Ese fichero no se puede abrir como imagen. Prueba con otro.'); }
+  finally { URL.revokeObjectURL(imagen.src); }
+  return imagen;
+}
+const aBlob = (lienzo, tipo) => new Promise(r => lienzo.toBlob(r, tipo, .86));
+async function exportar(lienzo, ctx) {
+  const webp = await aBlob(lienzo, 'image/webp');
+  if (webp?.type === 'image/webp') return webp;
+  // Safari no genera WebP: PNG si hay transparencia (jugador recortado) y JPEG si no.
+  const { data } = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 250) return aBlob(lienzo, 'image/png');
+  return aBlob(lienzo, 'image/jpeg');
+}
+
+/** Encuadre a un tamaño fijo: se arrastra para mover y se amplía con el control. */
+function encuadrar(imagen, { titulo, boton, ancho, alto, clase = '', fondo, alEnviar }) {
+  const { naturalWidth: w, naturalHeight: h } = imagen;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = ancho;
+  lienzo.height = alto;
+  const ctx = lienzo.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  const base = Math.min(w / ancho, h / alto); // píxeles de la imagen por píxel del recorte
+  let zoom = 1, cx = w / 2, cy = h / 2;       // centro del recorte, en píxeles de la imagen
+  const pintar = () => {
+    const a = base / zoom * ancho, b = base / zoom * alto;
+    cx = Math.min(Math.max(cx, a / 2), w - a / 2);
+    cy = Math.min(Math.max(cy, b / 2), h - b / 2);
+    ctx.clearRect(0, 0, ancho, alto);
+    if (fondo) { ctx.fillStyle = fondo; ctx.fillRect(0, 0, ancho, alto); } // sin transparencias
+    ctx.drawImage(imagen, cx - a / 2, cy - b / 2, a, b, 0, 0, ancho, alto);
+  };
+  hoja({
+    titulo, boton,
+    cuerpo: html`<div class="encuadre ${clase}"></div><p class="encuadre-ayuda">Arrastra la foto para encuadrarla.</p>
+      <label class="campo"><span>Ampliar</span><input type="range" min="1" max="4" step="0.01" value="1" data-zoom></label>`,
+    alMontar(form) {
+      form.querySelector('.encuadre').append(lienzo);
+      pintar();
+      form.querySelector('[data-zoom]').addEventListener('input', e => { zoom = Number(e.target.value); pintar(); });
+      lienzo.addEventListener('pointerdown', e => lienzo.setPointerCapture(e.pointerId));
+      lienzo.addEventListener('pointermove', e => {
+        if (!lienzo.hasPointerCapture(e.pointerId)) return;
+        const escala = base / zoom * ancho / lienzo.clientWidth;
+        cx -= e.movementX * escala;
+        cy -= e.movementY * escala;
+        pintar();
+      });
+    },
+    alEnviar: async () => alEnviar(await exportar(lienzo, ctx)),
+  });
+}
+const formFoto = imagen => encuadrar(imagen, {
+  titulo: 'Tu foto', boton: 'Guardar foto', ancho: LADO, alto: LADO, clase: 'redondo', fondo: '#fff',
+  async alEnviar(blob) { await guardarFoto(blob); mensaje('Foto guardada'); },
+});
+
+const MIN_CLAVE = 8;
+function formClave() {
+  hoja({
+    titulo: 'Cambiar contraseña', boton: 'Cambiar',
+    cuerpo: html`<input class="oculto" type="email" autocomplete="username" value="${estado.usuario.email}" readonly tabindex="-1" aria-hidden="true">
+      ${campo('Contraseña actual', html`<input name="actual" type="password" required autocomplete="current-password">`)}
+      ${campo(`Contraseña nueva (mínimo ${MIN_CLAVE} caracteres)`, html`<input name="nueva" type="password" required minlength="${MIN_CLAVE}" autocomplete="new-password">`)}
+      ${campo('Repite la contraseña nueva', html`<input name="repetida" type="password" required autocomplete="new-password">`)}`,
+    async alEnviar(d) {
+      const nueva = d.get('nueva');
+      if (nueva.length < MIN_CLAVE) throw new Error(`La contraseña nueva necesita al menos ${MIN_CLAVE} caracteres.`);
+      if (nueva !== d.get('repetida')) throw new Error('Las dos contraseñas nuevas no coinciden.');
+      await cambiarClave(d.get('actual'), nueva);
+      mensaje('Contraseña cambiada');
+    },
+  });
+}
