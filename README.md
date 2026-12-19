@@ -1,62 +1,57 @@
 # Gestión CDV · Aficionado A
 
-Web de gestión del equipo Aficionado A del Centro Deportivo de Vallecas: plantilla, multas, partidos y estadísticas.
+Aplicación web del equipo Aficionado A (sénior) del Centro Deportivo de Vallecas. Reúne en un solo sitio la plantilla, los partidos, las convocatorias, las multas y los datos de la temporada.
 
-HTML, CSS y JavaScript vanilla, sin compilar y sin npm. Los datos están en Supabase.
+Está pensada sobre todo para el móvil, donde se puede instalar como una app más. Sin conexión, muestra los últimos datos guardados.
 
-## Publicar en GitHub Pages
+## Quién la usa
 
-1. Sube los archivos a la rama `main`.
-2. En GitHub: **Settings → Pages → Deploy from a branch → main / (root)**.
-3. La web queda en `https://alejandropeq.github.io/gestion-deportiva-cdv/`.
+- **Jugadores y visitantes:** consultan toda la información sin necesidad de cuenta. Cada jugador puede indicar quién es para confirmar las convocatorias y recibir sus avisos.
+- **Gestores del equipo:** entran con su usuario y pueden editar jugadores y partidos, preparar convocatorias y alineaciones, poner y cobrar multas y apuntar bajas.
 
-**En cada publicación, cambia `VERSION` en `sw.js`.** Si no, los móviles que ya tengan la app seguirán viendo la versión anterior. Si añades un archivo nuevo, inclúyelo también en la lista `ARCHIVOS`.
+## Qué se puede hacer
 
-## Probar en local
+### Inicio
+El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un resumen de cómo va el equipo.
 
-Los módulos no funcionan abriendo `index.html` con doble clic; hace falta un servidor:
+### Plantilla
+- Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada.
+- Se puede buscar y filtrar por posición.
+- La ficha muestra sus minutos por partido, convocatorias, comparación con el resto del equipo, multas y todos sus partidos.
+- El cuerpo técnico tiene también sus cromos y su ficha, con el balance de los partidos en los que ha estado.
+- Los gestores apuntan las bajas por lesión, trabajo u otros motivos, y la app avisa al convocar.
 
-```powershell
-npx --yes serve .
-```
+### Partidos
+- Calendario, resultados y clasificación del grupo, con distintas formas de verlos.
+- El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego.
 
-También vale la extensión Live Server de VS Code o el servidor de PyCharm. Se usa la misma base de datos que la web publicada, así que lo que guardes es real.
+### Convocatoria
+- Los gestores eligen a los convocados y la publican cuando está lista. Hasta entonces solo la ven ellos.
+- Toda la plantilla, convocada o no, confirma con un toque que la ha leído, y se ve quién falta.
+- La app avisa si un jugador está de baja, sancionado o no puede ir por multas sin pagar.
 
-## Dónde está cada cosa
+### Multas
+- Multas de entrenamiento y de partido según la normativa interna, con su importe y su sanción deportiva.
+- Se ve quién debe, cuánto se ha cobrado y el historial de la temporada.
+- El podio muestra quién ha pagado más y quién repite en cada concepto, además de los que no tienen ninguna multa.
 
-| Archivo | Contenido |
-| --- | --- |
-| `js/normativa.js` | Motivos, importes, plazo de pago y recargos |
-| `js/config.js` | Conexión con Supabase y mes en que cambia la temporada |
-| `supabase/` | SQL de la base de datos y sincronización semanal con la RFFM (ver `supabase/PASOS_SINCRONIZACION.md`) |
-| `js/datos.js` | Lectura, escritura, caché local y sesión |
-| `js/avisos.js` | Notificaciones push (ver `supabase/PASOS_NOTIFICACIONES.md`) |
-| `js/identidad.js` | De qué jugador es cada móvil |
-| `js/calculos.js` | Podios, morosos, estadísticas y formaciones |
-| `js/formularios.js` | Formularios de jugador, partido, multa y acceso |
-| `js/graficos.js` | Gráficos de la ficha del jugador |
-| `js/vistas/cromo.js` | Cromo del jugador |
-| `js/particulas.js` | Partículas de la portada (WebGL, sin librerías) |
-| `js/fluido.js` | Luz animada de la portada y los partidos |
-| `js/vistas/` | Una pantalla por archivo |
-| `css/app.css` | Colores y estilos |
-| `resources/fonts/` | Google Sans y su licencia (OFL) |
-| `resources/iconos/` | Iconos de la app |
+### Datos
+- **Equipo:** puntos frente al ritmo de los rivales, goles por partido, comparación con el grupo, rendimiento en casa y fuera, y tarjetas.
+- **Jugadores:** goleadores, minutos por jornada, puntos del equipo con y sin cada jugador en el once, y rankings.
+- Los titulares se generan solos a partir de los resultados.
 
-## Foto de perfil de los gestores
+### Notificaciones
+Cada persona elige en su móvil qué avisos quiere recibir:
+- Convocatoria publicada o modificada, y recordatorio si falta confirmarla.
+- Recordatorio antes de la hora de la cita.
+- Avisos personales: multas, sanción por amarillas y logros.
 
-Se activa una sola vez: pega `supabase/07_avatares.sql` en **Supabase → SQL Editor** y pulsa **Run**. Después, cada gestor añade su foto desde el botón de usuario de la cabecera. Las fotos son públicas para quien tenga su enlace, pero cada gestor solo puede cambiar la suya.
+## De dónde salen los datos
 
-## Posiciones y fotos de los jugadores
+El calendario, los resultados, la clasificación, los goleadores y las actas llegan automáticamente de la Real Federación de Fútbol de Madrid (RFFM). Las convocatorias, las multas, las bajas, las fotos y las posiciones las gestiona el propio equipo.
 
-Se activan una sola vez con `supabase/09_plantilla.sql` (mismo procedimiento). La foto y la posición exacta se ponen al editar cada jugador. Si un jugador no tiene dorsal asignado, la app muestra el que más ha llevado en las actas.
+## Reglas de las multas
 
-## Reglas que aplica la app
-
-- Una multa está fuera de plazo cuando pasan más de 2 días desde su fecha. El recargo **no es automático**, porque la app no conoce los días de entrenamiento: un editor pulsa "Recargar" una vez en cada sesión.
-- Con dos recargos sin pagar, el jugador aparece como no convocable.
-- Las deudas se arrastran entre temporadas. Los podios son de la temporada elegida.
-- La temporada cambia el 1 de julio.
-- Calendario, resultados, clasificación, goleadores y altas de la plantilla llegan solos desde la RFFM cada lunes y domingo. El equipo y el grupo que se siguen están en la tabla `configuracion` de Supabase, no en el código.
-- Un resultado con fecha futura (por ejemplo, un rival retirado) no cuenta en el balance hasta que llega su fecha.
-- En el campo, `pos_x` va de izquierda a derecha y `pos_y` de la portería rival (0) a la propia (100).
+- Hay 2 días para pagar. Después, los gestores pueden aplicar un recargo que duplica el importe.
+- Con dos recargos sin pagar, el jugador no puede ser convocado hasta que pague.
+- Las deudas se mantienen de una temporada a otra. Los podios son de cada temporada, que empieza el 1 de julio.
