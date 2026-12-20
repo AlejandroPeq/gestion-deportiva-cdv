@@ -1,6 +1,6 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // IMPORTANTE: sube VERSION en cada publicación para que los móviles se actualicen.
-const VERSION = '2026-12-19.105';
+const VERSION = '2026-12-20.7';
 const APP = `cdv-app-${VERSION}`;
 const CDN = 'cdv-cdn-v1';
 
@@ -8,7 +8,7 @@ const ARCHIVOS = [
   './', 'css/app.css', 'manifest.webmanifest', 'resources/iconos/icono.svg', 'resources/iconos/icono-192.png',
   'resources/fonts/google-sans-latin.woff2', 'resources/fonts/google-sans-latin-ext.woff2',
   'js/app.js', 'js/ui.js', 'js/datos.js', 'js/avisos.js', 'js/identidad.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/formularios.js',
-  'js/fluido.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js',
+  'js/fluido.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/pdf.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js',
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
 ];
 

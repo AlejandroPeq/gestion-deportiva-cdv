@@ -127,7 +127,7 @@ export default {
           <p class="nota">${once.length ? 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p></section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
           ${jugado && once.some(([, v]) => !v.minutos) && html`<button type="button" class="boton ancho" data-accion="noventa">Poner 90 minutos a los titulares</button>`}
-          ${jugado && html`<a class="boton ancho" href="#/partido/${id}/datos">${icono('estadisticas')}Asistencias, disparos y faltas</a>`}
+          ${jugado && html`<a class="boton ancho" href="#/partido/${id}/datos">${icono('estadisticas')}Apuntar más datos</a>`}
           ${!jugado && html`<p class="nota">Los minutos, goles y tarjetas se rellenan cuando el partido esté marcado como jugado.</p>`}
           ${jugadores.length ? html`<ul class="convocables">${jugadores.map(j => filaJugador(j, p, dorsal(j)))}</ul>` : vacio('Sin jugadores', 'Añádelos primero en Plantilla.')}</section>
       </div>

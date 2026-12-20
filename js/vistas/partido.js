@@ -14,10 +14,10 @@ const cambio = x => (x.titular ? x.minuto_salida != null && x.minuto_salida < 90
   : x.minuto_entrada != null && `Entra en el ${x.minuto_entrada}′`);
 // Lo apuntado a mano; las asistencias ya salen a la derecha.
 const apuntes = x => APUNTES.slice(1).filter(a => x[a.campo] > 0).map(a => plural(x[a.campo], ...a.frase));
-const fila = (x, jugado) => html`<li><a class="fila" href="#/jugador/${x.jugador.id}"><b class="puesto">${x.dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(x.jugador)}${x.capitan && html` <span class="etiqueta">C</span>`}</strong>${jugado && html`<small>${[cambio(x), ...apuntes(x)].filter(Boolean).join(' · ')}</small>`}</span>
-  ${jugado && html`<span class="jugadas">${x.goles > 0 && html`<span>${x.goles} G</span>`}${x.asistencias > 0 && html`<span>${x.asistencias} A</span>`}
+const fila = (x, jugado, empezado) => html`<li><a class="fila" href="#/jugador/${x.jugador.id}"><b class="puesto">${x.dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(x.jugador)}${x.capitan && html` <span class="etiqueta">C</span>`}</strong>${empezado && html`<small>${[jugado && cambio(x), ...apuntes(x)].filter(Boolean).join(' · ')}</small>`}</span>
+  ${empezado && html`<span class="jugadas">${x.goles > 0 && html`<span>${x.goles} G</span>`}${x.asistencias > 0 && html`<span>${x.asistencias} A</span>`}
     ${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}</span>
-    <span class="minutos">${x.minutos}′</span>`}</a></li>`;
+    ${jugado && html`<span class="minutos">${x.minutos}′</span>`}`}</a></li>`;
 
 let pestana = { id: null, v: 'once' }; // se recuerda al volver de una ficha, pero no de un partido a otro
 
@@ -26,6 +26,7 @@ export default {
   titulo: ([id]) => nombreEquipo(partido(id)?.rival) || 'Partido',
   acciones: {
     ...accionesLectura,
+    async informe(b) { await (await import('../informe.js')).abrirInforme(b.dataset.id); },
     'partido-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },
   },
   pintar([id]) {
@@ -42,7 +43,7 @@ export default {
     const once = antes ? [] : lista.filter(x => x.titular);
     const suplentes = antes ? lista : lista.filter(x => !x.titular);
     const enCampo = once.some(x => x.pos_x != null);
-    const ul = xs => xs.length > 0 && html`<ul class="lista compacta">${xs.map(x => fila(x, jugado))}</ul>`;
+    const ul = xs => xs.length > 0 && html`<ul class="lista compacta">${xs.map(x => fila(x, jugado, !antes))}</ul>`;
     const multas = estado.sanciones.filter(s => s.partido_id === id);
     const [local, visitante] = equipos(p);
     if (pestana.id !== id) pestana = { id, v: 'once' };
@@ -67,7 +68,8 @@ export default {
       ${estado.esEditor && html`<div class="partido-gestion"><a href="#/partido/${id}/alineacion">${icono('campo')}Alineación</a>
         <button type="button" data-accion="editar-partido" data-id="${id}">${icono('editar')}Editar</button>
         <button type="button" data-accion="nueva-multa" data-partido="${id}">${icono('multas')}Multa</button>
-        <a href="#/partido/${id}/datos">${icono('estadisticas')}Datos</a></div>`}
+        <a href="#/partido/${id}/datos">${icono('estadisticas')}Datos</a></div>
+        ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}`}
       ${conLecturas && bloqueLecturas(p)}
       ${!lista.length && vacio('Sin convocatoria', estado.esEditor ? 'Prepara la convocatoria y publícala; el once se coloca el día del partido en Alineación.' : 'Todavía no se ha publicado la lista.')}
       ${paneles.length === 1 && html`<header class="titulo-seccion"><h2>${paneles[0][1]}</h2></header>`}

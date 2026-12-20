@@ -10,6 +10,14 @@ const pintar = v => v instanceof Html ? v.s
 export const html = (partes, ...valores) => new Html(partes.reduce((a, p, i) => a + pintar(valores[i - 1]) + p));
 
 const TRAZOS = {
+  gol: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8.2l3.7 2.7-1.4 4.3H9.7l-1.4-4.3zM12 8.2v-5M15.7 10.9l4.7-1.6M14.3 15.2l2.9 4M9.7 15.2l-2.9 4M8.3 10.9L3.6 9.3',
+  asistencia: 'M5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.5 15C10 9.5 13.5 7 20 7M16 3l4.5 4L16 11',
+  apuerta: 'M2.5 20V5h19v15M12 17.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
+  fuera: 'M2.5 20V9H15v11M19 7.5a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4z',
+  corner: 'M6 21V3l11 4-11 4M6 14.5c4 0 6.5 2.5 6.5 6.5M3 21h18',
+  saque: 'M2.5 20.5h19M6 20.5V15h12v5.5M12 11.5V3M8.5 6.5L12 3l3.5 3.5',
+  silbato: 'M8.5 9H21v3.5h-6.7A6 6 0 1 1 8.5 9zM8.5 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8.5 5.5V3M4.5 6.5L3 4.8M12.5 6.5L14 4.8',
+  banderin: 'M4.5 21V4h15v10h-15M4.5 9h15M12 4v10',
   inicio: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   plantilla: 'M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z',
   multas: 'M5 3v18l2.5-1.6L10 21l2-1.6L14 21l2.5-1.6L19 21V3zM9 8h6M9 12h6',
@@ -19,6 +27,10 @@ const TRAZOS = {
   editar: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   atras: 'M15 5l-7 7 7 7',
   abajo: 'M6 9.5l6 6 6-6',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.5v.1',
+  relevo: 'M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5',
+  informe: 'M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 13h7M9 17h5',
+  descargar: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 20h15',
   subir: 'M12 19V5M5.5 11.5L12 5l6.5 6.5',
   siguiente: 'M9 5l7 7-7 7',
   hecho: 'M5 12.5l4.5 4.5L19 7',
@@ -54,6 +66,8 @@ const TRAZOS = {
   mapa: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   pizarra: 'M3 5h18v13H3zM12 18v3M8 21h8M6.5 8.5l3 3M9.5 8.5l-3 3M16 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 14c2 1 3.5 0 4.5-1.5',
 };
+/** El trazo suelto de un icono, para dibujarlo en un lienzo. */
+export const trazo = n => TRAZOS[n];
 export const icono = n => html`<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRAZOS[n]}"/></svg>`;
 
 // ---- Formatos ---------------------------------------------------------------
@@ -120,6 +134,21 @@ export function mensaje(texto, { error = false, accion, alPulsar } = {}) {
   el.querySelector('button')?.addEventListener('click', () => { quitar(); alPulsar(); });
   document.getElementById('mensajes').replaceChildren(el);
   setTimeout(quitar, accion || error ? 6500 : 3000);
+}
+
+// ---- Ficheros ----------------------------------------------------------------
+/** Entrega un fichero creado aquí. En el móvil abre el menú de compartir (guardar, WhatsApp, correo…); en el ordenador lo descarga. */
+export async function entregar(fichero) {
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [fichero] })) {
+    try { await navigator.share({ files: [fichero] }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; } // lo ha cerrado; con cualquier otro fallo se descarga
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(fichero);
+  a.download = fichero.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  return true;
 }
 
 // ---- Hojas (diálogo inferior en móvil, centrado en escritorio) --------------

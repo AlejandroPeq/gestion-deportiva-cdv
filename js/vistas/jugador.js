@@ -31,7 +31,7 @@ const detalle = ({ p, x }) => html`<a class="fila" href="#/partido/${p.id}">${ma
 
 /** Filas de la comparación con los compañeros convocados alguna vez. Sin las que nadie ha sumado. */
 function frenteAlEquipo(s, todos) {
-  return [['Minutos', x => x.minutos, '′'], ['Partidos', x => x.partidos, ''], ['Goles', x => x.goles, ''], ...APUNTES.map(a => [a.texto, x => x[a.campo], '']), ['Tarjetas', x => x.amarillas + x.rojas, '']]
+  return [['Minutos', x => x.minutos, '′'], ['Partidos', x => x.partidos, ''], ['Goles', x => x.goles, ''], ['Asistencias', x => x.asistencias, ''], ['Disparos', x => x.tiros, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
     .map(([texto, f, unidad]) => {
       const valores = todos.map(f), valor = f(s), media = valores.reduce((a, b) => a + b, 0) / valores.length;
       return { texto, unidad, valor, max: Math.max(...valores), media, mediaTexto: unidad ? Math.round(media) : media.toFixed(1).replace('.', ',').replace(',0', ''),
@@ -71,6 +71,7 @@ function graficos(id, ps, todos) {
         ${leyenda([{ texto: 'Jugados', valor: `${s.minutos}′`, color: AZUL }, { texto: 'Sin jugar', valor: `${Math.max(posibles - s.minutos, 0)}′`, color: GRIS }])}
         ${s.partidos > 0 && html`<p class="panel-pie">${Math.round(s.minutos / s.partidos)}′ de media por partido</p>`}</section>
     </div>
+    ${APUNTES.some(a => s[a.campo] > 0) && html`<section><h2>Su juego</h2><ul class="su-juego">${APUNTES.map(a => html`<li class="${!s[a.campo] && 'cero'}">${icono(a.icono)}<b>${s[a.campo]}</b><span>${a.texto}</span></li>`)}</ul></section>`}
     <section><h2>Frente al equipo</h2><p class="panel-nota"><s></s>Media de los ${todos.length} jugadores convocados esta temporada</p>${comparativa(frenteAlEquipo(s, todos))}</section>
     ${conEl.length > 0 && html`<section><h2>El equipo, cuando juega</h2>
       <div class="cf-barra">${serie.map(f => f.valor > 0 && html`<i class="${f.r}" style="flex:${f.valor}" title="${f.texto}">${f.valor}</i>`)}</div>

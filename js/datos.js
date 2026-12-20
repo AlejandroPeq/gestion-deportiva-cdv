@@ -10,7 +10,7 @@ const COLUMNAS = {
   jugadores: 'id,nombre,apodo,dorsal,posicion,fecha_nacimiento,foto_url,activo,posicion_detalle',
   partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at',
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id',
-  participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego',
+  participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
   // Datos de la RFFM (los escribe la sincronización semanal, ver supabase/03_sincronizacion_rffm.sql)
   configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at',
   clasificacion: 'id,temporada,rffm_grupo,jornada,posicion,rffm_equipo,equipo,escudo_url,pj,pg,pe,pp,gf,gc,puntos,puntos_sancion,racha,actualizado_at',
@@ -40,7 +40,8 @@ const RESERVA = {
     COLUMNAS.partidos.replace(/,rffm_acta.*$/, ''),           // sin 03
   ],
   sanciones: [COLUMNAS.sanciones.replace(/,tecnico_id$/, '')], // sin 18
-  participaciones: [COLUMNAS.participaciones.replace(/,disparos.*$/, ''), // sin 20
+  participaciones: [COLUMNAS.participaciones.replace(/,disparos_fuera.*$/, ''), // sin 21
+    COLUMNAS.participaciones.replace(/,disparos.*$/, ''), // sin 20
     COLUMNAS.participaciones.replace(/,minuto_entrada.*$/, '')],
   cuerpo_tecnico: [COLUMNAS.cuerpo_tecnico.replace(/,apodo.*$/, '')], // sin 11
 };
@@ -138,7 +139,7 @@ function traducir(e, tabla) {
   if (/JWT/.test(t) || e.code === 'PGRST301') return 'Tu sesión ha caducado. Vuelve a entrar.';
   if (e.code === '42501' || e.code === 'PGRST116') return 'No se ha guardado: tu usuario no tiene permiso de edición o el registro ya no existe.';
   if (e.code === '22P02' && tabla === 'bajas') return 'Para usar ese motivo falta ejecutar 19_motivos_baja.sql en Supabase.';
-  if (e.code === 'PGRST204' && tabla === 'participaciones') return 'Falta ejecutar 20_estadisticas_partido.sql en Supabase.';
+  if (e.code === 'PGRST204' && tabla === 'participaciones') return 'Falta ejecutar 20_estadisticas_partido.sql y 21_mas_estadisticas.sql en Supabase.';
   if (e.code === '23514') return 'Hay algún dato que no es válido. Revísalo.';
   return `No se ha podido guardar (${e.message || e.code || 'error desconocido'}).`;
 }

@@ -1,12 +1,12 @@
 // Datos: qué cuentan los números de la temporada. Cálculos en js/insights.js.
 import { estado, config } from '../datos.js';
-import { partidosTemporada, jugados, balance, estadisticas, clasificar, resultado } from '../calculos.js';
+import { partidosTemporada, jugados, balance, estadisticas, clasificar, resultado, APUNTES } from '../calculos.js';
 import { perfilGrupo, perfilJugador, puntosCon, parejas, conApuntes, acumulado, casaFuera, conYSin, matriz, titularesEquipo, titularesJugadores, decimal } from '../insights.js';
-import { html, vacio, fichas, plural, dia, alias, aliasCorto, partirNombre, avatar } from '../ui.js';
+import { html, icono, vacio, fichas, plural, dia, alias, aliasCorto, partirNombre, avatar } from '../ui.js';
 import { COMPETICION, nombreEquipo, tablaLiga, listaLarga, bloque, verBloque, deslizarBloque } from './comunes.js';
-import { leyenda, aranaDoble } from '../graficos.js';
+import { leyenda, aranaDoble, anillo } from '../graficos.js';
 
-const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', disparos: 'Disparos', faltas: 'Faltas', fueras_juego: 'Fueras de juego', amarillas: 'Amarillas', rojas: 'Rojas' };
+const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', tiros: 'Disparos', disparos: 'A puerta', corners: 'Córners', saques_puerta: 'Saques de puerta', faltas: 'Faltas', fueras_juego: 'Fueras de juego', amarillas: 'Amarillas', rojas: 'Rojas' };
 let campo = 'minutos', competicion = 'TODAS';
 let ritmo = 1;          // puesto con el que se compara la carrera de puntos (0 = media del grupo)
 let parada = null;      // partido elegido en la carrera
@@ -87,10 +87,13 @@ function grupo(tabla, mio) {
 function juego(ps) {
   const lista = conApuntes(estado, ps);
   if (!lista.length) return estado.esEditor && html`<section><h2>Disparos y faltas</h2><p class="nota">Apúntalos desde cada partido, en el botón Datos, y aquí verás su evolución.</p></section>`;
-  const n = c => lista.reduce((t, x) => t + x[c], 0), max = Math.max(1, ...lista.flatMap(x => [x.disparos, x.faltas]));
-  return html`<section class="dt-goles"><h2>Disparos y faltas</h2><p class="panel-nota">${lista.length < jugados(ps).length ? `En los ${lista.length} partidos con datos apuntados` : 'En todos los partidos'}. ${plural(n('fueras_juego'), 'fuera de juego', 'fueras de juego')}.</p>
-    <figure class="grafica" style="--max:${max}"><figcaption><span style="--c:var(--azul)">${plural(n('disparos'), 'disparo')}</span><span style="--c:var(--empata)">${plural(n('faltas'), 'falta')}</span></figcaption>
-    <ol>${lista.map(({ partido: p, disparos, faltas }) => html`<li><a href="#/partido/${p.id}" aria-label="${nombreEquipo(p.rival)}: ${plural(disparos, 'disparo')} y ${plural(faltas, 'falta')}"><span class="barra favor" style="--n:${disparos}">${disparos}<i></i></span><span class="barra contra" style="--n:${faltas}">${faltas}<i></i></span><small>${jornadaDe(p)}</small></a></li>`)}</ol></figure></section>`;
+  const n = c => lista.reduce((t, x) => t + x[c], 0), max = Math.max(1, ...lista.flatMap(x => [x.tiros, x.faltas]));
+  return html`<section class="dt-goles"><h2>Disparos y faltas</h2><p class="panel-nota">${lista.length < jugados(ps).length ? `En los ${lista.length} partidos con datos apuntados` : 'En todos los partidos'}.</p>
+    <figure class="grafica" style="--max:${max}"><figcaption><span style="--c:var(--azul)">${plural(n('tiros'), 'disparo')}</span><span style="--c:var(--empata)">${plural(n('faltas'), 'falta')}</span></figcaption>
+    <ol>${lista.map(({ partido: p, tiros, faltas }) => html`<li><a href="#/partido/${p.id}" aria-label="${nombreEquipo(p.rival)}: ${plural(tiros, 'disparo')} y ${plural(faltas, 'falta')}"><span class="barra favor" style="--n:${tiros}">${tiros}<i></i></span><span class="barra contra" style="--n:${faltas}">${faltas}<i></i></span><small>${jornadaDe(p)}</small></a></li>`)}</ol></figure>
+    ${n('tiros') > 0 && html`<div class="podio-anillos"><section><h2>Dónde van</h2>${anillo([{ valor: n('disparos'), color: 'var(--azul)' }], n('tiros'), `${Math.round(n('disparos') / n('tiros') * 100)}%`, 'a puerta')}
+      ${leyenda([{ texto: 'A puerta', valor: n('disparos'), color: 'var(--azul)' }, { texto: 'Fuera', valor: n('disparos_fuera'), color: 'var(--sup-3)' }])}<p class="panel-pie">${decimal(n('tiros') / lista.length)} disparos por partido</p></section></div>`}
+    <ul class="su-juego tres">${APUNTES.filter(a => ['corners', 'saques_puerta', 'fueras_juego'].includes(a.campo)).map(a => html`<li class="${!n(a.campo) && 'cero'}">${icono(a.icono)}<b>${n(a.campo)}</b><span>${a.texto}</span></li>`)}</ul></section>`;
 }
 
 /** Cada equipo del grupo según lo que marca (derecha) y lo que encaja (arriba, menos). */
@@ -154,12 +157,12 @@ function porLineas(filas) {
 
 /** Disparos y goles de cada uno, solo en los partidos con disparos apuntados. */
 function punteria(ps) {
-  const con = conApuntes(estado, ps).filter(x => x.disparos).map(x => x.partido);
-  const lista = estadisticas(estado, con).filter(f => f.jugador && f.disparos > 0).sort((a, b) => b.disparos - a.disparos || b.goles - a.goles).slice(0, 6);
+  const con = conApuntes(estado, ps).filter(x => x.tiros).map(x => x.partido);
+  const lista = estadisticas(estado, con).filter(f => f.jugador && f.tiros > 0).sort((a, b) => b.tiros - a.tiros || b.goles - a.goles).slice(0, 6);
   if (!lista.length) return '';
-  return html`<section><h2>Puntería</h2>${leyenda([{ texto: 'Disparos', color: 'var(--sup-3)' }, { texto: 'Acaban en gol', color: 'var(--azul)' }])}
-    <ul class="dt-tiro">${lista.map(f => html`<li><a href="#/jugador/${f.jugador.id}">${avatar(f.jugador)}<span><span><strong>${alias(f.jugador)}</strong><small>${plural(f.goles, 'gol', 'goles')} de ${plural(f.disparos, 'disparo')}</small></span>
-      <span class="dt-balas">${Array.from({ length: Math.min(f.disparos, 24) }, (_, i) => html`<i class="${i < f.goles && 'gol'}"></i>`)}</span></span></a></li>`)}</ul></section>`;
+  return html`<section><h2>Puntería</h2>${leyenda([{ texto: 'Gol', color: '#fff' }, { texto: 'A puerta', color: 'var(--azul)' }, { texto: 'Fuera', color: 'var(--sup-3)' }])}
+    <ul class="dt-tiro">${lista.map(f => html`<li><a href="#/jugador/${f.jugador.id}">${avatar(f.jugador)}<span><span><strong>${alias(f.jugador)}</strong><small>${plural(f.goles, 'gol', 'goles')} de ${plural(Math.max(f.tiros, f.goles), 'disparo')}</small></span>
+      <span class="dt-balas">${Array.from({ length: Math.min(Math.max(f.tiros, f.goles), 24) }, (_, i) => html`<i class="${i < f.goles ? 'gol' : i < f.disparos && 'puerta'}"></i>`)}</span></span></a></li>`)}</ul></section>`;
 }
 
 /** Las parejas de titulares con las que más puntos se suman. */

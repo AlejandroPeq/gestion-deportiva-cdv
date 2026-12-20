@@ -355,10 +355,23 @@ export async function formCuenta() {
         ${estado.esEditor && html`<label class="boton ancho elegir-foto">${fotoPerfil() ? 'Cambiar foto' : 'Añadir foto'}<input class="oculto" type="file" accept="image/*" data-foto></label>
           ${fotoPerfil() && html`<button type="button" class="boton ancho" data-quitar-foto>Quitar foto</button>`}`}
         <button type="button" class="boton ancho" data-avisos>${icono('campana')}${avisosActivos() ? 'Ajustar avisos del móvil' : 'Activar avisos en el móvil'}</button>
+        ${estado.esEditor && html`<button type="button" class="boton ancho" data-excel>${icono('descargar')}Exportar datos a Excel</button>`}
         <button type="button" class="boton ancho" data-clave>Cambiar contraseña</button>`,
       alMontar(form, { cerrar, fallo }) {
         form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
         form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); formClave(); });
+        const excel = form.querySelector('[data-excel]');
+        // Se pide ya: en el móvil, compartir solo funciona justo después de tocar el botón.
+        const modulo = excel && import('./excel.js');
+        modulo?.catch(() => {});
+        excel?.addEventListener('click', async () => {
+          excel.disabled = true;
+          try {
+            const { exportarExcel } = await modulo;
+            if (await exportarExcel()) { cerrar(); mensaje('Excel preparado'); }
+          } catch (err) { console.error(err); fallo('No se ha podido crear el Excel. Recarga la página y prueba otra vez.'); }
+          excel.disabled = false;
+        });
         form.querySelector('[data-foto]')?.addEventListener('change', async e => {
           const [fichero] = e.target.files;
           e.target.value = '';

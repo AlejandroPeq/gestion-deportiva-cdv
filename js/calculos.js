@@ -143,12 +143,21 @@ export function dorsales(e) {
   return j => j?.dorsal ?? usados.get(j?.id);
 }
 
-/** Lo que se apunta a mano en cada partido (js/vistas/apuntes.js). */
+/** Lo que se apunta a mano en cada partido (js/vistas/apuntes.js). La columna `disparos` son los que van a puerta. */
 export const APUNTES = [
-  { campo: 'asistencias', texto: 'Asistencias', uno: 'una asistencia', frase: ['asistencia', 'asistencias'] },
-  { campo: 'disparos', texto: 'Disparos', uno: 'un disparo', frase: ['disparo', 'disparos'] },
-  { campo: 'faltas', texto: 'Faltas', uno: 'una falta', frase: ['falta', 'faltas'] },
-  { campo: 'fueras_juego', texto: 'Fueras de juego', uno: 'un fuera de juego', frase: ['fuera de juego', 'fueras de juego'] },
+  { campo: 'asistencias', texto: 'Asistencias', icono: 'asistencia', uno: 'una asistencia', frase: ['asistencia', 'asistencias'] },
+  { campo: 'disparos', texto: 'Disparos a puerta', icono: 'apuerta', uno: 'un disparo a puerta', frase: ['disparo a puerta', 'disparos a puerta'] },
+  { campo: 'disparos_fuera', texto: 'Disparos fuera', icono: 'fuera', uno: 'un disparo fuera', frase: ['disparo fuera', 'disparos fuera'] },
+  { campo: 'corners', texto: 'Córners', icono: 'corner', uno: 'un córner', frase: ['córner', 'córners'] },
+  { campo: 'saques_puerta', texto: 'Saques de puerta', icono: 'saque', uno: 'un saque de puerta', frase: ['saque de puerta', 'saques de puerta'] },
+  { campo: 'faltas', texto: 'Faltas', icono: 'silbato', uno: 'una falta', frase: ['falta', 'faltas'] },
+  { campo: 'fueras_juego', texto: 'Fueras de juego', icono: 'banderin', uno: 'un fuera de juego', frase: ['fuera de juego', 'fueras de juego'] },
+];
+/** Lo que trae el acta de la RFFM. Se puede apuntar a mano hasta que llega; entonces manda el acta. */
+export const DEL_ACTA = [
+  { campo: 'goles', texto: 'Goles', icono: 'gol', uno: 'un gol', max: 30 },
+  { campo: 'amarillas', texto: 'Amarillas', tarjeta: 'amarilla', uno: 'una amarilla', max: 2 },
+  { campo: 'roja', texto: 'Rojas', tarjeta: 'roja', uno: 'una roja', max: 1 },
 ];
 
 /** Totales por jugador en los partidos jugados que se pasen. */
@@ -160,8 +169,8 @@ export function estadisticas(e, ps) {
     partidos: f.filter(p => p.minutos > 0 || p.titular).length,
     titular: f.filter(p => p.titular).length,
     suplente: f.filter(p => !p.titular).length, // convocado sin ser titular (como lo cuenta la RFFM)
-    minutos: suma(f, 'minutos'), goles: suma(f, 'goles'), asistencias: suma(f, 'asistencias'),
-    disparos: suma(f, 'disparos'), faltas: suma(f, 'faltas'), fueras_juego: suma(f, 'fueras_juego'),
+    minutos: suma(f, 'minutos'), goles: suma(f, 'goles'),
+    ...Object.fromEntries(APUNTES.map(({ campo }) => [campo, suma(f, campo)])), tiros: suma(f, 'disparos') + suma(f, 'disparos_fuera'),
     amarillas: suma(f, 'amarillas'), rojas: f.filter(p => p.roja).length,
   }));
 }
