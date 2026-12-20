@@ -1,7 +1,7 @@
 import { estado, config } from '../datos.js';
 import { POSICIONES, demarcacion, porPlantilla, bloquea, estadisticas, partidosTemporada, dorsalesActas, funcionTecnico, pesoTecnico, estadisticasTecnico } from '../calculos.js';
-import { html, icono, alias, vacio, fichas, avatar, sinTildes } from '../ui.js';
-import { flotante } from './comunes.js';
+import { html, icono, alias, vacio, fichas, avatar } from '../ui.js';
+import { flotante, buscador, montarBuscador, borrarBusqueda, coincide } from './comunes.js';
 import { cromo, cromoTecnico } from './cromo.js';
 
 let filtro = 'TODOS';
@@ -18,21 +18,15 @@ const cartaTecnico = (m, ps) => html`<li><a data-cromo href="#/tecnico/${m.id}">
 const filaTecnico = m => html`<li><a class="fila" href="#/tecnico/${m.id}">${avatar(m)}<span class="cuerpo"><strong>${alias(m)}</strong>
   <small>${[funcionTecnico(m), m.apodo && m.nombre].filter(Boolean).join(' · ')}</small></span></a></li>`;
 
-/** Cada palabra buscada tiene que ser el principio de alguna palabra del texto. */
-function coincide(...textos) {
-  const palabras = sinTildes(textos.filter(Boolean).join(' ')).split(/\s+/);
-  return sinTildes(busqueda).split(/\s+/).filter(Boolean).every(b => palabras.some(p => p.startsWith(b)));
-}
-
 function resultados() {
   const usados = dorsalesActas(estado);
   const dorsal = j => j.dorsal ?? usados.get(j.id);
   const lista = activo => estado.jugadores.filter(j => j.activo === activo && (filtro === 'TODOS' || j.posicion === filtro)
-    && coincide(j.nombre, j.apodo, dorsal(j) && String(dorsal(j)))).sort(porPlantilla);
+    && coincide([j.nombre, j.apodo, dorsal(j)], busqueda)).sort(porPlantilla);
   const activos = lista(true);
   const bajas = filtro === 'TODOS' ? lista(false) : [];
   const tecnicos = !['TODOS', 'TECNICO'].includes(filtro) ? [] : estado.cuerpo_tecnico
-    .filter(m => m.rffm_equipo === config()?.rffm_equipo && coincide(m.nombre, m.apodo, funcionTecnico(m)))
+    .filter(m => m.rffm_equipo === config()?.rffm_equipo && coincide([m.nombre, m.apodo, funcionTecnico(m)], busqueda))
     .sort((a, b) => pesoTecnico(a) - pesoTecnico(b) || a.orden - b.orden);
   const cuerpo = tecnicos.filter(m => m.activo !== false), exTecnicos = tecnicos.filter(m => m.activo === false);
   const bloqueados = new Set(estado.sanciones.filter(bloquea).map(s => s.jugador_id));
@@ -59,35 +53,21 @@ export default {
   titulo: () => 'Plantilla',
   acciones: {
     filtrar: b => { filtro = b.dataset.valor; return 'repintar'; },
-    'borrar-busqueda'(b) {
-      const campo = b.parentElement.querySelector('input');
-      campo.value = '';
-      campo.dispatchEvent(new Event('input'));
-      campo.focus();
-    },
+    'borrar-busqueda': borrarBusqueda,
   },
   alEntrar() { busqueda = ''; },
   pintar() {
     const activos = estado.jugadores.filter(j => j.activo);
     return html`
       <header class="titulo-vista"><h1 class="con-contador">Plantilla${activos.length > 0 && html`<span class="contador"><b>${activos.length}</b><span class="oculto"> jugadores</span></span>`}</h1></header>
-      ${estado.jugadores.length > 0 && html`<div class="buscador" role="search">${icono('buscar')}
-          <input type="search" data-accion="buscar" value="${busqueda}" placeholder="Nombre, apellido o dorsal" aria-label="Buscar jugador" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
-          <button type="button" data-accion="borrar-busqueda" aria-label="Borrar búsqueda" ${!busqueda && 'hidden'}>${icono('cerrar')}</button></div>
+      ${estado.jugadores.length > 0 && html`${buscador(busqueda)}
         ${fichas('filtrar', [['TODOS', 'Todos'], ...Object.entries(POSICIONES), ['TECNICO', 'Cuerpo técnico']], filtro, 'Apartado')}`}
       <div class="resultados" data-resultados>${resultados()}</div>
       ${flotante('nuevo-jugador', 'Jugador')}`;
   },
   montar(el) {
-    const campo = el.querySelector('.buscador input');
-    if (!campo) return;
-    campo.setSelectionRange(busqueda.length, busqueda.length);
-    campo.addEventListener('input', () => {
-      busqueda = campo.value;
-      campo.nextElementSibling.hidden = !busqueda;
-      el.querySelector('[data-resultados]').innerHTML = resultados();
-    });
-    campo.addEventListener('keydown', e => { if (e.key === 'Enter') campo.blur(); });
+    if (!el.querySelector('.buscador')) return;
+    montarBuscador(el, texto => { busqueda = texto; el.querySelector('[data-resultados]').innerHTML = resultados(); });
     // La pestaña elegida queda a la vista aunque esté al final de la tira.
     const tira = el.querySelector('.fichas'), elegida = tira.querySelector('[aria-pressed=true]');
     tira.scrollLeft = elegida.offsetLeft - (tira.clientWidth - elegida.offsetWidth) / 2;

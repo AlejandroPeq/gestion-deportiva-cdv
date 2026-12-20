@@ -3,7 +3,7 @@ import { morosos, multasTemporada, recientes, total, recargables, multado, rutaF
 import { DIAS_PARA_PAGAR } from '../normativa.js';
 import { html, icono, alias, avatar, euros, plural, vacio, confirmar, mensaje, fichas } from '../ui.js';
 import { caja, filaMulta, flotante } from './comunes.js';
-import { podioMultas, elegirPodio, estrenarPodio, montarPodio } from './podio-multas.js';
+import { podioMultas, elegirPodio, estrenarPodio, montarPodio, verPanel, verVertice } from './podio-multas.js';
 
 let filtro = 'TODAS';
 
@@ -13,7 +13,7 @@ function pendientes() {
   if (!deudas.length) return vacio('Todo pagado', 'Nadie debe nada ahora mismo.');
   return html`
     ${estado.esEditor && atrasadas.length > 0 && html`<div class="alerta">${icono('alerta')}<span><strong>${plural(atrasadas.length, 'multa')} fuera de plazo</strong>
-      <small>Han pasado más de ${DIAS_PARA_PAGAR} días. Aplica el recargo una vez en cada sesión.</small></span>
+      <small>Más de ${DIAS_PARA_PAGAR} días sin pagar. Aplica el recargo en cascada a todas las pendientes de pago.</small></span>
       <button type="button" class="boton mini" data-accion="recargar">Recargar</button></div>`}
     <div class="columnas">${deudas.map(m => html`<section class="deuda">
       <a class="deuda-jugador" href="${rutaFicha(m.jugador)}">${avatar(m.jugador)}<span class="cuerpo"><strong>${alias(m.jugador)}</strong>
@@ -35,13 +35,15 @@ export default {
   titulo: () => 'Multas',
   acciones: {
     podio: b => { elegirPodio(b.dataset); return 'repintar'; },
+    'podio-panel': b => verPanel(b.dataset.valor),
+    'podio-vertice': b => verVertice(b.dataset.valor),
     filtrar: b => { filtro = b.dataset.valor; return 'repintar'; },
     async recargar() {
       const lista = recargables(estado);
       const nombres = [...new Set(lista.map(s => alias(multado(estado, s))))].join(', ');
       if (!await confirmar({
         titulo: 'Aplicar recargo', boton: 'Duplicar', peligro: false,
-        texto: `Se duplicará el importe de ${plural(lista.length, 'multa')} sin pagar (${nombres}). Son ${euros(total(lista))} más en total. Hazlo una sola vez por sesión.`,
+        texto: `Se duplicará en cascada el importe de ${lista.length === 1 ? 'la multa' : `las ${lista.length} multas`} fuera de plazo (${nombres}). Son ${euros(total(lista))} más en total. Si lo repites, se volverá a duplicar.`,
       })) return;
       mensaje(`Recargo aplicado a ${plural(await recargar(lista), 'multa')}`);
     },
@@ -52,7 +54,7 @@ export default {
     const cobrado = total(multasTemporada(estado).filter(s => s.pagada));
     return html`
       <header class="titulo-vista"><h1>Multas</h1></header>
-      <div class="caja">${caja(total(estado.sanciones.filter(s => !s.pagada)), cobrado, `${euros(cobrado)} cobrados en la temporada ${estado.temporada}`)}</div>
+      ${pestana !== 'podio' && html`<div class="caja">${caja(total(estado.sanciones.filter(s => !s.pagada)), cobrado, `${euros(cobrado)} cobrados en la temporada ${estado.temporada}`)}</div>`}
       ${pestana === 'podio' ? podioMultas() : pestana === 'historial' ? historial() : pendientes()}
       ${flotante('nueva-multa', 'Multa')}`;
   },

@@ -1,7 +1,7 @@
 import { estado, jugador } from '../datos.js';
-import { demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, total, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, dorsalesActas } from '../calculos.js';
-import { html, icono, alias, euros, vacio, dia, diaISO, plural } from '../ui.js';
-import { dato, filaMulta, volver, nombreEquipo, equipos, marcaResultado } from './comunes.js';
+import { demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas } from '../calculos.js';
+import { html, icono, alias, vacio, dia, diaISO, plural } from '../ui.js';
+import { bloque, verBloque, deslizarBloque, volver, nombreEquipo, equipos, marcaResultado, listaLarga, listaMultas, resumenMultas } from './comunes.js';
 import { cromo, inclinar } from './cromo.js';
 import { anillo, leyenda, comparativa, barrasMinutos } from '../graficos.js';
 
@@ -17,10 +17,12 @@ const papel = x => (!x ? 'Sin convocar' : x.titular
 
 // ---- Gráficos -----------------------------------------------------------------
 const AZUL = 'var(--gana)', CLARO = 'var(--empata)', GRIS = 'var(--sup-3)';
+const PESTANA = 'partidos';
+let pestana = { id: null, v: PESTANA }; // se recuerda al volver de un partido, pero no de un jugador a otro
 let puntos = []; // partidos del gráfico de minutos, para el detalle al tocar una barra
 
 const marcador = p => equipos(p).map(([, g]) => g).join('-');
-const logros = x => [x?.goles > 0 && plural(x.goles, 'gol', 'goles'), x?.asistencias > 0 && plural(x.asistencias, 'asistencia'),
+const logros = x => [x?.goles > 0 && plural(x.goles, 'gol', 'goles'), ...APUNTES.map(a => x?.[a.campo] > 0 && plural(x[a.campo], ...a.frase)),
   x?.amarillas > 0 && plural(x.amarillas, 'amarilla'), x?.roja && 'roja'].filter(Boolean).join(' · ');
 
 const detalle = ({ p, x }) => html`<a class="fila" href="#/partido/${p.id}">${marcaResultado(p)}<span class="cuerpo"><strong>${nombreEquipo(p.rival)} <span class="detalle-marcador">${marcador(p)}</span></strong>
@@ -29,7 +31,7 @@ const detalle = ({ p, x }) => html`<a class="fila" href="#/partido/${p.id}">${ma
 
 /** Filas de la comparación con los compañeros convocados alguna vez. Sin las que nadie ha sumado. */
 function frenteAlEquipo(s, todos) {
-  return [['Minutos', x => x.minutos, '′'], ['Partidos', x => x.partidos, ''], ['Goles', x => x.goles, ''], ['Asistencias', x => x.asistencias, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
+  return [['Minutos', x => x.minutos, '′'], ['Partidos', x => x.partidos, ''], ['Goles', x => x.goles, ''], ...APUNTES.map(a => [a.texto, x => x[a.campo], '']), ['Tarjetas', x => x.amarillas + x.rojas, '']]
     .map(([texto, f, unidad]) => {
       const valores = todos.map(f), valor = f(s), media = valores.reduce((a, b) => a + b, 0) / valores.length;
       return { texto, unidad, valor, max: Math.max(...valores), media, mediaTexto: unidad ? Math.round(media) : media.toFixed(1).replace('.', ',').replace(',0', ''),
@@ -37,6 +39,7 @@ function frenteAlEquipo(s, todos) {
     }).filter(f => f.max > 0);
 }
 
+/** Contenido de las pestañas Partidos y Estadísticas. */
 function graficos(id, ps, todos) {
   const s = todos.find(x => x.jugador?.id === id);
   const jugadosT = jugados(ps);
@@ -45,7 +48,7 @@ function graficos(id, ps, todos) {
     return { p, x, etiqueta: p.jornada ? `J${p.jornada}` : dia(p.fecha).split(' ')[0],
       texto: [nombreEquipo(p.rival), papel(x), x && `${x.minutos} minutos`, logros(x)].filter(Boolean).join(', ') };
   });
-  if (!s) return html`<p class="nota">Todavía no ha ido convocado en la temporada ${estado.temporada}.</p>`;
+  if (!s) return { estadisticas: html`<p class="nota">Todavía no ha ido convocado en la temporada ${estado.temporada}.</p>` };
 
   const n = jugadosT.length;
   const papeles = [{ texto: 'Titular', valor: s.titular, color: AZUL }, { texto: 'Suplente', valor: s.suplente, color: CLARO }, { texto: 'Sin convocar', valor: n - s.convocatorias, color: GRIS }];
@@ -54,29 +57,38 @@ function graficos(id, ps, todos) {
   const serie = [['V', 'Victorias', AZUL], ['E', 'Empates', CLARO], ['D', 'Derrotas', 'var(--pierde)']].map(([r, texto, color]) => ({ r, texto, color, valor: conEl.filter(y => y === r).length }));
   const ultimo = puntos.findLastIndex(({ x }) => x);
 
-  return html`
-    <section class="panel"><h2>Minutos por partido</h2>
+  const suyos = puntos.filter(({ x }) => x).reverse().map(y => html`<li>${detalle(y)}</li>`);
+  return { partidos: html`
+    <section><h2>Minutos por partido</h2>
       ${leyenda([{ texto: 'Titular', color: AZUL }, { texto: 'Suplente', color: CLARO }, { texto: 'Sin convocar', color: GRIS }, ...(s.goles ? [{ texto: 'Goles', color: '#fff' }] : []), ...(s.amarillas ? [{ texto: 'Amarillas', color: 'var(--amarilla)' }] : [])])}
       ${barrasMinutos(puntos, ultimo)}
       <div class="detalle" data-detalle aria-live="polite">${detalle(puntos[ultimo])}</div></section>
-    <div class="paneles">
-      <section class="panel"><h2>Convocatorias</h2>${anillo(papeles.slice(0, 2), n, s.convocatorias, `de ${n}`)}${leyenda(papeles)}</section>
-      <section class="panel"><h2>Minutos jugados</h2>${anillo([{ valor: s.minutos, color: AZUL }], posibles, `${pct}%`, 'del total')}
+    ${suyos.length > 1 && listaLarga({ clave: `partidos-${id}`, primeros: '', resto: html`<ul class="lista">${suyos}</ul>`, texto: `Ver sus ${suyos.length} partidos` })}`,
+  estadisticas: html`
+    <div class="podio-anillos">
+      <section><h2>Convocatorias</h2>${anillo(papeles.slice(0, 2), n, s.convocatorias, `de ${n}`)}${leyenda(papeles)}</section>
+      <section><h2>Minutos jugados</h2>${anillo([{ valor: s.minutos, color: AZUL }], posibles, `${pct}%`, 'del total')}
         ${leyenda([{ texto: 'Jugados', valor: `${s.minutos}′`, color: AZUL }, { texto: 'Sin jugar', valor: `${Math.max(posibles - s.minutos, 0)}′`, color: GRIS }])}
         ${s.partidos > 0 && html`<p class="panel-pie">${Math.round(s.minutos / s.partidos)}′ de media por partido</p>`}</section>
     </div>
-    <section class="panel"><h2>Frente al equipo</h2><p class="panel-nota"><s></s>Media de los ${todos.length} jugadores convocados esta temporada</p>${comparativa(frenteAlEquipo(s, todos))}</section>
-    ${conEl.length > 0 && html`<section class="panel"><h2>El equipo, cuando juega</h2>
+    <section><h2>Frente al equipo</h2><p class="panel-nota"><s></s>Media de los ${todos.length} jugadores convocados esta temporada</p>${comparativa(frenteAlEquipo(s, todos))}</section>
+    ${conEl.length > 0 && html`<section><h2>El equipo, cuando juega</h2>
       <div class="cf-barra">${serie.map(f => f.valor > 0 && html`<i class="${f.r}" style="flex:${f.valor}" title="${f.texto}">${f.valor}</i>`)}</div>
-      ${leyenda(serie)}</section>`}
-    <details class="plegable"><summary>Todos sus partidos (${s.convocatorias})${icono('abajo')}</summary>
-      <ul class="lista">${puntos.filter(({ x }) => x).reverse().map(y => html`<li>${detalle(y)}</li>`)}</ul></details>`;
+      ${leyenda(serie)}</section>`}` };
 }
+
+/** El gráfico de minutos, desplazado hasta el último partido. */
+const alFinal = el => { const m = el.querySelector('.minutero'); if (m) m.scrollLeft = m.scrollWidth; };
 
 export default {
   seccion: 'plantilla',
   titulo: ([id]) => alias(jugador(id)),
   acciones: {
+    'ficha-panel'(b) {
+      pestana.v = b.dataset.valor;
+      verBloque(b.closest('.bloque'), pestana.v);
+      alFinal(document);
+    },
     'ver-minutos'(b) {
       b.closest('ol').querySelectorAll('[aria-pressed=true]').forEach(x => x.setAttribute('aria-pressed', 'false'));
       b.setAttribute('aria-pressed', 'true');
@@ -95,6 +107,8 @@ export default {
     const pendientes = multas.filter(m => !m.pagada);
     const bajas = estado.esEditor ? bajasVigentes(estado, id) : [];
     const hoy = bajaEn(estado, id, diaISO());
+    if (pestana.id !== id) pestana = { id, v: PESTANA };
+    const contenido = graficos(id, ps, todos);
     const datos = [demarcacion(j), j.fecha_nacimiento && `${edad(j.fecha_nacimiento)} años`, !j.activo && 'Ya no está en el equipo'].filter(Boolean);
 
     return html`
@@ -109,20 +123,20 @@ export default {
         <div class="ficha-cuerpo">
           ${pendientes.some(bloquea) && html`<p class="alerta">${icono('alerta')}<span><strong>No convocable</strong><small>Ha agotado los recargos. Podrá jugar cuando pague.</small></span></p>`}
           ${hoy && html`<p class="alerta">${icono('alerta')}<span><strong>De baja: ${MOTIVOS_BAJA[hoy.motivo].toLowerCase()}</strong><small>${periodo(hoy)}</small></span></p>`}
-          ${graficos(id, ps, todos)}
-          ${estado.esEditor && html`<section><header class="titulo-seccion"><h2>Disponibilidad</h2><button type="button" class="boton mini" data-accion="nueva-baja" data-jugador="${j.id}">Apuntar baja</button></header>
+          ${bloque({ accion: 'ficha-panel', actual: pestana.v, etiqueta: 'Contenido de la ficha', paneles: [
+            ['partidos', 'Partidos', contenido.partidos],
+            ['estadisticas', 'Estadísticas', contenido.estadisticas],
+            ['multas', 'Multas', html`<section>${resumenMultas(multas, estado.esEditor && html`<button type="button" class="boton mini" data-accion="nueva-multa" data-jugador="${j.id}">Poner multa</button>`)}
+              ${multas.length > 0 && listaMultas(multas, id)}</section>`],
+            ['bajas', 'Bajas', estado.esEditor && html`<section><header class="titulo-seccion"><h2>Disponibilidad</h2><button type="button" class="boton mini" data-accion="nueva-baja" data-jugador="${j.id}">Apuntar baja</button></header>
             ${bajas.length ? html`<ul class="lista">${bajas.map(filaBaja)}</ul>` : html`<p class="nota">Disponible. Si se lesiona o no puede venir, apúntalo aquí y la app avisará al convocar.</p>`}
-          </section>`}
-          <section><header class="titulo-seccion"><h2>Multas</h2>${estado.esEditor && html`<button type="button" class="boton mini" data-accion="nueva-multa" data-jugador="${j.id}">Poner multa</button>`}</header>
-            <div class="datos dos">${dato(euros(total(pendientes)), 'Debe', pendientes.length ? 'azul' : '')}${dato(euros(total(multas.filter(m => m.pagada))), 'Ha pagado')}</div>
-            ${multas.length ? html`<ul class="lista">${multas.map(m => filaMulta(m))}</ul>` : html`<p class="nota">Sin multas esta temporada.</p>`}
-          </section>
+            </section>`]] })}
         </div>
       </div>`;
   },
   montar(el) {
     inclinar(el.querySelector('.escenario'));
-    const m = el.querySelector('.minutero');
-    if (m) m.scrollLeft = m.scrollWidth; // lo último, a la vista
+    alFinal(el);
+    deslizarBloque(el.querySelector('.bloque'));
   },
 };

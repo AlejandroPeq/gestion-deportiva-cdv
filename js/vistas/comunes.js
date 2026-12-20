@@ -1,8 +1,8 @@
 // Piezas que comparten varias vistas.
 import { estado, campoRffm } from '../datos.js';
-import { fueraDePlazo, bloquea, resultado, multado } from '../calculos.js';
+import { fueraDePlazo, bloquea, resultado, multado, total, agrupar } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
-import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono } from '../ui.js';
+import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono, segmentos, sinTildes } from '../ui.js';
 
 export const COMPETICION = { LIGA: 'Liga', COPA: 'Copa', AMISTOSO: 'Amistoso' };
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
@@ -67,8 +67,6 @@ export function filaMulta(s, conJugador = false) {
     ${estado.esEditor && !s.pagada && html`<button type="button" class="boton mini" data-accion="cobrar" data-id="${s.id}">Cobrar</button>`}
   </li>`;
 }
-
-export const dato = (valor, texto, clase = '') => html`<div class="dato ${clase}"><strong>${valor}</strong><span>${texto}</span></div>`;
 
 /** Cuánto se debe y cuánto se ha cobrado, con su barra. */
 export const caja = (pendiente, cobrado, pie) => html`<span class="caja-titulo">Multas por cobrar</span>
@@ -147,6 +145,78 @@ export const listaPlegable = ({ clave, titulo, detalle, jugadores, abierta = fal
     <summary><span class="plegable-texto"><strong>${titulo}</strong><small>${detalle}</small></span>
       <span class="plegable-caras" aria-hidden="true">${jugadores.slice(0, 4).map(j => avatar(j))}</span>${icono('abajo')}</summary>${contenido}</details>`;
 
+/**
+ * Bloque con pestañas dentro de una vista: consulta varios contenidos sin bajar por la página.
+ * `paneles`: [clave, título, contenido]; los que no tienen contenido no salen.
+ */
+export function bloque({ accion, paneles, actual, etiqueta }) {
+  const hay = paneles.filter(([, , x]) => x), v = hay.some(([k]) => k === actual) ? actual : hay[0]?.[0];
+  return html`<section class="panel bloque">${hay.length > 1 && segmentos(accion, hay.map(([k, t]) => [k, t]), v, etiqueta)}
+    ${hay.map(([k, , x]) => html`<div data-panel="${k}" ${k !== v && 'hidden'}>${x}</div>`)}</section>`;
+}
+/** Cambia de pestaña sin repintar la vista. */
+export function verBloque(caja, v) {
+  caja.querySelectorAll('.segmentos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.valor === v)));
+  caja.querySelectorAll('[data-panel]').forEach(d => { d.hidden = d.dataset.panel !== v; });
+  caja.classList.add('estrena');
+  encuadrarBloque(caja);
+}
+/** Si no cabe entero, se sube lo justo para verlo entre la cabecera y el menú. */
+export function encuadrarBloque(caja) {
+  const { top, bottom } = caja.getBoundingClientRect(), sobra = bottom + 12 - document.querySelector('.muelle').getBoundingClientRect().top;
+  if (sobra > 0) scrollBy({ top: Math.min(sobra, top - 96), behavior: 'smooth' });
+}
+/** Deslizar el dedo pasa a la pestaña siguiente o a la anterior, salvo sobre algo que ya se desliza. */
+export function deslizarBloque(caja) {
+  let x0 = null, y0;
+  caja?.addEventListener('touchstart', e => { x0 = e.target.closest('.minutero, .fichas, .dt-caras, .dt-matriz, .dt-tarjetas, .grafica') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  caja?.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    const actual = caja.querySelector('.segmentos [aria-pressed=true]');
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) (dx < 0 ? actual?.nextElementSibling : actual?.previousElementSibling)?.click();
+  }, { passive: true });
+}
+
+/**
+ * Lista larga: se ven los primeros y un botón al final abre el resto. Abierta, el botón
+ * queda debajo del último y la vuelve a plegar. `resto` es el contenido que se esconde;
+ * `envolver`, opcional, recibe el resto ya preparado para meterlo en otra caja.
+ */
+export function listaLarga({ clave, primeros, resto, texto, envolver = x => x }) {
+  const abierta = !!abiertas.get(clave);
+  return html`<div class="mas">${envolver(html`${primeros}<div class="mas-resto" ${!abierta && 'hidden'}>${resto}</div>`)}
+    <button type="button" class="mas-boton" data-accion="ver-mas" data-clave="${clave}" data-texto="${texto}" aria-expanded="${String(abierta)}"><span>${abierta ? 'Ver menos' : texto}</span>${icono('abajo')}</button></div>`;
+}
+/** Totales de una persona: si debe algo, cuánto lleva pagado y qué repite más. */
+export function resumenMultas(multas, boton) {
+  const debe = total(multas.filter(m => !m.pagada)), todo = total(multas), pagado = todo - debe;
+  const [repe] = agrupar(multas, 'motivo').sort((a, b) => b[1].length - a[1].length);
+  const partido = multas.filter(m => m.contexto === 'PARTIDO').length;
+  return html`<div class="resumen-multas ${debe > 0 && 'debe'}">
+    <header><div><small>${debe ? 'Debe' : multas.length ? 'No debe nada' : 'Esta temporada'}</small><strong>${debe ? euros(debe) : multas.length ? 'Al día' : 'Sin multas'}</strong></div>${boton || (!debe && html`<span class="resumen-sello">${icono('hecho')}</span>`)}</header>
+    ${multas.length > 0 && html`<span class="resumen-barra"><i style="width:${todo ? pagado / todo * 100 : 100}%"></i></span>
+      <p><span><b>${euros(pagado)}</b> pagados</span><span>${debe > 0 ? `de ${euros(todo)}` : plural(multas.length, 'multa')}</span></p>
+      <dl><div><dt>Entreno</dt><dd>${multas.length - partido}</dd></div><div><dt>Partido</dt><dd>${partido}</dd></div>
+        ${repe[1].length > 1 && html`<div><dt>Repite más</dt><dd>${textoMotivo(repe[1][0])} · ${repe[1].length}</dd></div>`}</dl>`}</div>`;
+}
+/** Multas de una persona: las cinco más recientes y el resto al pulsar. */
+export function listaMultas(multas, id) {
+  const lista = xs => html`<ul class="lista">${xs.map(m => filaMulta(m))}</ul>`;
+  return multas.length > 6
+    ? listaLarga({ clave: `multas-${id}`, primeros: lista(multas.slice(0, 5)), resto: lista(multas.slice(5)), texto: `Ver ${plural(multas.length - 5, 'multa')} más` })
+    : lista(multas);
+}
+export function verMas(b) {
+  const abierta = !abiertas.get(b.dataset.clave), antes = b.getBoundingClientRect().top;
+  abiertas.set(b.dataset.clave, abierta);
+  b.closest('.mas').querySelector('.mas-resto').hidden = !abierta;
+  b.setAttribute('aria-expanded', String(abierta));
+  b.firstElementChild.textContent = abierta ? 'Ver menos' : b.dataset.texto;
+  // Al plegar, el botón se queda bajo el dedo en vez de perderse por arriba.
+  if (!abierta) scrollBy({ top: b.getBoundingClientRect().top - antes, behavior: 'instant' });
+}
+
 // ---- Campo del partido --------------------------------------------------------
 const MAYUS = new Set(['S/N', 'IDB', 'PVO.', 'CDM', 'IDM']);
 /** "CALLE PUERTO DE BALBARÁN 18" -> "Calle Puerto de Balbarán 18" */
@@ -158,4 +228,28 @@ export function destino(p) {
   const nombre = capitalizar(c?.nombre ?? p.campo ?? '');
   const direccion = c?.direccion ? [capitalizar(c.direccion), [c.codigo_postal, c.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
   return { nombre, direccion };
+}
+
+/** Campo para buscar jugadores. La vista lo conecta con `montarBuscador`. */
+export const buscador = texto => html`<div class="buscador" role="search">${icono('buscar')}
+  <input type="search" data-accion="buscar" value="${texto}" placeholder="Nombre, apellido o dorsal" aria-label="Buscar jugador" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+  <button type="button" data-accion="borrar-busqueda" aria-label="Borrar búsqueda" ${!texto && 'hidden'}>${icono('cerrar')}</button></div>`;
+/** Llama a `alEscribir` con cada cambio. Al volver al campo se selecciona lo escrito, para buscar a otro sin borrar. */
+export function montarBuscador(el, alEscribir) {
+  const campo = el.querySelector('.buscador input');
+  if (!campo) return;
+  campo.addEventListener('focus', () => campo.select());
+  campo.addEventListener('input', () => { campo.nextElementSibling.hidden = !campo.value; alEscribir(campo.value); });
+  campo.addEventListener('keydown', e => { if (e.key === 'Enter') campo.blur(); });
+}
+export function borrarBusqueda(b) {
+  const campo = b.parentElement.querySelector('input');
+  campo.value = '';
+  campo.dispatchEvent(new Event('input'));
+  campo.focus();
+}
+/** Cada palabra buscada tiene que empezar alguna palabra de los textos (nombre, apellidos, mote o dorsal). */
+export function coincide(textos, busqueda) {
+  const palabras = sinTildes(textos.filter(x => x != null && x !== '').join(' ')).split(/\s+/);
+  return sinTildes(busqueda).split(/\s+/).filter(Boolean).every(b => palabras.some(p => p.startsWith(b)));
 }

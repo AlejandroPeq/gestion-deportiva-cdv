@@ -15,7 +15,7 @@ export const DEMARCACION = {
 export const demarcacion = j => DEMARCACION[j.posicion_detalle]?.[0] ?? POSICION[j.posicion] ?? '';
 const ORDEN = Object.keys(POSICIONES);
 
-const suma = (filas, campo) => filas.reduce((t, f) => t + Number(f[campo]), 0);
+const suma = (filas, campo) => filas.reduce((t, f) => t + Number(f[campo] ?? 0), 0);
 export const total = filas => suma(filas, 'importe_total');
 
 /** 'AAAA-MM-DD' -> '2026/27' */
@@ -45,7 +45,7 @@ export const recargables = e => e.sanciones.filter(s => fueraDePlazo(s) && s.rec
 export const multasTemporada = e => e.sanciones.filter(s => temporadaDe(s.fecha) === e.temporada);
 export const recientes = (a, b) => b.fecha.localeCompare(a.fecha);
 
-function agrupar(filas, clave) {
+export function agrupar(filas, clave) {
   const m = new Map(), k = typeof clave === 'function' ? clave : f => f[clave];
   filas.forEach(f => { if (m.has(k(f))) m.get(k(f)).push(f); else m.set(k(f), [f]); });
   return [...m];
@@ -143,6 +143,14 @@ export function dorsales(e) {
   return j => j?.dorsal ?? usados.get(j?.id);
 }
 
+/** Lo que se apunta a mano en cada partido (js/vistas/apuntes.js). */
+export const APUNTES = [
+  { campo: 'asistencias', texto: 'Asistencias', uno: 'una asistencia', frase: ['asistencia', 'asistencias'] },
+  { campo: 'disparos', texto: 'Disparos', uno: 'un disparo', frase: ['disparo', 'disparos'] },
+  { campo: 'faltas', texto: 'Faltas', uno: 'una falta', frase: ['falta', 'faltas'] },
+  { campo: 'fueras_juego', texto: 'Fueras de juego', uno: 'un fuera de juego', frase: ['fuera de juego', 'fueras de juego'] },
+];
+
 /** Totales por jugador en los partidos jugados que se pasen. */
 export function estadisticas(e, ps) {
   const ids = new Set(jugados(ps).map(p => p.id));
@@ -153,6 +161,7 @@ export function estadisticas(e, ps) {
     titular: f.filter(p => p.titular).length,
     suplente: f.filter(p => !p.titular).length, // convocado sin ser titular (como lo cuenta la RFFM)
     minutos: suma(f, 'minutos'), goles: suma(f, 'goles'), asistencias: suma(f, 'asistencias'),
+    disparos: suma(f, 'disparos'), faltas: suma(f, 'faltas'), fueras_juego: suma(f, 'fueras_juego'),
     amarillas: suma(f, 'amarillas'), rojas: f.filter(p => p.roja).length,
   }));
 }

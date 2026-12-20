@@ -12,7 +12,7 @@
 //   desmontar()          opcional, al salir de la vista
 import { estado, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
 import { temporadas } from './calculos.js';
-import { latir } from './vistas/comunes.js';
+import { latir, verMas } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, icono, mensaje, vacio, confirmar, diaISO, aFecha, dia, hora } from './ui.js';
@@ -28,6 +28,7 @@ const RUTAS = [
   [/^clasificacion$/, () => import('./vistas/clasificacion.js')],
   [/^partido\/([\w-]+)$/, () => import('./vistas/partido.js')],
   [/^partido\/([\w-]+)\/alineacion$/, () => import('./vistas/alineacion.js')],
+  [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
   [/^partido\/([\w-]+)\/convocatoria$/, () => import('./vistas/convocatoria.js')],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
 ];
@@ -193,6 +194,7 @@ const formulario = (nombre, ...args) => import('./formularios.js').then(m => m[n
 const buscar = (tabla, id) => estado[tabla].find(f => f.id === id);
 
 const COMUNES = {
+  'ver-mas': verMas,
   reintentar: () => { estado.sinConexion = false; pintar(); return refrescar(); },
   'nuevo-jugador': () => formulario('formJugador'),
   'editar-jugador': b => formulario('formJugador', buscar('jugadores', b.dataset.id)),

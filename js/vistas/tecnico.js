@@ -2,9 +2,9 @@
 // en que figura en el acta (supabase/10_tecnicos_partido.sql). Los gestores
 // editan foto, nombre a mostrar, rol y si sigue (supabase/11_cuerpo_tecnico_editable.sql).
 import { estado } from '../datos.js';
-import { partidosTemporada, funcionTecnico, estadisticasTecnico, FUNCION_ACTA, multasTemporada, recientes, total } from '../calculos.js';
-import { html, vacio, plural, dia, icono, alias, euros } from '../ui.js';
-import { volver, racha, equipos, marcaResultado, nombreEquipo, filaMulta, dato } from './comunes.js';
+import { partidosTemporada, funcionTecnico, estadisticasTecnico, FUNCION_ACTA, multasTemporada, recientes } from '../calculos.js';
+import { html, vacio, plural, dia, icono, alias } from '../ui.js';
+import { listaMultas, resumenMultas, bloque, verBloque, deslizarBloque, listaLarga, volver, racha, equipos, marcaResultado, nombreEquipo } from './comunes.js';
 import { anillo, leyenda } from '../graficos.js';
 import { cromoTecnico, inclinar } from './cromo.js';
 
@@ -25,21 +25,26 @@ function fila(p, funcion) {
 /** Dos paneles como los de la ficha del jugador: puntos sumados y resultados. */
 function balance(s) {
   const resultados = [{ texto: 'Victorias', valor: s.v, color: AZUL }, { texto: 'Empates', valor: s.e, color: CLARO }, { texto: 'Derrotas', valor: s.d, color: ROJO }];
-  return html`<div class="paneles">
-    <section class="panel"><h2>Puntos</h2>
+  return html`<div class="podio-anillos">
+    <section><h2>Puntos</h2>
       ${anillo([{ valor: s.v * 3, color: AZUL }, { valor: s.e, color: CLARO }], s.posibles, `${s.porcentaje}%`, `${s.puntos} de ${s.posibles}`)}
       ${leyenda([{ texto: 'Sumados', valor: s.puntos, color: AZUL }, { texto: 'Perdidos', valor: s.posibles - s.puntos, color: GRIS }])}
       <p class="panel-pie">${decimal(s.puntos / s.pj)} puntos por partido</p></section>
-    <section class="panel"><h2>Resultados</h2>
+    <section><h2>Resultados</h2>
       ${anillo(resultados, s.pj, s.pj, plural(s.pj, 'partido').replace(/^\d+\s/, ''))}
       ${leyenda(resultados)}
       <p class="panel-pie">${s.v ? `Gana el ${Math.round(s.v / s.pj * 100)}% de los partidos` : 'Aún sin victorias'}</p></section>
   </div>`;
 }
 
+let pestana = { id: null, v: 'partidos' }; // se recuerda al volver de un partido, pero no de un técnico a otro
+
 export default {
   seccion: 'plantilla',
   titulo: ([id]) => { const m = tecnico(id); return m ? alias(m) : 'Cuerpo técnico'; },
+  acciones: {
+    'ficha-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },
+  },
   pintar([id]) {
     const m = tecnico(id);
     if (!m) return html`${volver('plantilla', 'Plantilla')}${vacio('No encontrado', 'Puede que ya no esté en la ficha del equipo en la RFFM.')}`;
@@ -49,8 +54,12 @@ export default {
     // Sus multas (supabase/18): las de la temporada y las pendientes de cualquiera.
     const deTemporada = new Set(multasTemporada(estado).map(x => x.id));
     const multas = estado.sanciones.filter(x => x.tecnico_id === m.id && (deTemporada.has(x.id) || !x.pagada)).sort(recientes);
-    const pendientes = multas.filter(x => !x.pagada);
     const otraFuncion = x => x.funcion === 'OTRO' ? x.detalle ?? 'Técnico' : FUNCION_ACTA[x.funcion];
+
+    if (pestana.id !== id) pestana = { id, v: 'partidos' };
+    const filas = [...s.partidos ?? []].reverse().map(x => fila(x.partido, otraFuncion(x))), lista = xs => html`<ul class="lista">${xs}</ul>`;
+    const aviso = !estado.tecnicos_partido.length ? 'Las estadísticas del cuerpo técnico aparecerán tras la próxima actualización desde la RFFM.'
+      : !s.pj && `No figura en ninguna acta de la temporada ${estado.temporada}.`;
 
     return html`
       ${volver('plantilla', 'Plantilla')}
@@ -62,22 +71,14 @@ export default {
           ${estado.esEditor && html`<button type="button" class="boton-icono" data-accion="editar-tecnico" data-id="${m.id}" aria-label="Editar">${icono('editar')}</button>`}
         </header>
         <div class="ficha-cuerpo">
-          ${!estado.tecnicos_partido.length
-            ? html`<p class="nota">Las estadísticas del cuerpo técnico aparecerán tras la próxima actualización desde la RFFM.</p>`
-            : !s.pj ? html`<p class="nota">No figura en ninguna acta de la temporada ${estado.temporada}.</p>`
-            : html`
-          <section><header class="titulo-seccion"><h2>Temporada ${estado.temporada}</h2>${racha(s.racha)}</header>
-            ${balance(s)}
-          </section>
-          <section><header class="titulo-seccion"><h2 class="con-contador">Partidos<span class="contador"><b>${s.pj}</b><span class="oculto"> partidos</span></span></h2></header>
-            <ul class="lista">${[...s.partidos].reverse().map(x => fila(x.partido, otraFuncion(x)))}</ul>
-          </section>`}
-          ${multas.length > 0 && html`<section><header class="titulo-seccion"><h2>Multas</h2></header>
-            <div class="datos dos">${dato(euros(total(pendientes)), 'Debe', pendientes.length ? 'azul' : '')}${dato(euros(total(multas.filter(x => x.pagada))), 'Ha pagado')}</div>
-            <ul class="lista">${multas.map(x => filaMulta(x))}</ul>
-          </section>`}
+          ${bloque({ accion: 'ficha-panel', actual: pestana.v, etiqueta: 'Contenido de la ficha', paneles: [
+            ['partidos', 'Partidos', !aviso && html`<section><header class="titulo-seccion"><h2 class="con-contador">Partidos<span class="contador"><b>${s.pj}</b><span class="oculto"> partidos</span></span></h2>${racha(s.racha)}</header>
+              ${filas.length > 6 ? listaLarga({ clave: `tecnico-${id}`, primeros: lista(filas.slice(0, 5)), resto: lista(filas.slice(5)), texto: `Ver ${plural(filas.length - 5, 'partido')} más` }) : lista(filas)}</section>`],
+            ['estadisticas', 'Estadísticas', aviso ? html`<p class="nota">${aviso}</p>` : balance(s)],
+            ['multas', 'Multas', multas.length > 0 && html`<section>${resumenMultas(multas)}
+              ${listaMultas(multas, id)}</section>`]] })}
         </div>
       </div>`;
   },
-  montar(el) { inclinar(el.querySelector('.escenario')); },
+  montar(el) { inclinar(el.querySelector('.escenario')); deslizarBloque(el.querySelector('.bloque')); },
 };

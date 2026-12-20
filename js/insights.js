@@ -1,6 +1,6 @@
 // Lo que cuentan los datos: cálculos y titulares de la vista Datos (sin DOM).
 // Cada titular solo aparece si los datos lo sostienen, así que cambian con la temporada.
-import { jugados, balance, resultado, estadisticas, participacionesDe } from './calculos.js';
+import { jugados, balance, resultado, estadisticas, participacionesDe, APUNTES } from './calculos.js';
 import { alias, plural } from './ui.js';
 
 const PUNTOS = { V: 3, E: 1, D: 0 };
@@ -43,6 +43,59 @@ export function matriz(e, ps) {
   const r = jugados(ps).filter(p => participacionesDe(e, p.id).length);
   return { partidos: r, filas: estadisticas(e, r).filter(s => s.jugador && s.minutos > 0).sort((a, b) => b.minutos - a.minutos)
     .map(s => ({ ...s, celdas: r.map(p => e.participaciones.find(x => x.partido_id === p.id && x.jugador_id === s.jugador.id && x.convocado) ?? null) })) };
+}
+
+// ---- Perfiles para la araña --------------------------------------------------------
+/** Nuestro puesto en el grupo en seis facetas (1 = mejor), frente a otro equipo o al puesto medio. */
+export function perfilGrupo(tabla, mio, otro) {
+  const t = tabla.filter(f => f.pj);
+  if (!mio?.pj || t.length < 4) return [];
+  return [['Puntos', f => f.puntos / f.pj], ['Ataque', f => f.gf / f.pj], ['Diferencia', f => (f.gf - f.gc) / f.pj],
+    ['Derrotas', f => -f.pp / f.pj], ['Defensa', f => -f.gc / f.pj], ['Victorias', f => f.pg / f.pj]].map(([texto, f]) => {
+    const puesto = x => puestoEn(t, x, f).puesto, lejos = p => (t.length - p) / (t.length - 1);
+    return { texto, valor: `${puesto(mio)}.º`, a: lejos(puesto(mio)), b: otro ? lejos(puesto(otro)) : .5 };
+  });
+}
+
+/** Seis facetas de un jugador, cada una respecto al mejor del equipo. `b`: otro jugador o, sin él, la media. */
+export function perfilJugador(filas, a, b, puntos) {
+  const facetas = [['Minutos', f => f.minutos], ['Goles', f => f.goles], ['Asistencias', f => f.asistencias], ['Disparos', f => f.disparos],
+    ['Titular', f => f.titular], ['Puntos', f => puntos(f)], ['Faltas', f => f.faltas], ['Partidos', f => f.partidos], ['Tarjetas', f => f.amarillas + f.rojas]]
+    .map(([texto, f]) => ({ texto, f, max: Math.max(...filas.map(f)) })).filter(x => x.max > 0).slice(0, 6);
+  if (facetas.length < 6) return [];
+  const leer = n => decimal(n);
+  return facetas.map(({ texto, f, max }) => {
+    const otro = b ? f(b) : media(filas, f);
+    return { texto, valor: b ? `${leer(f(a))}–${leer(otro)}` : leer(f(a)), a: f(a) / max, b: otro / max };
+  });
+}
+/** Puntos por partido del equipo con cada jugador en el campo. */
+export function puntosCon(e, ps) {
+  const r = jugados(ps);
+  return f => media(r.filter(p => e.participaciones.some(x => x.partido_id === p.id && x.jugador_id === f.jugador.id && x.minutos > 0)), puntosDe);
+}
+
+/** Parejas que más puntos suman cuando salen juntas de titulares. */
+export function parejas(e, ps) {
+  const pares = new Map();
+  jugados(ps).forEach(p => {
+    const once = participacionesDe(e, p.id).filter(x => x.titular).map(x => x.jugador_id).sort();
+    once.forEach((a, i) => once.slice(i + 1).forEach(b => {
+      const k = `${a} ${b}`, v = pares.get(k) ?? { ids: [a, b], n: 0, puntos: 0 };
+      v.n++; v.puntos += puntosDe(p); pares.set(k, v);
+    }));
+  });
+  const todas = [...pares.values()], minimo = Math.max(MUESTRA, Math.ceil(Math.max(0, ...todas.map(x => x.n)) / 2));
+  return todas.filter(x => x.n >= minimo).map(x => ({ ...x, media: x.puntos / x.n })).sort((a, b) => b.media - a.media || b.n - a.n);
+}
+
+/** Partidos en los que se apuntaron disparos, faltas o fueras de juego, con sus sumas. Los demás no cuentan como cero. */
+export function conApuntes(e, ps) {
+  const propios = APUNTES.slice(1).map(a => a.campo);
+  return jugados(ps).map(p => {
+    const x = participacionesDe(e, p.id);
+    return { partido: p, ...Object.fromEntries(propios.map(c => [c, sumar(x, f => f[c] ?? 0)])) };
+  }).filter(x => propios.some(c => x[c] > 0));
 }
 
 /** Racha más larga de partidos seguidos que cumplen algo: { n, desde, hasta, viva }. */
@@ -107,6 +160,8 @@ export function titularesJugadores(e, ps) {
   if (goleadores.length >= 2) poner(goleadores.length, 'Goleadores distintos', tope * 2 < goles ? `El gol está repartido: nadie pasa de ${tope}.` : `El máximo goleador lleva ${tope} de ${goles}.`, { parte: goleadores.length / filas.length });
   const banquillo = sumar(filas, f => sumar(f.celdas.filter(c => c && !c.titular), c => c.goles));
   if (banquillo) poner(porciento(banquillo, goles), 'De los goles salen del banquillo', `${banquillo} de ${goles} los marcó un suplente.`, { parte: banquillo / goles });
+  const apuntados = conApuntes(e, ps), disparos = sumar(apuntados, x => x.disparos), metidos = sumar(apuntados, x => x.partido.goles_favor);
+  if (disparos && metidos) poner(decimal(disparos / metidos), 'Disparos para cada gol', `${disparos} disparos y ${plural(metidos, 'gol', 'goles')} en ${plural(apuntados.length, 'partido')} con datos.`, { parte: Math.min(metidos / disparos, 1) });
   const once = filas.slice(0, 11);
   poner(porciento(sumar(once, f => f.minutos), minutos), 'De los minutos, para los 11 más usados', `${filas.length} jugadores han tenido minutos.`, { parte: sumar(once, f => f.minutos) / minutos });
   const top = filas[0];

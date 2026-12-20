@@ -5,7 +5,7 @@ import { porPlantilla, impedimentos, dorsales, FORMACIONES, huecos, huecoLibre }
 import { html, icono, alias, vacio, mensaje, fichas, confirmar } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
 
-const NUEVO = { titular: false, minutos: 0, goles: 0, asistencias: 0, amarillas: 0, roja: false, pos_x: null, pos_y: null };
+const NUEVO = { titular: false, minutos: 0, goles: 0, amarillas: 0, roja: false, pos_x: null, pos_y: null };
 const CAMPOS = Object.keys(NUEVO);
 const MAX_TITULARES = 11;
 
@@ -34,7 +34,7 @@ function colocar(jugadorId, v) {
 }
 
 // [campo, texto, máximo, salto de los botones]
-const PASOS = [['minutos', 'Minutos', 130, 5], ['goles', 'Goles', 30, 1], ['asistencias', 'Asistencias', 30, 1], ['amarillas', 'Amarillas', 2, 1]];
+const PASOS = [['minutos', 'Minutos', 130, 5], ['goles', 'Goles', 30, 1], ['amarillas', 'Amarillas', 2, 1]];
 function ponerValor(jugadorId, c, n) {
   const max = PASOS.find(([x]) => x === c)[2];
   borrador.get(jugadorId)[c] = limitar(Math.round(Number(n)) || 0, 0, max);
@@ -127,6 +127,7 @@ export default {
           <p class="nota">${once.length ? 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p></section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
           ${jugado && once.some(([, v]) => !v.minutos) && html`<button type="button" class="boton ancho" data-accion="noventa">Poner 90 minutos a los titulares</button>`}
+          ${jugado && html`<a class="boton ancho" href="#/partido/${id}/datos">${icono('estadisticas')}Asistencias, disparos y faltas</a>`}
           ${!jugado && html`<p class="nota">Los minutos, goles y tarjetas se rellenan cuando el partido esté marcado como jugado.</p>`}
           ${jugadores.length ? html`<ul class="convocables">${jugadores.map(j => filaJugador(j, p, dorsal(j)))}</ul>` : vacio('Sin jugadores', 'Añádelos primero en Plantilla.')}</section>
       </div>
