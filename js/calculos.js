@@ -222,6 +222,7 @@ export function estadisticasTecnico(e, m, ps) {
     ...b, puntos, posibles: b.pj * 3, porcentaje: b.pj ? Math.round(puntos / (b.pj * 3) * 100) : null,
     totales: jugados(ps).length,
     primero: lista.filter(p => suyas.get(p.id).funcion === 'PRIMER_ENTRENADOR').length,
-    partidos: lista.map(p => ({ partido: p, funcion: suyas.get(p.id).funcion, detalle: suyas.get(p.id).detalle })),
+    amarillas: lista.reduce((t, p) => t + (suyas.get(p.id).amarillas ?? 0), 0), rojas: lista.filter(p => suyas.get(p.id).roja).length,
+    partidos: lista.map(p => ({ partido: p, funcion: suyas.get(p.id).funcion, detalle: suyas.get(p.id).detalle, amarillas: suyas.get(p.id).amarillas ?? 0, roja: !!suyas.get(p.id).roja })),
   };
 }

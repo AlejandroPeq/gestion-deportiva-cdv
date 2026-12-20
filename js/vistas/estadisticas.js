@@ -125,10 +125,14 @@ function lados(ps) {
 }
 
 function tarjetas(m) {
-  const por = m.partidos.map((p, i) => ({ p, a: m.filas.reduce((t, f) => t + (f.celdas[i]?.amarillas ?? 0), 0), r: m.filas.filter(f => f.celdas[i]?.roja).length }));
+  // Las del banquillo (supabase/24) cuentan como del equipo, igual que en el acta.
+  const banquillo = id => (estado.tecnicos_partido ?? []).filter(t => t.partido_id === id);
+  const por = m.partidos.map((p, i) => ({ p, a: m.filas.reduce((t, f) => t + (f.celdas[i]?.amarillas ?? 0), 0) + banquillo(p.id).reduce((t, x) => t + (x.amarillas ?? 0), 0),
+    r: m.filas.filter(f => f.celdas[i]?.roja).length + banquillo(p.id).filter(x => x.roja).length }));
   const a = por.reduce((t, x) => t + x.a, 0), r = por.reduce((t, x) => t + x.r, 0);
   if (!a && !r) return '';
-  return html`<section><h2>Tarjetas</h2><p class="dt-cifra"><strong>${decimal((a + r) / por.length)}</strong><span>por partido: ${plural(a, 'amarilla')}${r > 0 && ` y ${plural(r, 'roja')}`}</span></p>
+  const ids = new Set(m.partidos.map(p => p.id)), deTecnicos = (estado.tecnicos_partido ?? []).filter(t => ids.has(t.partido_id)).reduce((n, t) => n + (t.amarillas ?? 0) + (t.roja ? 1 : 0), 0);
+  return html`<section><h2>Tarjetas</h2><p class="dt-cifra"><strong>${decimal((a + r) / por.length)}</strong><span>por partido: ${plural(a, 'amarilla')}${r > 0 && ` y ${plural(r, 'roja')}`}${deTecnicos > 0 && `, ${deTecnicos} del cuerpo técnico`}</span></p>
     ${r > 0 && leyenda([{ texto: 'Amarilla', color: 'var(--amarilla)' }, { texto: 'Roja', color: 'var(--roja)' }])}
     <ol class="dt-tarjetas">${por.map(x => html`<li aria-label="${jornadaDe(x.p)}: ${plural(x.a, 'amarilla')}, ${plural(x.r, 'roja')}"><span>${Array.from({ length: x.r }, () => html`<i class="roja"></i>`)}${Array.from({ length: x.a }, () => html`<i></i>`)}</span><small>${jornadaDe(x.p)}</small></li>`)}</ol></section>`;
 }

@@ -244,7 +244,8 @@ function numeros(p, lista, abajo) {
   const suma = c => lista.reduce((t, x) => t + Number(x[c] ?? 0), 0);
   const manual = APUNTES.filter(a => hayColumna('participaciones', a.campo));
   const goles = [DEL_ACTA[0], p.estado === 'JUGADO' ? p.goles_favor : suma('goles')];
-  const tarjetas = DEL_ACTA.slice(1).map(a => [a, suma(a.campo)]);
+  const banquillo = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === p.id); // sus tarjetas también son del equipo (supabase/24)
+  const tarjetas = DEL_ACTA.slice(1).map(a => [a, suma(a.campo) + banquillo.reduce((t, x) => t + Number(x[a.campo] ?? 0), 0)]);
   const entran = lista.filter(x => !x.titular && x.minutos > 0).length;
   const usados = [[{ icono: 'plantilla', texto: 'Jugadores usados' }, lista.filter(x => x.titular).length + entran], [{ icono: 'relevo', texto: 'Cambios' }, entran]];
   const apuntado = manual.map(a => [a, suma(a.campo)]).filter(([, n]) => n > 0); // un 0 sería «sin apuntar»
@@ -315,8 +316,9 @@ function tecnicos(lista, x, y, w, h) {
   txt('Cuerpo técnico', x + 16, y + 24, { cuerpo: 11.5, peso: 600 });
   lista.slice(0, 5).forEach((t, i) => {
     const yy = y + 46 + i * 17;
-    txt(t.nombre, x + 16, yy, { cuerpo: 9.5, max: w * .5 });
+    const largo = txt(t.nombre, x + 16, yy, { cuerpo: 9.5, max: w * .5 });
     txt(t.funcion, x + w - 16, yy, { cuerpo: 8.6, color: C.suave, a: 'right', max: w * .36 });
+    [...Array(Number(t.amarillas ?? 0)).fill('amarilla'), ...(t.roja ? ['roja'] : [])].forEach((c, j) => tarjeta(x + 16 + largo + 6 + j * 9, yy - 9, c, 10));
   });
 }
 
@@ -358,7 +360,7 @@ function dibujar(p, escudo) {
   const ficha = new Map(estado.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
   const cuerpo = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === p.id)
     .sort((a, b) => CARGOS.indexOf(a.funcion) - CARGOS.indexOf(b.funcion))
-    .map(t => ({ nombre: alias(ficha.get(t.rffm_tecnico) ?? t), funcion: FUNCION_ACTA[t.funcion] ?? t.funcion ?? '' }));
+    .map(t => ({ nombre: alias(ficha.get(t.rffm_tecnico) ?? t), funcion: FUNCION_ACTA[t.funcion] ?? t.funcion ?? '', amarillas: t.amarillas, roja: t.roja }));
   y -= 14;
   asegurar(130);
   const ancho = cuerpo.length ? (UTIL - 12) / 2 : UTIL;

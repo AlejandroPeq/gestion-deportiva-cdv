@@ -17,7 +17,9 @@ const COLUMNAS = {
   goleadores: 'id,temporada,rffm_equipo,rffm_jugador,jugador_id,nombre,partidos,goles,goles_penalti',
   cuerpo_tecnico: 'id,rffm_equipo,rffm_codigo,cargo,funcion,nombre,orden,apodo,foto_url,funcion_manual,activo',
   // Quién del cuerpo técnico figura en cada acta (supabase/10_tecnicos_partido.sql)
-  tecnicos_partido: 'id,partido_id,rffm_tecnico,nombre,funcion,detalle',
+  tecnicos_partido: 'id,partido_id,rffm_tecnico,nombre,funcion,detalle,amarillas,roja',
+  // Todos los partidos del grupo, para la pestaña Jornadas (supabase/25_jornadas_liga.sql)
+  partidos_liga: 'id,temporada,jornada,fecha,hora,rffm_local,local,rffm_visitante,visitante,goles_local,goles_visitante,rffm_acta,origen',
   // Campos con dirección (supabase/06_campos_escudos.sql)
   campos: 'rffm_codigo,nombre,direccion,localidad,codigo_postal,latitud,longitud',
   // Bajas de jugadores (supabase/08_bajas.sql). Solo las ven los editores.
@@ -44,16 +46,17 @@ const RESERVA = {
     COLUMNAS.participaciones.replace(/,disparos.*$/, ''), // sin 20
     COLUMNAS.participaciones.replace(/,minuto_entrada.*$/, '')],
   cuerpo_tecnico: [COLUMNAS.cuerpo_tecnico.replace(/,apodo.*$/, '')], // sin 11
+  tecnicos_partido: [COLUMNAS.tecnicos_partido.replace(/,amarillas,roja$/, '')], // sin 24
 };
 // Si aún no se ha ejecutado el SQL de la RFFM, la app funciona igual sin ellas.
-const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'campos', 'bajas', 'convocatoria_lecturas']);
+const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas']);
 // Tablas opcionales que no estaban en la última lectura (su SQL aún no se ha ejecutado).
 const faltan = new Set();
 export const hayTabla = t => !faltan.has(t);
 
 export const estado = {
   jugadores: [], partidos: [], sanciones: [], participaciones: [],
-  configuracion: [], clasificacion: [], goleadores: [], cuerpo_tecnico: [], tecnicos_partido: [], campos: [], bajas: [], convocatoria_lecturas: [],
+  configuracion: [], clasificacion: [], goleadores: [], cuerpo_tecnico: [], tecnicos_partido: [], partidos_liga: [], campos: [], bajas: [], convocatoria_lecturas: [],
   cargado: false, sinConexion: false, actualizado: null,
   usuario: null, esEditor: false,
   temporada: temporadaDe(diaISO()),

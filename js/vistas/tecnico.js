@@ -13,12 +13,13 @@ const tecnico = id => estado.cuerpo_tecnico.find(m => String(m.id) === id); // i
 const decimal = n => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
 
 /** Un partido de su acta: rival, fecha, con qué función figuraba y el resultado. */
-function fila(p, funcion) {
+function fila(p, funcion, x = {}) {
   const [numero, mes] = dia(p.fecha).split(' ');
   const [a, b] = equipos(p);
   return html`<li><a class="fila partido" href="#/partido/${p.id}">
     <span class="cuando"><strong>${numero}</strong><small>${mes}</small></span>
     <span class="cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${funcion} · ${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}</small></span>
+    <span class="jugadas">${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}</span>
     <span class="marcador">${a[1]}-${b[1]}</span>${marcaResultado(p)}</a></li>`;
 }
 
@@ -50,14 +51,15 @@ export default {
     if (!m) return html`${volver('plantilla', 'Plantilla')}${vacio('No encontrado', 'Puede que ya no esté en la ficha del equipo en la RFFM.')}`;
     const s = estadisticasTecnico(estado, m, partidosTemporada(estado));
     const chips = [funcionTecnico(m), m.activo === false && 'Ya no está en el equipo',
-      s.totales > 0 && `En el acta de ${s.pj} de ${plural(s.totales, 'partido')}`].filter(Boolean);
+      s.totales > 0 && `En el acta de ${s.pj} de ${plural(s.totales, 'partido')}`,
+      (s.amarillas > 0 || s.rojas > 0) && [s.amarillas > 0 && plural(s.amarillas, 'amarilla'), s.rojas > 0 && plural(s.rojas, 'roja')].filter(Boolean).join(' y ')].filter(Boolean);
     // Sus multas (supabase/18): las de la temporada y las pendientes de cualquiera.
     const deTemporada = new Set(multasTemporada(estado).map(x => x.id));
     const multas = estado.sanciones.filter(x => x.tecnico_id === m.id && (deTemporada.has(x.id) || !x.pagada)).sort(recientes);
     const otraFuncion = x => x.funcion === 'OTRO' ? x.detalle ?? 'Técnico' : FUNCION_ACTA[x.funcion];
 
     if (pestana.id !== id) pestana = { id, v: 'partidos' };
-    const filas = [...s.partidos ?? []].reverse().map(x => fila(x.partido, otraFuncion(x))), lista = xs => html`<ul class="lista">${xs}</ul>`;
+    const filas = [...s.partidos ?? []].reverse().map(x => fila(x.partido, otraFuncion(x), x)), lista = xs => html`<ul class="lista">${xs}</ul>`;
     const aviso = !estado.tecnicos_partido.length ? 'Las estadísticas del cuerpo técnico aparecerán tras la próxima actualización desde la RFFM.'
       : !s.pj && `No figura en ninguna acta de la temporada ${estado.temporada}.`;
 

@@ -1,5 +1,5 @@
 import { estado, partido, jugador } from '../datos.js';
-import { participacionesDe, porPlantilla, dorsales, APUNTES } from '../calculos.js';
+import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
@@ -18,6 +18,21 @@ const fila = (x, jugado, empezado) => html`<li><a class="fila" href="#/jugador/$
   ${empezado && html`<span class="jugadas">${x.goles > 0 && html`<span>${x.goles} G</span>`}${x.asistencias > 0 && html`<span>${x.asistencias} A</span>`}
     ${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}</span>
     ${jugado && html`<span class="minutos">${x.minutos}′</span>`}`}</a></li>`;
+
+// El banquillo según el acta, con sus tarjetas (supabase/10 y 24).
+const CARGOS = Object.keys(FUNCION_ACTA);
+const tarjetas = x => html`${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}`;
+function banquillo(id) {
+  const ficha = new Map(estado.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
+  const xs = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === id)
+    .sort((a, b) => CARGOS.indexOf(a.funcion) - CARGOS.indexOf(b.funcion));
+  return xs.length > 0 && html`<ul class="lista compacta">${xs.map(t => {
+    const m = t.rffm_tecnico != null && ficha.get(t.rffm_tecnico);
+    const dentro = html`<span class="cuerpo"><strong>${alias(m || t)}</strong><small>${t.funcion === 'OTRO' ? t.detalle ?? 'Técnico' : FUNCION_ACTA[t.funcion]}</small></span>
+      <span class="jugadas">${tarjetas(t)}</span>`;
+    return html`<li>${m ? html`<a class="fila" href="#/tecnico/${m.id}">${dentro}</a>` : html`<div class="fila">${dentro}</div>`}</li>`;
+  })}</ul>`;
+}
 
 let pestana = { id: null, v: 'once' }; // se recuerda al volver de una ficha, pero no de un partido a otro
 
@@ -51,6 +66,7 @@ export default {
       ['once', 'Once', enCampo && campo(once.filter(x => x.pos_x != null).map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y })))],
       ['titulares', 'Titulares', ul(once)],
       ['suplentes', once.length ? 'Suplentes' : 'Convocados', !conLecturas && ul(suplentes)],
+      ['banquillo', 'Técnicos', !antes && banquillo(id)],
       ['multas', 'Multas', multas.length > 0 && html`<ul class="lista">${multas.map(m => filaMulta(m, true))}</ul>`],
     ].filter(([, , x]) => x);
 
