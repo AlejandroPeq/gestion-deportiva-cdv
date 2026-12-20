@@ -5,6 +5,7 @@ import { perfilGrupo, perfilJugador, puntosCon, parejas, conApuntes, acumulado, 
 import { html, icono, vacio, fichas, plural, dia, alias, aliasCorto, partirNombre, avatar } from '../ui.js';
 import { COMPETICION, nombreEquipo, tablaLiga, listaLarga, bloque, verBloque, deslizarBloque } from './comunes.js';
 import { leyenda, aranaDoble, anillo } from '../graficos.js';
+import { tono } from '../marca.js';
 
 const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', tiros: 'Disparos', disparos: 'A puerta', corners: 'Córners', saques_puerta: 'Saques de puerta', faltas: 'Faltas', fueras_juego: 'Fueras de juego', amarillas: 'Amarillas', rojas: 'Rojas' };
 let campo = 'minutos', competicion = 'TODAS';
@@ -202,7 +203,7 @@ function efecto(ps) {
     <small>${decimal(f.con)} puntos de titular (${f.n}) · ${decimal(f.sin)} sin él en el once (${f.m})</small></span></a></li>`;
   const primeros = html`<ul class="dt-efecto">${buenos.map(fila)}</ul>`;
   return html`<section><h2>Los talismanes</h2><p class="panel-nota">Puntos por partido del equipo, de 0 a 3</p>
-    ${leyenda([{ texto: 'De titular', color: '#fff' }, { texto: 'Sin él en el once', color: '#6a7290' }])}
+    ${leyenda([{ texto: 'De titular', color: '#fff' }, { texto: 'Sin él en el once', color: tono('#6a7290') }])}
     ${estado.esEditor && todos.length > buenos.length
       ? listaLarga({ clave: 'talismanes', primeros, resto: html`<ul class="dt-efecto">${todos.slice(buenos.length).map(fila)}</ul>`, texto: 'Ver a los demás (solo gestores)' }) : primeros}
     <p class="panel-pie">Son pocos partidos: es una pista, no una nota.</p></section>`;

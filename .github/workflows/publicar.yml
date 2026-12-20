@@ -1,0 +1,60 @@
+# Publica la app en GitHub Pages con cada subida a main y le pone versión.
+#
+# La versión tiene la forma AAAA.MM.N (por ejemplo 2026.12.3): año y mes de la
+# publicación y un número que vuelve a 1 cada mes. Se escribe solo en la copia
+# que se publica (VERSION_APP en js/config.js y VERSION en sw.js), así que en el
+# repositorio no cambia nada y no hay que hacer pull después de subir. Cada
+# versión queda como una etiqueta vAAAA.MM.N en GitHub, que es de donde se saca
+# el número siguiente.
+#
+# Requisito, una sola vez: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # crear la etiqueta de la versión
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # con las etiquetas, para contar las versiones del mes
+
+      - name: Calcular la versión
+        run: |
+          MES=$(TZ=Europe/Madrid date +%Y.%m)
+          ULTIMA=$(git tag -l "v$MES.*" | sed "s/^v$MES\.//" | sort -n | tail -1)
+          VERSION="$MES.$(( ${ULTIMA:-0} + 1 ))"
+          sed -i "s/^export const VERSION_APP = .*;/export const VERSION_APP = '$VERSION';/" js/config.js
+          sed -i "s/^const VERSION = .*;/const VERSION = '$VERSION';/" sw.js
+          grep -q "^export const VERSION_APP = '$VERSION';" js/config.js
+          grep -q "^const VERSION = '$VERSION';" sw.js
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Versión $VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+      - id: despliegue
+        uses: actions/deploy-pages@v4
+
+      - name: Guardar la versión como etiqueta
+        run: |
+          git tag "v$VERSION" "$GITHUB_SHA"
+          git push origin "v$VERSION"

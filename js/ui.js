@@ -63,7 +63,9 @@ const TRAZOS = {
   respeto: 'M4 5h16v11h-8l-5 4v-4H4zM12 8v3.5M12 13.5v.1',
   alerta: 'M12 4l9 16H3zM12 10v4M12 17v.2',
   campo: 'M3 5h18v14H3zM12 5v14M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  ruta: 'M11 3.4a1.4 1.4 0 0 1 2 0l7.6 7.6a1.4 1.4 0 0 1 0 2L13 20.6a1.4 1.4 0 0 1-2 0L3.4 13a1.4 1.4 0 0 1 0-2zM9 15.2V13a2 2 0 0 1 2-2h4.4M13.4 8.4L16 11l-2.6 2.6',
   mapa: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  entrenos: 'M9.6 4.5h4.8L19 19H5zM3 19h18M7.9 11.5h8.2',
   pizarra: 'M3 5h18v13H3zM12 18v3M8 21h8M6.5 8.5l3 3M9.5 8.5l-3 3M16 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 14c2 1 3.5 0 4.5-1.5',
 };
 /** El trazo suelto de un icono, para dibujarlo en un lienzo. */

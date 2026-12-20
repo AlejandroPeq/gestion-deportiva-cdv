@@ -1,5 +1,6 @@
 // Gráficos de la ficha del jugador, en HTML y SVG (sin librerías).
 import { html } from './ui.js';
+import { tono } from './marca.js';
 
 /**
  * Anillo. `partes`: [{ valor, color, texto }]. El resto hasta `total` queda en gris.
@@ -33,7 +34,7 @@ const sitio = i => { const [x, y] = eje(i, R + 9); return `left:${x / AN * 100}%
 export function aranaDoble(ejes, titulo) {
   const radio = v => R * (.08 + .92 * Math.max(0, Math.min(1, v)));
   return html`<div class="arana doble" role="img" aria-label="${titulo}"><svg viewBox="0 0 ${AN} ${AL}" aria-hidden="true">
-    <defs><linearGradient id="arana-luz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa6ff"/><stop offset="1" stop-color="#3d6bff"/></linearGradient></defs>
+    <defs><linearGradient id="arana-luz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${tono('#7fa6ff')}"/><stop offset="1" stop-color="${tono('#3d6bff')}"/></linearGradient></defs>
     ${[1, .75, .5, .25].map(k => html`<polygon class="arana-red" points="${hexagono(ejes.map(() => R * k))}"/>`)}
     ${ejes.map((_, i) => html`<path class="arana-red" d="M${CX} ${CY}L${eje(i, R).join(' ')}"/>`)}
     <g class="arana-datos"><polygon points="${hexagono(ejes.map(e => radio(e.a)))}"/></g>
@@ -54,7 +55,7 @@ export function arana(ejes, elegido, accion, titulo) {
   const radio = e => R * Math.sqrt(e.valor / max);
   const sector = i => [[CX, CY], punto(i * 60 - 150, R * Math.cos(Math.PI / 6)), eje(i, R), punto(i * 60 - 90, R * Math.cos(Math.PI / 6))].map(p => p.join()).join(' ');
   return html`<div class="arana" role="group" aria-label="${titulo}"><svg viewBox="0 0 ${AN} ${AL}" aria-hidden="true">
-    <defs><linearGradient id="arana-luz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa6ff"/><stop offset="1" stop-color="#3d6bff"/></linearGradient></defs>
+    <defs><linearGradient id="arana-luz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${tono('#7fa6ff')}"/><stop offset="1" stop-color="${tono('#3d6bff')}"/></linearGradient></defs>
     ${[1, .75, .5, .25].map(k => html`<polygon class="arana-red" points="${forma(() => R * k)}"/>`)}
     ${ejes.map((_, i) => html`<path class="arana-red" d="M${CX} ${CY}L${eje(i, R).join(' ')}"/>`)}
     <g class="arana-datos"><polygon points="${forma(radio)}"/></g>

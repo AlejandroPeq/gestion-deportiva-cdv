@@ -82,19 +82,16 @@ async function revisar() {
 }
 
 // ---- Acceso -------------------------------------------------------------------
-// Sin sesión: el botón de ajustes de la cabecera. Con sesión: «Tu cuenta» (formularios.js).
-const boton = document.getElementById('ajustes');
+// Desde la ventana del botón de la cuenta (formularios.js), con sesión o sin ella.
+// Sin sesión y sin avisos, ese botón lleva un punto para que se descubran.
+const boton = document.getElementById('cuenta');
 // Supabase tarda en confirmar la sesión: si hay una guardada, el botón no llega a aparecer.
 const conSesion = () => { try { return !!estado.usuario || Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch { return !!estado.usuario; } };
 function repintar() {
   const a = activos();
-  boton.hidden = conSesion();
-  boton.classList.toggle('pendiente', !a);
-  boton.setAttribute('aria-label', a ? 'Ajustes: avisos activados' : 'Ajustes: activar avisos');
+  boton.classList.toggle('pendiente', !a && !conSesion());
 }
 export const avisosActivos = () => !!activos();
-boton.innerHTML = html`${icono('ajustes')}`;
-boton.addEventListener('click', () => abrirAvisos());
 
 // ---- Hojas --------------------------------------------------------------------
 const explicar = (titulo, texto, pasos) => hoja({
@@ -106,14 +103,14 @@ export function abrirAvisos() {
   pedirClave(); // para tenerla lista al pulsar Activar
   if (esIOS && !instalada) {
     return explicar('Instala la app', 'En el iPhone, los avisos solo llegan si la app está en la pantalla de inicio. Hace falta iOS 16.4 o posterior.', [
-      'Abre esta página en Safari y pulsa Compartir.', 'Elige "Añadir a pantalla de inicio".', 'Abre la app desde su icono y vuelve a entrar en estos ajustes.']);
+      'Abre esta página en Safari y pulsa Compartir.', 'Elige "Añadir a pantalla de inicio".', 'Abre la app desde su icono y vuelve a entrar en Avisos.']);
   }
   if (!soportado && !esIOS) return explicar('Avisos no disponibles', 'Este navegador no admite avisos.', ['Abre la app con Chrome, Edge o Firefox actualizados.']);
   if (!soportado) return explicar('Actualiza tu iPhone', 'Los avisos necesitan iOS 16.4 o posterior.', ['Abre Ajustes > General > Actualización de software.']);
   if (Notification.permission === 'denied') {
     return explicar('Avisos bloqueados', 'Este dispositivo tiene bloqueados los avisos de la app.', esIOS
-      ? ['Abre Ajustes > Notificaciones > CDV A.', 'Activa "Permitir notificaciones".', 'Vuelve a entrar en estos ajustes.']
-      : ['Abre los ajustes del sitio: icono junto a la dirección o, en la app instalada, mantén pulsado su icono > Información.', 'Permite las notificaciones.', 'Vuelve a entrar en estos ajustes.']);
+      ? ['Abre Ajustes > Notificaciones > CDV A.', 'Activa "Permitir notificaciones".', 'Vuelve a entrar en Avisos.']
+      : ['Abre los ajustes del sitio: icono junto a la dirección o, en la app instalada, mantén pulsado su icono > Información.', 'Permite las notificaciones.', 'Vuelve a entrar en Avisos.']);
   }
   const a = activos();
   const interruptor = ([t, nombre, detalle], marcado) => html`<label class="interruptor"><span>${nombre}<br><small>${detalle}</small></span><input type="checkbox" name="avisos" value="${t}" ${marcado && 'checked'}></label>`;

@@ -3,6 +3,7 @@
 // cromo), así que se ve igual a cualquier tamaño.
 import { DEMARCACION, demarcacion, funcionTecnico } from '../calculos.js';
 import { html, icono, tono, partirNombre } from '../ui.js';
+import { MARCA } from '../config.js';
 
 // Sin foto: una silueta, como un cromo por descubrir.
 const SILUETA = html`<svg class="cromo-silueta" viewBox="0 0 200 220" aria-hidden="true"><path d="M100 14c22 0 35 15 35 39 5 0 5 14-1 18-2 13-8 22-15 29v18c5 10 20 14 39 20 24 8 33 24 38 82H4c5-58 14-74 38-82 19-6 34-10 39-20v-18c-7-7-13-16-15-29-6-4-6-18-1-18 0-24 13-39 35-39z"/><path d="M76 126c4 13 13 20 24 20s20-7 24-20M36 172l-5 48M164 172l5 48"/></svg>`;
@@ -21,7 +22,7 @@ export function cromo(j, s, dorsal) {
     <span class="cromo-lado">
       ${dorsal != null && html`<b class="cromo-dorsal"><span class="oculto">Dorsal </span>${dorsal}</b>`}
       ${j.posicion && html`<abbr title="${demarcacion(j)}">${DEMARCACION[j.posicion_detalle] ? j.posicion_detalle : j.posicion}</abbr>${icono(j.posicion)}`}
-      <img src="resources/iconos/icono.svg" alt="" width="30" height="34">
+      <img src="${MARCA.logo}" alt="" width="30" height="34">
     </span>
     <span class="cromo-nombre" style="--letras:${Math.max(grande.length, 7)}"><strong>${grande}</strong>${pequeno && html`<small>${pequeno}</small>`}</span>
     <span class="cromo-datos">
@@ -68,7 +69,7 @@ export function cromoTecnico(m, s) {
     <span class="cromo-lado">
       ${puesto && html`<b class="cromo-dorsal">${puesto}</b>`}
       <abbr title="${funcionTecnico(m)}">${siglas}</abbr>${icono('pizarra')}
-      <img src="resources/iconos/icono.svg" alt="" width="30" height="34">
+      <img src="${MARCA.logo}" alt="" width="30" height="34">
     </span>
     <span class="cromo-nombre" style="--letras:${Math.max(grande.length, 7)}"><strong>${grande}</strong><small>${m.apodo ? funcionTecnico(m) : `${funcionTecnico(m)}${pequeno ? ` · ${pequeno}` : ''}`}</small></span>
     <span class="cromo-datos">

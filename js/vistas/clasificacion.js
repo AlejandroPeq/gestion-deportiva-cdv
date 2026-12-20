@@ -3,7 +3,7 @@
 // detalle) y los goles a favor y en contra de todo el grupo.
 // Clases propias con prefijo cla-.
 import { estado, config } from '../datos.js';
-import { html, icono, vacio, dia, hora, plural } from '../ui.js';
+import { html, icono, vacio, plural } from '../ui.js';
 import { PESTANAS_LIGA, nombreEquipo, tablaLiga, rachaLiga } from './comunes.js';
 
 // La inicial queda debajo del escudo: si la imagen no carga, app.js la quita y se ve la inicial.
@@ -84,7 +84,6 @@ export default {
     const filas = tablaLiga(estado, c);
     const nuestra = filas.find(f => f.rffm_equipo === c?.rffm_equipo);
     const jornada = filas[0]?.jornada;
-    const cuando = filas[0]?.actualizado_at;
     const ataque = puestos(filas, 'gf'), defensa = puestos(filas, 'gc', true);
     const cuerpo = () => (vista === 'goles' ? goles(filas, c?.rffm_equipo) : html`
         ${nuestra && miPuesto(nuestra, filas, ataque.get(nuestra), defensa.get(nuestra))}
@@ -94,7 +93,7 @@ export default {
             <div class="cla-cabeza" aria-hidden="true"><span>#</span><span></span><span>Equipo</span><span class="ancho">Racha</span><span title="Jugados">PJ</span><span class="ancho" title="Ganados">G</span><span class="ancho" title="Empatados">E</span><span class="ancho" title="Perdidos">P</span><span title="Goles a favor">GF</span><span title="Goles en contra">GC</span><span class="ancho" title="Diferencia de goles">DG</span><span>Pts</span><span></span></div>
             <ol aria-label="Clasificación">${filas.map(f => fila(f, f.rffm_equipo === c?.rffm_equipo, ataque.get(f), defensa.get(f), filas.length))}</ol>
           </div>
-          <p class="nota">Toca un equipo para ver su detalle.${cuando && ` ${c?.competicion ? `${nombreEquipo(c.competicion)}. ` : ''}Datos de la RFFM, actualizados el ${dia(cuando)} a las ${hora(cuando)}.`}</p>
+          <p class="nota">Toca un equipo para ver su detalle.${c?.competicion && ` ${nombreEquipo(c.competicion)}.`}</p>
         </section>`);
     return html`
       <header class="titulo-vista"><h1>Clasificación</h1>${jornada && html`<span>J${jornada}</span>`}</header>

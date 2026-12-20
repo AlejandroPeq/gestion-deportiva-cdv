@@ -3,6 +3,10 @@
 // pantalla actual. Se dibuja a muy baja resolución y el navegador lo suaviza al
 // ampliarlo, así que apenas gasta batería.
 
+import { tonoGl } from './marca.js';
+
+/** Un color del diseño (azul) en el de la marca, como vec3. */
+const gl3 = (...c) => `vec3(${tonoGl(c).map(x => x.toFixed(3)).join(', ')})`;
 const VERTICES = 'attribute vec2 p; varying vec2 v; void main() { v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
 const FRAGMENTOS = `
 precision highp float;
@@ -19,10 +23,10 @@ void main() {
   }
   float a = .5 + .5 * sin(p.x * 1.5 + p.y);
   float b = .5 + .5 * cos(p.y * 1.9 - p.x * .6 + t * .15);
-  vec3 c = mix(vec3(.012, .02, .06), vec3(.10, .22, 1.), smoothstep(.12, .85, a));
-  c = mix(c, vec3(.30, .62, 1.), smoothstep(.55, 1., a * b) * .9);
-  c = mix(c, vec3(.86, .95, 1.), smoothstep(.80, 1., a * b) * .75);
-  c = mix(c, vec3(.012, .02, .05), smoothstep(.55, 1., 1. - b) * .8);
+  vec3 c = mix(${gl3(.012, .02, .06)}, ${gl3(.10, .22, 1)}, smoothstep(.12, .85, a));
+  c = mix(c, ${gl3(.30, .62, 1)}, smoothstep(.55, 1., a * b) * .9);
+  c = mix(c, ${gl3(.86, .95, 1)}, smoothstep(.80, 1., a * b) * .75);
+  c = mix(c, ${gl3(.012, .02, .05)}, smoothstep(.55, 1., 1. - b) * .8);
   gl_FragColor = vec4(c, 1.);
 }`;
 

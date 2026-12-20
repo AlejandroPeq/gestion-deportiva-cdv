@@ -6,6 +6,8 @@ import { textoMotivo } from './normativa.js';
 import { alias, aliasCorto, aFecha, diaISO, diaLargo, dia, hora, euros, plural, trazo, hoja, html, entregar } from './ui.js';
 import { equipos, etiquetaPartido, lugar, capitalizar, nombreEquipo } from './vistas/comunes.js';
 import { crearPdf, ANCHO, ALTO } from './pdf.js';
+import { CLUB, MARCA } from './config.js';
+import { tono, original } from './marca.js';
 
 const ESCALA = 3;      // píxeles por punto: 216 ppp, nítido también impreso
 const M = 30;          // margen
@@ -25,12 +27,25 @@ function nuevaPagina() {
   lienzo.height = ALTO * ESCALA;
   g = lienzo.getContext('2d');
   g.scale(ESCALA, ESCALA);
+  tenir(g);
   textos = [];
   paginas.push({ lienzo, textos });
   g.fillStyle = C.fondo;
   g.fillRect(0, 0, ANCHO, ALTO);
   luz(90, -20, 420, 'rgba(45,86,255,.34)');
   luz(ANCHO, 300, 360, 'rgba(45,86,255,.14)');
+}
+/** Con otro color de marca, cada color que se usa en el lienzo pasa por `tono`. */
+function tenir(ctx) {
+  if (original) return;
+  for (const p of ['fillStyle', 'strokeStyle', 'shadowColor']) {
+    const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, p);
+    Object.defineProperty(ctx, p, { get: () => d.get.call(ctx), set: v => d.set.call(ctx, typeof v === 'string' ? tono(v) : v) });
+  }
+  for (const f of ['createLinearGradient', 'createRadialGradient']) {
+    const crear = ctx[f].bind(ctx);
+    ctx[f] = (...a) => { const d = crear(...a), poner = d.addColorStop.bind(d); d.addColorStop = (o, c) => poner(o, tono(c)); return d; };
+  }
 }
 function luz(x, y, r, color, zona = [0, 0, ANCHO, ALTO]) {
   const d = g.createRadialGradient(x, y, 0, x, y, r);
@@ -90,8 +105,8 @@ const tarjeta = (x, y, color, h) => caja(x, y, h * .72, h, 1.6, C[color]);
 function cabecera(escudo, p, grande) {
   const h = grande ? 46 : 32, w = h * 232 / 263, y = grande ? 47 : 40, baja = grande ? 15 : 12;
   g.drawImage(escudo, M, 26, w, h);
-  txt('Centro Deportivo Vallecas', M + w + 12, y, { cuerpo: grande ? 16 : 12, peso: 600 });
-  txt('Aficionado A', M + w + 12, y + baja, { cuerpo: grande ? 10.5 : 9, color: C.suave });
+  txt(CLUB.nombre, M + w + 12, y, { cuerpo: grande ? 16 : 12, peso: 600 });
+  txt(CLUB.equipo, M + w + 12, y + baja, { cuerpo: grande ? 10.5 : 9, color: C.suave });
   const [local, visitante] = equipos(p);
   txt(grande ? 'Informe del partido' : `${local[0]} - ${visitante[0]}`, ANCHO - M, y, { cuerpo: grande ? 11 : 10, peso: 600, a: 'right', color: C.cielo, max: 260 });
   txt(grande ? `Temporada ${p.temporada}` : etiquetaPartido(p), ANCHO - M, y + baja, { cuerpo: grande ? 10.5 : 9, color: C.suave, a: 'right' });
@@ -383,7 +398,7 @@ async function imagen(src) {
 /** Devuelve el fichero y la imagen de cada página. */
 export async function crearInforme(id) {
   const p = partido(id);
-  const [escudo] = await Promise.all([imagen('resources/iconos/icono.svg'), ...[400, 500, 600].map(n => document.fonts.load(`${n} 12px "Google Sans"`))]);
+  const [escudo] = await Promise.all([imagen(MARCA.logo), ...[400, 500, 600].map(n => document.fonts.load(`${n} 12px "Google Sans"`))]);
   dibujar(p, escudo);
   const hojas = [];
   for (const { lienzo, textos: t } of paginas) {

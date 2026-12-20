@@ -41,7 +41,9 @@ function cartel(p) {
     <div class="prox-hora"><span class="prox-etiqueta">Partido</span><strong>${hora(p.fecha)}</strong></div>
   </div>
   <ul class="prox-lugar">
-    <li>${icono('mapa')}<span><strong>${sitio}</strong>${d.direccion && html`<small>${d.direccion}</small>`}</span></li>
+    <li>${d.ruta
+      ? html`<a class="prox-conv prox-ruta" href="${d.ruta}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${sitio} con Google Maps">${icono('mapa')}<span><strong>${sitio}</strong>${d.direccion && html`<small>${d.direccion}</small>`}</span><b class="ir">${icono('ruta')}Ruta</b></a>`
+      : html`${icono('mapa')}<span><strong>${sitio}</strong>${d.direccion && html`<small>${d.direccion}</small>`}</span>`}</li>
     ${filaConvocatoria(p)}
   </ul>
   ${cuentaAtras(p.fecha)}

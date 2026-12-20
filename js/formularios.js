@@ -1,9 +1,15 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
-import { estado, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, borrarFotoJugador, fotoTecnico, hayColumna } from './datos.js';
+import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, borrarFotoJugador, fotoTecnico, hayColumna } from './datos.js';
 import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
-import { html, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, paraCampo, dia, euros, plural } from './ui.js';
+import { html, icono, hoja, confirmar, mensaje, alias, avatar, aFecha, diaISO, dia, diaLargo, hora, euros, plural } from './ui.js';
+import { HORARIO_RFFM, VERSION_APP } from './config.js';
+import { miJugador, formQuienSoy } from './identidad.js';
+import { montarEscenas } from './escenas.js';
+import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
+import { escenaActualizacion } from './vistas/escenas-datos.js';
+import { nombreEquipo } from './vistas/comunes.js';
 
 const opciones = (lista, actual) => lista.map(([v, t]) => html`<option value="${v}" ${v === actual && 'selected'}>${t}</option>`);
 const campo = (texto, control, clase = '') => html`<label class="campo ${clase}"><span>${texto}</span>${control}</label>`;
@@ -41,10 +47,11 @@ export function formJugador(j) {
         ${campo('Dorsal', html`<input name="dorsal" type="number" inputmode="numeric" min="1" max="99" placeholder="${j && dorsalesActas(estado).get(j.id)}" value="${j?.dorsal}">`)}
       </div>
       ${campoPosicion(j)}
-      ${campo('Fecha de nacimiento', html`<input name="fecha_nacimiento" type="date" max="${diaISO()}" value="${j?.fecha_nacimiento}">`)}
+      ${campoFecha({ nombre: 'fecha_nacimiento', etiqueta: 'Fecha de nacimiento', valor: j?.fecha_nacimiento ?? '', max: diaISO(), requerido: false })}
       ${j && interruptor('activo', 'En la plantilla', j.activo)}`,
     alMontar(form, { cerrar, fallo }) {
       montarPosicion(form);
+      montarFechas(form);
       montarFoto(form, fallo, j?.foto_url, f => { foto = f; });
       if (j) montarEliminar(form, cerrar, {
       tabla: 'jugadores', id: j.id, titulo: `Eliminar a ${alias(j)}`,
@@ -143,55 +150,20 @@ function montarFoto(form, fallo, actual, alCambiar) {
 }
 
 // ---- Partido ----------------------------------------------------------------
+// Los partidos llegan de la RFFM: aquí solo se pone la cita de la convocatoria.
 export function formPartido(p) {
+  if (!hayColumna('partidos', 'hora_convocatoria')) return mensaje('Para poner la cita falta ejecutar un SQL en Supabase.', { error: true });
   hoja({
-    titulo: p ? 'Editar partido' : 'Nuevo partido',
-    extra: p && botonEliminar,
-    cuerpo: html`
-      ${campo('Rival', html`<input name="rival" required maxlength="80" autocomplete="off" value="${p?.rival}">`)}
-      ${campo('Fecha y hora', html`<input name="fecha" type="datetime-local" required value="${p && paraCampo(p.fecha)}">`)}
-      ${radios('local_visitante', 'Dónde se juega', [['LOCAL', 'En casa'], ['VISITANTE', 'Fuera']], p?.local_visitante ?? 'LOCAL')}
-      <div class="fila-campos">
-        ${campo('Competición', html`<select name="competicion">${opciones([['LIGA', 'Liga'], ['COPA', 'Copa'], ['AMISTOSO', 'Amistoso']], p?.competicion ?? 'LIGA')}</select>`)}
-        ${campo('Jornada', html`<input name="jornada" type="number" inputmode="numeric" min="1" max="99" value="${p?.jornada}">`)}
-      </div>
-      ${campo('Campo', html`<input name="campo" maxlength="80" autocomplete="off" value="${p?.campo}">`)}
-      ${hayColumna('partidos', 'hora_convocatoria') && html`<div class="fila-campos convocatoria-campos">
-        ${campo('Convocatoria', html`<input name="hora_convocatoria" type="time" value="${p?.hora_convocatoria?.slice(0, 5)}">`)}
-        ${campo('Lugar de la cita', html`<input name="lugar_convocatoria" maxlength="120" autocomplete="off" placeholder="En el campo" value="${p?.lugar_convocatoria}">`)}
-      </div>`}
-      ${radios('estado', 'Estado', [['PROGRAMADO', 'Por jugar'], ['JUGADO', 'Jugado'], ['APLAZADO', 'Aplazado']], p?.estado ?? 'PROGRAMADO')}
-      <div class="fila-campos" data-resultado>
-        ${campo('Goles CDV', html`<input name="goles_favor" type="number" inputmode="numeric" min="0" max="99" value="${p?.goles_favor}">`)}
-        ${campo('Goles rival', html`<input name="goles_contra" type="number" inputmode="numeric" min="0" max="99" value="${p?.goles_contra}">`)}
-      </div>`,
-    alMontar(form, { cerrar }) {
-      const ver = () => {
-        const jugado = form.elements.estado.value === 'JUGADO';
-        form.querySelector('[data-resultado]').hidden = !jugado;
-        form.elements.goles_favor.required = form.elements.goles_contra.required = jugado;
-        form.elements.goles_favor.disabled = form.elements.goles_contra.disabled = !jugado;
-      };
-      form.addEventListener('change', ver);
-      ver();
-      if (p) montarEliminar(form, cerrar, {
-        tabla: 'partidos', id: p.id, titulo: 'Eliminar partido', aviso: `Se borrará el partido contra ${p.rival} y no se puede deshacer.`,
-        hecho: () => { location.hash = '#/partidos'; },
-      });
-    },
+    titulo: 'Cita del partido',
+    boton: 'Guardar cita',
+    cuerpo: html`<p>${p.local_visitante === 'LOCAL' ? `CDV - ${nombreEquipo(p.rival)}` : `${nombreEquipo(p.rival)} - CDV`} · ${dia(p.fecha)}, ${hora(p.fecha)}</p>
+      ${campoHora({ nombre: 'hora_convocatoria', etiqueta: 'Hora de la cita', valor: p.hora_convocatoria?.slice(0, 5) ?? '', requerido: false })}
+      ${campo('Lugar', html`<input name="lugar_convocatoria" maxlength="120" autocomplete="off" placeholder="En el campo" value="${p.lugar_convocatoria}">`)}
+      <p class="cita-nota">El rival, la fecha, el campo y el resultado vienen de la RFFM.</p>`,
+    alMontar: form => montarFechas(form),
     async alEnviar(d) {
-      const rival = texto(d.get('rival'));
-      if (!rival) throw new Error('Escribe el nombre del rival.');
-      const fecha = new Date(d.get('fecha'));
-      await guardar('partidos', {
-        id: p?.id, rival, fecha: fecha.toISOString(), temporada: temporadaDe(diaISO(fecha)),
-        local_visitante: d.get('local_visitante'), competicion: d.get('competicion'), jornada: numero(d.get('jornada')),
-        campo: texto(d.get('campo')), estado: d.get('estado'), goles_favor: numero(d.get('goles_favor')), goles_contra: numero(d.get('goles_contra')),
-        ...(hayColumna('partidos', 'hora_convocatoria') && {
-          hora_convocatoria: d.get('hora_convocatoria') || null, lugar_convocatoria: texto(d.get('lugar_convocatoria')),
-        }),
-      });
-      mensaje(p ? 'Partido actualizado' : 'Partido añadido');
+      await guardar('partidos', { id: p.id, hora_convocatoria: d.get('hora_convocatoria') || null, lugar_convocatoria: texto(d.get('lugar_convocatoria')) });
+      mensaje('Cita guardada');
     },
   });
 }
@@ -226,15 +198,13 @@ export function formMulta(s, previo = {}) {
       ${radios('contexto', 'Dónde ha sido', Object.entries(CONTEXTOS), ini.contexto)}
       ${campo('Motivo', html`<select name="motivo" required></select>`)}
       <div data-partido>${campo('Partido', html`<select name="partido_id"><option value="">Sin asociar</option>${opciones(partidos.map(p => [p.id, nombrePartido(p)]), ini.partido_id)}</select>`)}</div>
-      <div class="fila-campos">
-        ${campo('Fecha', html`<input name="fecha" type="date" required value="${ini.fecha}">`)}
-        ${campo('Importe (€)', html`<input name="importe_base" type="number" inputmode="decimal" min="0" max="9999" step="0.01" required value="${ini.importe_base}">`)}
-      </div>
+      ${campoFecha({ nombre: 'fecha', etiqueta: 'Fecha', valor: ini.fecha })}
+      ${campo('Importe (€)', html`<input name="importe_base" type="number" inputmode="decimal" min="0" max="9999" step="0.01" required value="${ini.importe_base}">`)}
       ${radios('recargos', 'Recargos por no pagar a tiempo', [['0', 'Ninguno'], ['1', '×2'], ['2', '×4']], String(ini.recargos))}
       ${campo('Sanción deportiva', html`<select name="sancion_deportiva">${opciones(Object.entries(DEPORTIVAS), ini.sancion_deportiva)}</select>`)}
       <p class="nota" data-nota hidden></p>
       ${interruptor('pagada', 'Pagada', ini.pagada)}
-      <div data-pago>${campo('Fecha de pago', html`<input name="fecha_pago" type="date" value="${ini.fecha_pago}">`)}</div>
+      <div data-pago>${campoFecha({ nombre: 'fecha_pago', etiqueta: 'Fecha de pago', valor: ini.fecha_pago ?? '', requerido: false })}</div>
       ${campo('Observaciones', html`<textarea name="observaciones" rows="2" maxlength="500">${ini.observaciones}</textarea>`)}
       <p class="total-multa"><span>Total</span><strong data-total></strong></p>`,
     alMontar(form, { cerrar }) {
@@ -254,8 +224,6 @@ export function formMulta(s, previo = {}) {
       const ver = () => {
         form.querySelector('[data-partido]').hidden = c.contexto.value !== 'PARTIDO';
         form.querySelector('[data-pago]').hidden = !c.pagada.checked;
-        c.fecha_pago.required = c.pagada.checked;
-        c.fecha_pago.disabled = !c.pagada.checked;
         c.fecha_pago.min = c.fecha.value;
         form.querySelector('[data-total]').textContent = euros((Number(c.importe_base.value) || 0) * 2 ** Number(c.recargos.value));
 
@@ -280,15 +248,16 @@ export function formMulta(s, previo = {}) {
           proponer();
           if (c.contexto.value === 'PARTIDO' && !c.partido_id.value && ultimo && !s) {
             c.partido_id.value = ultimo.id;
-            c.fecha.value = diaISO(aFecha(ultimo.fecha));
+            fijarFecha(c.fecha, diaISO(aFecha(ultimo.fecha)));
           }
         }
         if (n === 'motivo') proponer();
-        if (n === 'partido_id' && c.partido_id.value) c.fecha.value = diaISO(aFecha(partidos.find(p => p.id === c.partido_id.value).fecha));
-        if (n === 'pagada' && c.pagada.checked && !c.fecha_pago.value) c.fecha_pago.value = diaISO() < c.fecha.value ? c.fecha.value : diaISO();
+        if (n === 'partido_id' && c.partido_id.value) fijarFecha(c.fecha, diaISO(aFecha(partidos.find(p => p.id === c.partido_id.value).fecha)));
+        if (n === 'pagada' && c.pagada.checked && !c.fecha_pago.value) fijarFecha(c.fecha_pago, diaISO() < c.fecha.value ? c.fecha.value : diaISO());
         ver();
       });
       form.addEventListener('input', e => { if (e.target.name === 'importe_base') ver(); });
+      montarFechas(form);
       motivos(s?.motivo);
       ver();
       if (s) montarEliminar(form, cerrar, {
@@ -297,6 +266,9 @@ export function formMulta(s, previo = {}) {
     },
     async alEnviar(d) {
       const pagada = d.has('pagada');
+      if (!d.get('fecha')) throw new Error('Pon la fecha de la multa.');
+      if (pagada && !d.get('fecha_pago')) throw new Error('Pon la fecha de pago.');
+      if (pagada && d.get('fecha_pago') < d.get('fecha')) throw new Error('La fecha de pago no puede ser anterior a la de la multa.');
       const quien = d.get('multado'), esTecnico = quien.startsWith('t:');
       const fila = await guardar('sanciones', {
         id: s?.id, jugador_id: esTecnico ? null : quien, ...(tecnicos.length && { tecnico_id: esTecnico ? Number(quien.slice(2)) : null }), contexto: d.get('contexto'), motivo: d.get('motivo'),
@@ -320,12 +292,11 @@ export function formBaja(b, previo = {}) {
     cuerpo: html`
       ${campo('Jugador', html`<select name="jugador_id" required><option value="">Elige un jugador</option>${opciones(jugadores.map(j => [j.id, conDorsal(j)]), ini.jugador_id)}</select>`)}
       ${campo('Motivo', html`<select name="motivo" required><button><selectedcontent></selectedcontent></button>${Object.entries(MOTIVOS_BAJA).map(([v, t]) => html`<option value="${v}" ${v === ini.motivo && 'selected'}>${icono(v)}${t}</option>`)}</select>`)}
-      <div class="fila-campos">
-        ${campo('Desde', html`<input name="desde" type="date" required value="${ini.desde}">`)}
-        ${campo('Hasta (si se sabe)', html`<input name="hasta" type="date" value="${ini.hasta}">`)}
-      </div>
+      ${campoFecha({ nombre: 'desde', etiqueta: 'Desde', valor: ini.desde })}
+      ${campoFecha({ nombre: 'hasta', etiqueta: 'Hasta (si se sabe)', valor: ini.hasta ?? '', requerido: false })}
       ${campo('Nota', html`<input name="nota" maxlength="200" autocomplete="off" placeholder="Opcional. Solo la ven los editores" value="${ini.nota}">`)}`,
     alMontar: (form, { cerrar }) => {
+      montarFechas(form);
       const desde = form.elements.desde, hasta = form.elements.hasta;
       const ajustar = () => { hasta.min = desde.value; };
       desde.addEventListener('change', ajustar);
@@ -344,6 +315,42 @@ export function formBaja(b, previo = {}) {
 }
 
 // ---- Cuenta -----------------------------------------------------------------
+// ---- Avisos e información de los datos -----------------------------------------
+// Dos accesos que se ven en la ventana de la cuenta, con sesión o sin ella.
+function atajos() {
+  const leida = config()?.sincronizado_at;
+  const yo = !estado.usuario && estado.jugadores.find(j => j.id === miJugador());
+  return html`<div class="atajos">
+    ${!estado.usuario && html`<button type="button" class="atajo-yo" data-yo>${yo ? avatar(yo) : icono('usuario')}<span><b>${yo ? alias(yo) : '¿Quién eres?'}</b><small>${yo ? 'Toca para cambiarlo' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
+    <button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>
+    <button type="button" data-info>${icono('info')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
+  </div>`;
+}
+function montarAtajos(form, cerrar) {
+  form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
+  form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); infoDatos(); });
+  form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); formQuienSoy(); });
+}
+
+/** Cuándo se actualizó cada cosa: el único sitio de la app donde se cuenta. */
+export function infoDatos() {
+  const leida = config()?.sincronizado_at;
+  const movil = estado.actualizado && new Date(estado.actualizado).toISOString();
+  const fila = (titulo, valor, nota) => html`<li><span>${titulo}</span><b>${valor}</b>${nota && html`<small>${nota}</small>`}</li>`;
+  hoja({
+    titulo: 'Datos de la app', boton: 'Entendido', alEnviar: () => {},
+    cuerpo: html`${escenaActualizacion()}<ul class="info-datos">
+        ${fila('Última consulta a la RFFM', leida ? `${diaLargo(leida)}, ${hora(leida)}` : 'Aún no se ha consultado', 'Resultados, actas, clasificación y plantilla')}
+        ${fila('Próximas consultas', HORARIO_RFFM, 'Si la RFFM corrige un acta, se recoge durante las tres semanas siguientes al partido')}
+        ${fila('En este móvil', movil ? `${diaLargo(movil)}, ${hora(movil)}` : 'Cargando…', estado.sinConexion ? 'Sin conexión: son los últimos datos guardados' : 'Se refrescan solos al abrir la app')}
+        ${fila('Versión de la app', VERSION_APP)}
+      </ul>`,
+    alMontar(form) {
+      montarEscenas(form);
+    },
+  });
+}
+
 export async function formCuenta() {
   if (estado.usuario) {
     hoja({
@@ -354,11 +361,11 @@ export async function formCuenta() {
         : 'Has entrado, pero tu usuario no tiene permiso de edición. Hay que añadirlo a la tabla "editores" en Supabase.'}</p>
         ${estado.esEditor && html`<label class="boton ancho elegir-foto">${fotoPerfil() ? 'Cambiar foto' : 'Añadir foto'}<input class="oculto" type="file" accept="image/*" data-foto></label>
           ${fotoPerfil() && html`<button type="button" class="boton ancho" data-quitar-foto>Quitar foto</button>`}`}
-        <button type="button" class="boton ancho" data-avisos>${icono('campana')}${avisosActivos() ? 'Ajustar avisos del móvil' : 'Activar avisos en el móvil'}</button>
+        ${atajos()}
         ${estado.esEditor && html`<button type="button" class="boton ancho" data-excel>${icono('descargar')}Exportar datos a Excel</button>`}
         <button type="button" class="boton ancho" data-clave>Cambiar contraseña</button>`,
       alMontar(form, { cerrar, fallo }) {
-        form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
+        montarAtajos(form, cerrar);
         form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); formClave(); });
         const excel = form.querySelector('[data-excel]');
         // Se pide ya: en el móvil, compartir solo funciona justo después de tocar el botón.
@@ -388,10 +395,13 @@ export async function formCuenta() {
     return;
   }
   hoja({
-    titulo: 'Gestión del equipo', boton: 'Entrar',
-    cuerpo: html`<p>Acceso controlado para los gestores de la información del equipo.</p>
+    titulo: 'Tu app', boton: 'Entrar',
+    cuerpo: html`${atajos()}
+      <h3 class="acceso-titulo">Gestión del equipo</h3>
+      <p>Acceso controlado para los gestores de la información del equipo.</p>
       ${campo('Email', html`<input name="email" type="email" required autocomplete="username" autocapitalize="none">`)}
       ${campo('Contraseña', html`<input name="clave" type="password" required autocomplete="current-password">`)}`,
+    alMontar: (form, { cerrar }) => montarAtajos(form, cerrar),
     async alEnviar(d) {
       await entrar(d.get('email').trim(), d.get('clave'));
       mensaje(estado.esEditor ? 'Ya puedes editar' : 'Has entrado, pero sin permiso de edición', { error: !estado.esEditor });

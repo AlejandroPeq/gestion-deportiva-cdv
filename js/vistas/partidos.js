@@ -5,7 +5,7 @@
 import { estado } from '../datos.js';
 import { partidosTemporada, balance, jugados } from '../calculos.js';
 import { html, vacio, plural } from '../ui.js';
-import { filaPartido, racha, flotante, PESTANAS_LIGA } from './comunes.js';
+import { filaPartido, racha, PESTANAS_LIGA } from './comunes.js';
 import { lineaTiempo, centrarLinea, mes, mesInicial, otroMes, evolucion, marcadores } from './temporada.js';
 
 const VISTAS = {
@@ -46,7 +46,7 @@ export default {
     mesVisto ??= mesInicial(ps);
 
     let cuerpo;
-    if (!ps.length) cuerpo = vacio('Calendario vacío', `No hay partidos en la temporada ${estado.temporada}.`);
+    if (!ps.length) cuerpo = vacio('Calendario vacío', `Los partidos de la temporada ${estado.temporada} llegarán de la RFFM.`);
     else if (resultados && !hechos.length) cuerpo = vacio('Aún no hay resultados', `Los partidos de la temporada ${estado.temporada} aparecerán aquí cuando se jueguen.`);
     else if (vista === 'linea') cuerpo = lineaTiempo(ps);
     else if (vista === 'mes') cuerpo = mes(ps, mesVisto);
@@ -60,8 +60,7 @@ export default {
     return html`
       <header class="titulo-vista"><h1>Partidos</h1>${b.racha.length > 0 && racha(b.racha)}</header>
       ${ps.length > 0 && selector(clave)}
-      <div class="partidos-cuerpo">${cuerpo}</div>
-      ${flotante('nuevo-partido', 'Partido')}`;
+      <div class="partidos-cuerpo">${cuerpo}</div>`;
   },
   montar(el) {
     if (!centrar) return;

@@ -3,19 +3,21 @@
 // Cada vista exporta por defecto:
 //   seccion              apartado del menú que se marca como activo
 //   titulo(params)       título de la página
-//   pestanas             opcional: [[ruta, texto]], se pintan unidas al menú de abajo
+//   pestanas             opcional: [[ruta, texto]], o una función de params que las da; van unidas al menú de abajo
 //   pintar(params)       devuelve el contenido con `html`
 //   acciones             { nombre(elemento) } para los [data-accion]
 //   montar(el, params)   opcional, tras pintar
 //   sucio()              opcional, true si hay cambios sin guardar
 //   completa             opcional: pantalla completa; se pinta una vez y luego actualizar(el)
 //   desmontar()          opcional, al salir de la vista
-import { estado, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
+import { estado, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
 import { temporadas } from './calculos.js';
+import { CLUB } from './config.js';
+import { aplicarMarca } from './marca.js';
 import { latir, verMas } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
-import { html, icono, mensaje, traer, vacio, confirmar, diaISO, aFecha, dia, hora } from './ui.js';
+import { html, icono, mensaje, traer, vacio, confirmar, diaISO, aFecha } from './ui.js';
 
 const RUTAS = [
   [/^$/, () => import('./vistas/portada.js')],
@@ -31,8 +33,18 @@ const RUTAS = [
   [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
   [/^partido\/([\w-]+)\/convocatoria$/, () => import('./vistas/convocatoria.js')],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
+  // Entrenos: solo para gestores (el tercer valor marca las rutas privadas).
+  [/^entrenos(?:\/(ejercicios|balance))?$/, () => import('./vistas/entrenos.js'), true],
+  [/^entreno\/([\w-]+)(?:\/(asistencia|resumen))?$/, () => import('./vistas/entreno.js'), true],
+  [/^entreno\/([\w-]+)\/directo$/, () => import('./vistas/directo.js'), true],
+  [/^entreno\/([\w-]+)\/pizarra\/([\w-]+)$/, () => import('./vistas/pizarra.js'), true],
+  [/^ejercicio\/([\w-]+)$/, () => import('./vistas/pizarra.js'), true],
 ];
 const MENU = [['inicio', 'inicio', 'Inicio'], ['plantilla', 'plantilla', 'Plantilla'], ['multas', 'multas', 'Multas'], ['partidos', 'partidos', 'Partidos'], ['estadisticas', 'estadisticas', 'Datos']];
+const ENTRENOS = ['entrenos', 'entrenos', 'Entrenos'];
+/** Entrenos sale en el menú para los gestores, y sin conexión si este móvil ya los tiene guardados. */
+const gestor = () => estado.esEditor || entrenosPrivados();
+const menu = () => (gestor() ? [...MENU.slice(0, 4), ENTRENOS, MENU[4]] : MENU);
 
 const $ = id => document.getElementById(id);
 const el = $('vista');
@@ -55,7 +67,7 @@ function pintar() {
       : ESQUELETO;
     return;
   }
-  document.title = `${vista.titulo(params)} · CDV Aficionado A`;
+  document.title = `${vista.titulo(params)} · ${CLUB.siglas} ${CLUB.equipo}`;
   // Al repintar se conserva el foco del control que se acaba de usar.
   const foco = el.contains(document.activeElement) ? document.activeElement.closest('[data-accion]') : null;
   const selector = foco && Object.entries(foco.dataset).map(([k, v]) =>
@@ -82,17 +94,18 @@ function pintarMarco() {
   const aviso = $('aviso');
   aviso.hidden = !(estado.sinConexion && estado.cargado);
   if (!aviso.hidden) {
-    const d = new Date(estado.actualizado ?? Date.now());
-    aviso.textContent = `Sin conexión. Datos del ${dia(diaISO(d))} a las ${hora(d.toISOString())}.`;
+    aviso.textContent = 'Sin conexión. Estás viendo los últimos datos guardados.';
   }
 }
 
 function pintarMenu() {
-  const pestanas = vista?.pestanas, caja = document.querySelector('.pestanas');
+  const pestanas = typeof vista?.pestanas === 'function' ? vista.pestanas(params) : vista?.pestanas, caja = document.querySelector('.pestanas');
   document.body.classList.toggle('con-pestanas', !!pestanas); // sube lo que flota sobre el menú
   caja.hidden = !pestanas;
   caja.innerHTML = html`${pestanas?.map(([ruta, texto]) => html`<a href="#/${ruta}" ${ruta === rutaActual && html`aria-current="page"`}>${texto}</a>`)}`;
-  document.querySelector('.navegacion').innerHTML = html`${MENU.map(([ruta, nombre, texto]) =>
+  const nav = document.querySelector('.navegacion');
+  nav.classList.toggle('seis', gestor());
+  nav.innerHTML = html`${menu().map(([ruta, nombre, texto]) =>
     html`<a href="#/${ruta}" ${vista?.seccion === nombre && html`aria-current="page"`}>${icono(nombre)}<span>${texto}</span></a>`)}`;
 }
 
@@ -195,7 +208,6 @@ const COMUNES = {
   reintentar: () => { estado.sinConexion = false; pintar(); return refrescar(); },
   'nuevo-jugador': () => formulario('formJugador'),
   'editar-jugador': b => formulario('formJugador', buscar('jugadores', b.dataset.id)),
-  'nuevo-partido': () => formulario('formPartido'),
   'editar-partido': b => formulario('formPartido', buscar('partidos', b.dataset.id)),
   'nueva-multa': b => formulario('formMulta', null, { jugador_id: b.dataset.jugador, partido_id: b.dataset.partido }),
   'editar-multa': b => formulario('formMulta', buscar('sanciones', b.dataset.id)),
@@ -244,20 +256,23 @@ addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.t
 $('saltar').addEventListener('click', e => { e.preventDefault(); el.focus(); });
 
 // ---- Arranque ---------------------------------------------------------------
-alCambiar(() => { if (vista?.sucio?.()) pintarMarco(); else pintar(); });
+alCambiar(() => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); });
+addEventListener('cdv:jugador', () => { if (!vista?.sucio?.()) pintar(); }); // «¿Quién eres?» desde la cuenta
 addEventListener('hashchange', navegar);
 addEventListener('online', refrescar);
 addEventListener('empieza', () => { if (!vista?.sucio?.()) pintar(); refrescar(); }); // empieza el partido: ya se ve el once
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarSiToca(); });
 addEventListener('beforeunload', e => { if (vista?.sucio?.()) e.preventDefault(); });
 
+aplicarMarca();
+for (const [k, t] of [['.marca-larga', CLUB.nombre], ['.marca-corta', CLUB.corto], ['.marca small', CLUB.equipo]]) document.querySelector(k).textContent = t;
 leerCache();
 pintarMenu();
 pintarMarco();
 navegar();
 refrescar().then(() => {
   // Con la app ya en pantalla se precargan las demás vistas para que abran al instante.
-  (window.requestIdleCallback ?? setTimeout)(() => RUTAS.forEach(([, cargar]) => cargar().catch(() => {})));
+  (window.requestIdleCallback ?? setTimeout)(() => RUTAS.forEach(([, cargar, privada]) => (!privada || gestor()) && cargar().catch(() => {})));
 });
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);

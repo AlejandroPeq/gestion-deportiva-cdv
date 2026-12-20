@@ -70,9 +70,8 @@ main:focus { outline: none; }
 .temporada select { appearance: none; background: var(--sup); border: 0; border-radius: 99px; padding: 0 16px; height: 44px; font-size: .9rem; text-align: center; }
 .boton-icono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sup); flex: none; }
 /* Ajustes (js/avisos.js): el punto indica que los avisos aún no están activados. */
-#ajustes { position: relative; }
-#ajustes.pendiente::after { content: ''; position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 3px var(--fondo); }
-@media (max-width: 430px) { .cabecera:has(#ajustes:not([hidden])) { .marca { gap: 8px; font-size: max(.8rem, 3.65vw); } .marca img { width: 34px; height: auto; } .cabecera-acciones { gap: 5px; } gap: 8px; } }
+#cuenta { position: relative; }
+#cuenta.pendiente::after { content: ''; position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 3px var(--fondo); }
 .boton-icono.activo { color: var(--tinta); background: #fff; }
 #cuenta > *, .perfil-foto > * { grid-area: 1 / 1; }
 #cuenta img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
@@ -141,7 +140,7 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 .cuenta-atras b { font-size: 2.1rem; line-height: 1; letter-spacing: -.04em; }
 .cuenta-atras small { color: #dfe6ff; font-size: .8rem; }
 .cartel.enfrentados { min-height: 340px; text-align: center; }
-.cartel.enfrentados h1 { display: grid; gap: 4px; font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.15; }
+.cartel.enfrentados h1 { display: grid; gap: 4px; padding-top: 20px; font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.15; }
 .cartel.enfrentados h1 b { font-size: clamp(6rem, 30vw, 10rem); line-height: .9; letter-spacing: -.07em; }
 .cartel.enfrentados .cuenta-atras { justify-content: center; }
 
@@ -1186,6 +1185,10 @@ main > .titulo-vista + .partidos-vista, .dt > .titulo-vista + .fichas { margin-t
 .prox-conv { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 0; color: inherit; }
 .prox-conv > span, .prox-conv-espera > span { flex: 1; min-width: 0; }
 .prox-conv > .icono:last-child { width: 20px; height: 20px; color: #c9d4ff; transition: translate .25s var(--muelle); }
+/* Ruta en Google Maps */
+.ir { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 99px; background: #fff; color: #1b2a6b; font-size: .95rem; font-weight: 500; transition: scale .2s var(--muelle); }
+.ir .icono, .prox-lugar .ir .icono { width: 22px; height: 22px; color: var(--azul); } .prox-ruta:hover .ir, a.ir:hover { scale: 1.04; } .prox-ruta:active .ir, a.ir:active { scale: .95; }
+.cartel a.ir { position: relative; z-index: 2; align-self: center; justify-self: center; margin: 18px 0 20px; }
 .prox-conv:hover > .icono:last-child { translate: 4px 0; }
 .prox-lugar li:has(.prox-conv) { padding: 0; }
 .prox-conv-espera { opacity: .75; }
@@ -1279,3 +1282,30 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 @keyframes informe { to { translate: 0 4px; } }
 .informe-vista { display: flex; gap: 12px; padding: 4px 1px 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; } .informe-vista img { flex: none; width: auto; height: min(56vh, 520px); border-radius: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / .12); scroll-snap-align: start; }
 .informe-nota { margin: 0; color: var(--suave); font-size: .9rem; text-align: center; }
+
+/* Con Entrenos (solo gestores) el menú tiene seis apartados. */
+.navegacion.seis [aria-current] { gap: 6px; padding: 0 14px 0 12px; }
+@media (max-width: 389px) { .navegacion.seis [aria-current] { padding: 0 16px; } .navegacion.seis [aria-current] span { display: none; } }
+.cita-nota { margin: 0; color: var(--suave); font-size: .88rem; }
+.atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.atajos button { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: var(--sup-2); text-align: left; transition: background .2s; }
+.atajos button:active { background: var(--sup-3); }
+.atajos .icono { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: rgb(61 107 255 / .18); color: var(--cielo); }
+.atajos span { display: grid; min-width: 0; } .atajos b { font-weight: 500; } .atajos small { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acceso-titulo { margin-top: 10px; font-size: 1.05rem; font-weight: 500; }
+.info-datos { display: grid; gap: 8px; }
+.info-datos li { display: grid; gap: 2px; padding: 14px 16px; border-radius: 20px; background: var(--sup-2); }
+.info-datos span { color: var(--suave); font-size: .85rem; } .info-datos b { font-weight: 500; } .info-datos small { font-size: .8rem; line-height: 1.35; }
+.atajos .atajo-yo { grid-column: 1 / -1; } .atajo-yo .avatar { width: 40px; height: 40px; flex: none; }
+.info-datos { margin-top: 14px; }
+/* Campos: sin controles del navegador, con el estilo de la app. */
+.campo input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.campo input[type=number]::-webkit-inner-spin-button, .campo input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.campo textarea { resize: none; field-sizing: content; min-height: 88px; max-height: 220px; line-height: 1.4; }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--suave); opacity: .75; }
+.campo input[type=range] { appearance: none; -webkit-appearance: none; min-height: 0; height: 34px; padding: 0; background: none; border: 0; }
+.campo input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: var(--sup-2); }
+.campo input[type=range]::-moz-range-track { height: 8px; border-radius: 99px; background: var(--sup-2); }
+.campo input[type=range]::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--azul); }
+.campo input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / .45), 0 0 0 6px rgb(61 107 255 / .35); }
+.campo input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / .45), 0 0 0 6px rgb(61 107 255 / .35); }

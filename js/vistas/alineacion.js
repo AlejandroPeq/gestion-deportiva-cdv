@@ -2,6 +2,7 @@
 // Trabaja sobre un borrador que solo se envía al pulsar Guardar.
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
 import { porPlantilla, impedimentos, dorsales, FORMACIONES, huecos, huecoLibre } from '../calculos.js';
+import { FORMACION } from '../config.js';
 import { html, icono, alias, vacio, mensaje, fichas, confirmar } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
 
@@ -9,7 +10,7 @@ const NUEVO = { titular: false, minutos: 0, goles: 0, amarillas: 0, roja: false,
 const CAMPOS = Object.keys(NUEVO);
 const MAX_TITULARES = 11;
 
-let formacion = '4-4-2';
+let formacion = FORMACION;
 let id = null;
 let borrador = null; // Map jugador_id -> datos
 let original = null;

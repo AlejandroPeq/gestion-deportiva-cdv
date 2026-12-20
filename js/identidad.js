@@ -23,6 +23,13 @@ export const campoJugador = (vacia = 'Elige tu nombre') => html`<label class="ca
   <option value="">${vacia}</option>${estado.jugadores.filter(j => j.activo).sort(porPlantilla)
     .map(j => html`<option value="${j.id}" ${j.id === miJugador() && 'selected'}>${j.apodo ? `${j.apodo} (${j.nombre})` : j.nombre}</option>`)}</select></label>`;
 
+/** Hoja de «¿Quién eres?» de la ventana de la cuenta: se puede elegir o quitar. */
+export const formQuienSoy = () => hoja({
+  titulo: '¿Quién eres?', boton: 'Guardar',
+  cuerpo: html`<p>Se recuerda en este móvil. Sirve para confirmar las convocatorias y recibir tus avisos personales.</p>${campoJugador('No soy jugador')}`,
+  alEnviar(d) { ponerJugador(d.get('jugador')); },
+});
+
 /** Pregunta quién es. Devuelve su id, o null si se cierra sin elegir. */
 export const elegirJugador = ({ titulo = '¿Quién eres?', texto = 'Se recordará en este móvil.' } = {}) => new Promise(resolver => {
   hoja({

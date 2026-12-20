@@ -1,6 +1,7 @@
 // Portada a pantalla completa. Se pinta una vez; los datos se actualizan aparte
 // para no reiniciar la animación.
 import { estado } from '../datos.js';
+import { CLUB, MARCA } from '../config.js';
 import { enjambre } from '../particulas.js';
 import { partidosTemporada, proximo, jugados } from '../calculos.js';
 import { html, dia, hora } from '../ui.js';
@@ -24,14 +25,14 @@ function cita() {
 
 export default {
   completa: true, // ocupa toda la pantalla, sin cabecera ni menú
-  titulo: () => 'Aficionado A',
+  titulo: () => CLUB.equipo,
   pintar: () => html`<section class="cubierta">
     <div class="luz" data-fluido></div>
     <canvas class="cubierta-particulas" aria-hidden="true"></canvas>
-    <p class="oculto">Centro Deportivo Vallecas</p>
+    <p class="oculto">${CLUB.nombre}</p>
     <p class="cubierta-club" aria-hidden="true"><span><b>C</b><i>entro</i></span><span><b>D</b><i>eportivo</i></span><span><b>V</b><i>allecas</i></span></p>
     <div class="cubierta-pie">
-      <h1>Aficionado A</h1>
+      <h1>${CLUB.equipo}</h1>
       <div data-cita></div>
       <a class="boton principal cubierta-entrar" href="#/inicio" data-entrar>Entrar</a>
     </div>
@@ -50,7 +51,7 @@ export default {
     });
     // Las partículas copian el escudo; si no carga a tiempo, se empieza por el balón.
     const escudo = new Image();
-    escudo.src = 'resources/iconos/icono.svg';
+    escudo.src = MARCA.logo;
     const imagen = await Promise.race([escudo.decode().then(() => escudo, () => null), new Promise(r => setTimeout(r, 1500, null))]);
     if (mio !== turno) return;
     motor = enjambre(el.querySelector('.cubierta-particulas'), {

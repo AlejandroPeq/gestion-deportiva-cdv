@@ -6,7 +6,7 @@ import { estado, jugador, hayTabla, confirmarLectura, desmarcarLectura, anularLe
 import { participacionesDe, porPlantilla, demarcacion, dorsales } from '../calculos.js';
 import { html, icono, alias, avatar, confirmar, mensaje, hora, dia, diaISO } from '../ui.js';
 import { listaPlegable } from './comunes.js';
-import { miJugador, elegirJugador } from '../identidad.js';
+import { miJugador } from '../identidad.js';
 
 const publicada = p => !!p.convocatoria_publicada_at;
 /** Se pide confirmar mientras la convocatoria está publicada y el partido no se ha jugado. */
@@ -37,18 +37,18 @@ function miTarjeta(p, todos) {
   const mio = todos.find(x => x.j.id === yo);
   if (!mio) {
     if (estado.esEditor) return '';
-    return html`<button type="button" class="conv-yo conv-yo-quien" data-accion="leer-convocatoria" data-partido="${p.id}">
-      <span class="conv-yo-texto"><strong>¿Eres de la plantilla?</strong><small>Di quién eres y confirma que la has leído</small></span>${icono('siguiente')}</button>`;
+    return html`<button type="button" class="conv-yo conv-yo-quien" data-accion="decir-quien">
+      <span class="conv-yo-texto"><strong>¿Eres de la plantilla?</strong><small>Di quién eres en el botón de tu cuenta, arriba a la derecha, y podrás confirmarla</small></span>${icono('siguiente')}</button>`;
   }
   const { j, convocado, leida } = mio;
   if (leida) {
     return html`<div class="conv-yo hecha">${avatar(j)}<span class="conv-yo-texto"><strong>Leída, ${alias(j)}</strong>
       <small>${convocado ? 'Estás convocado' : 'Esta vez no vas convocado'} · confirmada ${cuando(leida)}</small>
-      <small class="conv-yo-acciones"><button type="button" class="conv-yo-otro" data-accion="desmarcar-lectura" data-partido="${p.id}">Desmarcar</button> · <button type="button" class="conv-yo-otro" data-accion="cambiar-jugador">No soy yo</button></small></span>
+      <small class="conv-yo-acciones"><button type="button" class="conv-yo-otro" data-accion="desmarcar-lectura" data-partido="${p.id}">Desmarcar</button></small></span>
       <span class="conv-yo-ok">${icono('hecho')}</span></div>`;
   }
   return html`<div class="conv-yo">${avatar(j)}<span class="conv-yo-texto"><strong>${convocado ? `Estás convocado, ${alias(j)}` : `Esta vez no vas convocado, ${alias(j)}`}</strong>
-      <small>Confirma que la has leído · <button type="button" class="conv-yo-otro" data-accion="cambiar-jugador">No soy yo</button></small></span>
+      <small>Confirma que la has leído</small></span>
     <button type="button" class="boton principal" data-accion="leer-convocatoria" data-partido="${p.id}">${icono('hecho')}La he leído</button></div>`;
 }
 
@@ -88,23 +88,20 @@ export function bloqueLecturas(p, { abierta } = {}) {
 /** Acciones para las vistas que muestran el bloque. */
 export const accionesLectura = {
   async 'leer-convocatoria'(b) {
-    let yo = miJugador();
-    yo ??= await elegirJugador({ titulo: '¿Quién eres?', texto: 'Elige tu nombre para confirmar la convocatoria. Se recordará en este móvil.' });
-    if (!yo) return;
+    const yo = miJugador();
+    if (!yo) return document.getElementById('cuenta').click();
     await confirmarLectura(b.dataset.partido, yo);
     mensaje('Convocatoria confirmada');
     return 'repintar';
   },
   async 'desmarcar-lectura'(b) {
     const j = jugador(miJugador());
-    if (!await confirmar({ titulo: 'Desmarcar la lectura', boton: 'Desmarcar', texto: `Se quitará la confirmación de ${alias(j)}. Si la marcaste con otro nombre por error, elige después el tuyo con «No soy yo».` })) return;
+    if (!await confirmar({ titulo: 'Desmarcar la lectura', boton: 'Desmarcar', texto: `Se quitará la confirmación de ${alias(j)}. Si la marcaste con otro nombre por error, elige después el tuyo en el botón de tu cuenta, arriba a la derecha.` })) return;
     await desmarcarLectura(b.dataset.partido, j.id);
     mensaje('Lectura desmarcada');
     return 'repintar';
   },
-  async 'cambiar-jugador'() {
-    if (await elegirJugador({ titulo: '¿Quién eres?', texto: 'Se recordará en este móvil.' })) return 'repintar';
-  },
+  'decir-quien'() { document.getElementById('cuenta').click(); },
   async 'anular-lectura'(b) {
     const j = jugador(b.dataset.id);
     if (!await confirmar({ titulo: 'Quitar confirmación', boton: 'Quitar', texto: `${alias(j)} tendrá que volver a confirmar que ha leído la convocatoria.` })) return;

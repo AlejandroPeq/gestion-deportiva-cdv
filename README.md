@@ -40,6 +40,20 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 - **Jugadores:** goleadores, minutos por jornada, puntos del equipo con y sin cada jugador en el once, y rankings.
 - Los titulares se generan solos a partir de los resultados.
 
+### Entrenos (solo gestores)
+Un espacio privado para preparar los entrenamientos. No lo ve nadie más que los gestores.
+- **Agenda:** el próximo entreno, la semana con los partidos marcados y la lista de entrenos. Un entreno nuevo se crea eligiendo fecha, duración (de 15 a 240 minutos) y un plan tipo (intensidad, táctica, previa, recuperación o en blanco). Los ejercicios salen ya repartidos en el tiempo y se pueden ajustar.
+- **Plan de la sesión** (pestañas Plan, Asistencia y Resumen): ejercicios en orden con su hora de inicio, minutos e intensidad. Se reordenan arrastrando, y un botón ajusta los minutos a la duración. También incluye la asistencia (viene, al margen o no viene, con las bajas ya marcadas), la carga del día y la valoración al terminar.
+- **Pizarra:** campo completo, medio campo, área o espacio libre. Tiene fichas con petos de colores, material (conos, picas, vallas, escaleras, miniporterías…), zonas, textos y flechas de carrera, pase, conducción y tiro. Cada ejercicio puede tener varias fases que se animan, también en vista 3D. Se puede deshacer y exportar como imagen.
+- **Jugadores en los ejercicios:** desde un entreno, la pizarra coloca a los que vienen ese día en las fichas, uno a uno o con un reparto automático por puestos y equipos equilibrados.
+- **Biblioteca:** 19 ejercicios de catálogo y los ejercicios propios, para reutilizarlos en cualquier entreno.
+- **Modo campo:** cuenta atrás de cada ejercicio con pitido y vibración, la pizarra animada, quién va con cada peto y lo que viene después. La pantalla no se apaga.
+- **Hoja del entreno en PDF** para imprimir o compartir, y **balance** de la temporada con asistencia, minutos por tipo de trabajo y carga semanal.
+
+- **Guía integrada:** el botón (i) explica cada parte de la sección en pestañas.
+
+Necesita ejecutar una vez `supabase/22_entrenamientos.sql` en Supabase. El catálogo de ejercicios, los tipos de trabajo y sus colores, las sesiones tipo y las duraciones se configuran en `js/ejercicios.js`. Para añadir un ejercicio al catálogo, dibújalo en la pizarra y usa «Copiar para el catálogo».
+
 ### Notificaciones
 Cada persona elige en su móvil qué avisos quiere recibir:
 - Convocatoria publicada o modificada, y recordatorio si falta confirmarla.

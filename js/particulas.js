@@ -2,6 +2,9 @@
 // Los mismos puntos forman el escudo, un balón y un campo con su once.
 // Todo el movimiento se calcula en la GPU: cada fotograma solo envía unos pocos números.
 
+import { tonoGl, acentoGl } from './marca.js';
+
+const gl3 = c => `vec3(${c.map(x => x.toFixed(3)).join(', ')})`;
 const VERTICES = `
 attribute vec4 a, b;   // xyz en cada figura, w = brillo (2 rojo, 3 azul)
 attribute vec4 r;      // azar por partícula; w = 1 si flota libre
@@ -11,7 +14,7 @@ varying vec3 color;
 varying float alfa;
 
 vec3 tinte(float w) {
-  return w > 2.5 ? vec3(.32, .42, 1.) : w > 1.5 ? vec3(1., .24, .27) : mix(vec3(.62, .82, 1.), vec3(1.), w);
+  return w > 2.5 ? ${gl3(tonoGl([.32, .42, 1]))} : w > 1.5 ? ${gl3(acentoGl())} : mix(${gl3(tonoGl([.62, .82, 1]))}, vec3(1.), w);
 }
 vec3 girar(vec3 p, vec2 g) {
   float c = cos(g.x), s = sin(g.x);

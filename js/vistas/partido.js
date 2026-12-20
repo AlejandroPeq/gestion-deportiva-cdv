@@ -1,7 +1,7 @@
 import { estado, partido, jugador } from '../datos.js';
 import { participacionesDe, porPlantilla, dorsales, APUNTES } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
-import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque } from './comunes.js';
+import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
 
 // Hasta la hora de inicio lo importante es la convocatoria y quién la ha leído;
@@ -60,13 +60,14 @@ export default {
         <span class="luz" data-fluido></span>
         <span class="cartel-arriba"><span>${etiquetaPartido(p)}</span><span>${ESTADO[p.estado]}</span></span>
         <h1><span>${local[0]}</span><b>${jugado ? `${local[1]}-${visitante[1]}` : 'vs'}</b><span>${visitante[0]}</span></h1>
-        <p>${diaLargo(p.fecha)}, ${hora(p.fecha)}<br>${capitalizar(lugar(p))}</p>
+        <p>${diaLargo(p.fecha)}, ${hora(p.fecha)}<br>${destino(p).nombre || capitalizar(lugar(p))}</p>
+        ${!jugado && destino(p).ruta && html`<a class="ir" href="${destino(p).ruta}" target="_blank" rel="noopener" aria-label="Cómo llegar con Google Maps">${icono('ruta')}Cómo llegar</a>`}
         ${convocatoria(p)}
         ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
       </header>
       ${!jugado && (estado.esEditor || !conLecturas) && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${estado.esEditor ? (p.convocatoria_publicada_at ? 'Publicada · modificarla o retirarla' : 'Elegir a los citados y publicarla') : 'Los jugadores citados para este partido'}</small></span>${icono('siguiente')}</a>`}
       ${estado.esEditor && html`<div class="partido-gestion"><a href="#/partido/${id}/alineacion">${icono('campo')}Alineación</a>
-        <button type="button" data-accion="editar-partido" data-id="${id}">${icono('editar')}Editar</button>
+        <button type="button" data-accion="editar-partido" data-id="${id}">${icono('reloj')}Cita</button>
         <button type="button" data-accion="nueva-multa" data-partido="${id}">${icono('multas')}Multa</button>
         <a href="#/partido/${id}/datos">${icono('estadisticas')}Datos</a></div>
         ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}`}

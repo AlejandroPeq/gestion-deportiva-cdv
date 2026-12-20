@@ -61,7 +61,18 @@ export const estado = {
 
 const oyentes = new Set();
 export const alCambiar = f => oyentes.add(f);
-const avisar = () => oyentes.forEach(f => f());
+export const avisar = () => oyentes.forEach(f => f());
+
+// Entrenamientos (js/entrenos/datos.js): solo para editores. Se recuerda si este móvil los tiene
+// guardados para poder abrirlos sin conexión, y se borran al salir o al dejar de ser editor.
+const PRIVADOS = 'cdv:entrenos:v1';
+export function entrenosPrivados(hay) {
+  try {
+    if (hay === undefined) return localStorage.getItem(PRIVADOS) !== null;
+    if (!hay) localStorage.removeItem(PRIVADOS);
+  } catch { return false; }
+  return hay;
+}
 
 export const jugador = id => estado.jugadores.find(j => j.id === id);
 export const partido = id => estado.partidos.find(p => p.id === id);
@@ -122,6 +133,7 @@ async function comprobarEditor() {
   if (estado.usuario) {
     const { data, error } = await cliente.rpc('es_editor');
     if (!error) estado.esEditor = data === true;
+    if (!error && !estado.esEditor) entrenosPrivados(false);
   } else estado.esEditor = false;
   if (!estado.esEditor) estado.bajas = []; // datos privados: fuera en cuanto no hay editor
   avisar();
@@ -143,7 +155,7 @@ function traducir(e, tabla) {
   if (e.code === '23514') return 'Hay algún dato que no es válido. Revísalo.';
   return `No se ha podido guardar (${e.message || e.code || 'error desconocido'}).`;
 }
-async function pedir(tabla, consulta) {
+export async function pedir(tabla, consulta) {
   let r;
   try { r = await consulta((await supabase()).from(tabla)); } catch (e) { r = { error: e }; }
   if (r.error) throw new Error(traducir(r.error, tabla));
@@ -364,5 +376,6 @@ export async function salir() {
   await (await supabase()).auth.signOut({ scope: 'local' });
   estado.usuario = null;
   estado.esEditor = false;
+  entrenosPrivados(false);
   avisar();
 }

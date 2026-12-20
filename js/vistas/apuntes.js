@@ -2,9 +2,12 @@
 // a cada jugador de un toque. Trabaja sobre un borrador que se envía al pulsar Guardar.
 // Goles y tarjetas también se pueden apuntar mientras no llega el acta de la RFFM: la
 // sincronización los sustituye por los del acta y desde entonces ya no se tocan aquí.
-import { estado, partido, jugador, guardarConvocatoria, hayColumna, config } from '../datos.js';
+import { estado, partido, jugador, guardarConvocatoria, hayColumna } from '../datos.js';
 import { participacionesDe, dorsales, porPlantilla, APUNTES, DEL_ACTA } from '../calculos.js';
-import { html, icono, alias, avatar, vacio, mensaje, aFecha, hoja, diaLargo, hora } from '../ui.js';
+import { HORARIO_RFFM } from '../config.js';
+import { montarEscenas } from '../escenas.js';
+import { escenaOrigen, escenaQuienManda } from './escenas-datos.js';
+import { html, icono, alias, avatar, vacio, mensaje, aFecha, hoja } from '../ui.js';
 import { volver, nombreEquipo, buscador, montarBuscador, borrarBusqueda, coincide } from './comunes.js';
 
 const MAX = 50;
@@ -88,17 +91,15 @@ export default {
 
 /** Qué manda en cada dato: lo apuntado aquí o el acta de la RFFM. Los horarios son los de supabase/03. */
 function explicar() {
-  const lista = (titulo, pie, datos) => html`<section><h3>${titulo}</h3><ul>${datos.map(a => html`<li>${a.tarjeta ? html`<i class="tarjeta ${a.tarjeta}"></i>` : icono(a.icono)}${a.texto}</li>`)}</ul><p>${pie}</p></section>`;
-  const leida = config()?.sincronizado_at;
   hoja({
-    titulo: 'De dónde sale cada dato', boton: 'Entendido', alEnviar: () => {},
+    titulo: 'De dónde sale cada dato', boton: 'Entendido', alEnviar: () => {}, alMontar: f => montarEscenas(f),
     cuerpo: html`<div class="origen">
+      ${escenaOrigen()}
       <ol><li><b>Durante el partido</b><span>Apuntas lo que quieras. Los goles y las tarjetas quedan como provisionales.</span></li>
-        <li><b>Domingo a las 23:00 y lunes a las 9:00</b><span>La app consulta la RFFM y recoge el acta, si ya está publicada.</span></li>
+        <li><b>${HORARIO_RFFM}</b><span>La app consulta la RFFM y recoge el acta, si ya está publicada.</span></li>
         <li><b>Cuando llega el acta</b><span>Goles y tarjetas pasan a ser los oficiales y aquí ya no se pueden cambiar.</span></li></ol>
-      ${lista('Manda la RFFM', 'También decide quién fue convocado. Lo que hubieras puesto a mano se sustituye.', [...DEL_ACTA, { texto: 'Minutos', icono: 'reloj' }, { texto: 'Once', icono: 'plantilla' }])}
-      ${lista('Manda lo que apuntas tú', 'La RFFM no da estos datos, así que nunca se borran y puedes corregirlos cuando quieras.', APUNTES)}
-      <p class="origen-nota">Si la RFFM corrige un acta, la app lo recoge durante las tres semanas siguientes al partido.${leida && html` Última consulta: ${diaLargo(leida)}, ${hora(leida)}.`}</p></div>`,
+      ${escenaQuienManda()}
+      <p class="origen-nota">Si la RFFM corrige un acta, la app lo recoge durante las tres semanas siguientes al partido.</p></div>`,
   });
 }
 

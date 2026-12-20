@@ -1,5 +1,7 @@
 // Piezas que comparten varias vistas.
 import { estado, campoRffm } from '../datos.js';
+import { MODO_VIAJE } from '../config.js';
+import { CAMPOS } from '../campos.js';
 import { fueraDePlazo, bloquea, resultado, multado, total, agrupar } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono, segmentos, sinTildes } from '../ui.js';
@@ -222,12 +224,31 @@ const MAYUS = new Set(['S/N', 'IDB', 'PVO.', 'CDM', 'IDM']);
 /** "CALLE PUERTO DE BALBARÁN 18" -> "Calle Puerto de Balbarán 18" */
 export const capitalizar = t => (t ?? '').trim().split(/\s+/).map((p, i) => MAYUS.has(p) ? p
   : MINUSCULAS.has(p.toLowerCase()) && i > 0 ? p.toLowerCase() : p.charAt(0) + p.slice(1).toLowerCase()).join(' ');
-/** Nombre y dirección del campo de un partido. */
+// ---- Cómo llegar ------------------------------------------------------------------
+const PUNTO = /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/;
+const rutaA = lugar => `https://www.google.com/maps/dir/?${new URLSearchParams({ api: 1, destination: lugar, travelmode: MODO_VIAJE })}`;
+/** Dirección de Google Maps de una `ruta` de js/campos.js: coordenadas, enlace o dirección. */
+function enlaceRuta(ruta) {
+  const t = ruta.trim();
+  if (/^https:\/\//i.test(t)) return t;
+  const m = t.match(PUNTO);
+  return rutaA(m ? `${m[1]},${m[2]}` : t);
+}
+/**
+ * Campo de un partido: nombre, dirección y `ruta` para llegar con Google Maps ('' si no se sabe).
+ * Manda js/campos.js; después, las coordenadas de la RFFM y, si no hay, su dirección.
+ */
 export function destino(p) {
   const c = campoRffm(p.rffm_campo);
-  const nombre = capitalizar(c?.nombre ?? p.campo ?? '');
-  const direccion = c?.direccion ? [capitalizar(c.direccion), [c.codigo_postal, c.localidad].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
-  return { nombre, direccion };
+  const igual = t => sinTildes(t ?? '').trim();
+  const propio = CAMPOS.find(x => x.rffm != null && x.rffm === p.rffm_campo)
+    ?? (p.rffm_campo == null && p.campo ? CAMPOS.find(x => igual(x.campo) === igual(p.campo)) : null);
+  const nombre = propio?.campo || capitalizar(c?.nombre ?? p.campo ?? '');
+  const deRffm = c?.direccion ? [capitalizar(c.direccion), c.localidad].filter(Boolean).join(', ') : '';
+  const ruta = propio?.ruta?.trim() ? enlaceRuta(propio.ruta)
+    : c?.latitud && c?.longitud ? rutaA(`${c.latitud},${c.longitud}`)
+    : deRffm ? rutaA(`${nombre}, ${deRffm}`) : '';
+  return { nombre, direccion: propio?.direccion || deRffm, ruta };
 }
 
 /** Campo para buscar jugadores. La vista lo conecta con `montarBuscador`. */
