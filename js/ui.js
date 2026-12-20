@@ -136,6 +136,20 @@ export function mensaje(texto, { error = false, accion, alPulsar } = {}) {
   setTimeout(quitar, accion || error ? 6500 : 3000);
 }
 
+// ---- Módulos bajo demanda -----------------------------------------------------
+/** Ejecuta un import(). Si falla habiendo red, la app guardada en el móvil está a medias: se descarga de nuevo, una sola vez. */
+export async function traer(cargar) {
+  try { return await cargar(); } catch (e) {
+    console.error(e);
+    const hace = Date.now() - Number(sessionStorage.getItem('cdv:recarga') ?? 0);
+    if (!navigator.onLine || hace < 60_000) throw new Error('No se ha podido abrir. Comprueba tu conexión, cierra la app y vuelve a abrirla.');
+    sessionStorage.setItem('cdv:recarga', Date.now());
+    if ('caches' in window) await Promise.all((await caches.keys()).filter(c => c.startsWith('cdv-app-')).map(c => caches.delete(c)));
+    location.reload();
+    return new Promise(() => {}); // la página se está recargando
+  }
+}
+
 // ---- Ficheros ----------------------------------------------------------------
 /** Entrega un fichero creado aquí. En el móvil abre el menú de compartir (guardar, WhatsApp, correo…); en el ordenador lo descarga. */
 export async function entregar(fichero) {

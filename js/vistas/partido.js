@@ -1,6 +1,6 @@
 import { estado, partido, jugador } from '../datos.js';
 import { participacionesDe, porPlantilla, dorsales, APUNTES } from '../calculos.js';
-import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha } from '../ui.js';
+import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
 
@@ -26,7 +26,7 @@ export default {
   titulo: ([id]) => nombreEquipo(partido(id)?.rival) || 'Partido',
   acciones: {
     ...accionesLectura,
-    async informe(b) { await (await import('../informe.js')).abrirInforme(b.dataset.id); },
+    async informe(b) { await (await traer(() => import('../informe.js'))).abrirInforme(b.dataset.id); },
     'partido-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },
   },
   pintar([id]) {

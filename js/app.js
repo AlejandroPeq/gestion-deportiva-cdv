@@ -15,7 +15,7 @@ import { temporadas } from './calculos.js';
 import { latir, verMas } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
-import { html, icono, mensaje, vacio, confirmar, diaISO, aFecha, dia, hora } from './ui.js';
+import { html, icono, mensaje, traer, vacio, confirmar, diaISO, aFecha, dia, hora } from './ui.js';
 
 const RUTAS = [
   [/^$/, () => import('./vistas/portada.js')],
@@ -154,10 +154,7 @@ async function navegar() {
   const [patron, cargar] = RUTAS.find(([r]) => r.test(ruta)) ?? [];
   if (!patron) { location.replace('#/'); return; }
   let modulo;
-  try { modulo = await cargar(); } catch {
-    mensaje('No se ha podido abrir esta pantalla. Comprueba tu conexión.', { error: true });
-    return;
-  }
+  try { modulo = await traer(cargar); } catch (e) { mensaje(e.message, { error: true }); return; }
   if (mio !== turno) return;
   const primera = rutaActual === null;
   const cambiar = () => {
@@ -269,10 +266,34 @@ const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const avisarVersion = () => mensaje('Hay una versión nueva de la app', { accion: 'Actualizar', alPulsar: () => location.reload() });
 const alVolver = f => document.addEventListener('visibilitychange', () => { if (!document.hidden) f(); });
 if ('serviceWorker' in navigator && (!local || location.search === '?sw')) {
-  const habia = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then(r => alVolver(() => r.update().catch(() => {})))
-    .catch(e => console.warn('Sin modo sin conexión', e));
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) avisarVersion(); });
+  const sw = navigator.serviceWorker;
+  const ocupada = () => !!vista?.sucio?.() || !!document.querySelector('dialog[open]');
+  let controlada = !!sw.controller, espera = null;
+  // Con el móvil en otra cosa se cambia de versión sin molestar; si no, se ofrece.
+  const activar = () => espera?.postMessage('activar');
+  const ofrecer = r => {
+    if (!r.waiting || !sw.controller) return;
+    espera = r.waiting;
+    if (document.hidden && !ocupada()) activar();
+    else mensaje('Hay una versión nueva de la app', { accion: 'Actualizar', alPulsar: activar });
+  };
+  sw.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    ofrecer(r);
+    r.addEventListener('updatefound', () => {
+      const nuevo = r.installing;
+      nuevo?.addEventListener('statechange', () => { if (nuevo.state === 'installed') ofrecer(r); });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) r.update().catch(() => {});
+      else if (espera && !ocupada()) activar();
+    });
+  }).catch(e => console.warn('Sin modo sin conexión', e));
+  // Cambia la versión: se recarga entera para no mezclar ficheros de las dos.
+  sw.addEventListener('controllerchange', () => {
+    if (!controlada) controlada = true; // primera visita
+    else if (ocupada()) avisarVersion();
+    else location.reload();
+  });
 } else if (local) {
   // En desarrollo no hay service worker: se compara su VERSION.
   const version = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => t.match(/VERSION = '(.+?)'/)?.[1]).catch(() => null);

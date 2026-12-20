@@ -1,6 +1,6 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // IMPORTANTE: sube VERSION en cada publicación para que los móviles se actualicen.
-const VERSION = '2026-12-20.7';
+const VERSION = '2026-12-20.8';
 const APP = `cdv-app-${VERSION}`;
 const CDN = 'cdv-cdn-v1';
 
@@ -14,8 +14,11 @@ const ARCHIVOS = [
 
 self.addEventListener('install', e => {
   // cache: 'reload' evita guardar copias antiguas de la caché HTTP del navegador.
-  e.waitUntil(caches.open(APP).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(APP).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))));
 });
+// La versión nueva espera a que la app lo pida (js/app.js) o a que se cierre. Si entrara con la
+// app abierta, se mezclarían ficheros de las dos versiones y algunas pantallas no abrirían.
+self.addEventListener('message', e => { if (e.data === 'activar') self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -27,7 +30,8 @@ async function deCache(peticion, nombre, guardar) {
   const cache = await caches.open(nombre);
   const guardada = await cache.match(peticion, { ignoreVary: true });
   if (guardada) return guardada;
-  const r = await fetch(peticion);
+  // 'no-cache': si falta un fichero de la app, que no llegue una copia antigua del navegador.
+  const r = await fetch(peticion, nombre === APP ? { cache: 'no-cache' } : undefined);
   if (guardar && r.ok) cache.put(peticion, r.clone());
   return r;
 }
@@ -37,7 +41,7 @@ self.addEventListener('fetch', e => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (request.mode === 'navigate' && url.origin === location.origin) e.respondWith(deCache('./', APP));
-  else if (url.origin === location.origin) e.respondWith(deCache(request, APP));
+  else if (url.origin === location.origin) e.respondWith(deCache(request, APP, true));
   // La librería lleva la versión en la URL: nunca cambia.
   else if (url.hostname === 'cdn.jsdelivr.net') e.respondWith(deCache(request, CDN, true));
   // Los datos de Supabase no pasan por aquí: los guarda la app (js/datos.js).
