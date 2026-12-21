@@ -31,6 +31,42 @@ export const MARCA = {
   logo: 'resources/iconos/icono.svg',  // escudo: cabecera, portada, cromos, PDF e icono de la pestaña
 };
 
+// ---- Ropa del club (sección Club > Ropa) ------------------------------------------
+// Las prendas que se pueden pedir, en el orden en que salen al crear una. Para otro equipo, cambia esta
+// lista: el código (la clave) va en la base de datos, así que no lo cambies si ya hay pedidos con él.
+//   texto    el nombre que se propone al crear la prenda
+//   parte    qué talla lleva: 'superior', 'inferior' o 'unica'
+//   dibujo   la silueta que se dibuja si no hay foto: PARTIDO (la equipación de abajo), CAMISETA, POLO,
+//            PANTALON, MEDIAS, CHANDAL, SUDADERA, CHAQUETA, ABRIGO, MOCHILA, BOLSA u OTRA
+//   imagen   opcional: foto de la prenda por delante, PNG sin fondo, en resources/ropa/ (por ejemplo
+//            'resources/ropa/camiseta-partido.png'). Si está, se usa la foto en lugar del dibujo.
+//   espalda  opcional: foto por detrás, sin dorsal. Encima se pone el dorsal de cada jugador, con su
+//            posición y su color en `dorsal` (en % de la foto): { x: 50, y: 52, alto: 38, color: '#ff3d45' }
+export const ROPA = {
+  prendas: {
+    PARTIDO: { texto: 'Camiseta partido', parte: 'superior', dibujo: 'PARTIDO' },
+    CAMISETA: { texto: 'Camiseta', parte: 'superior', dibujo: 'CAMISETA' },
+    PANTALON: { texto: 'Pantalón', parte: 'inferior', dibujo: 'PANTALON' },
+    MEDIAS: { texto: 'Medias', parte: 'inferior', dibujo: 'MEDIAS' },
+    CHANDAL: { texto: 'Chándal', parte: 'superior', dibujo: 'CHANDAL' },
+    SUDADERA: { texto: 'Sudadera', parte: 'superior', dibujo: 'SUDADERA' },
+    CHAQUETA: { texto: 'Chaqueta', parte: 'superior', dibujo: 'CHAQUETA' },
+    POLO: { texto: 'Polo', parte: 'superior', dibujo: 'POLO' },
+    ABRIGO: { texto: 'Abrigo', parte: 'superior', dibujo: 'ABRIGO' },
+    MOCHILA: { texto: 'Mochila', parte: 'unica', dibujo: 'MOCHILA' },
+    BOLSA: { texto: 'Bolsa', parte: 'unica', dibujo: 'BOLSA' },
+    OTRA: { texto: 'Otra', parte: 'unica', dibujo: 'OTRA' },
+  },
+  // La camiseta de partido dibujada (dibujo PARTIDO), copiada de la equipación: colores, el nombre del
+  // pecho, la marca y las líneas del patrocinador. Deja marca o patrocinador vacíos si no llevan.
+  equipacion: {
+    azul: ['#2d5be0', '#1d3c9f'], rojo: '#ff3d45',
+    pecho: 'Vallecas',
+    marca: 'MERCURY',
+    patrocinador: ['VK', 'Aquí se peca', 'BAR RESTAURANTE'],
+  },
+};
+
 // ---- Temporada y partidos ----------------------------------------------------
 /** Mes en que empieza la temporada (7 = julio). */
 export const MES_INICIO_TEMPORADA = 7;

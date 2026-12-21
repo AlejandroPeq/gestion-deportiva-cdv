@@ -56,6 +56,8 @@ export const tapa = `<rect width="200" height="36" fill="${FONDO}"/>`;
 export const titulo = (s, y = 56) => texto(12, y, s, { t: 20, peso: 600 });
 
 const MENU = ['inicio', 'plantilla', 'multas', 'cuotas', 'partidos', 'eventos', 'estadisticas'];
+// «cuotas» es la sección Club (cuotas, ropa e ideas): sale con su escudo.
+const dibujoMenu = k => trazo(k === 'cuotas' ? 'club' : k);
 export const xMenu = n => 26 + MENU.indexOf(n) * 24.7;
 export const Y_MENU = 212;
 /** El menú de abajo. `pasos`: [[segundo, sección], …], y su marca blanca va de una a otra. Con false detrás, la pantalla no lleva pestañas. */
@@ -64,18 +66,18 @@ export function menu(t, pasos) {
   const recorrido = pasos.flatMap(([s, k], i) => (i ? [[s, [xMenu(pasos[i - 1][1]), Y_MENU]], [s + .35, [xMenu(k), Y_MENU]]] : [[0, [xMenu(k), Y_MENU]]]));
   const tramos = k => pasos.map(([s, n], i) => [n === k, i ? s + .15 : 0]).map(([si, s]) => [s, si ? TINTA : BLANCO]);
   return `${caja(8, Y_MENU - 17, 184, 34, { r: 17, f: '#1d2028' })}<circle r="14" fill="${BLANCO}">${t.mover(recorrido)}</circle>
-    ${MENU.map(k => `<path d="${trazo(k)}" transform="translate(${xMenu(k) - 7.5} ${Y_MENU - 7.5}) scale(.625)" fill="none" stroke="${k === pasos[0][1] ? TINTA : BLANCO}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.anim('stroke', tramos(k), { saltos: true })}</path>`).join('')}`;
+    ${MENU.map(k => `<path d="${dibujoMenu(k)}" transform="translate(${xMenu(k) - 7.5} ${Y_MENU - 7.5}) scale(.625)" fill="none" stroke="${k === pasos[0][1] ? TINTA : BLANCO}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.anim('stroke', tramos(k), { saltos: true })}</path>`).join('')}`;
 }
 // Menú de una fila: el botón con la sección, que se queda solo donde no hay pestañas, y el panel que abre.
 const SIN_PESTANAS = ['inicio', 'cuotas', 'eventos'];
-const NOMBRES = { inicio: 'Inicio', plantilla: 'Plantilla', multas: 'Multas', cuotas: 'Cuotas', partidos: 'Partidos', eventos: 'Eventos', estadisticas: 'Datos' };
+const NOMBRES = { inicio: 'Inicio', plantilla: 'Plantilla', multas: 'Multas', cuotas: 'Club', partidos: 'Partidos', eventos: 'Eventos', estadisticas: 'Datos' };
 /** Dónde está cada sección en el panel, y el botón que lo abre. */
 export const enPanel = k => [30 + (MENU.indexOf(k) % 4) * 46.7, 136 + Math.floor(MENU.indexOf(k) / 4) * 36];
 export const BOTON_MENU = [25, Y_MENU];
 function menuFila(t, pasos) {
   const solo = ([, k, con = !SIN_PESTANAS.includes(k)]) => !con;
   const ancho = (a, b) => pasos.flatMap((p, i) => { const v = solo(p) ? a : b; return i ? [[p[0], solo(pasos[i - 1]) ? a : b], [p[0] + .35, v]] : [[0, v]]; });
-  const icono = (k, x, y, color, lado = 14) => `<path d="${trazo(k)}" transform="translate(${x - lado / 2} ${y - lado / 2}) scale(${lado / 24})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const icono = (k, x, y, color, lado = 14) => `<path d="${dibujoMenu(k)}" transform="translate(${x - lado / 2} ${y - lado / 2}) scale(${lado / 24})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   const crece = (x, h, r, f, pasosAncho) => `<rect x="${x}" y="${Y_MENU - h / 2}" width="${pasosAncho[0][1]}" height="${h}" rx="${r}" fill="${f}">${t.anim('width', pasosAncho)}</rect>`;
   const flecha = x => `<path d="M${x} ${Y_MENU + 1.5}l3-3 3 3" fill="none" stroke="${TINTA}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
   const fondo = pasos.flatMap((p, i) => [[i ? p[0] : 0, solo(p) ? 0 : 1]]); // sin pestañas queda solo el botón
@@ -85,7 +87,7 @@ function menuFila(t, pasos) {
 /** El panel con todas las secciones: se abre en `s` desde el botón y se cierra en `hasta`. `actual`: la sección en la que se está. */
 export const panelMenu = (t, s, hasta, actual) => `<g opacity="0">${t.ver(s, hasta, .12)}<rect width="200" height="${Y_MENU - 17}" fill="#000" fill-opacity=".55"/>
   <g transform="translate(25 ${Y_MENU})"><g>${t.escala([[s - .1, .3], [s + .3, 1]])}<g transform="translate(-25 ${-Y_MENU})">${caja(4, 112, 192, 80, { r: 18, f: '#1d2028' })}
-  ${MENU.map(k => { const [x, y] = enPanel(k), si = k === actual, color = si ? TINTA : BLANCO; return `${si ? caja(x - 22, y - 17, 44, 34, { r: 12, f: BLANCO }) : ''}${ico(k, x, y - 5, 14, color)}${texto(x, y + 11, NOMBRES[k], { t: 7.5, ancla: 'middle', color })}`; }).join('')}</g></g></g></g>`;
+  ${MENU.map(k => { const [x, y] = enPanel(k), si = k === actual, color = si ? TINTA : BLANCO; return `${si ? caja(x - 22, y - 17, 44, 34, { r: 12, f: BLANCO }) : ''}${ico(k === 'cuotas' ? 'club' : k, x, y - 5, 14, color)}${texto(x, y + 11, NOMBRES[k], { t: 7.5, ancla: 'middle', color })}`; }).join('')}</g></g></g></g>`;
 /** Las pestañas de la sección, con la marca azul que se desliza: `pasos` como en `menu`, con el número de pestaña. Van después de `menu`. */
 export function pestanas(t, nombres, pasos) {
   if (FILA) return pestanasFila(t, nombres, pasos);

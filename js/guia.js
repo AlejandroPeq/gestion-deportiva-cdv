@@ -3,7 +3,7 @@
 //
 // Es una ventana a pantalla completa y no una sección: al cerrarla, lo de debajo sigue como estaba.
 import { estado, entrenosPrivados } from './datos.js';
-import { html, icono, vacio, ponerSubir } from './ui.js';
+import { html, icono, vacio, ponerSubir, tomarVolver } from './ui.js';
 import { fluir } from './fluido.js';
 import { montarEscenas } from './escenas.js';
 import { GRUPOS } from './guia/temas.js';
@@ -30,6 +30,7 @@ export async function abrirGuia(id) {
   const grupos = GRUPOS.filter(g => gestor || !g.gestores);
   const temas = grupos.flatMap(g => g.temas.map(t => ({ ...t, grupo: g })));
 
+  const atras = tomarVolver(); // abierta desde la ventana del avatar: «Atrás» junto al botón de empezar
   const d = document.createElement('dialog');
   d.className = 'guia';
   d.setAttribute('aria-label', 'Guía de la app');
@@ -49,7 +50,8 @@ export async function abrirGuia(id) {
         <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar la guía">${icono('cerrar')}</button>
         <h2 tabindex="-1">Guía de la app</h2>
         <p>Animaciones cortas que te enseñan a usarla. Ve paso a paso o salta a lo que te interese.</p>
-        <button type="button" class="boton principal" data-tema="${sigue.id}">${!van ? 'Empezar el recorrido' : faltan.length ? html`Seguir: ${sigue.titulo}` : 'Volver a empezar'}${icono('siguiente')}</button>
+        <div class="guia-acciones">${atras && html`<button type="button" class="boton guia-atras" data-atras aria-label="Volver">${icono('atras')}</button>`}
+          <button type="button" class="boton principal" data-tema="${sigue.id}">${!van ? 'Empezar el recorrido' : faltan.length ? html`Seguir: ${sigue.titulo}` : 'Volver a empezar'}${icono('siguiente')}</button></div>
         <div class="guia-avance" role="progressbar" aria-label="Temas vistos" aria-valuemin="0" aria-valuemax="${temas.length}" aria-valuenow="${van}"><i style="--p:${van / temas.length}"></i></div>
         <small>${van ? `${van} de ${temas.length} temas vistos` : `${temas.length} temas, menos de un minuto cada uno`}</small>
       </header>
@@ -136,6 +138,7 @@ export async function abrirGuia(id) {
     if (!b) return;
     if (b.dataset.visto !== undefined) darPorVisto(actual.id);
     if (b.dataset.cerrar !== undefined) d.close();
+    else if (b.dataset.atras !== undefined) { d.close(); setTimeout(atras); }
     else if (b.dataset.indice !== undefined) volver();
     else if (b.dataset.tema) verTema(b.dataset.tema, Number(b.dataset.hacia ?? 1));
     else if (b.dataset.paso && svg) svg.setCurrentTime(actual.pasos[b.dataset.paso][0] + (quieto.matches ? 1 : .02));

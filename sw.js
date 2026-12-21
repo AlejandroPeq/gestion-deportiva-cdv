@@ -1,7 +1,7 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // Al publicar, .github/workflows/publicar.yml cambia VERSION por la de la app (AAAA.MM.N) y los móviles
 // se actualizan. En local, súbela a mano para probar una actualización.
-const VERSION = '2026-12-21.35';
+const VERSION = '2026-12-21.38';
 const APP = `cdv-app-${VERSION}`;
 const CDN = 'cdv-cdn-v1';
 
@@ -13,6 +13,7 @@ const ARCHIVOS = [
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/jornadas.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
   'js/disponibilidad.js', 'js/vistas/disponibilidad.js', 'css/cuotas.css', 'js/cuotas.js', 'js/cuotas/calculos.js', 'js/cuotas/estilos.js', 'js/cuotas/formularios.js', 'js/vistas/cuotas.js',
   'css/cumples.css', 'js/cumples.js',
+  'css/ropa.css', 'js/ropa/calculos.js', 'js/ropa/estilos.js', 'js/ropa/dibujos.js', 'js/ropa/piezas.js', 'js/ropa/formularios.js', 'js/ropa/informe.js', 'resources/fonts/rotulo-cdv.woff2', 'resources/fonts/dorsal-cdv.woff2', 'js/vistas/ropa.js', 'js/vistas/ideas.js', 'js/guia/escenas-ropa.js',
   'css/eventos.css', 'js/eventos.js', 'js/eventos/calculos.js', 'js/eventos/estilos.js', 'js/eventos/formularios.js', 'js/eventos/informe.js', 'js/vistas/eventos.js', 'js/vistas/evento.js',
   'css/guia.css', 'js/guia.js', 'js/escenas.js', 'js/guia/temas.js', 'js/guia/piezas.js', 'js/guia/escenas-equipo.js', 'js/guia/escenas-datos.js', 'js/guia/escenas-gestores.js', 'js/guia/escenas-entrenos.js', 'js/guia/escenas-cuotas.js', 'js/guia/escenas-estrategia.js', 'resources/iconos/icono-180.png',
   // Entrenos (solo gestores): se guardan igual, para usarlos en el campo sin cobertura.

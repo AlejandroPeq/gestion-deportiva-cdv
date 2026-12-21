@@ -1,0 +1,13 @@
+Fotos de la ropa del club (opcional)
+
+Si dejas aquí las fotos de vuestras prendas, la app las usa en lugar de los dibujos.
+Cómo hacerlo:
+1. Foto de frente, recortada y SIN FONDO (PNG transparente), cuadrada, unos 800 × 800 px.
+   Ejemplo: camiseta-partido.png
+2. Para la camiseta con dorsal, una foto de la espalda SIN número: camiseta-partido-espalda.png.
+   La app pone encima el dorsal de cada jugador.
+3. En js/config.js, dentro de ROPA.prendas, añade a la prenda:
+     imagen: 'resources/ropa/camiseta-partido.png',
+     espalda: 'resources/ropa/camiseta-partido-espalda.png',
+     dorsal: { x: 50, y: 52, alto: 38, color: '#ff3d45' },   // dónde va el número, en % de la foto
+Si una prenda no tiene foto, se dibuja con el estilo de la app.

@@ -90,6 +90,15 @@
         "tarde": { "texto": "{concepto}. El plazo acabó el {dia}." }
       }
     },
+    "ropa": {
+      "activo": true,
+      "titulo": "Tu ropa ya ha llegado",
+      "texto": "[{?una}Tu {prenda} está lista.][{?varias}Tienes {prendas} prendas listas.] Recógela en el próximo entreno.",
+      "huecos": { "prenda": "Nombre de la prenda, si es una", "prendas": "Cuántas prendas", "nombre": "Nombre del pedido", "dia": "Último día para elegir" },
+      "variantes": {
+        "tallas": { "titulo": "Elige tus tallas", "texto": "{nombre}: te falta decir tu talla.[ Tienes hasta el {dia}.]" }
+      }
+    },
     "sancion": {
       "activo": true,
       "titulo": "{amarillas} amarillas: un partido de sanción",

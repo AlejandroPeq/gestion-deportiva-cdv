@@ -127,7 +127,7 @@ export function escenaCuenta() {
   const cuenta = `${opcion(76, 'movil', 'Móviles de los jugadores', 'Desbloquea a quien olvide su PIN')}${opcion(118, 'descargar', 'Exportar datos a Excel', 'Todos los datos del equipo')}${opcion(160, 'candado', 'Cambiar contraseña', 'Cuando quieras')}
     ${[[76, 5.6], [118, 7.2], [160, 8.8]].map(([y, s]) => `<rect x="12" y="${y}" width="176" height="36" rx="11" fill="none" stroke="${CIELO}" stroke-width="2" opacity="0">${t.ver(s, s + 1.4)}</rect>`).join('')}`;
   return movil(t, `${titulo('Inicio')}${caja(12, 68, 176, 80, { r: 18, f: AZUL })}${cabecera()}${entre(t, 4, null, `<circle cx="180" cy="22" r="11" fill="#fff"/>${ico('usuario', 180, 22, 12, TINTA)}`)}${menu(t, [[0, 'inicio']])}
-    ${hojita(t, .5, 3.9, 48, 'Gestión del equipo', acceso)}${hojita(t, 5, null, 40, 'Tu cuenta', cuenta)}`, {
+    ${hojita(t, .5, 3.9, 48, 'Gestión administrativa', acceso)}${hojita(t, 5, null, 40, 'Tu cuenta', cuenta)}`, {
     texto: 'Con tu usuario, el botón de arriba se pone blanco y puedes editar', foto: 7.6,
     mano: [[[0, FUERA], [3, [110, 211]], [3.7, [110, 211]], [4.4, [180, 24]], [5, [180, 24]], [5.6, [150, 96]], [7, [150, 96]], [7.3, [150, 138]], [8.6, [150, 138]], [8.9, [150, 180]], [10.2, [150, 180]]], [3.4, 4.7]],
   });

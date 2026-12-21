@@ -49,6 +49,7 @@ css/
   vestuario.css         Solo se descarga al entrar en Entrenos de la plantilla y Estrategia
   eventos.css           Solo se descarga al entrar en Eventos
   cuotas.css            Solo se descarga al entrar en Cuotas
+  ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
   menu-fila.css         Menú de una sola fila en el móvil
 js/
@@ -72,7 +73,7 @@ js/
   excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
   vistas/               Una pantalla por fichero
-  entrenos/, eventos/, cuotas/   Piezas de esas secciones. En entrenos/, vestuario.js (jugadas compartidas y «Me la sé») y viva.js (pizarras que se animan al verse) son de la plantilla
+  entrenos/, eventos/, cuotas/, ropa/   Piezas de esas secciones. En ropa/: cálculos, dibujos de las prendas (SVG, estilo «franja»; la camiseta de partido copia la equipación real), estrellas, ventanas de la ropa y de las ideas, e informe.js (el PDF de cada pedido para el proveedor y el del pedido personal de un jugador para la dirección, en hoja blanca con js/papel.js). dibujos.js tiene también el probador: la camiseta gira (delante y detrás) y deja probar el dorsal; los dorsales de la camiseta de partido son trazados propios (CIFRA), no una fuente. Las prendas que se pueden pedir, sus tallas, su dibujo y sus fotos opcionales (resources/ropa/, ver LEEME.txt) se configuran en `ROPA` de js/config.js; la camiseta de partido dibujada toma colores, marca y patrocinador de `ROPA.equipacion`. Sus letras son fuentes libres autoalojadas (resources/fonts/rotulo-cdv y dorsal-cdv). En entrenos/, vestuario.js (jugadas compartidas y «Me la sé») y viva.js (pizarras que se animan al verse) son de la plantilla
   guia/                 Textos (temas.js) y animaciones (escenas-*.js) de la guía
 resources/
   fonts/                Google Sans (licencia en OFL.txt)
@@ -87,6 +88,8 @@ docs/                   Este documento
 - **En `js/`** se genera lo que sale de los datos: listas, fichas, gráficos y formularios con valores.
 
 Para cambiar el orden del menú basta con editar `index.html`.
+
+**Club** es una sección con tres pestañas: Cuotas, Ropa e Ideas. En el menú es el enlace `#/cuotas` con el escudo, y las tres vistas comparten `seccion: 'cuotas'` y las pestañas `PESTANAS_CLUB` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
 
 El menú tiene dos diseños para el móvil, y se elige en el `<body>` de `index.html`:
 
@@ -142,6 +145,9 @@ Cada vista exporta un objeto:
 | `ejercicios`, `entrenamientos`, `entrenamiento_*` | Entrenos. `ejercicios.compartido_at`: jugada compartida con la plantilla (Estrategia) |
 | `disponibilidad`, `disponibilidad_entreno` | Si cada jugador puede ir a un partido o a un entreno |
 | `cuotas`, `cuota_pagos` | Cuotas de la plantilla y quién las ha pagado |
+| `ropa_pedidos`, `ropa_prendas`, `ropa_entregas`, `ropa_tallas` | Ropa del club: pedidos, prendas, qué le toca a cada uno con su talla y estado (pedida, encargada, para recoger, entregada) y su nota, y las tallas de cada jugador (SQL 40) |
+| `ropa_precios`, `ropa_personales`, `ropa_personal_lineas` | Lista de precios por tipo de prenda y pedidos personales de cada jugador (prendas, tallas, unidades, dorsal). Si hay precio, `pedir_ropa_personal` crea una cuota a su nombre con su pago pendiente; al anularlo, se borra si no está pagada (SQL 40) |
+| `club_ideas`, `club_votos` | Ideas para mejorar el club y quién las apoya: 3 votos vivos por jugador (SQL 40) |
 | `eventos`, `evento_*` | Comidas, votaciones y asistencia |
 | `jugadores.fecha_nacimiento`, `felicitaciones` | Cumpleaños y quién ha felicitado a quién cada año (SQL 36) |
 | `push_suscripciones`, `avisos_push` | Móviles con avisos y cola de envíos |

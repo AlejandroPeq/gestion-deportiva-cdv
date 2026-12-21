@@ -5,6 +5,7 @@ import { html, icono, avatar, alias, aliasCorto, dia, diaISO, vacio, plural, men
 import { flotante, listaPlegable, avisados } from './comunes.js';
 import { miJugador } from '../identidad.js';
 import { cuota, vigentes, pagosDe, deudores, pendientesDe, suma, euros, hayCuotas } from '../cuotas/calculos.js';
+import { PESTANAS_CLUB } from '../ropa/calculos.js';
 
 await listos;
 
@@ -47,6 +48,7 @@ function quienDebe() {
 export default {
   seccion: 'cuotas',
   titulo: () => 'Cuotas',
+  pestanas: PESTANAS_CLUB, // Club: Cuotas, Ropa e Ideas
   acciones: {
     'nueva-cuota': () => formulario(),
     'editar-cuota': b => formulario(cuota(b.dataset.id)),

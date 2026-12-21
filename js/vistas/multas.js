@@ -7,6 +7,7 @@ import { podioMultas, elegirPodio, estrenarPodio, montarPodio, verPanel, verVert
 
 let filtro = 'TODAS';
 let verHistorial = 'lista'; // 'lista' o 'mes'
+let arriba = false;         // al cambiar de forma de ver se empieza desde arriba
 
 function pendientes() {
   const deudas = morosos(estado);
@@ -27,7 +28,7 @@ function historial() {
   if (!todas.length) return vacio('Sin multas', `Nadie ha sido multado en la temporada ${estado.temporada}.`);
   const lista = todas.filter(s => filtro === 'TODAS' || s.contexto === filtro);
   // Una sola fila: el filtro en su cápsula y, al lado, lista o mes con iconos.
-  const como = html`<div class="segmentos multas-como" role="group" aria-label="Forma de ver">${[['lista', 'lista', 'Ver en lista'], ['mes', 'partidos', 'Ver por mes']].map(([v, i, t]) =>
+  const como = html`<div class="segmentos vista-iconos" role="group" aria-label="Forma de ver">${[['lista', 'lista', 'Ver en lista'], ['mes', 'partidos', 'Ver por mes']].map(([v, i, t]) =>
     html`<button type="button" data-accion="ver-historial" data-valor="${v}" aria-pressed="${String(verHistorial === v)}" aria-label="${t}" title="${t}">${icono(i)}</button>`)}</div>`;
   const barra = html`<div class="multas-donde">${segmentos('filtrar', [['TODAS', 'Todas'], ['ENTRENAMIENTO', 'Entrenos'], ['PARTIDO', 'Partidos']], filtro, 'Dónde')}${como}</div>`;
   const cuerpo = verHistorial === 'mes' ? mesMultas(todas, lista)
@@ -44,7 +45,7 @@ export default {
     'podio-panel': b => verPanel(b.dataset.valor),
     'podio-vertice': b => verVertice(b.dataset.valor),
     filtrar: b => { filtro = b.dataset.valor; return 'repintar'; },
-    'ver-historial': b => { verHistorial = b.dataset.valor; return 'repintar'; },
+    'ver-historial': b => { verHistorial = b.dataset.valor; arriba = true; return 'repintar'; },
     ...accionesMes,
     async recargar() {
       const lista = recargables(estado);
@@ -57,7 +58,10 @@ export default {
     },
   },
   alEntrar(...a) { reiniciarMes(); return estrenarPodio(...a); },
-  montar: montarPodio,
+  montar(el) {
+    if (arriba) { arriba = false; scrollTo({ top: 0, behavior: 'instant' }); }
+    return montarPodio(el);
+  },
   pintar([pestana]) {
     const cobrado = total(multasTemporada(estado).filter(s => s.pagada));
     return html`

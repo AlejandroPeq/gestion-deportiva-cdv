@@ -5,24 +5,29 @@
 // La tercera pestaña, Clasificación, es otra vista.
 import { estado } from '../datos.js';
 import { partidosTemporada, balance, jugados, deLiga } from '../calculos.js';
-import { html, vacio, plural } from '../ui.js';
+import { html, vacio, plural, icono } from '../ui.js';
 import { filaPartido, racha, flotante, PESTANAS_LIGA } from './comunes.js';
 import { faltaEn } from '../pendientes.js';
 import { jornadas, accionesJornadas, centrarJornada } from './jornadas.js';
 import { lineaTiempo, centrarLinea, mes, mesInicial, otroMes, evolucion, marcadores } from './temporada.js';
 
 const VISTAS = {
-  calendario: [['lista', 'Lista'], ['linea', 'Cronología'], ['mes', 'Mes']],
+  // El calendario elige con iconos, a la derecha de la cuenta de partidos (como Multas > Historial).
+  calendario: [['linea', 'Cronología', 'cronologia'], ['lista', 'Lista', 'lista'], ['mes', 'Mes', 'partidos']],
   resultados: [['lista', 'Lista'], ['evolucion', 'Evolución'], ['marcadores', 'Marcadores']],
 };
 // Separado de las vistas del equipo por una raya.
 const APARTE = { resultados: [['liga', 'Resto de equipos']] };
-const elegida = { calendario: 'lista', resultados: 'lista' };
+const elegida = { calendario: 'linea', resultados: 'lista' };
 let mesVisto = null;   // AAAA-MM del calendario mensual
 let centrar = false;   // la línea de tiempo se centra en "hoy" solo al llegar
+let arriba = false;    // al cambiar a lista o mes se empieza desde arriba
 
 const titulo = (texto, n) => html`<header class="titulo-seccion"><h2 class="con-contador">${texto}<span class="contador"><b>${n}</b><span class="oculto"> partidos</span></span></h2></header>`;
 const boton = (pestana, [v, t]) => html`<button type="button" data-accion="ver-como" data-valor="${v}" aria-pressed="${String(elegida[pestana] === v)}">${t}</button>`;
+const iconos = (n, ps) => html`<div class="partidos-barra"><span class="partidos-cuenta"><b>${n}</b> jugados · <b>${ps.length - n}</b> por jugar</span>
+  <div class="segmentos vista-iconos" role="group" aria-label="Forma de ver">${VISTAS.calendario.map(([v, t, i]) =>
+    html`<button type="button" data-accion="ver-como" data-valor="${v}" aria-pressed="${String(elegida.calendario === v)}" aria-label="Ver en ${t.toLowerCase()}" title="${t}">${icono(i)}</button>`)}</div></div>`;
 const selector = (pestana) => html`<div class="partidos-vista" role="group" aria-label="Forma de ver">${VISTAS[pestana].map(x => boton(pestana, x))}${APARTE[pestana] && html`<span class="partidos-raya" aria-hidden="true"></span>${APARTE[pestana].map(x => boton(pestana, x))}`}</div>`;
 
 export default {
@@ -35,6 +40,7 @@ export default {
       const pestana = location.hash.includes('resultados') ? 'resultados' : 'calendario';
       elegida[pestana] = b.dataset.valor;
       centrar = b.dataset.valor === 'linea';
+      arriba = !centrar;
       return 'repintar';
     },
     'cambiar-mes'(b) { mesVisto = otroMes(mesVisto, Number(b.dataset.valor)); return 'repintar'; },
@@ -66,13 +72,14 @@ export default {
 
     return html`
       <header class="titulo-vista"><h1>Partidos</h1>${b.racha.length > 0 && racha(b.racha)}</header>
-      ${ps.length > 0 && selector(clave)}
+      ${ps.length > 0 && (resultados ? selector(clave) : iconos(hechos.length, ps))}
       <div class="partidos-cuerpo">${cuerpo}</div>
       ${vista !== 'liga' && flotante('nuevo-partido', 'Partido')}`;
   },
   montar(el) {
     // La fila de jornadas se repinta al elegir una: se vuelve a dejar a la vista la elegida.
     if (elegida.resultados === 'liga' && location.hash.includes('resultados')) { centrarJornada(el); return; }
+    if (arriba) { arriba = false; scrollTo({ top: 0, behavior: 'instant' }); return; }
     if (!centrar) return;
     centrar = false;
     requestAnimationFrame(() => centrarLinea(el));

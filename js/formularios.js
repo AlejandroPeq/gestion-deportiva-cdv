@@ -3,7 +3,7 @@ import { abrirAvisos, avisosActivos } from './avisos.js';
 import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayColumna, hayTabla, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
 import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, esPropio } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
-import { html, plantilla, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
+import { html, plantilla, icono, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
 import { CLUB, HORARIO_RFFM, VERSION_APP } from './config.js';
 import { verNovedades } from './actualizar.js';
 import { miJugador, unido, elegirJugador, verMoviles } from './identidad.js';
@@ -14,6 +14,7 @@ import { resumenCuenta } from './disponibilidad.js';
 import { pendientes } from './pendientes.js';
 import { ponerNumero } from './menu.js';
 import { hayCuotas, resumenCuotas } from './cuotas/calculos.js';
+import { hayRopa, equipado } from './ropa/calculos.js';
 import { filaMiCumple, formMiCumple } from './cumples.js';
 
 const opciones = (lista, actual) => lista.map(([v, t]) => html`<option value="${v}" ${v === actual && 'selected'}>${t}</option>`);
@@ -438,7 +439,8 @@ function cosas() {
     (yo || estado.esEditor) && ['disponibilidad', 'disponible', 'Disponibilidad', resumenCuenta(), 'disponibilidad'],
     yo && hayTabla('eventos') && ['eventos', 'eventos', 'Eventos', 'Nada pendiente', 'eventos'],
     yo && ['multas', 'multas', 'Multas', 'Nada por pagar', 'multas'],
-    hayCuotas() && ['cuotas', 'cuotas', 'Cuotas', resumenCuotas(), 'cuotas'],
+    (yo || estado.usuario) && hayCuotas() && ['cuotas', 'cuotas', 'Cuotas', resumenCuotas(), 'cuotas'], // sin identificarse no se ven
+    yo && hayRopa() && ['ropa', 'ropa', 'Ropa', (c => (!c.total ? 'Tus tallas' : c.tiene === c.total ? 'Todo entregado' : `${c.tiene} de ${c.total} entregadas`))(equipado(yo)), 'ropa'],
   ].filter(Boolean);
   return lista.map(([clave, dibujo, titulo, resumen, ruta], i) => {
     const suyos = faltan.filter(x => (x.atajo ?? x.seccion) === clave), n = suyos.length;
@@ -447,10 +449,28 @@ function cosas() {
     return html`<button type="button" class="${lista.length % 2 && i === lista.length - 1 && 'entera'}" data-ir="${n === 1 ? suyos[0].ruta : ruta}" data-n="${n}">${icono(dibujo)}<span><b>${titulo}</b><small>${nota}</small></span></button>`;
   });
 }
-// Los accesos de la ventana de la cuenta, con sesión o sin ella.
-function atajos() {
+// Las ventanas que salen de la del avatar llevan «Atrás» para volver a ella.
+const volverCuenta = () => conVolver(() => formCuenta().catch(() => {}));
+/** Las cajitas del jugador juntas en un solo botón, con el total de pendientes en su esquina. */
+function notificaciones() {
+  const n = pendientes().length;
+  return html`<button type="button" class="atajo-notis" data-notis data-n="${n}">${icono('campana')}<span><b>Notificaciones</b><small>${n ? `${n} ${n === 1 ? 'cosa pendiente' : 'cosas pendientes'}` : 'Todo al día'}</small></span>${icono('siguiente')}</button>`;
+}
+function verNotificaciones() {
+  hoja({
+    titulo: 'Notificaciones', boton: 'Listo',
+    cuerpo: html`<div class="atajos notis-lista">${cosas()}</div>`,
+    alMontar(form, { cerrar }) {
+      form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
+      form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
+    },
+    alEnviar: () => {},
+  });
+}
+// Los accesos de la ventana de la cuenta, con sesión o sin ella. `agrupar`: el jugador con PIN ve sus cosas en «Notificaciones».
+function atajos(agrupar = false) {
   const leida = config()?.sincronizado_at;
-  return html`<div class="atajos">${cosas()}
+  return html`<div class="atajos">${agrupar ? notificaciones() : cosas()}
     <button type="button" class="atajo-guia" data-guia>${icono('pizarra')}<span><b>Guía de la app</b><small>Aprende a usarla con animaciones</small></span>${icono('siguiente')}</button>
     ${!estado.usuario && !(jugadorDeAqui() && unido() && hayTabla('jugador_moviles')) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
     <button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>
@@ -460,13 +480,15 @@ function atajos() {
 function montarAtajos(form, cerrar) {
   form.querySelector('[data-guia]').addEventListener('click', async () => {
     cerrar();
+    volverCuenta();
     try { (await traer(() => import('./guia.js'))).abrirGuia(); } catch (e) { mensaje(e.message, { error: true }); }
   });
   form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
   form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
-  form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
-  form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); infoDatos(); });
-  form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); elegirJugador(); });
+  form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); volverCuenta(); abrirAvisos(); });
+  form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); volverCuenta(); infoDatos(); });
+  form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); volverCuenta(); elegirJugador(); });
+  form.querySelector('[data-notis]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verNotificaciones(); });
 }
 
 /** Cuándo se actualizó cada cosa: el único sitio de la app donde se cuenta. */
@@ -483,7 +505,7 @@ function infoDatos() {
         ${fila('Versión de la app', VERSION_APP === 'desarrollo' ? 'Copia de tu ordenador, sin publicar' : VERSION_APP)}
       </ul><button type="button" class="boton" data-novedades>${icono('informe')}Ver las novedades</button>`,
     alMontar(form, { cerrar }) {
-      form.querySelector('[data-novedades]').addEventListener('click', () => { cerrar(); verNovedades(); });
+      form.querySelector('[data-novedades]').addEventListener('click', () => { cerrar(); conVolver(() => { volverCuenta(); infoDatos(); }); verNovedades(); });
     },
   });
 }
@@ -492,18 +514,20 @@ export async function formCuenta() {
   if (estado.usuario) {
     hoja({
       titulo: 'Tu cuenta', boton: 'Cerrar sesión',
-      cuerpo: html`${perfil(fotoPerfil(), estado.usuario.email, '', estado.esEditor)}<p>${estado.esEditor
-        ? 'Puedes añadir y modificar jugadores, partidos y multas.'
-        : 'Has entrado, pero tu usuario no tiene permiso de edición. Hay que añadirlo a la tabla "editores" en Supabase.'}</p>
-        ${atajos()}
-        ${estado.esEditor && hayTabla('jugador_moviles') && html`<button type="button" class="boton ancho" data-moviles>${icono('movil')}Móviles de los jugadores</button>`}
-        ${estado.esEditor && html`<button type="button" class="boton ancho" data-excel>${icono('descargar')}Exportar datos a Excel</button>`}
-        <button type="button" class="boton ancho" data-clave>Cambiar contraseña</button>`,
+      // Mismo orden que la del jugador: quién eres, notificaciones, guía, avisos y datos; lo del gestor, al final.
+      cuerpo: html`${perfil(fotoPerfil(), estado.usuario.email, estado.esEditor ? 'Gestor del equipo' : 'Sin permiso de edición', estado.esEditor)}
+        ${!estado.esEditor && html`<p class="cuenta-nota">Tu usuario aún no puede editar. Pide a otro gestor que te dé permiso.</p>`}
+        ${atajos(true)}
+        <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
+          ${estado.esEditor && hayTabla('jugador_moviles') && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles de los jugadores</b><small>Desbloquea a quien cambie de móvil</small></span></button>`}
+          ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Todos los datos del equipo</small></span></button>`}
+          <button type="button" class="entera" data-clave>${icono('candado')}<span><b>Cambiar contraseña</b><small>La de tu usuario</small></span></button>
+        </div></section>`,
       alMontar(form, { cerrar, fallo }) {
         montarAtajos(form, cerrar);
-        form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); verFoto(FOTO_GESTOR()); });
-        form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); formClave(); });
-        form.querySelector('[data-moviles]')?.addEventListener('click', () => { cerrar(); verMoviles(); });
+        form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verFoto(FOTO_GESTOR()); });
+        form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); volverCuenta(); formClave(); });
+        form.querySelector('[data-moviles]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verMoviles(); });
         const excel = form.querySelector('[data-excel]');
         // Se pide ya: en el móvil, compartir solo funciona justo después de tocar el botón.
         const modulo = excel && import('./excel.js');
@@ -522,16 +546,35 @@ export async function formCuenta() {
     });
     return;
   }
-  const yo = jugadorDeAqui();
+  const yo = jugadorDeAqui(), suyo = !!yo && unido() && hayTabla('jugador_moviles'); // suyo: con su PIN en este móvil
   hoja({
-    titulo: 'Tu app', boton: 'Entrar',
-    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', unido() && hayTabla('jugador_moviles'))}
-      ${yo && unido() && hayTabla('jugador_moviles') && filaMiCumple(yo)}${atajos()}`,
+    titulo: 'Tu app', boton: 'Gestión administrativa',
+    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', suyo)}
+      ${suyo && filaMiCumple(yo)}${atajos(suyo)}`,
     alMontar(form, { cerrar }) {
-      form.querySelector('.error-formulario').before(plantilla('acceso'));
       montarAtajos(form, cerrar);
-      form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); verFoto(FOTO_JUGADOR(yo)); });
-      form.querySelector('[data-mi-cumple]')?.addEventListener('click', () => { cerrar(); formMiCumple(yo); });
+      form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verFoto(FOTO_JUGADOR(yo)); });
+      form.querySelector('[data-mi-cumple]')?.addEventListener('click', () => { cerrar(); volverCuenta(); formMiCumple(yo); });
+      // El acceso de los gestores ya no está a la vista: este botón abre su propia ventana.
+      const gestion = form.querySelector('[data-enviar]');
+      gestion.type = 'button';
+      gestion.classList.remove('principal');
+      gestion.classList.add('boton-gestion');
+      gestion.insertAdjacentHTML('afterbegin', icono('candado'));
+      gestion.addEventListener('click', () => { cerrar(); volverCuenta(); formAcceso(); });
+    },
+    alEnviar: () => {},
+  });
+}
+
+/** Ventana de entrada de los gestores, desde «Gestión administrativa». */
+function formAcceso() {
+  hoja({
+    titulo: 'Gestión administrativa', boton: 'Entrar',
+    cuerpo: html`<div class="acceso-sello" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="acceso-arco" d="M8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3"/><rect x="6" y="10.500" width="12" height="9.500" rx="2.500"/><path class="acceso-ojo" d="M12 14v2.500"/></svg></div>`,
+    alMontar(form) {
+      form.querySelector('.error-formulario').before(plantilla('acceso'));
+      setTimeout(() => form.querySelector('[name=email]')?.focus({ preventScroll: true }), 450); // tras la animación de entrada
     },
     async alEnviar(d) {
       await entrar(d.get('email').trim(), d.get('clave'));

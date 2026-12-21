@@ -25,6 +25,7 @@ const TRAZOS = {
   plantilla: 'M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z',
   multas: 'M5 3v18l2.5-1.6L10 21l2-1.6L14 21l2.5-1.6L19 21V3zM9 8h6M9 12h6',
   partidos: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  cronologia: 'M6 3v3M6 10v4M6 18v3M6 6a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM6 14a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM11 8h9M11 16h7',
   lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   estadisticas: 'M5 21v-8M12 21V4M19 21v-12',
   mas: 'M12 5v14M5 12h14',
@@ -79,6 +80,9 @@ const TRAZOS = {
   duda: 'M8.700 8.800a3.400 3.400 0 1 1 5 3c-1.200.7-1.700 1.400-1.700 2.700M12 18.500v.1',
   cuotas: 'M4 7.500A2.500 2.500 0 0 1 6.500 5H18v3M4 7.500V18a2 2 0 0 0 2 2h14V8H6M16 14v.1',
   entrenos: 'M9.6 4.5h4.8L19 19H5zM3 19h18M7.9 11.5h8.2',
+  club: 'M12 3l8 3v6c0 4.500-3.400 8-8 9-4.600-1-8-4.500-8-9V6zM9 12l2 2 4-4',
+  ropa: 'M10 6.500a2 2 0 1 1 3 1.700c-.600.400-1 .900-1 1.600v.400L3.600 15.900A1.600 1.600 0 0 0 4.500 19h15a1.600 1.600 0 0 0 .900-3.100L12 10.200',
+  idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.600.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z',
   pizarra: 'M3 5h18v13H3zM12 18v3M8 21h8M6.5 8.5l3 3M9.5 8.5l-3 3M16 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 14c2 1 3.5 0 4.5-1.5',
 };
 /** El trazo suelto de un icono, para dibujarlo en un lienzo. */
@@ -208,7 +212,15 @@ export function ponerSubir(ventana, rueda) {
  * Abre una hoja con un formulario. `alEnviar(FormData)` puede ser asíncrona;
  * si lanza un error se muestra y la hoja sigue abierta. `cuerpo`: un `html` o una `plantilla()`.
  */
+// «Atrás» de las ventanas que se abren desde otra (la del avatar): quien abre avisa con conVolver()
+// justo antes y la siguiente ventana sale con la flecha junto al botón principal.
+let volver = null;
+export const conVolver = abrir => { volver = { abrir, hasta: Date.now() + 10000 }; };
+/** La ventana que se abre recoge a dónde vuelve su «Atrás» (o null). */
+export const tomarVolver = () => { const v = volver && Date.now() < volver.hasta ? volver.abrir : null; volver = null; return v; };
+
 export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra = '', alMontar, alEnviar }) {
+  const atras = tomarVolver();
   const d = document.createElement('dialog');
   d.className = 'hoja';
   d.setAttribute('aria-label', titulo);
@@ -220,6 +232,7 @@ export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra
   d.querySelector('h2').textContent = titulo;
   if (cuerpo instanceof Node) aviso.before(cuerpo); else aviso.insertAdjacentHTML('beforebegin', html`${cuerpo}`);
   enviar.insertAdjacentHTML('beforebegin', html`${extra}`);
+  if (atras) enviar.insertAdjacentHTML('beforebegin', html`<button type="button" class="boton atras-hoja" data-atras aria-label="Volver">${icono('atras')}</button>`);
   enviar.classList.add(peligro ? 'peligro' : 'principal');
   enviar.textContent = boton;
   let ocupado = false;
@@ -229,6 +242,7 @@ export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra
   d.addEventListener('close', () => d.remove());
   d.addEventListener('cancel', e => { if (ocupado) e.preventDefault(); });
   d.addEventListener('click', e => { if (e.target.closest('[data-cerrar]') && !ocupado) cerrar(); });
+  d.querySelector('[data-atras]')?.addEventListener('click', () => { if (ocupado) return; cerrar(); setTimeout(atras); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (ocupado) return;

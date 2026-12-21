@@ -39,8 +39,7 @@ export function lineaTiempo(ps) {
       </a></li>`;
   });
   return html`<section class="tl" aria-label="Línea de tiempo de la temporada">
-    <div class="tl-resumen"><span><b>${n}</b> jugados · <b>${ps.length - n}</b> por jugar</span>
-      <span class="tl-progreso" aria-hidden="true"><i style="width:${n / ps.length * 100}%"></i></span>
+    <div class="tl-resumen"><span class="tl-progreso" aria-hidden="true"><i style="width:${n / ps.length * 100}%"></i></span>
       <span class="tl-leyenda"><i class="es-V"></i>Victoria<i class="es-E"></i>Empate<i class="es-D"></i>Derrota<i class="pendiente"></i>Por jugar</span></div>
     <ol class="tl-pista">${pasos}${corte < 0 && html`<li class="tl-hoy" data-hoy><span>Hoy</span></li>`}</ol>
   </section>`;

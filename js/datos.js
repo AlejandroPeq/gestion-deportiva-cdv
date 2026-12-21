@@ -42,9 +42,19 @@ const COLUMNAS = {
   cuota_pagos: 'id,cuota_id,jugador_id,importe,pagado,fecha_pago',
   // Quién ha felicitado a quién por su cumpleaños (supabase/36_cumpleanos.sql)
   felicitaciones: 'id,jugador_id,de_jugador,anio,created_at',
+  // Ropa del club e ideas de la plantilla (supabase/40_ropa.sql)
+  ropa_pedidos: 'id,nombre,temporada,abierto,cierra,created_at',
+  ropa_prendas: 'id,pedido_id,nombre,tipo,parte,incluida,precio,dorsal,orden',
+  ropa_tallas: 'jugador_id,superior,inferior,calzado,nombre_espalda,updated_at',
+  ropa_entregas: 'id,prenda_id,jugador_id,talla,cantidad,estado,entregada_el,nota',
+  club_ideas: 'id,titulo,detalle,tema,jugador_id,estado,created_at',
+  club_votos: 'idea_id,jugador_id,created_at',
+  ropa_precios: 'tipo,precio',
+  ropa_personales: 'id,jugador_id,estado,nota,importe,cuota_id,created_at',
+  ropa_personal_lineas: 'id,personal_id,tipo,nombre,talla,cantidad,dorsal,precio',
 };
 // Clave de cada tabla (las de la RFFM sin id usan el código de la RFFM).
-const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'jugador_id' };
+const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'jugador_id', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo' };
 const clave = t => CLAVE[t] ?? 'id';
 const TABLAS = Object.keys(COLUMNAS);
 // Columnas que añaden los SQL nuevos. Si alguno aún no se ha ejecutado, se prueba
@@ -68,7 +78,7 @@ const RESERVA = {
   jugador_moviles: ['jugador_id,reclamado_at'], // sin 34
 };
 // Si aún no se ha ejecutado el SQL de la RFFM, la app funciona igual sin ellas.
-const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles', 'disponibilidad', 'cuotas', 'cuota_pagos', 'felicitaciones']);
+const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles', 'disponibilidad', 'cuotas', 'cuota_pagos', 'felicitaciones', 'ropa_pedidos', 'ropa_prendas', 'ropa_tallas', 'ropa_entregas', 'club_ideas', 'club_votos', 'ropa_precios', 'ropa_personales', 'ropa_personal_lineas']);
 // Tablas opcionales que no estaban en la última lectura (su SQL aún no se ha ejecutado).
 const faltan = new Set();
 // Las que existen pero no se han podido leer (un corte de red, el servidor ocupado): se conserva lo que había.
@@ -83,6 +93,8 @@ export const estado = {
   jugadores: [], partidos: [], sanciones: [], participaciones: [],
   configuracion: [], clasificacion: [], goleadores: [], cuerpo_tecnico: [], tecnicos_partido: [], partidos_liga: [], campos: [], bajas: [], convocatoria_lecturas: [],
   eventos: [], evento_opciones: [], evento_votos: [], evento_asistencia: [], evento_invitados: [], jugador_moviles: [], disponibilidad: [], cuotas: [], cuota_pagos: [], felicitaciones: [],
+  ropa_pedidos: [], ropa_prendas: [], ropa_tallas: [], ropa_entregas: [], club_ideas: [], club_votos: [],
+  ropa_precios: [], ropa_personales: [], ropa_personal_lineas: [],
   cargado: false, sinConexion: false, actualizado: null,
   usuario: null, esEditor: false,
   temporada: temporadaDe(diaISO()),
@@ -661,6 +673,128 @@ export async function fotoTecnico(id, blob) {
   const ruta = `tecnicos/${id}`;
   await almacen(FOTOS, '09_plantilla.sql', b => (blob ? subir(b, ruta, blob) : b.remove([ruta])));
   await guardar('cuerpo_tecnico', { id, foto_url: blob ? `${urlFoto(ruta)}?v=${Date.now()}` : null });
+}
+
+// ---- Ropa del club e ideas (40_ropa.sql) -------------------------------------------------
+const filasDe = (tabla, filas) => filas.map(f => Object.fromEntries(COLUMNAS[tabla].split(',').map(c => [c, f[c] ?? null])));
+function ponerFilas(tabla, mia, filas) {
+  escrituras++;
+  estado[tabla] = estado[tabla].filter(f => !mia(f)).concat(filas);
+  guardarCache();
+  avisar();
+}
+/** El jugador de este móvil pone sus tallas. */
+export async function guardarMisTallas(jugadorId, t) {
+  const filas = await rpcLlave('guardar_mis_tallas', { p_jugador: jugadorId, p_superior: t.superior, p_inferior: t.inferior, p_calzado: t.calzado, p_nombre: t.nombre_espalda });
+  ponerFilas('ropa_tallas', f => f.jugador_id === jugadorId, filasDe('ropa_tallas', filas));
+}
+/** Un gestor pone las tallas de cualquiera. */
+export async function guardarTallas(jugadorId, t) {
+  const fila = await pedir('ropa_tallas', x => x.upsert({ jugador_id: jugadorId, ...t }).select(COLUMNAS.ropa_tallas).single());
+  ponerFilas('ropa_tallas', f => f.jugador_id === jugadorId, [fila]);
+}
+/** El jugador pide una prenda, o cambia su talla o cuántas. Cantidad 0: la quita (solo las opcionales). */
+export function pedirRopa(prendaId, jugadorId, talla, cantidad) {
+  const mia = f => f.prenda_id === prendaId && f.jugador_id === jugadorId, antes = estado.ropa_entregas.find(mia);
+  return alMomento([['ropa_entregas', mia, cantidad ? [{ id: provisional(), estado: 'PEDIDA', entregada_el: null, nota: null, ...antes, prenda_id: prendaId, jugador_id: jugadorId, talla: talla || null, cantidad }] : []]],
+    async () => filasDe('ropa_entregas', await rpcLlave('pedir_ropa', { p_jugador: jugadorId, p_prenda: prendaId, p_talla: talla || null, p_cantidad: cantidad })));
+}
+/** «Ya la tengo»: lo que estaba para recoger pasa a entregado. */
+export function recogerRopa(jugadorId, ids) {
+  const mia = f => ids.includes(f.id);
+  return alMomento([['ropa_entregas', mia, estado.ropa_entregas.filter(mia).map(f => ({ ...f, estado: 'ENTREGADA', entregada_el: diaISO() }))]],
+    async () => filasDe('ropa_entregas', await rpcLlave('recoger_ropa', { p_jugador: jugadorId, p_entregas: ids })));
+}
+export function valorarRopa(jugadorId, entregaId, nota) {
+  const mia = f => f.id === entregaId;
+  return alMomento([['ropa_entregas', mia, estado.ropa_entregas.filter(mia).map(f => ({ ...f, nota }))]],
+    async () => filasDe('ropa_entregas', await rpcLlave('valorar_ropa', { p_jugador: jugadorId, p_entrega: entregaId, p_nota: nota })));
+}
+const leerEntregas = async prendas => { if (prendas.length) ponerFilas('ropa_entregas', f => prendas.includes(f.prenda_id), await pedir('ropa_entregas', x => x.select(COLUMNAS.ropa_entregas).in('prenda_id', prendas))); };
+/** Gestores: apunta las prendas incluidas a toda la plantilla activa que aún no las tenga. */
+export async function repartirRopa(pedidoId) {
+  const n = await rpc('repartir_ropa', { p_pedido: pedidoId });
+  await leerEntregas(estado.ropa_prendas.filter(p => p.pedido_id === pedidoId).map(p => p.id));
+  return n;
+}
+/** Gestores: cambia el estado de varias entregas a la vez. Devuelve { cambiadas, avisados }. */
+export async function cambiarEstadoRopa(ids, situacion) {
+  const r = await rpc('cambiar_estado_ropa', { p_entregas: ids, p_estado: situacion });
+  const filas = await pedir('ropa_entregas', x => x.select(COLUMNAS.ropa_entregas).in('id', ids));
+  ponerFilas('ropa_entregas', f => ids.includes(f.id), filas);
+  return r;
+}
+/** Gestores: aviso a quien le falta elegir talla en un pedido abierto. Devuelve { faltan, con_avisos }. */
+export const avisarTallas = id => rpc('avisar_tallas_ropa', { p_pedido: id });
+/** Gestores: borra un pedido con sus prendas y lo apuntado (la base de datos los borra con él). */
+export async function eliminarPedido(id) {
+  const prendas = estado.ropa_prendas.filter(p => p.pedido_id === id).map(p => p.id);
+  await eliminar('ropa_pedidos', id);
+  ponerFilas('ropa_prendas', f => f.pedido_id === id, []);
+  ponerFilas('ropa_entregas', f => prendas.includes(f.prenda_id), []);
+}
+export async function eliminarPrenda(id) {
+  await eliminar('ropa_prendas', id);
+  ponerFilas('ropa_entregas', f => f.prenda_id === id, []);
+}
+/** El jugador propone una idea. La base de datos le pone su voto si le queda alguno. */
+export async function proponerIdea(jugadorId, { titulo, detalle, tema }) {
+  const [fila] = await rpcLlave('proponer_idea', { p_jugador: jugadorId, p_titulo: titulo, p_detalle: detalle || null, p_tema: tema });
+  ponerFilas('club_ideas', f => f.id === fila.id, filasDe('club_ideas', [fila]));
+  ponerFilas('club_votos', f => f.idea_id === fila.id, await pedir('club_votos', x => x.select(COLUMNAS.club_votos).eq('idea_id', fila.id)));
+  return fila;
+}
+/** Da o quita su voto. Devuelve los votos que le quedan. */
+export async function votarIdea(jugadorId, ideaId, si) {
+  const mia = f => f.idea_id === ideaId && f.jugador_id === jugadorId;
+  let quedan;
+  await alMomento([['club_votos', mia, si ? [{ idea_id: ideaId, jugador_id: jugadorId, created_at: new Date().toISOString() }] : []]], async () => {
+    quedan = await rpcLlave('votar_idea', { p_jugador: jugadorId, p_idea: ideaId, p_voto: si });
+    return estado.club_votos.filter(mia);
+  });
+  return quedan;
+}
+// ---- Pedido personal y precios (apartado 8 de 40_ropa.sql) ----------------------------------
+/** Vuelve a leer un cargo de Cuotas (o lo quita, si la base de datos lo ha borrado). */
+async function leerCargo(cuotaId) {
+  if (!cuotaId) return;
+  const [cuotas, pagos] = await Promise.all([pedir('cuotas', x => x.select(COLUMNAS.cuotas).eq('id', cuotaId)),
+    pedir('cuota_pagos', x => x.select(COLUMNAS.cuota_pagos).eq('cuota_id', cuotaId))]);
+  ponerFilas('cuotas', f => f.id === cuotaId, cuotas);
+  ponerFilas('cuota_pagos', f => f.cuota_id === cuotaId, pagos);
+}
+const leerPersonal = async id => ponerFilas('ropa_personales', f => f.id === id, await pedir('ropa_personales', x => x.select(COLUMNAS.ropa_personales).eq('id', id)));
+/** El jugador pide ropa por su cuenta. Los precios los pone la base de datos y, si hay importe, el cargo en Cuotas. */
+export async function pedirRopaPersonal(jugadorId, lineas, nota) {
+  const fila = await rpcLlave('pedir_ropa_personal', { p_jugador: jugadorId, p_lineas: lineas, p_nota: nota || null });
+  ponerFilas('ropa_personales', f => f.id === fila.id, filasDe('ropa_personales', [fila]));
+  ponerFilas('ropa_personal_lineas', f => f.personal_id === fila.id, await pedir('ropa_personal_lineas', x => x.select(COLUMNAS.ropa_personal_lineas).eq('personal_id', fila.id)));
+  await leerCargo(fila.cuota_id);
+  return estado.ropa_personales.find(f => f.id === fila.id);
+}
+/** El jugador anula el suyo (si nadie lo ha encargado ni está pagado); su cargo desaparece. */
+export async function anularRopaPersonal(jugadorId, id) {
+  const cuota = estado.ropa_personales.find(f => f.id === id)?.cuota_id;
+  await rpcLlave('anular_ropa_personal', { p_jugador: jugadorId, p_id: id });
+  await leerPersonal(id);
+  await leerCargo(cuota);
+}
+/** Gestores: por dónde va un pedido personal. Al anularlo, su cargo sin pagar se quita. */
+export async function estadoRopaPersonal(id, situacion) {
+  const cuota = estado.ropa_personales.find(f => f.id === id)?.cuota_id;
+  await guardar('ropa_personales', { id, estado: situacion });
+  if (situacion === 'ANULADO') { await leerPersonal(id); await leerCargo(cuota); }
+}
+/** Gestores: el precio de un tipo de prenda. Vacío: sin precio. */
+export async function guardarPrecio(tipo, precio) {
+  if (precio == null) await pedir('ropa_precios', x => x.delete().eq('tipo', tipo));
+  const filas = precio == null ? [] : [await pedir('ropa_precios', x => x.upsert({ tipo, precio }).select(COLUMNAS.ropa_precios).single())];
+  ponerFilas('ropa_precios', f => f.tipo === tipo, filas);
+}
+export async function eliminarIdea(id) {
+  await pedir('club_ideas', x => x.delete().eq('id', id).select('id').single());
+  ponerFilas('club_ideas', f => f.id === id, []);
+  ponerFilas('club_votos', f => f.idea_id === id, []);
 }
 
 export async function salir() {

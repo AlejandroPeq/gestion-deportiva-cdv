@@ -5,6 +5,7 @@ import { miJugador } from './identidad.js';
 import { meFalta, deLaSemana, partidosAbiertos } from './disponibilidad.js';
 import { faltas } from './eventos/calculos.js';
 import { hayCuotas, pendientesDe } from './cuotas/calculos.js';
+import { pendientesRopa } from './ropa/calculos.js';
 import { pideLectura, lecturas } from './vistas/lecturas.js';
 
 /**
@@ -26,6 +27,7 @@ export function pendientes() {
   }
   for (const s of estado.sanciones) if (s.jugador_id === yo.id && !s.pagada) lista.push({ seccion: 'multas', texto: 'Multa por pagar', ruta: 'multas' });
   if (hayCuotas()) for (const c of pendientesDe(yo.id)) lista.push({ seccion: 'cuotas', texto: `Cuota por pagar: ${c.cuota.concepto}`, ruta: 'cuotas' });
+  lista.push(...pendientesRopa(yo.id)); // tallas por elegir y ropa por recoger (40_ropa.sql)
   return lista;
 }
 /** Lo que falta en un partido, en una línea; vacío si nada. */

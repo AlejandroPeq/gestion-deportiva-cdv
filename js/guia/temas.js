@@ -12,6 +12,7 @@ import { FILA } from '../menu.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
+const ropa = f => ['escenas-ropa.js', f]; // la sección Club: ropa e ideas
 
 export const GRUPOS = [
   { nombre: 'Para empezar', temas: [
@@ -116,6 +117,23 @@ export const GRUPOS = [
         [6.6, 'Quién ha pagado', 'Cada cuota enseña a quién le toca y quién ya ha pagado.'],
       ],
       notas: [['¿Has pagado y no sale?', 'Lo marcan los gestores: díselo a uno.']] },
+    { id: 'ropa', icono: 'ropa', titulo: 'Tu ropa', resumen: 'Tus tallas, lo que te toca y lo que recoges', escena: ropa('escenaRopa'),
+      pasos: [
+        [0, 'Tu taquilla', 'En Club > Ropa ves tu camiseta con tu dorsal, tus tallas y cuántas prendas tienes ya.'],
+        [2, 'Elige la talla de cada prenda', 'Con el pedido abierto, toca una prenda y elige. La primera vez se queda en tus tallas para las demás.'],
+        [5.8, 'Ha llegado', 'Te llega un aviso. Recógela en el entreno y toca «Ya la tengo».'],
+        [9.4, 'Valórala', 'Pon de 1 a 5 estrellas a lo que ya tienes. Lo mejor valorado sale en el podio.'],
+      ],
+      notas: [['Gira tu camiseta', 'Tócala, o usa Delante y Detrás. En «Dorsal» pruebas otro número.'],
+        ['Pedido personal', 'Con «Hacer un pedido» pides ropa por tu cuenta: prendas, tallas, unidades y dorsal. Sale un PDF a tu nombre para la dirección y, si tiene precio, el importe va a tus Cuotas. Mientras nadie lo encargue, puedes anularlo.'],
+        ['Las opcionales', 'Llevan un +: pídelas si las quieres. Si tienen precio, lo ves en la tarjeta.'], ['¿Te has equivocado de talla?', 'Puedes cambiarla mientras el pedido siga abierto. Después, díselo a un gestor.']] },
+    { id: 'ideas', icono: 'idea', titulo: 'Ideas para el club', resumen: 'Propón mejoras y vota las mejores', escena: ropa('escenaIdeas'),
+      pasos: [
+        [0, 'Tienes 3 votos', 'En Club > Ideas, apoya las que más falta hagan. Las más votadas suben arriba.'],
+        [4.6, 'Propón la tuya', 'Ropa, material, vestuario… Al proponerla ya lleva tu voto.'],
+        [7.9, 'Conseguido', 'Cuando los gestores la hacen realidad, pasa a lo conseguido y recuperas tu voto.'],
+      ],
+      notas: [['¿Sin votos?', 'Quita uno de otra idea: puedes cambiarlos cuando quieras mientras se vote.']] },
     { id: 'asistir', icono: 'eventos', titulo: 'Eventos: di si vas', resumen: 'Comidas, cenas y otros planes', escena: equipo('escenaAsistir'),
       pasos: [
         [0, 'Responde', 'Voy, quizá o no voy. Puedes cambiarlo hasta que acabe el plazo.'],
@@ -218,6 +236,17 @@ export const GRUPOS = [
         [8, 'Avisa a quien falta', 'Con «Avisar» le llega una notificación al móvil con el importe y la fecha.'],
       ],
       notas: [['A quién le llega', 'A quien ha dicho quién es en su móvil y tiene activado «Mis multas y cuotas». Como mucho, una vez por hora.'], ['Si cambias el importe', 'A quien ya la ha pagado no se le toca.'], ['Las ve todo el equipo', 'Pero solo los gestores pueden cambiarlas.']] },
+    { id: 'llevar-ropa', icono: 'ropa', titulo: 'Llevar la ropa', resumen: 'Pedidos, tallas y entregas', escena: ropa('escenaLlevarRopa'),
+      pasos: [
+        [0, 'Cuántas pedir', 'Cada prenda dice cuántas hay de cada talla y quién no ha elegido aún. Avisa a los que faltan con «Avisar».'],
+        [4.4, 'Un toque por paso', 'Encargar, Ha llegado y Entregar mueven a todos a la vez. Con «Ha llegado», a cada uno le llega un aviso.'],
+        [8, 'Uno a uno', 'Toca una cara para cambiar su talla, sus unidades o cómo va.'],
+      ],
+      notas: [['El pedido de la temporada', 'Crea un pedido con «Pedido». Puedes copiar las prendas del anterior y se apuntan solas a toda la plantilla.'],
+        ['Altas a mitad de temporada', 'Si alguien entra nuevo, toca «Repartir» en el pedido y se le apuntan las prendas para todos.'],
+        ['Cerrar el plazo', 'Con un último día, o quitando «Abierto». Desde ahí la plantilla ya no cambia tallas.'],
+        ['Pedidos personales', 'Los que hace cada jugador por su cuenta salen en su propia lista, con su PDF. No hace falta tocarlos; si quieres, marca Encargado o Entregado. Al anularlo se quita su cargo sin pagar.'],
+        ['Lista de precios', 'Con el botón del monedero, junto a «Pedidos personales». Lo que tenga precio se apunta solo como cargo en Cuotas al pedir.']] },
     { id: 'organizar', icono: 'eventos', titulo: 'Organizar un evento', resumen: 'Menús, votos, pedido y pagos', escena: gestores('escenaOrganizar'),
       pasos: [
         [0, 'Prepara el borrador', 'Pon el día o propón varios, y pega el menú que te pase el restaurante. Solo lo ven los gestores.'],

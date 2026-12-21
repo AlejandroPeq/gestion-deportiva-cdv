@@ -17,12 +17,25 @@ export const SECCIONES = {
   multas: ['multas', 'Multas'],
   eventos: ['eventos', 'Eventos'],
   entrenos: ['entrenos', 'Entrenos'],
-  cuotas: ['cuotas', 'Cuotas'],
+  cuotas: ['club', 'Club'],
   app: ['movil', 'La app'],
 };
 
 export const NOVEDADES = [
   { fecha: '2026-12-21', puntos: [
+    { seccion: 'cuotas', titulo: 'Nueva sección: Club', texto: 'Cuotas, Ropa e Ideas, juntas en el menú con el escudo. Cambia entre ellas con las pestañas de abajo.' },
+    { seccion: 'cuotas', titulo: 'Tu ropa, en tu taquilla', texto: 'En Club > Ropa pon tus tallas, elige la talla de cada prenda del pedido y mira cómo va. Cuando llegue, te avisamos para que la recojas.' },
+    { seccion: 'cuotas', titulo: 'Valora la ropa', texto: 'Ponle de 1 a 5 estrellas a lo que ya tienes. Lo mejor valorado sale en el podio.' },
+    { seccion: 'cuotas', titulo: 'Ideas para el club', texto: 'Propón mejoras para la ropa, el material o el vestuario y apoya las mejores con tus 3 votos. Cuando se consiguen, quedan en lo logrado.' },
+    { seccion: 'cuotas', titulo: 'Pedidos de ropa', texto: 'Crea el pedido de la temporada, ve cuántas de cada talla pedir, avisa a quien no ha elegido y marca encargada, llegada y entregada con un toque. También en el Excel.', gestores: true },
+    { seccion: 'cuotas', titulo: 'Pedido en PDF para el proveedor', texto: 'Cada pedido sale en PDF con las unidades por talla y la lista de jugadores con su talla y su dorsal.', gestores: true },
+    { seccion: 'cuotas', titulo: 'La camiseta de partido', texto: 'Nueva prenda con la equipación del club: la verás en tu taquilla con tu dorsal.' },
+    { seccion: 'cuotas', titulo: 'Gira tu camiseta', texto: 'Tócala para verla por delante y por detrás, y prueba cómo queda con otro dorsal.' },
+    { seccion: 'cuotas', titulo: 'Pedido personal', texto: 'Pide ropa del club por tu cuenta, con tus tallas, unidades y dorsal, y llévale el PDF a la dirección. Si tiene precio, se te apunta en Cuotas.' },
+    { seccion: 'cuotas', titulo: 'Lista de precios y pedidos personales', texto: 'Pon el precio de cada prenda con el botón del monedero. Los pedidos personales salen en su propia lista, con su PDF, y su importe va solo a Cuotas.', gestores: true },
+    { seccion: 'app', titulo: 'Tu app, más ordenada', texto: 'Toca tu foto de arriba: tus convocatorias, disponibilidad, eventos, multas y cuotas están ahora juntas en «Notificaciones», con un contador de lo que tienes pendiente.' },
+    { seccion: 'app', titulo: 'Gestión administrativa', texto: 'Los gestores entran desde el botón «Gestión administrativa», al final de la ventana de tu foto.', gestores: true },
+    { seccion: 'partidos', titulo: 'El calendario, en cronología', texto: 'Partidos > Calendario abre ahora en la cronología de la temporada. Con los iconos de la derecha cambias a la lista o al mes.' },
     { seccion: 'multas', titulo: 'Las multas, día a día', texto: 'En Multas > Historial elige «Mes»: verás el calendario con lo que se multó cada día. Toca un día para ver solo sus multas.' },
     { seccion: 'multas', titulo: 'Dos quedadas para pagar', texto: 'Como dice la normativa: tienes los dos entrenos o partidos a los que vayas después de la multa. Si no, en el 3.º se duplica y en el 4.º otra vez. Si aún no pagas, no vas convocado hasta que pagues. Si no vas, no cuenta.' },
     { seccion: 'multas', titulo: 'Recargos con la asistencia', texto: '«Recargar» solo duplica las multas que siguen sin pagar tras dos quedadas a las que fue el jugador. Se cuentan con la lista del entreno y la convocatoria del partido.', gestores: true },

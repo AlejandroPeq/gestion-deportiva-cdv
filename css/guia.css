@@ -82,3 +82,9 @@ body .guia > .subir { position: absolute; right: 16px; bottom: calc(18px + var(-
   .guia-escena .escena, .guia-texto { animation: guia-entra .5s var(--muelle) backwards; }
   @keyframes guia-entra { from { opacity: 0; transform: translateX(var(--dx, 40px)); } }
 }
+/* «Atrás» de la guía cuando se abre desde la ventana del avatar: junto al botón de empezar. */
+.guia-acciones { display: flex; gap: 8px; max-width: 100%; margin-top: 6px; }
+.guia-acciones .boton { margin-top: 0; min-width: 0; }
+.guia-portada .guia-acciones .guia-atras { flex: none; width: 56px; padding: 0; background: rgb(255 255 255 / .16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; animation: atras-llega .5s .15s var(--muelle) both; }
+.guia-acciones .guia-atras .icono { width: 22px; height: 22px; }
+@media (prefers-reduced-motion: reduce) { .guia-acciones .guia-atras { animation: none; } }

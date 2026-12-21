@@ -20,7 +20,7 @@ const porEstrenar = g => Object.keys(NUEVOS).filter(t => !!g && !g[t] && tablaLe
 const estrenados = () => Object.fromEntries(Object.entries(NUEVOS).map(([t, tabla]) => [t, tablaLeida(tabla) || !!leer()?.[t]]));
 // Solo llegan al móvil de ese jugador: hay que decir quién es.
 const PERSONALES = [
-  ['multas', 'Mis multas y cuotas', 'Al ponerte una multa, si se duplica y si te falta algo por pagar'],
+  ['multas', 'Mis multas, cuotas y ropa', 'Al ponerte una multa, si se duplica, si te falta algo por pagar o elegir talla y cuando tu ropa ha llegado'],
   ['sanciones', 'Sanción por amarillas', 'Al llegar a 5 y perderte un partido'],
   ['hazanas', 'Mis logros', 'Goles, portería a cero y partidos jugados'],
 ];
