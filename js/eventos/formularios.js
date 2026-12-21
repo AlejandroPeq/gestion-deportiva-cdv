@@ -1,6 +1,6 @@
 // Formularios de los eventos (solo gestores) y compartir. Se cargan cuando se usan.
 import { estado, guardar, eliminar, refrescar, fijarOpcion, hayTabla, jugador, guardarInvitado, quitarInvitado, guardarRespuesta, guardarAcompanante } from '../datos.js';
-import { html, icono, hoja, confirmar, mensaje, alias, avatar, aFecha, diaISO, diaLargo, hora, plural, paraCampo, sinTildes } from '../ui.js';
+import { html, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, diaLargo, hora, plural, paraCampo, sinTildes, compartirTexto } from '../ui.js';
 import { campoFecha, montarFechas, fijarFecha } from '../fecha.js';
 import { TIPOS, CARGOS, GRUPOS, LIMITE, tipoDe } from '../eventos.js';
 import * as ev from './calculos.js';
@@ -346,38 +346,10 @@ export const formTecnicos = e => hoja({
   async alEnviar(d) { await guardar('eventos', { id: e.id, tecnicos: d.getAll('tecnico').map(Number) }); mensaje('Guardado'); },
 });
 
-// ---- Pedido para el restaurante ------------------------------------------------------------------------
-export function formPedido(e) {
-  const { grupos, sinPedir } = ev.pedido(e), o = ev.decidida(e.id, 'PLAN'), tope = Math.max(1, ...grupos.flatMap(g => g.platos.map(p => p[1])));
-  const resumen = [`${e.titulo}${e.fecha ? `, ${diaLargo(e.fecha).toLowerCase()} a las ${hora(e.fecha)}` : ''}`, `${plural(ev.personas(e), 'persona')}, ${o.titulo}`,
-    ...grupos.flatMap(g => ['', g.grupo, ...g.platos.filter(p => p[1]).map(([p, n]) => `${n} x ${p}`)])].join('\n');
-  hoja({
-    titulo: 'El pedido', boton: 'Enviar al restaurante',
-    extra: html`<button type="button" class="boton" data-cerrar-pedido>${e.platos_cerrados ? 'Reabrir' : 'Cerrar pedido'}</button>`,
-    cuerpo: html`${sinPedir.length > 0 && html`<div class="ev-sin-pedir"><span class="ev-caras">${sinPedir.slice(0, 5).map(a => avatar(a.jugador))}</span><p>${sinPedir.length === 1 ? 'Falta' : 'Faltan'} por elegir: ${sinPedir.map(a => alias(a.jugador)).join(', ')}.</p></div>`}
-      ${grupos.map(g => html`<section class="ev-pedido"><h3>${g.grupo}</h3><ul>${g.platos.map(([p, n]) => html`<li><b>${n}</b><span>${p}<i style="width:${n / tope * 100}%"></i></span></li>`)}</ul></section>`)}
-      <p class="ev-nota">${!hayTabla('evento_invitados') && 'Los acompañantes y el cuerpo técnico cuentan como personas, pero sus platos hay que añadirlos aparte. '}Al cerrar el pedido, los jugadores ya no pueden cambiar sus platos.</p>`,
-    alMontar(form, { cerrar, fallo }) {
-      form.querySelector('[data-cerrar-pedido]').addEventListener('click', async () => {
-        try { await guardar('eventos', { id: e.id, platos_cerrados: !e.platos_cerrados }); cerrar(); mensaje(e.platos_cerrados ? 'Pedido abierto' : 'Pedido cerrado'); } catch (err) { fallo(err.message); }
-      });
-    },
-    alEnviar: () => enviar(resumen, 'Pedido copiado'),
-  });
-}
-
 // ---- Compartir --------------------------------------------------------------------------------------------
-/** En el móvil abre el menú de compartir; en el ordenador, copia el texto. */
-async function enviar(t, copiado) {
-  if (matchMedia('(pointer: coarse)').matches && navigator.share) {
-    try { return await navigator.share({ text: t }); } catch (err) { if (err.name === 'AbortError') return; }
-  }
-  try { await navigator.clipboard.writeText(t); } catch { throw new Error('No se ha podido copiar en este navegador.'); }
-  mensaje(copiado);
-}
 export function compartir(e) {
   const s = ev.sitio(e), vota = ['FECHA', 'PLAN'].some(c => ev.enVotacion(e.id, c));
-  return enviar([e.titulo, e.fecha ? `${diaLargo(e.fecha)}, ${hora(e.fecha)}` : 'Estamos votando el día', s.lugar,
+  return compartirTexto([e.titulo, e.fecha ? `${diaLargo(e.fecha)}, ${hora(e.fecha)}` : 'Estamos votando el día', s.lugar,
     ev.abierto(e) && `${vota ? 'Di si vas y vota' : 'Di si vas'}${e.limite ? ` antes del ${diaLargo(e.limite).toLowerCase()}` : ''}:`,
-    `${location.origin}${location.pathname}#/evento/${e.id}`].filter(Boolean).join('\n'), 'Texto copiado: pégalo en el grupo');
+    `${location.origin}${location.pathname}#/evento/${e.id}`].filter(Boolean).join('\n'));
 }

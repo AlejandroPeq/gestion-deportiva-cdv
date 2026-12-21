@@ -22,9 +22,14 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-21', puntos: [
+    { seccion: 'partidos', titulo: 'Avisa a quien no ha leído la convocatoria', texto: 'Con la convocatoria publicada, toca «Avisar» y les llega una notificación al móvil.', gestores: true },
+    { seccion: 'partidos', titulo: 'Comparte la convocatoria', texto: 'Manda al grupo la cita, los convocados y el enlace para confirmarla.', gestores: true },
     { seccion: 'partidos', titulo: 'Goles y tarjetas, sobre el campo', texto: 'En el once de cada partido, cada jugador lleva sus goles, asistencias y tarjetas junto al dorsal.' },
     { seccion: 'app', titulo: 'Las pestañas se quedan donde tocas', texto: 'La opción que pulsas sigue a la vista, sin volver al principio, y su marca se desliza como en el menú de abajo.' },
     { seccion: 'eventos', titulo: 'Eventos con pestañas', texto: 'Día, menú, mesa y cuenta, cada cosa en su sitio y sin bajar tanto. Un punto azul señala lo que te falta.' },
+    { seccion: 'eventos', titulo: 'Marca quién ha pagado', texto: 'Ahora está en la cuenta del evento: toca «Marcar pagado» en cada persona.', gestores: true },
+    { seccion: 'eventos', titulo: 'Informe para el restaurante', texto: 'Un PDF con las personas, los platos y el importe, listo para enviar. Lo tienes en la cuenta del evento.', gestores: true },
+    { seccion: 'eventos', titulo: 'Los platos, contados', texto: 'La cuenta dice cuánta gente ha elegido cada plato, listo para pasárselo al restaurante.' },
     { seccion: 'eventos', titulo: 'Di quién viene contigo', texto: 'Pon el nombre de tu acompañante y elige sus platos.' },
     { seccion: 'eventos', titulo: 'Dirección, técnicos y acompañantes', texto: 'Apunta a cada uno con su cargo, sus platos y su pago. También puedes marcar a quien no paga.', gestores: true },
     { seccion: 'eventos', titulo: 'La mesa crece con vosotros', texto: 'Empieza pequeña y se alarga con cada persona que dice que va.' },

@@ -31,6 +31,9 @@ function plantillaLectura(p) {
 
 const cuando = v => (diaISO(new Date(v)) === diaISO() ? hora(v) : `${dia(v)} · ${hora(v)}`);
 
+/** Jugadores de la plantilla que aún no la han leído. */
+export const sinLeer = p => plantillaLectura(p).todos.filter(x => x.j.activo && !x.leida).map(x => x.j);
+
 /** Tarjeta del propio jugador: confirmar, o ver que ya lo hizo. */
 function miTarjeta(p, todos) {
   const yo = miJugador();

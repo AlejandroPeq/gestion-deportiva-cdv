@@ -60,6 +60,14 @@ let portadaLista = false; // ya tiene sus partículas y sus botones
 
 // ---- Pintado ----------------------------------------------------------------
 
+/** Las fotos ya cargadas pasan tal cual al nuevo dibujo: si se crearan otra vez, parpadearían. */
+function conservarFotos(antes) {
+  if (!antes.length) return;
+  const libres = new Map();
+  antes.forEach(i => libres.set(i.outerHTML, [...(libres.get(i.outerHTML) ?? []), i]));
+  el.querySelectorAll('img').forEach(i => { const vieja = libres.get(i.outerHTML)?.shift(); if (vieja) i.replaceWith(vieja); });
+}
+
 /** `nueva`: se acaba de llegar a la vista, no es un repintado. */
 function pintar(nueva = false) {
   pintarMarco();
@@ -77,9 +85,11 @@ function pintar(nueva = false) {
   const selector = foco && Object.entries(foco.dataset).map(([k, v]) =>
     `[data-${k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${CSS.escape(v)}"]`).join('');
   const tiras = nueva ? undefined : medirTiras(el);
+  const fotos = portada ? [] : [...el.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth);
   portadaLista = !!vista.completa;
   const contenido = portada || vista.pintar(params); // la portada de index.html se aprovecha tal cual
   if (contenido instanceof Node) { if (!portada) el.replaceChildren(contenido); } else el.innerHTML = contenido;
+  conservarFotos(fotos);
   fluir(el.querySelector('[data-fluido]'));
   vista.montar?.(el, params);
   colocarTiras(el, tiras); // la opción pulsada sigue a la vista y su marca se desliza

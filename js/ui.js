@@ -176,6 +176,15 @@ export async function entregar(fichero) {
   return true;
 }
 
+/** En el móvil abre el menú de compartir (WhatsApp…); en el ordenador, copia el texto. */
+export async function compartirTexto(texto) {
+  if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+    try { return await navigator.share({ text: texto }); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(texto); } catch { throw new Error('No se ha podido copiar en este navegador.'); }
+  mensaje('Texto copiado: pégalo en el grupo');
+}
+
 // ---- Hojas (diálogo inferior en móvil, centrado en escritorio) --------------
 /**
  * Abre una hoja con un formulario. `alEnviar(FormData)` puede ser asíncrona;

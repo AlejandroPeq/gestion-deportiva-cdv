@@ -28,6 +28,7 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 ### Convocatoria
 - Los gestores eligen a los convocados y la publican cuando está lista. Hasta entonces solo la ven ellos.
 - Toda la plantilla, convocada o no, confirma con un toque que la ha leído, y se ve quién falta.
+- Los gestores pueden avisar al móvil de quien aún no la ha leído (necesita `supabase/30_avisar_convocatoria.sql`) y compartirla con la cita, los convocados y el enlace.
 - La app avisa si un jugador está de baja, sancionado o no puede ir por multas sin pagar.
 
 ### Multas
@@ -39,7 +40,7 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 - Comidas, cenas, reuniones y otros planes del equipo, con su sitio y un botón para llegar con Google Maps.
 - Cada jugador dice si va, vota los días que puede y el menú que prefiere, y elige sus platos cuando el menú está decidido.
 - Se ve quién va, cuánto toca por persona y cuánto pone el bote de multas.
-- Los gestores preparan un borrador, pegan los menús tal como los pasa el restaurante, lo publican y cierran las votaciones. También avisan a los que faltan, apuntan los pagos y sacan el pedido para el restaurante.
+- Los gestores preparan un borrador, pegan los menús tal como los pasa el restaurante, lo publican y cierran las votaciones. También avisan a los que faltan, apuntan los pagos y sacan un informe en PDF para el restaurante, en hoja blanca como la de los entrenos: comensales, platos y cuenta.
 
 Necesita ejecutar una vez `supabase/26_eventos.sql` en Supabase, después de volver a desplegar la función `enviar-push`. Con `supabase/29_evento_invitados.sql` (después del 27 y de publicar la app), acompañantes, cuerpo técnico, dirección y otros cargos tienen cada uno su registro, con sus platos y su pago. Los tipos de evento, los cargos, los grupos del menú y el plazo que se propone se configuran en `js/eventos.js`.
 

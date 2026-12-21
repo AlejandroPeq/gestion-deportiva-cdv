@@ -81,6 +81,8 @@ export function pedido(e) {
     sinPedir: van.filter(a => !pedidoCompleto(o, a.platos)),
   };
 }
+/** Cuántos de los que van no han elegido todavía, tengan ya registro propio o no. */
+export const sinElegir = e => pedido(e).sinPedir.length + invitados(e).filter(i => i.sinFicha).length;
 
 const conCentimos = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 /** 30 € o 24,50 €: los céntimos, siempre con dos cifras. */
@@ -110,6 +112,8 @@ export function boteLibre(e) {
 }
 
 // ---- Sitio -----------------------------------------------------------------------------------
+/** La dirección, si se puede leer: un enlace o unas coordenadas solo sirven para la ruta. */
+export const legible = d => (d && !/^\s*(https?:|-?\d+\.\d+\s*,)/i.test(d) ? d : '');
 /** El del menú o plan decidido y, si no tiene, el del evento. */
 export function sitio(e) {
   const o = decidida(e.id, 'PLAN');

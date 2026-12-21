@@ -234,6 +234,13 @@ export function verMas(b) {
   if (!abierta) scrollBy({ top: b.getBoundingClientRect().top - antes, behavior: 'instant' });
 }
 
+/** Lo que se dice tras avisar a los que faltan: { pendientes, con_avisos }. */
+export const avisados = r => {
+  const sin = r.pendientes - r.con_avisos;
+  return r.con_avisos ? `Aviso enviado a ${plural(r.con_avisos, 'jugador', 'jugadores')}.${sin ? ` ${sin} no ${sin === 1 ? 'tiene' : 'tienen'} los avisos activados.` : ''}`
+    : 'Ninguno de los que faltan tiene los avisos activados. Prueba a compartirlo por WhatsApp.';
+};
+
 // ---- Campo del partido --------------------------------------------------------
 const MAYUS = new Set(['S/N', 'IDB', 'PVO.', 'CDM', 'IDM']);
 /** "CALLE PUERTO DE BALBARÁN 18" -> "Calle Puerto de Balbarán 18" */

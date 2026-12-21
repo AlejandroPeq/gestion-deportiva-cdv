@@ -14,9 +14,8 @@ p.ev-nota { margin-top: -8px; }
 .ev-cabecera { min-height: 0; padding: 20px 22px; }
 .ev-cabecera h1 { font-size: clamp(2rem, 9.4vw, 4rem); }
 .ev-cabecera p { margin: 10px 0 16px; }
-/* Asistentes: cifra grande con el filete de los colores del escudo, como en los cromos. */
-.ev-asisten { position: relative; display: grid; justify-items: end; padding-right: 14px; }
-.ev-asisten::after { content: ''; position: absolute; right: 0; top: 1px; bottom: 1px; width: 3px; border-radius: 3px; background: linear-gradient(#ff4d5e 33%, #fff 33% 67%, #4f7dff 67%); }
+/* Asistentes: cifra grande arriba a la derecha. */
+.ev-asisten { display: grid; justify-items: end; }
 .ev-asisten b { font-size: 2.3rem; font-weight: 600; line-height: .9; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .ev-asisten small { margin-top: 5px; color: #dfe6ff; font-size: .8rem; font-weight: 500; line-height: 1; }
 .ev-cabecera-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -114,7 +113,6 @@ p.ev-nota { margin-top: -8px; }
 .ev-carta-precio { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ev-carta-precio strong { display: block; margin-bottom: 4px; font-size: 2.8rem; line-height: 1; letter-spacing: -.06em; }
 .ev-carta-precio small { color: #565d72; }
-.ev-carta-precio .ir { flex: none; margin: 0; background: #dfe6ff; }
 .ev-votar { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 99px; background: var(--tinta); color: #fff; font-weight: 500; transition: scale .45s var(--muelle), background .2s; }
 .ev-votar:active { scale: .96; }
 .ev-votar .icono { display: none; }
@@ -160,6 +158,7 @@ p.ev-nota { margin-top: -8px; }
 .ev-gente .plegable-lista { margin-top: 12px; }
 .ev-persona { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; min-height: 48px; text-align: left; }
 .ev-pago { display: inline-flex; align-items: center; gap: 5px; height: 40px; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: .9rem; font-weight: 500; }
+.ev-pago { flex: none; white-space: nowrap; } .ev-cuenta .plegable-lista { margin-bottom: 14px; }
 .ev-pago .icono { width: 16px; height: 16px; stroke-width: 2.6; }
 .ev-pago[aria-pressed=true] { background: rgb(143 180 255 / .16); color: var(--cielo); }
 
@@ -170,6 +169,12 @@ p.ev-nota { margin-top: -8px; }
 .ev-ticket dl div { display: flex; justify-content: space-between; gap: 14px; font-weight: 500; }
 .ev-ticket dt small { display: block; color: #565d72; font-weight: 400; }
 .ev-ticket dd { white-space: nowrap; }
+.ev-recuento { display: grid; gap: 16px; }
+.ev-recuento:not(:last-child) { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px dashed #c3c9da; }
+.ev-recuento h3 { margin-bottom: 4px; color: #2847b8; font-size: .92rem; font-weight: 700; }
+.ev-recuento li { display: flex; align-items: baseline; gap: 14px; padding: 6px 0; font-weight: 500; } .ev-recuento li + li { border-top: 1px solid #dfe2ec; }
+.ev-recuento li span { flex: 1; min-width: 0; } .ev-recuento b { font-size: 1.5rem; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ev-recuento .nadie { color: #6b7288; } .ev-recuento .ev-ticket-nota { margin: 0; }
 .ev-ticket-total span { display: block; font-weight: 500; }
 .ev-ticket-total strong { display: block; margin-top: 4px; font-size: clamp(2.8rem, 14vw, 4.2rem); line-height: 1; letter-spacing: -.065em; }
 .ev-ticket-total.rango strong { font-size: clamp(2rem, 9vw, 2.6rem); }
@@ -201,10 +206,7 @@ p.ev-nota { margin-top: -8px; }
 .ev-pegar summary .icono:first-child { color: var(--cielo); } .ev-pegar summary .icono:last-child { margin-left: auto; transition: rotate .3s; }
 .ev-pegar[open] summary .icono:last-child { rotate: 180deg; }
 .ev-pegar[open] .campo { margin: 10px 0; } .ev-pegar textarea { min-height: 150px; }
-.ev-pedido h3, .hoja .acceso-titulo { font-size: 1.1rem; font-weight: 500; }
-.ev-pedido li { display: flex; align-items: center; gap: 14px; min-height: 48px; }
-.ev-pedido b { min-width: 34px; font-size: 1.6rem; letter-spacing: -.04em; text-align: right; }
-.ev-pedido span { flex: 1; min-width: 0; line-height: 1.25; } .ev-pedido i { display: block; height: 5px; margin-top: 5px; border-radius: 99px; background: var(--azul); }
+.hoja .acceso-titulo { font-size: 1.1rem; font-weight: 500; }
 .ev-sin-pedir { display: flex; align-items: center; gap: 12px; } .ev-sin-pedir p { flex: 1; min-width: 0; }
 .ev-pasos { display: grid; gap: 12px; } .ev-pasos strong { display: block; } .ev-pasos span { color: var(--suave); }
 

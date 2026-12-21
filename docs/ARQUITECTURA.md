@@ -203,7 +203,7 @@ No subas nada a `main` hasta el paso 5.
 1. En **Database > Extensions**, activa `pg_cron` y `pg_net`.
 2. Crea las claves de los avisos con `npx --yes web-push generate-vapid-keys` y guárdalas en **Edge Functions > Secrets**.
 3. Despliega `sync-rffm` y `enviar-push`, las dos **sin verificación JWT**.
-4. En **SQL Editor**, ejecuta los ficheros por orden de número, del 01 al 29, con dos excepciones:
+4. En **SQL Editor**, ejecuta los ficheros por orden de número, del 01 al 30, con dos excepciones:
 
 | Fichero | Qué hacer |
 | --- | --- |

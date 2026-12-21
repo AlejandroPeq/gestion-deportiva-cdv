@@ -3,8 +3,8 @@
 import { listos } from '../eventos/estilos.js';
 import { estado, jugador, hayTabla, guardar, responderEvento, votarEvento, elegirPlatos, fijarOpcion, avisarEvento } from '../datos.js';
 import { porPlantilla } from '../calculos.js';
-import { html, icono, segmentos, alias, aliasCorto, avatar, aFecha, dia, diaLargo, hora, plural, vacio, mensaje, confirmar } from '../ui.js';
-import { volver, cuentaAtras, listaPlegable, estaAbierta, enlaceRuta } from './comunes.js';
+import { html, icono, segmentos, alias, aliasCorto, avatar, aFecha, dia, diaLargo, hora, plural, vacio, mensaje, confirmar, traer } from '../ui.js';
+import { volver, cuentaAtras, listaPlegable, estaAbierta, enlaceRuta, avisados } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
 import { CARGOS, tipoDe } from '../eventos.js';
 import * as ev from '../eventos/calculos.js';
@@ -25,7 +25,7 @@ let pestana = null; // la que ha elegido quien mira; sin elegir, la primera
 let medidas = new Map(), platos = {}, sillas = null; // sillas: dónde estaba cada una y cuánto medía la mesa
 
 /** Un enlace o unas coordenadas no se enseñan como dirección. */
-const legible = d => (d && !/^\s*(https?:|-?\d+\.\d+\s*,)/i.test(d) ? d : '');
+const { legible } = ev;
 /** Enlace a Google Maps. Con una dirección escrita se añade el nombre del sitio, que ayuda a acertar. */
 const rutaDe = s => (s.direccion ? enlaceRuta(legible(s.direccion) && s.lugar ? `${s.lugar}, ${s.direccion}` : s.direccion) : '');
 const botonRuta = (s, clase = '') => rutaDe(s) && html`<a class="ir ${clase}" href="${rutaDe(s)}" target="_blank" rel="noopener" aria-label="Cómo llegar${s.lugar ? ` a ${s.lugar}` : ''} con Google Maps">${icono('ruta')}${clase ? 'Ruta' : 'Cómo llegar'}</a>`;
@@ -136,7 +136,7 @@ function carrera(e, os, top) {
 }
 
 /** Una carta de papel con el menú completo, su precio y su botón de votar. */
-function carta(e, o, { votando, si, mio, gana, unica }) {
+function carta(e, o, { votando, si, mio, gana }) {
   const s = { lugar: o.lugar, direccion: o.direccion }, d = legible(o.direccion);
   return html`<li class="ev-carta ${mio && 'mia'} ${gana && 'gana'}">
     ${mio && votando && html`<span class="ev-sello">Tu voto</span>`}${o.elegida && html`<span class="ev-sello">Elegido</span>`}
@@ -144,7 +144,7 @@ function carta(e, o, { votando, si, mio, gana, unica }) {
     ${o.descripcion && html`<p class="ev-carta-texto">${o.descripcion}</p>`}
     ${o.platos.map(g => html`<section><h4>${g.grupo}${g.elegir && g.platos.length > 1 && html`<small>a elegir</small>`}</h4><ul>${g.platos.map(p => html`<li>${p}</li>`)}</ul></section>`)}
     <footer>
-      <div class="ev-carta-precio">${o.precio != null ? html`<span><strong>${ev.euros(o.precio)}</strong><small>por persona</small></span>` : html`<small>Precio por confirmar</small>`}${(!unica || e.direccion !== o.direccion) && botonRuta(s, 'mini')}</div>
+      <div class="ev-carta-precio">${o.precio != null ? html`<span><strong>${ev.euros(o.precio)}</strong><small>por persona</small></span>` : html`<small>Precio por confirmar</small>`}</div>
       ${votando && html`<button type="button" class="ev-votar" data-accion="votar" data-id="${o.id}" aria-pressed="${String(mio)}" ${!si && 'disabled'}>${icono('hecho')}${mio ? 'Es mi favorito' : si ? 'Votar este' : 'Votación cerrada'}</button>`}
       ${estado.esEditor && html`<div class="ev-carta-gestion"><button type="button" data-accion="editar-plan" data-id="${o.id}">Editar</button>
         ${votando && html`<button type="button" data-accion="fijar" data-id="${o.id}">Elegir este</button>`}${o.elegida && html`<button type="button" data-accion="reabrir" data-id="${o.id}">Volver a votar</button>`}</div>`}
@@ -157,7 +157,7 @@ function menus(e) {
   const votando = ev.enVotacion(e.id, 'PLAN') && !e.cancelado, elegida = ev.decidida(e.id, 'PLAN'), mesa = tipoDe(e).mesa;
   const yo = miJugador(), mios = ev.misVotos(e.id, 'PLAN', yo), top = ev.lideres(os), si = ev.abierto(e);
   if (!votando && elegida) {
-    const una = html`<ul class="ev-cartas una">${carta(e, elegida, { mio: false, unica: true })}</ul>`, elige = tusPlatos(e);
+    const una = html`<ul class="ev-cartas una">${carta(e, elegida, { mio: false })}</ul>`, elige = tusPlatos(e);
     // Con los platos por elegir delante, la carta entera se guarda en un desplegable.
     return elige ? html`${elige}<details class="plegable" data-plegable="carta-${e.id}" ${estaAbierta(`carta-${e.id}`) && 'open'}><summary>Ver el menú completo${icono('abajo')}</summary>${una}</details>`
       : html`<section class="ev-votacion"><header class="titulo-seccion"><h2>${mesa ? 'El menú' : 'El plan'}</h2></header>${una}</section>`;
@@ -193,7 +193,7 @@ function mesa(e) {
   const silla = s => html`<li class="${s.clase} ${s.libre && 'libre'}" data-silla="${s.id}">${s.libre ? html`<span class="avatar">?</span>` : s.de ? html`<span class="avatar">+1</span><small>de ${aliasCorto(s.de)}</small>` : html`${avatar(s.j)}<small>${aliasCorto(s.j)}</small>`}</li>`;
   const texto = n ? (n === 1 ? 'Va 1 persona' : `Van ${n} personas`) : 'Aún no se ha apuntado nadie';
   const filas = [['Va', van], ['Quizá', dudan], ['No va', faltan], ['Sin responder', [...sinResponder].sort(porPlantilla).map(j => ({ jugador: j, jugador_id: j.id }))]];
-  const o = ev.decidida(e.id, 'PLAN'), c = ev.cuenta(e);
+  const o = ev.decidida(e.id, 'PLAN');
   const total = van.length + dudan.length + faltan.length;
   return html`<section class="ev-gente"><header class="titulo-seccion"><h2>${tipoDe(e).mesa ? 'La mesa' : 'Quién va'}</h2></header>
     ${sitios.length > 0 && (tipoDe(e).mesa
@@ -204,30 +204,50 @@ function mesa(e) {
         const detalle = [t === 'Va' && a.acompanantes > 0 && `con ${a.acompanantes} más`, t === 'Va' && ev.porElegir(o).map(g => a.platos?.[g.grupo]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
         const dentro = html`${avatar(a.jugador)}<span class="cuerpo"><strong>${alias(a.jugador)}</strong>${detalle && html`<small>${detalle}</small>`}</span>`;
         return html`<li class="fila">${estado.esEditor ? html`<button type="button" class="ev-persona" data-accion="editar-respuesta" data-id="${a.jugador_id}" aria-label="Cambiar la respuesta de ${alias(a.jugador)}">${dentro}</button>` : dentro}
-          ${t === 'Va' && c.cada > 0 && (estado.esEditor ? html`<button type="button" class="ev-pago" data-accion="pagado" data-id="${a.id}" aria-pressed="${String(a.pagado)}">${a.pagado ? html`${icono('hecho')}Pagado` : 'Cobrar'}</button>` : a.pagado && html`<span class="etiqueta bien">Pagado</span>`)}
-          ${(t !== 'Va' || !(c.cada > 0)) && html`<span class="etiqueta ${t === 'Va' && 'bien'}">${t}</span>`}</li>${t === 'Va' && ev.acompanantes(a).map(i => filaInvitado(i, o, c, a.jugador))}`;
-      }).concat(t === 'Va' ? ev.otros(e).map(i => filaInvitado(i, o, c)) : []))}</ul>` })}
+          <span class="etiqueta ${t === 'Va' && 'bien'}">${t}</span></li>${t === 'Va' && ev.acompanantes(a).map(i => filaInvitado(i, o, a.jugador))}`;
+      }).concat(t === 'Va' ? ev.otros(e).map(i => filaInvitado(i, o)) : []))}</ul>` })}
     ${estado.esEditor && !ev.terminado(e) && !e.cancelado && html`<button type="button" class="boton ancho" data-accion="invitar">${icono('mas')}${hayTabla('evento_invitados') ? 'Añadir a alguien' : 'Añadir cuerpo técnico'}</button>`}</section>`;
 }
-/** Acompañante, técnico, directivo…: cada uno con sus platos y su pago. */
-function filaInvitado(i, o, c, de) {
+/** Acompañante, técnico, directivo…: cada uno con sus platos. */
+function filaInvitado(i, o, de) {
   const detalle = [de ? `Con ${alias(de)}` : CARGOS[i.cargo] ?? CARGOS.OTRO, ev.porElegir(o).map(g => i.platos?.[g.grupo]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   const dentro = html`${avatar(i.persona)}<span class="cuerpo"><strong>${alias(i.persona)}</strong><small>${detalle}</small></span>`;
   const editable = estado.esEditor && !i.sinFicha;
   return html`<li class="fila ${de && 'ev-con'}">${editable ? html`<button type="button" class="ev-persona" data-accion="editar-invitado" data-id="${i.id}" aria-label="Editar a ${alias(i.persona)}">${dentro}</button>` : dentro}
-    ${!i.paga ? html`<span class="etiqueta">No paga</span>` : !(c.cada > 0) ? html`<span class="etiqueta bien">Va</span>`
-      : editable ? html`<button type="button" class="ev-pago" data-accion="pagado-invitado" data-id="${i.id}" aria-pressed="${String(i.pagado)}">${i.pagado ? html`${icono('hecho')}Pagado` : 'Cobrar'}</button>`
-      : i.pagado && html`<span class="etiqueta bien">Pagado</span>`}</li>`;
+    <span class="etiqueta ${i.paga && 'bien'}">${i.paga ? 'Va' : 'No paga'}</span></li>`;
 }
 
 // ---- La cuenta -----------------------------------------------------------------------------------------------
+/** Cuánta gente ha elegido cada plato, para pasárselo al restaurante. */
+function recuento(e, o) {
+  if (!ev.porElegir(o).length || !ev.personas(e)) return '';
+  const { grupos } = ev.pedido(e), faltan = ev.sinElegir(e);
+  return html`<div class="ev-recuento">${grupos.map(g => html`<section><h3>${g.grupo}</h3><ul>${g.platos.map(([p, n]) => html`<li class="${!n && 'nadie'}"><span>${p}</span><b aria-label="${plural(n, 'persona')}">${n}</b></li>`)}</ul></section>`)}
+    ${faltan > 0 && html`<p class="ev-ticket-nota">${faltan === 1 ? 'Falta 1 persona' : `Faltan ${faltan} personas`} por elegir.</p>`}</div>`;
+}
+/** Quién ha pagado ya. Los gestores lo marcan aquí con un toque; el resto solo lo ve. */
+function pagos(e) {
+  const { van } = ev.asistentes(e.id);
+  const fila = (x, quien, accion, detalle) => html`<li class="fila ${accion === 'pagado-invitado' && x.de_jugador && 'ev-con'}">${avatar(quien)}<span class="cuerpo"><strong>${alias(quien)}</strong>${detalle && html`<small>${detalle}</small>`}</span>
+    ${estado.esEditor && !x.sinFicha ? html`<button type="button" class="ev-pago" data-accion="${accion}" data-id="${x.id}" aria-pressed="${String(!!x.pagado)}" aria-label="${alias(quien)} ha pagado">${x.pagado && icono('hecho')}${x.pagado ? 'Pagado' : 'Marcar pagado'}</button>`
+      : html`<span class="etiqueta ${x.pagado && 'bien'}">${x.pagado ? 'Pagado' : 'Pendiente'}</span>`}</li>`;
+  const filas = [
+    ...van.flatMap(a => [[a, a.jugador, 'pagado'], ...ev.acompanantes(a).filter(i => i.paga).map(i => [i, i.persona, 'pagado-invitado', i.sinFicha ? `Se marca con ${alias(a.jugador)}` : `Con ${alias(a.jugador)}`])]),
+    ...ev.otros(e).filter(i => i.paga).map(i => [i, i.persona, 'pagado-invitado', CARGOS[i.cargo] ?? CARGOS.OTRO]),
+  ];
+  const faltan = filas.filter(([x]) => !x.pagado);
+  return filas.length > 0 && listaPlegable({ clave: `pagos-${e.id}`, titulo: 'Pagos', abierta: estado.esEditor, jugadores: faltan.map(([, q]) => q),
+    detalle: !faltan.length ? 'Han pagado todos' : faltan.length === 1 ? 'Falta 1 persona' : `Faltan ${faltan.length} personas`,
+    contenido: html`<ul class="lista compacta ev-lista">${filas.map(f => fila(...f))}</ul>` });
+}
 function ticket(e) {
   if (e.cancelado) return '';
   const c = ev.cuenta(e), o = ev.decidida(e.id, 'PLAN'), { van } = ev.asistentes(e.id), yo = miJugador(), a = yo && ev.respuesta(e.id, yo);
-  const boton = estado.esEditor && ev.porElegir(o).length > 0 && html`<button type="button" class="boton ancho" data-accion="pedido">${icono('multas')}Pedido para el restaurante</button>`;
-  if (c.precio == null && c.desde == null) return boton ? html`<section>${boton}</section>` : '';
+  const boton = estado.esEditor && (o || c.precio != null) && c.n > 0 && html`<button type="button" class="boton ancho" data-accion="pedido">${icono('informe')}PDF para ${tipoDe(e).mesa ? 'el restaurante' : 'el sitio'}</button>`;
+  const platos = recuento(e, o);
+  if (c.precio == null && c.desde == null) return platos || boton ? html`<section class="ev-cuenta"><header class="titulo-seccion"><h2>La cuenta</h2></header>${platos && html`<div class="ev-ticket">${platos}</div>`}${boton}</section>` : '';
   if (c.precio == null || !c.precio) {
-    if (c.precio === 0) return html`<section class="ev-cuenta"><header class="titulo-seccion"><h2>La cuenta</h2></header><div class="ev-ticket"><p class="ev-ticket-total"><span>Por persona</span><strong>Gratis</strong></p></div></section>`;
+    if (c.precio === 0) return html`<section class="ev-cuenta"><header class="titulo-seccion"><h2>La cuenta</h2></header><div class="ev-ticket">${platos}<p class="ev-ticket-total"><span>Por persona</span><strong>Gratis</strong></p></div>${boton}</section>`;
     return html`<section class="ev-cuenta"><header class="titulo-seccion"><h2>La cuenta</h2></header><div class="ev-ticket">
       <p class="ev-ticket-total rango"><span>Por persona, según lo que gane</span><strong>${c.desde === c.hasta ? ev.euros(c.desde) : `${ev.euros(c.desde)} a ${ev.euros(c.hasta)}`}</strong></p>
       ${c.bote > 0 && html`<p class="ev-ticket-nota">El bote de multas pone ${ev.euros(c.bote)}, así que saldrá por menos.</p>`}</div></section>`;
@@ -236,6 +256,7 @@ function ticket(e) {
   const mios = mio ? [mio, ...ev.acompanantes(mio).filter(i => i.paga)] : [], debo = mios.filter(x => !x.pagado).length;
   return html`<section class="ev-cuenta"><header class="titulo-seccion"><h2>La cuenta</h2></header>
     <div class="ev-ticket">
+      ${platos}
       ${c.n > 0 && html`<dl><div><dt>${o?.precio != null ? o.titulo : e.titulo}<small>${plural(c.n, 'persona')} a ${ev.euros(c.precio)}</small></dt><dd>${ev.euros(c.todo)}</dd></div>
         ${c.bote > 0 && html`<div><dt>Bote de multas<small>Lo pone el equipo</small></dt><dd>−${ev.euros(Math.min(c.bote, c.todo))}</dd></div>`}</dl>`}
       <p class="ev-ticket-total"><span>Por persona</span><strong>${ev.euros(c.cada)}</strong></p>
@@ -243,7 +264,7 @@ function ticket(e) {
       ${pagan.length > 0 && c.cada > 0 && html`<div class="ev-ticket-pagos"><span class="caja-barra"><i style="width:${cobrados / pagan.length * 100}%"></i></span><small>Han pagado ${cobrados} de ${pagan.length}</small></div>`}
       ${c.gratis > 0 && html`<p class="ev-ticket-nota">${c.gratis === 1 ? 'Hay 1 persona que no paga: su parte se reparte' : `Hay ${c.gratis} personas que no pagan: su parte se reparte`} entre los demás.</p>`}
       ${c.bote > 0 && !ev.terminado(e) && html`<p class="ev-ticket-nota">Si se apunta o se borra gente, cambia el reparto del bote.</p>`}
-    </div>${boton}</section>`;
+    </div>${c.cada > 0 && pagos(e)}${boton}</section>`;
 }
 
 // ---- Acciones ---------------------------------------------------------------------------------------------------
@@ -326,7 +347,7 @@ const acciones = {
   'editar-invitado': b => formulario('formInvitado', actual(), invitado(b)),
   acompanante: b => formulario('formAcompanante', actual(), invitado(b)),
   async 'pagado-invitado'(b) { const i = invitado(b); await guardar('evento_invitados', { id: i.id, pagado: !i.pagado }); },
-  pedido: () => formulario('formPedido', actual()),
+  async pedido() { await (await traer(() => import('../eventos/informe.js'))).abrirInformeEvento(actual()); },
   'compartir-evento': () => formulario('compartir', actual()),
   async 'publicar-evento'() {
     const e = actual();
@@ -338,8 +359,7 @@ const acciones = {
     const e = actual(), faltan = estado.jugadores.filter(j => ev.falta(e, j.id));
     if (!faltan.length) return mensaje('No falta nadie: todos han respondido y votado.');
     if (!await confirmar({ titulo: 'Avisar a los que faltan', boton: 'Enviar aviso', peligro: false, texto: `${faltan.length === 1 ? 'Le falta' : 'Les falta'} responder, votar o elegir platos a ${faltan.map(alias).join(', ')}.` })) return;
-    const r = await avisarEvento(e.id), sin = r.pendientes - r.con_avisos;
-    mensaje(r.con_avisos ? `Aviso enviado a ${plural(r.con_avisos, 'jugador', 'jugadores')}.${sin ? ` ${sin} no ${sin === 1 ? 'tiene' : 'tienen'} los avisos activados.` : ''}` : 'Ninguno de los que faltan tiene los avisos activados. Prueba a compartirlo por WhatsApp.');
+    mensaje(avisados(await avisarEvento(e.id)));
   },
   async fijar(b) {
     const o = estado.evento_opciones.find(x => x.id === b.dataset.id), e = actual();

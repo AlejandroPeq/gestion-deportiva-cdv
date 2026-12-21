@@ -335,6 +335,13 @@ export async function desmarcarLectura(partidoId, jugadorId) {
   await rpcJugador('desmarcar_convocatoria', { p_jugador: jugadorId, p_partido: partidoId });
   ponerLectura(partidoId, jugadorId, null);
 }
+/** Un gestor avisa ahora a los que no la han leído (30_avisar_convocatoria.sql). Devuelve { pendientes, con_avisos }. */
+export async function avisarLecturas(partidoId) {
+  try { return await rpc('avisar_lecturas', { p_partido: partidoId }); } catch (e) {
+    if (e.codigo === 'PGRST202') throw new Error('Para avisar desde aquí falta ejecutar 30_avisar_convocatoria.sql en Supabase.');
+    throw e;
+  }
+}
 /** Un gestor borra una lectura que no es buena (alguien confirmó por otro). */
 export async function anularLectura(partidoId, jugadorId) {
   await pedir('convocatoria_lecturas', t => t.delete().eq('partido_id', partidoId).eq('jugador_id', jugadorId).select('jugador_id').single());

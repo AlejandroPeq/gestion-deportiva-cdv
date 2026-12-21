@@ -9,9 +9,9 @@ const ARCHIVOS = [
   './', 'css/app.css', 'manifest.webmanifest', 'resources/iconos/icono.svg', 'resources/iconos/icono-192.png',
   'resources/fonts/google-sans-latin.woff2', 'resources/fonts/google-sans-latin-ext.woff2',
   'js/app.js', 'js/ui.js', 'js/datos.js', 'js/avisos.js', 'js/identidad.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/novedades.js', 'js/actualizar.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js',
-  'js/fluido.js', 'js/tiras.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/pdf.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js',
+  'js/fluido.js', 'js/tiras.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js',
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/jornadas.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
-  'css/eventos.css', 'js/eventos.js', 'js/eventos/calculos.js', 'js/eventos/estilos.js', 'js/eventos/formularios.js', 'js/eventos/ayuda.js', 'js/vistas/eventos.js', 'js/vistas/evento.js',
+  'css/eventos.css', 'js/eventos.js', 'js/eventos/calculos.js', 'js/eventos/estilos.js', 'js/eventos/formularios.js', 'js/eventos/informe.js', 'js/eventos/ayuda.js', 'js/vistas/eventos.js', 'js/vistas/evento.js',
   // Entrenos (solo gestores): se guardan igual, para usarlos en el campo sin cobertura.
   'css/entrenos.css', 'js/ejercicios.js', 'js/entrenos/ayuda.js', 'js/entrenos/animaciones.js', 'js/escenas.js', 'js/fecha.js', 'js/vistas/escenas-datos.js', 'js/entrenos/estilos.js', 'js/entrenos/iconos.js', 'js/entrenos/campo.js', 'js/entrenos/catalogo.js', 'js/entrenos/datos.js', 'js/entrenos/formularios.js', 'js/entrenos/hoja.js',
   'js/vistas/entrenos.js', 'js/vistas/entreno.js', 'js/vistas/pizarra.js', 'js/vistas/directo.js',

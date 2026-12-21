@@ -1,13 +1,14 @@
 // Convocatoria de un partido: la lista de citados, sin once ni suplentes (eso se
 // decide el día del partido, en la Alineación). Los gestores la preparan y la
 // publican; hasta entonces solo la ven ellos (supabase/12_convocatoria_publicada.sql).
-// Publicada, toda la plantilla confirma que la ha leído (lecturas.js, SQL 14).
+// Publicada, toda la plantilla confirma que la ha leído (lecturas.js, SQL 14), y los
+// gestores pueden avisar a los que faltan (SQL 30) y compartirla por WhatsApp.
 // Clases con prefijo conv-.
-import { estado, partido, jugador, guardar, guardarConvocatoria, hayColumna } from '../datos.js';
+import { estado, partido, jugador, guardar, guardarConvocatoria, hayColumna, avisarLecturas, refrescar } from '../datos.js';
 import { POSICIONES, porPlantilla, impedimentos, demarcacion, dorsales, participacionesDe } from '../calculos.js';
-import { html, icono, alias, avatar, vacio, mensaje, confirmar, diaLargo, dia, hora } from '../ui.js';
-import { volver, nombreEquipo, lugar, capitalizar } from './comunes.js';
-import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
+import { html, icono, alias, avatar, vacio, mensaje, confirmar, diaLargo, dia, hora, aFecha, compartirTexto } from '../ui.js';
+import { volver, nombreEquipo, lugar, capitalizar, avisados } from './comunes.js';
+import { bloqueLecturas, accionesLectura, pideLectura, sinLeer } from './lecturas.js';
 
 let id = null;
 let seleccion = null; // Set de jugador_id (solo gestores, mientras editan)
@@ -22,12 +23,36 @@ const cambiado = () => {
 const grupos = lista => [...Object.entries(POSICIONES), ['', 'Sin posición']]
   .map(([pos, titulo]) => [titulo, lista.filter(j => (j.posicion ?? '') === pos)]).filter(([, js]) => js.length);
 
+/** A las 00:00 figuran los partidos sin hora. */
+const sinHora = p => hora(p.fecha) === '00:00';
+const empezado = p => +aFecha(p.fecha) + (sinHora(p) ? 864e5 : 0) <= Date.now();
+const donde = p => capitalizar(p.lugar_convocatoria || lugar(p));
+const enlace = p => `${location.origin}${location.pathname}#/partido/${p.id}/convocatoria`;
+
+/** Lo que se manda al grupo: partido, cita, convocados por posición y el enlace para confirmarla. */
+function textoConvocatoria(p) {
+  const lista = convocados().map(jugador).filter(Boolean).sort(porPlantilla);
+  return [
+    `Convocatoria: ${nombreEquipo(p.rival)} (${p.local_visitante === 'LOCAL' ? 'en casa' : 'fuera'})`,
+    `${diaLargo(p.fecha)}${sinHora(p) ? '' : `, partido a las ${hora(p.fecha)}`}`,
+    `Cita: ${p.hora_convocatoria?.slice(0, 5) ?? 'hora por confirmar'}${donde(p) ? ` · ${donde(p)}` : ''}`,
+    '', `Convocados (${lista.length})`,
+    ...grupos(lista).map(([titulo, js]) => `${titulo}: ${js.map(alias).join(', ')}`),
+    '', pideLectura(p) ? 'Entra y confirma que la has leído:' : 'Ver en la app:', enlace(p),
+  ].join('\n');
+}
+
+/** Avisar a los que no la han leído y compartirla. Solo gestores, con la convocatoria publicada. */
+const difundir = p => html`<div class="partido-gestion">
+  ${pideLectura(p) && p.estado === 'PROGRAMADO' && !empezado(p) && html`<button type="button" data-accion="avisar-convocatoria">${icono('campana')}Avisar</button>`}
+  <button type="button" data-accion="compartir-convocatoria">${icono('compartir')}Compartir</button></div>`;
+
 /** Hora y lugar de la convocatoria, y el estado de la publicación. Los gestores los cambian aquí mismo. */
 function cita(p, gestiona) {
   const h = p.hora_convocatoria?.slice(0, 5);
   return html`<section class="conv-cita">
     <span class="conv-cita-hora"><small>Hora</small><strong>${h ?? 'Por confirmar'}</strong></span>
-    <span class="conv-cita-lugar">${icono('mapa')}<span>${capitalizar(p.lugar_convocatoria || lugar(p)) || 'Lugar por confirmar'}</span></span>
+    <span class="conv-cita-lugar">${icono('mapa')}<span>${donde(p) || 'Lugar por confirmar'}</span></span>
     <span class="conv-estado ${publicada(p) ? 'publicada' : 'borrador'}">${publicada(p)
       ? `Publicada el ${dia(p.convocatoria_publicada_at)} a las ${hora(p.convocatoria_publicada_at)}`
       : 'Sin publicar · solo la ven los gestores'}</span>
@@ -62,6 +87,18 @@ export default {
       const j = b.dataset.id;
       if (seleccion.has(j)) seleccion.delete(j); else seleccion.add(j);
       return 'repintar';
+    },
+    'compartir-convocatoria': () => compartirTexto(textoConvocatoria(partido(id))),
+    async 'avisar-convocatoria'() {
+      const p = partido(id), faltan = sinLeer(p);
+      if (!faltan.length) return mensaje('No falta nadie: toda la plantilla la ha leído.');
+      if (!await confirmar({
+        titulo: 'Avisar a los que faltan', boton: 'Enviar aviso', peligro: false,
+        texto: `Llegará una notificación al móvil de quien aún no la ha leído: ${faltan.map(alias).join(', ')}.`,
+      })) return;
+      const r = await avisarLecturas(p.id);
+      if (!r.pendientes) refrescar(); // la han leído todos mientras tanto
+      mensaje(r.pendientes ? avisados(r) : 'No falta nadie: toda la plantilla la ha leído.');
     },
     async 'cancelar-convocatoria'(b) {
       const p = partido(id);
@@ -127,6 +164,7 @@ export default {
 
     if (!editar) {
       return html`${cabecera}
+        ${gestiona && publicada(p) && lista.length > 0 && difundir(p)}
         ${estado.esEditor && html`<a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Alineación y datos</strong><small>Once, suplentes y estadísticas del partido</small></span>${icono('siguiente')}</a>`}
         ${!visible || !lista.length ? vacio('Aún no hay convocatoria', 'Aparecerá aquí en cuanto los entrenadores la publiquen.')
           : pideLectura(p) ? bloqueLecturas(p, { abierta: true })
