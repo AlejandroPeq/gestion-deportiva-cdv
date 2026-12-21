@@ -66,9 +66,13 @@ const RESERVA = {
 const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles', 'disponibilidad', 'cuotas', 'cuota_pagos']);
 // Tablas opcionales que no estaban en la última lectura (su SQL aún no se ha ejecutado).
 const faltan = new Set();
+// Las que existen pero no se han podido leer (un corte de red, el servidor ocupado): se conserva lo que había.
+const dudosas = new Set();
+/** Códigos que dicen que la tabla o una columna no existe, o que es privada. Cualquier otro fallo es pasajero. */
+const NO_ESTA = new Set(['42P01', 'PGRST205', '42703', '42501']);
 export const hayTabla = t => !faltan.has(t);
 /** true si en esta visita ya se ha leído esa tabla, así que seguro que existe. */
-export const tablaLeida = t => ultima > 0 && !faltan.has(t);
+export const tablaLeida = t => ultima > 0 && !faltan.has(t) && !dudosas.has(t);
 
 export const estado = {
   jugadores: [], partidos: [], sanciones: [], participaciones: [],
@@ -171,6 +175,7 @@ function traducir(e, tabla) {
   if (e.code === '23503' && tabla === 'jugadores') return 'Tiene multas o partidos registrados y no se puede eliminar. Dale de baja en su lugar.';
   if (e.code === '23503') return 'Tiene multas o una convocatoria asociadas. Quítalas antes de eliminarlo.';
   if (/JWT/.test(t) || e.code === 'PGRST301') return 'Tu sesión ha caducado. Vuelve a entrar.';
+  if (e.code === '42501' && !estado.usuario) return 'No se ha podido guardar. Cierra la app, ábrela otra vez y, si te ofrece actualizar, acepta. Si sigue igual, díselo a un gestor.';
   if (e.code === '42501' || e.code === 'PGRST116') return 'No se ha guardado: tu usuario no tiene permiso de edición o el registro ya no existe.';
   if (e.code === '22P02' && tabla === 'bajas') return 'Para usar ese motivo falta ejecutar 19_motivos_baja.sql en Supabase.';
   if (e.code === 'PGRST204' && tabla === 'participaciones') return 'Falta ejecutar 20_estadisticas_partido.sql y 21_mas_estadisticas.sql en Supabase.';
@@ -205,11 +210,10 @@ function llave() {
     return l;
   } catch { throw new Error('Este navegador no deja guardar quién eres. Sal del modo privado y prueba otra vez.'); }
 }
-/** Como rpc(), con la llave de este móvil. Sin el SQL 27 se llama como siempre, sin ella. */
+/** Como rpc(), con la llave de este móvil. Solo si la base de datos dice que no existe esa función (sin el SQL 27) se llama sin ella. */
 export async function rpcJugador(nombre, args) {
-  if (!hayTabla('jugador_moviles')) return rpc(nombre, args);
   try { return await rpc(nombre, { ...args, p_llave: llave() }); } catch (e) {
-    if (e.codigo === 'PGRST202') { faltan.add('jugador_moviles'); return rpc(nombre, args); }
+    if (e.codigo === 'PGRST202') return rpc(nombre, args);
     if (e.codigo === 'CDV02') refrescar(); // lo han desbloqueado: js/identidad.js lo verá en los datos nuevos
     throw e;
   }
@@ -267,9 +271,11 @@ async function leerTodo() {
     // Si se guarda algo mientras se lee, lo leído puede estar anticuado: se repite.
     do {
       antes = escrituras;
-      tablas = await Promise.all(TABLAS.map(t => leerTabla(sb, t).then(f => { faltan.delete(t); return f; }).catch(e => {
-        if (OPCIONALES.has(t)) { faltan.add(t); return []; }
-        throw e;
+      tablas = await Promise.all(TABLAS.map(t => leerTabla(sb, t).then(f => { faltan.delete(t); dudosas.delete(t); return f; }).catch(e => {
+        if (!OPCIONALES.has(t)) throw e;
+        if (NO_ESTA.has(e.code)) { faltan.add(t); dudosas.delete(t); return []; }
+        dudosas.add(t);
+        return estado[t];
       })));
     } while (antes !== escrituras);
     const previa = huella();

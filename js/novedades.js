@@ -23,6 +23,7 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-21', puntos: [
+    { seccion: 'app', titulo: 'Elegir quién eres ya no falla', texto: 'Con mala cobertura podía salir un mensaje de que no tenías permiso. Corregido, también al activar los avisos y al confirmar.' },
     { seccion: 'app', titulo: 'La portada te saluda', texto: 'Si has dicho quién eres, verás tu nombre y, arriba a la derecha, tu foto con lo que tienes pendiente. Tócala: cada cajita lleva su número y te lleva a su sitio.' },
     { seccion: 'app', titulo: 'El grupo, en la cabecera', texto: 'Arriba, junto al nombre del equipo, sale el grupo en el que jugamos.' },
     { seccion: 'partidos', titulo: 'El próximo partido, más claro', texto: 'La portada dice si jugamos en casa o fuera. Si aún no hay hora, pone «Hora por confirmar», también en Inicio y en el partido.' },

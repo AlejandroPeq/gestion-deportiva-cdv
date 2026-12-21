@@ -32,7 +32,7 @@ function poner(id, cuando = null) {
 /** Elige el jugador de este móvil. Falla si ya está en otro. */
 export async function ponerJugador(id) {
   if ((id || null) === actual && unido()) return;
-  if (!id || !hayTabla('jugador_moviles')) return poner(id);
+  if (!id) return poner(id);
   let cuando;
   try { cuando = await reclamarJugador(id); } catch (e) {
     if (e.codigo !== 'PGRST202') throw e; // sin el SQL 27 se elige como antes
