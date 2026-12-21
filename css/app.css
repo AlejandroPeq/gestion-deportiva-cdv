@@ -312,12 +312,12 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 .resultados > * + * { margin-top: 22px; }
 
 /* ---- Formulario: posición y foto ---- */
-.posiciones-campo { position: relative; height: 330px; border-radius: 24px; background: linear-gradient(#1b2e7e, #0d1538); overflow: hidden; }
+.posiciones-campo { position: relative; height: 360px; border-radius: 24px; background: linear-gradient(#1b2e7e, #0d1538); overflow: hidden; }
 .posiciones-campo svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / .16); stroke-width: 1.5; }
 .posiciones-campo path { vector-effect: non-scaling-stroke; }
 .posiciones-campo label { position: absolute; translate: -50% -50%; }
 .posiciones input { position: absolute; opacity: 0; inset: 0; }
-.posiciones-campo span { display: grid; place-items: center; min-width: 58px; height: 40px; padding: 0 10px; border-radius: 99px; background: rgb(6 9 28 / .72); font-size: .88rem; font-weight: 500; cursor: pointer; transition: scale .4s var(--muelle); }
+.posiciones-campo span { display: grid; place-items: center; min-width: 52px; height: 38px; padding: 0 8px; border-radius: 99px; background: rgb(6 9 28 / .72); font-size: .84rem; font-weight: 500; cursor: pointer; transition: scale .4s var(--muelle); }
 .posiciones-campo :checked + span { background: var(--tono); color: var(--tinta); font-weight: 700; scale: 1.12; }
 .posiciones :focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
 .posiciones-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 6px 4px 0; }
@@ -424,6 +424,7 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 
 /* ---- Podio de multas ---- */
 .podio-multas { scroll-margin-top: 92px; }
+.podio-multas > .fichas + .podio-paneles { margin-top: 12px; } /* la misma separación que el resto de subpestañas */
 /* Las gráficas, en un solo bloque con pestañas */
 .bloque { padding: 10px 16px 18px; }
 .bloque .segmentos { margin: 0 -6px 14px; padding: 4px; background: var(--fondo); } .bloque .segmentos > * { flex: 1 1 auto; padding: 0 8px; min-height: 42px; font-size: .9rem; letter-spacing: -.02em; }
@@ -465,7 +466,7 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 .limpios small { font-size: .78rem; min-height: 1.25em; }
 
 /* Los tres primeros, con su cromo */
-.podio-cromos { display: grid; grid-template-columns: 1fr 1.28fr 1fr; align-items: end; gap: 10px; max-width: 540px; margin: 22px auto 0; }
+.podio-cromos { display: grid; grid-template-columns: 1fr 1.22fr 1fr; align-items: end; gap: 12px; max-width: 620px; margin: 22px auto 0; }
 .podio-cromos li { min-width: 0; }
 .podio-cromos li > * { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2; }
 .podio-cromos li > * > * { max-width: 100%; }
@@ -524,7 +525,7 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 .meses i { width: min(34px, 76%); max-height: 88px; border-radius: 8px 8px 0 0; background: var(--gana); }
 .meses small { color: var(--suave); font-size: .8rem; }
 
-@media (max-width: 899px) { .escenario-podio { padding: 14px 16px 18px; } .podio-cromos { max-width: 300px; margin-top: 14px; } }
+@media (max-width: 899px) { .escenario-podio { padding: 14px 12px 18px; } .podio-cromos { max-width: 440px; gap: 8px; margin-top: 16px; } }
 @media (prefers-reduced-motion: no-preference) {
   .vertice { animation: asoma .35s cubic-bezier(.2, .8, .2, 1); }
   @keyframes asoma { from { opacity: 0; transform: translateY(8px); } }
@@ -1097,6 +1098,21 @@ main > .titulo-vista + .partidos-vista, .dt > .titulo-vista + .fichas { margin-t
 .mes-leyenda .casa { background: var(--azul); } .mes-leyenda .fuera { box-shadow: inset 0 0 0 2px var(--cielo); }
 .mes-leyenda .es-V, .mes-leyenda .es-E, .mes-leyenda .es-D { border-radius: 50%; width: 8px; height: 8px; }
 .mes-leyenda .es-V { background: var(--gana); } .mes-leyenda .es-E { background: var(--empata); } .mes-leyenda .es-D { background: var(--pierde); }
+/* Mes de multas (Multas > Historial > Mes) */
+.multas-donde { display: flex; gap: 8px; }
+.multas-donde > .segmentos:first-child { flex: 1; min-width: 0; }
+.multas-como { flex: none; }
+.multas-como > * { flex: none; width: 46px; }
+.mes-multa { background: var(--sup-2); }
+.mes-multa button { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 100%; border-radius: inherit; color: var(--texto); }
+.mes-multa b { font-weight: 600 !important; font-size: 1rem; }
+.mes-multa.debe button::after { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--pierde); }
+.mes-multa.elegido { background: var(--azul); }
+.mes-leyenda .multa { background: var(--sup-2); }
+.mes-leyenda .debe { border-radius: 50%; width: 8px; height: 8px; background: var(--pierde); }
+.mes-elegido { flex-wrap: wrap; margin-top: 8px; gap: 2px 12px; }
+.mes-elegido h2 { font-size: 1.1rem; } .mes-elegido p { flex-basis: 100%; order: 3; color: var(--suave); font-size: .85rem; }
+.mes-elegido .boton-icono { background: var(--sup-2); }
 
 /* Evolución */
 .evo-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
@@ -1448,6 +1464,19 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .soy-fijo { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 22px; background: var(--sup-2); }
 .soy-fijo > span:not(.avatar) { flex: 1; min-width: 0; } .soy-fijo strong, .soy-fijo small { display: block; }
 .soy-fijo .icono { flex: none; color: var(--cielo); }
+/* PIN del jugador (js/identidad.js): un campo invisible encima de seis casillas; las dos últimas, opcionales */
+.zona-pin:empty { display: none; } .zona-pin { display: grid; gap: 14px; }
+.zona-pin:has(.una-vez) ~ .una-vez { display: none; } /* si ya está en otro móvil, sobra el aviso general */
+.pin-par { display: grid; gap: 14px; }
+.campo > .pin-cajas { position: relative; display: flex; gap: 8px; margin: 0; }
+.pin-ayuda { margin-top: -4px; color: var(--suave); font-size: .85rem; line-height: 1.35; }
+.campo .pin-cajas input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; caret-color: transparent; font-size: 16px; }
+.pin-cajas i { flex: 1; max-width: 52px; height: 56px; display: grid; place-items: center; border: 2px solid transparent; border-radius: 18px; background: var(--sup-2); transition: border-color .2s, opacity .2s; }
+.pin-cajas i.extra:not(.lleno) { opacity: .45; }
+.pin-cajas i.lleno::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--texto); animation: pin-punto .4s var(--muelle); }
+.pin-cajas input:focus ~ i.activa { border-color: var(--cielo); }
+@keyframes pin-punto { from { scale: 0; } }
+@media (prefers-reduced-motion: reduce) { .pin-cajas i.lleno::after { animation: none; } }
 /* Sin sesión, la foto del jugador de este móvil: la cara, arriba, como en su avatar. */
 #cuenta.con-jugador img { object-position: top; background: linear-gradient(140deg, #5d689c, #2c3459); }
 

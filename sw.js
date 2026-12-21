@@ -1,7 +1,7 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // Al publicar, .github/workflows/publicar.yml cambia VERSION por la de la app (AAAA.MM.N) y los móviles
 // se actualizan. En local, súbela a mano para probar una actualización.
-const VERSION = '2026-12-21.33';
+const VERSION = '2026-12-21.35';
 const APP = `cdv-app-${VERSION}`;
 const CDN = 'cdv-cdn-v1';
 
@@ -9,14 +9,17 @@ const ARCHIVOS = [
   './', 'css/app.css', 'css/menu-fila.css', 'manifest.webmanifest', 'resources/iconos/icono.svg', 'resources/iconos/icono-192.png',
   'resources/fonts/google-sans-latin.woff2', 'resources/fonts/google-sans-latin-ext.woff2',
   'js/app.js', 'js/ui.js', 'js/datos.js', 'js/avisos.js', 'js/identidad.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/novedades.js', 'js/actualizar.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js', 'js/fecha.js',
-  'js/fluido.js', 'js/tiras.js', 'js/menu.js', 'js/pendientes.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/excel-hojas.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js',
+  'js/fluido.js', 'js/tiras.js', 'js/menu.js', 'js/pendientes.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/excel-hojas.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js', 'js/vistas/multas-mes.js',
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/jornadas.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
   'js/disponibilidad.js', 'js/vistas/disponibilidad.js', 'css/cuotas.css', 'js/cuotas.js', 'js/cuotas/calculos.js', 'js/cuotas/estilos.js', 'js/cuotas/formularios.js', 'js/vistas/cuotas.js',
+  'css/cumples.css', 'js/cumples.js',
   'css/eventos.css', 'js/eventos.js', 'js/eventos/calculos.js', 'js/eventos/estilos.js', 'js/eventos/formularios.js', 'js/eventos/informe.js', 'js/vistas/eventos.js', 'js/vistas/evento.js',
-  'css/guia.css', 'js/guia.js', 'js/escenas.js', 'js/guia/temas.js', 'js/guia/piezas.js', 'js/guia/escenas-equipo.js', 'js/guia/escenas-datos.js', 'js/guia/escenas-gestores.js', 'js/guia/escenas-entrenos.js', 'js/guia/escenas-cuotas.js', 'resources/iconos/icono-180.png',
+  'css/guia.css', 'js/guia.js', 'js/escenas.js', 'js/guia/temas.js', 'js/guia/piezas.js', 'js/guia/escenas-equipo.js', 'js/guia/escenas-datos.js', 'js/guia/escenas-gestores.js', 'js/guia/escenas-entrenos.js', 'js/guia/escenas-cuotas.js', 'js/guia/escenas-estrategia.js', 'resources/iconos/icono-180.png',
   // Entrenos (solo gestores): se guardan igual, para usarlos en el campo sin cobertura.
   'css/entrenos.css', 'js/ejercicios.js', 'js/entrenos/estilos.js', 'js/entrenos/iconos.js', 'js/entrenos/campo.js', 'js/entrenos/catalogo.js', 'js/entrenos/datos.js', 'js/entrenos/formularios.js', 'js/entrenos/hoja.js',
   'js/vistas/entrenos.js', 'js/vistas/entreno.js', 'js/vistas/pizarra.js', 'js/vistas/directo.js',
+  // Entrenos de la plantilla: la semana y la estrategia, para repasarla también sin cobertura.
+  'css/vestuario.css', 'js/entrenos/estilos-vestuario.js', 'js/entrenos/vestuario.js', 'js/entrenos/viva.js', 'js/vistas/vestuario.js', 'js/vistas/jugada.js',
 ];
 
 self.addEventListener('install', e => {

@@ -41,10 +41,12 @@ La carpeta `supabase/` está en `.gitignore`: no se sube a GitHub. **Guarda una 
 ```
 index.html              Página única: cabecera, menú, portada, y ventanas
 manifest.webmanifest    Nombre e iconos de la app instalada
+avisos.json             Textos de las notificaciones (los lee la función enviar-push)
 sw.js                   Guarda la app en el móvil (arranque sin conexión) y recibe los avisos
 css/
   app.css               Estilos generales
-  entrenos.css          Solo se descarga al entrar en Entrenos
+  entrenos.css          Solo se descarga al entrar en Entrenos (gestores)
+  vestuario.css         Solo se descarga al entrar en Entrenos de la plantilla y Estrategia
   eventos.css           Solo se descarga al entrar en Eventos
   cuotas.css            Solo se descarga al entrar en Cuotas
   guia.css              Solo se descarga al abrir la guía de la app
@@ -70,7 +72,7 @@ js/
   excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
   vistas/               Una pantalla por fichero
-  entrenos/, eventos/, cuotas/   Piezas de esas secciones
+  entrenos/, eventos/, cuotas/   Piezas de esas secciones. En entrenos/, vestuario.js (jugadas compartidas y «Me la sé») y viva.js (pizarras que se animan al verse) son de la plantilla
   guia/                 Textos (temas.js) y animaciones (escenas-*.js) de la guía
 resources/
   fonts/                Google Sans (licencia en OFL.txt)
@@ -127,7 +129,7 @@ Cada vista exporta un objeto:
 2. Después pide los datos a Supabase y repinta si algo ha cambiado.
 3. Sin conexión se queda con la copia y lo dice en pantalla.
 
-**Los permisos están en la base de datos**, no en la app. Cualquiera puede leer lo público. Escribir solo pueden los usuarios que figuran en la tabla `editores`. Las bajas, los entrenos y la disponibilidad solo los ven ellos; cada jugador lee la suya con una función que comprueba su móvil. Los jugadores no tienen cuenta: eligen su nombre una vez, y su móvil queda unido a ese jugador con una llave que comprueba la base de datos.
+**Los permisos están en la base de datos**, no en la app. Cualquiera puede leer lo público. Escribir solo pueden los usuarios que figuran en la tabla `editores`. Las bajas, los entrenos y la disponibilidad solo los ven ellos; cada jugador lee la suya con una función que comprueba su móvil. De los entrenos, el jugador solo recibe la fecha, la hora y el lugar, y las jugadas que un gestor comparte (`ejercicios.compartido_at`, SQL 37) le llegan con `estrategia_jugador()`, que también comprueba su móvil. Las jugadas que cada uno se sabe se guardan solo en su móvil. Los jugadores no tienen cuenta: eligen su nombre una vez, y su móvil queda unido a ese jugador con una llave que comprueba la base de datos. Al elegirse crean un PIN de 4 a 6 cifras (de él solo se guarda un hash con sal). Si el móvil pierde la llave o cambian de móvil, eligen su nombre, meten el PIN y el móvil nuevo recibe una llave nueva; cada 5 fallos seguidos la recuperación se cierra un rato. Si olvidan el PIN, un gestor los desbloquea y eso también lo borra. La app pide al navegador que no borre sus datos (`navigator.storage.persist()`). Cada jugador puede poner su fecha de nacimiento desde su cuenta (`poner_mi_nacimiento()`, SQL 36, comprueba su llave); los gestores la cambian en la ficha. El día del cumple, los compañeros le felicitan con `felicitar()`, que también comprueba la llave y solo deja hacerlo ese día y los dos siguientes.
 
 | Tablas | Contenido |
 | --- | --- |
@@ -136,11 +138,12 @@ Cada vista exporta un objeto:
 | `clasificacion`, `goleadores`, `partidos_liga`, `equipos`, `campos` | El resto del grupo |
 | `jugadores.juvenil` | Juveniles sin ficha: juegan algún partido, pero no son de la plantilla ni cuentan para cuotas, multas o avisos |
 | `sanciones` | Multas |
-| `convocatoria_lecturas`, `jugador_moviles`, `foto_permisos` | Quién ha confirmado, qué móvil es de quién y permisos para subir la foto propia |
-| `ejercicios`, `entrenamientos`, `entrenamiento_*` | Entrenos |
+| `convocatoria_lecturas`, `jugador_moviles`, `foto_permisos` | Quién ha confirmado, qué móvil es de quién (con el hash de su PIN, que nunca sale de la base de datos) y permisos para subir la foto propia |
+| `ejercicios`, `entrenamientos`, `entrenamiento_*` | Entrenos. `ejercicios.compartido_at`: jugada compartida con la plantilla (Estrategia) |
 | `disponibilidad`, `disponibilidad_entreno` | Si cada jugador puede ir a un partido o a un entreno |
 | `cuotas`, `cuota_pagos` | Cuotas de la plantilla y quién las ha pagado |
 | `eventos`, `evento_*` | Comidas, votaciones y asistencia |
+| `jugadores.fecha_nacimiento`, `felicitaciones` | Cumpleaños y quién ha felicitado a quién cada año (SQL 36) |
 | `push_suscripciones`, `avisos_push` | Móviles con avisos y cola de envíos |
 | `configuracion`, `sincronizaciones`, `editores` | Equipo que se sigue, historial de lecturas y gestores |
 
@@ -169,22 +172,40 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/cuotas.js` | Cuota que se propone al crear una |
 | `js/novedades.js` | Lo que cuenta la app al actualizarse, por secciones |
 | `js/guia/temas.js` | Textos de la guía de la app |
+| `avisos.json` | Títulos y textos de las notificaciones, y qué avisos se mandan. Ver «Textos de los avisos» |
 | `index.html` | Título, descripción, textos de portada y cabecera, y menú |
 | `manifest.webmanifest` | Nombre de la app instalada |
 | `resources/iconos/` | Escudo (`icono.svg`) e iconos (`icono-*.png`) |
 
 Dos avisos:
 
-- **Multas:** los códigos de los motivos (`TARDE`, `MOVIL`...) existen también en la base de datos. Para añadir uno, primero ejecuta `alter type public.motivo_sancion add value 'NUEVO';`. El plazo de 2 días y los 2 recargos están además en `supabase/15_avisos_personales.sql`: si los cambias en la app, cámbialos allí para que los avisos coincidan.
+- **Multas:** los códigos de los motivos (`TARDE`, `MOVIL`...) existen también en la base de datos. Para añadir uno, primero ejecuta `alter type public.motivo_sancion add value 'NUEVO';`. El plazo de pago lo calcula la base de datos (`supabase/39_plazo_multas.sql`): cuenta las quedadas (entrenos y partidos) a las que fue el jugador después de la multa, con la asistencia y las convocatorias, y da a la app `quedadas`, `recargos_debidos` y `no_convocable`. Cuántas quedadas, en `configuracion.quedadas_para_pagar` y `quedadas_entre_recargos`. Los 2 recargos están además en `supabase/15_avisos_personales.sql`: si los cambias en la app, cámbialos allí.
 - **Color:** la app está diseñada en azul. Al poner otro color en `MARCA.color`, todos los azules pasan a ese tono. No hace falta tocar el CSS.
 
 ### Base de datos
 
 | Dónde | Qué se cambia |
 | --- | --- |
-| Tabla `configuracion` | Temporada, competición, grupo y equipo de la RFFM. El nombre del grupo, que sale en la cabecera, lo pone la sincronización |
+| Tabla `configuracion` | Temporada, competición, grupo y equipo de la RFFM. El nombre del grupo, que sale en la cabecera, lo pone la sincronización. `web_url`: dirección de la web publicada, de donde `enviar-push` lee `avisos.json` |
 | Tabla `editores` | Quién puede editar |
 | **Edge Functions > Secrets** | Claves de los avisos: `VAPID_PUBLICA`, `VAPID_PRIVADA` y, opcional, `VAPID_CONTACTO` |
+
+### Textos de los avisos
+
+Los títulos y textos de las notificaciones están en **`avisos.json`**, en la raíz de la app. Para cambiarlos, edita el fichero y súbelo: en unos 5 minutos los avisos salen con el texto nuevo. No hay que tocar Supabase ni volver a desplegar la función.
+
+- Cada aviso tiene `titulo`, `texto`, `activo` (con `false` deja de mandarse) y la lista de `huecos` que admite: `{rival}`, `{importe}`, `{dia}`...
+- `[ ... ]` es un trozo opcional: solo sale si tienen valor todos sus huecos. `{multas:una multa|# multas}` elige singular o plural. `{?porteria}` no escribe nada: solo hace que su trozo salga cuando se cumple.
+- `variantes` son casos del mismo aviso (convocatoria cambiada, multa fuera de plazo...). Lo que no lleve la variante se toma del aviso.
+- El aviso `cumple` sale a las 9:00 del día del cumple: el general va a quien tenga activado «Cumpleaños» (menos al propio jugador) y la variante `tuyo`, solo al que cumple. Lo pone en cola `programar_cumples_push()`, que llama el programador de avisos cada pocos minutos.
+- `motivos` son los textos de los motivos de multa («llegar tarde»...) y `siglas`, las del equipo en el aviso de resultado.
+- Cómo lo usa la función: lo lee de `configuracion.web_url` + `avisos.json` y lo guarda 5 minutos. Si no se puede leer o tiene un error, usa la última copia buena o la de respaldo que lleva dentro (`DE_SERIE`), así que el aviso siempre sale. Un tipo de aviso que la función no conoce sale como «Tienes un aviso del equipo».
+- Para comprobarlo, abre `.../functions/v1/enviar-push?textos`: dice si está usando `avisos.json` o el respaldo, y por qué.
+- **Lo que sí necesita cambiar la función** (`supabase/functions/enviar-push/index.ts`) **y volver a desplegarla:** un tipo de aviso nuevo, un hueco nuevo, una variante nueva o cambiar a dónde lleva el aviso al tocarlo. Copia entonces los textos nuevos también en `DE_SERIE`.
+
+### El «from …» de las notificaciones
+
+No lo pone la app. En iPhone, iOS añade debajo del título de toda notificación de una web instalada la línea «from» + el nombre de la app (`short_name` de `manifest.webmanifest`), y desde iOS 18.5 siempre en inglés. Apple no deja quitarla. En Android, si la app no está instalada, Chrome muestra la dirección de la web en la cabecera; al instalarla, sale el nombre de la app.
 
 ## 4. Replicarla para otro equipo
 
@@ -226,7 +247,7 @@ No subas nada a `main` hasta el paso 5.
 4. En `03_sincronizacion_rffm.sql`, pon los códigos del equipo en «Configuración inicial». Salen de las direcciones de la RFFM:
    - `.../competicion/calendario?temporada=`**22**`&tipojuego=`**1**`&competicion=`**26738300**`&grupo=`**26738318**
    - `.../fichaequipo/`**2055**
-5. En `functions/enviar-push/index.ts`, cambia `CONTACTO` por la dirección de tu web y las siglas `CDV` del aviso de resultado (busca `` `CDV ``).
+5. En `functions/enviar-push/index.ts`, cambia `CONTACTO` por la dirección de tu web. En `avisos.json`, pon tus `siglas`. En `35_textos_avisos.sql`, pon la dirección de tu web.
 
 **Nunca pongas la clave `service_role` en la app ni en el repositorio.** Las funciones ya la reciben de Supabase.
 
@@ -235,7 +256,7 @@ No subas nada a `main` hasta el paso 5.
 1. En **Database > Extensions**, activa `pg_cron` y `pg_net`.
 2. Crea las claves de los avisos con `npx --yes web-push generate-vapid-keys` y guárdalas en **Edge Functions > Secrets**.
 3. Despliega `sync-rffm` y `enviar-push`, las dos **sin verificación JWT**.
-4. En **SQL Editor**, ejecuta los ficheros por orden de número, del 01 al 33, con dos excepciones:
+4. En **SQL Editor**, ejecuta los ficheros por orden de número, del 01 al 38, con dos excepciones:
 
 | Fichero | Qué hacer |
 | --- | --- |

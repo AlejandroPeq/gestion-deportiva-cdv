@@ -9,7 +9,8 @@ const PAGINA = 1000; // máximo de filas por respuesta de Supabase
 const COLUMNAS = {
   jugadores: 'id,nombre,apodo,dorsal,posicion,fecha_nacimiento,foto_url,activo,posicion_detalle,juvenil',
   partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at',
-  sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id',
+  // quedadas, recargos_debidos y no_convocable los calcula la base de datos: el plazo de pago (39_plazo_multas.sql).
+  sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
   // Datos de la RFFM (los escribe la sincronización semanal, ver supabase/03_sincronizacion_rffm.sql)
   configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at',
@@ -32,13 +33,15 @@ const COLUMNAS = {
   evento_votos: 'id,evento_id,opcion_id,jugador_id,votado_at',
   evento_asistencia: 'id,evento_id,jugador_id,estado,acompanantes,platos,pagado,respondido_at',
   evento_invitados: 'id,evento_id,cargo,nombre,de_jugador,tecnico_id,platos,paga,pagado,created_at', // 29_evento_invitados.sql
-  // Jugadores que ya están elegidos en un móvil (supabase/27_jugador_movil.sql)
-  jugador_moviles: 'jugador_id,reclamado_at',
+  // Jugadores que ya están elegidos en un móvil (supabase/27_jugador_movil.sql) y cuándo pusieron su PIN (34)
+  jugador_moviles: 'jugador_id,reclamado_at,pin_at',
   // Quién puede ir a cada partido (supabase/31_disponibilidad.sql). Solo lo leen los editores; cada jugador, lo suyo (js/disponibilidad.js).
   disponibilidad: 'id,partido_id,jugador_id,estado,nota,por_gestor,respondido_at',
   // Cuotas (supabase/32_cuotas.sql)
   cuotas: 'id,concepto,importe,fecha',
   cuota_pagos: 'id,cuota_id,jugador_id,importe,pagado,fecha_pago',
+  // Quién ha felicitado a quién por su cumpleaños (supabase/36_cumpleanos.sql)
+  felicitaciones: 'id,jugador_id,de_jugador,anio,created_at',
 };
 // Clave de cada tabla (las de la RFFM sin id usan el código de la RFFM).
 const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'jugador_id' };
@@ -55,15 +58,17 @@ const RESERVA = {
     COLUMNAS.partidos.replace(/,hora_convocatoria.*$/, ''),   // sin 05
     COLUMNAS.partidos.replace(/,rffm_acta.*$/, ''),           // sin 03
   ],
-  sanciones: [COLUMNAS.sanciones.replace(/,tecnico_id$/, '')], // sin 18
+  sanciones: [COLUMNAS.sanciones.replace(/,quedadas.*$/, ''), // sin 39
+    COLUMNAS.sanciones.replace(/,tecnico_id.*$/, '')], // sin 18
   participaciones: [COLUMNAS.participaciones.replace(/,disparos_fuera.*$/, ''), // sin 21
     COLUMNAS.participaciones.replace(/,disparos.*$/, ''), // sin 20
     COLUMNAS.participaciones.replace(/,minuto_entrada.*$/, '')],
   cuerpo_tecnico: [COLUMNAS.cuerpo_tecnico.replace(/,apodo.*$/, '')], // sin 11
   tecnicos_partido: [COLUMNAS.tecnicos_partido.replace(/,amarillas,roja$/, '')], // sin 24
+  jugador_moviles: ['jugador_id,reclamado_at'], // sin 34
 };
 // Si aún no se ha ejecutado el SQL de la RFFM, la app funciona igual sin ellas.
-const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles', 'disponibilidad', 'cuotas', 'cuota_pagos']);
+const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles', 'disponibilidad', 'cuotas', 'cuota_pagos', 'felicitaciones']);
 // Tablas opcionales que no estaban en la última lectura (su SQL aún no se ha ejecutado).
 const faltan = new Set();
 // Las que existen pero no se han podido leer (un corte de red, el servidor ocupado): se conserva lo que había.
@@ -77,7 +82,7 @@ export const tablaLeida = t => ultima > 0 && !faltan.has(t) && !dudosas.has(t);
 export const estado = {
   jugadores: [], partidos: [], sanciones: [], participaciones: [],
   configuracion: [], clasificacion: [], goleadores: [], cuerpo_tecnico: [], tecnicos_partido: [], partidos_liga: [], campos: [], bajas: [], convocatoria_lecturas: [],
-  eventos: [], evento_opciones: [], evento_votos: [], evento_asistencia: [], evento_invitados: [], jugador_moviles: [], disponibilidad: [], cuotas: [], cuota_pagos: [],
+  eventos: [], evento_opciones: [], evento_votos: [], evento_asistencia: [], evento_invitados: [], jugador_moviles: [], disponibilidad: [], cuotas: [], cuota_pagos: [], felicitaciones: [],
   cargado: false, sinConexion: false, actualizado: null,
   usuario: null, esEditor: false,
   temporada: temporadaDe(diaISO()),
@@ -225,11 +230,33 @@ export async function rpcLlave(nombre, args) {
     throw e;
   }
 }
-/** Une este móvil a un jugador, para siempre salvo que un gestor lo desbloquee. Devuelve desde cuándo. */
-export async function reclamarJugador(id) {
-  const reclamado_at = await rpc('reclamar_jugador', { p_jugador: id, p_llave: llave() });
-  ponerMovil(id, { jugador_id: id, reclamado_at });
-  return reclamado_at;
+const movil = id => estado.jugador_moviles.find(m => m.jugador_id === id);
+/**
+ * Une este móvil a un jugador, para siempre salvo que un gestor lo desbloquee, y guarda su PIN
+ * (34_pin_jugador.sql). Sin PIN, o sin ese SQL, lo une como antes. Devuelve desde cuándo.
+ */
+export async function reclamarJugador(id, pin) {
+  let r;
+  if (pin) {
+    try { r = await rpc('reclamar_jugador', { p_jugador: id, p_llave: llave(), p_pin: pin }); } catch (e) {
+      if (e.codigo !== 'PGRST202') throw e;
+    }
+  }
+  r ??= { reclamado_at: await rpc('reclamar_jugador', { p_jugador: id, p_llave: llave() }), pin_at: movil(id)?.pin_at ?? null };
+  ponerMovil(id, { jugador_id: id, ...r });
+  return r.reclamado_at;
+}
+/** Pasa a este móvil un jugador unido a otro, con su PIN. La llave anterior deja de valer. Devuelve desde cuándo. */
+export async function recuperarJugador(id, pin) {
+  const r = await rpc('recuperar_jugador', { p_jugador: id, p_pin: pin, p_llave: llave() });
+  if (r?.error) throw new Error(r.error); // PIN incorrecto o en espera: el intento ya ha contado
+  ponerMovil(id, { jugador_id: id, ...r });
+  return r.reclamado_at;
+}
+/** El jugador de este móvil pone o cambia su PIN. */
+export async function ponerPin(id, pin) {
+  const pin_at = await rpcLlave('poner_pin', { p_jugador: id, p_pin: pin });
+  ponerMovil(id, { ...movil(id), pin_at });
 }
 /** Un gestor deja libre a un jugador para que se elija en otro móvil. */
 export async function desbloquearJugador(id) {
@@ -606,6 +633,29 @@ export async function miFotoJugador(id, blob) {
   guardarCache();
   avisar();
 }
+// ---- Cumpleaños (36_cumpleanos.sql) ---------------------------------------------
+/** El propio jugador pone (o quita, con null) su fecha de nacimiento, con la llave de su móvil. */
+export async function miNacimiento(id, fecha) {
+  let f;
+  try { f = await rpcLlave('poner_mi_nacimiento', { p_jugador: id, p_fecha: fecha || null }); } catch (e) {
+    if (e.codigo === 'PGRST202') throw new Error('Todavía no se puede desde aquí. Pídele a un gestor que te la ponga.');
+    throw e;
+  }
+  escrituras++;
+  estado.jugadores = estado.jugadores.map(j => (j.id === id ? { ...j, fecha_nacimiento: f } : j));
+  guardarCache();
+  avisar();
+}
+/** El jugador de este móvil (`de`) felicita a otro por su cumpleaños. Repetirlo no hace nada. */
+export async function felicitarA(de, cumple) {
+  const fila = await rpcLlave('felicitar', { p_jugador: de, p_cumple: cumple });
+  escrituras++;
+  estado.felicitaciones = estado.felicitaciones.filter(f => f.id !== fila.id).concat(fila);
+  guardarCache();
+  avisar();
+  return fila;
+}
+
 /** Igual para el cuerpo técnico: mismo bucket, en la carpeta tecnicos/ (supabase/11_cuerpo_tecnico_editable.sql). */
 export async function fotoTecnico(id, blob) {
   const ruta = `tecnicos/${id}`;

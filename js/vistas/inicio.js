@@ -7,6 +7,7 @@ import { miJugador } from '../identidad.js';
 import { tipoDe } from '../eventos.js';
 import { tarjetaSemana, accionesDisponibilidad, verTodos, admite, respuestaDe } from '../disponibilidad.js';
 import { proximos, falta, PENDIENTE, personas } from '../eventos/calculos.js';
+import { tarjetaCumple, accionesCumple } from '../cumples.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
 const mismoSitio = (a, b) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
@@ -19,7 +20,7 @@ function filaConvocatoria(p) {
   if (lista && n) {
     // Al jugador que aún no la ha confirmado se le dice; a los demás, cuántos van citados.
     const pendiente = pideLectura(p) && miJugador() && !lecturas(p).has(miJugador());
-    return html`<li><a class="prox-conv" href="#/partido/${p.id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${plural(n, 'jugador citado', 'jugadores citados')}${pendiente && html` · <b class="prox-conv-pendiente">confírmala</b>`}</small></span>${icono('siguiente')}</a></li>`;
+    return html`<li><a class="prox-conv" href="#/partido/${p.id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${plural(n, 'jugador convocado', 'jugadores convocados')}${pendiente && html` · <b class="prox-conv-pendiente">confírmala</b>`}</small></span>${icono('siguiente')}</a></li>`;
   }
   if (estado.esEditor) return html`<li><a class="prox-conv" href="#/partido/${p.id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${n ? `Borrador con ${plural(n, 'jugador', 'jugadores')} · sin publicar` : 'Sin publicar · prepárala'}</small></span>${icono('siguiente')}</a></li>`;
   return html`<li class="prox-conv-espera">${icono('plantilla')}<span><strong>Convocatoria</strong><small>Se publicará antes del partido</small></span></li>`;
@@ -97,7 +98,7 @@ function casaFuera(ps) {
 export default {
   seccion: 'inicio',
   titulo: () => 'Inicio',
-  acciones: accionesDisponibilidad,
+  acciones: { ...accionesDisponibilidad, ...accionesCumple },
   pintar() {
     if (!estado.jugadores.length && !estado.partidos.length) {
       return vacio('Todo listo para empezar', estado.esEditor
@@ -123,6 +124,7 @@ export default {
 
     return html`<div class="bento">
       ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}
+      ${tarjetaCumple()}
       ${tarjetaSemana()}
       ${planEquipo()}
       ${faltaCita && html`<div class="pieza ancha aviso-cita"><span class="pieza-fila"><span><span class="pieza-titulo">Falta la hora de convocatoria</span>

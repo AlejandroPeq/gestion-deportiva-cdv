@@ -5,6 +5,7 @@ import { bloque, verBloque, deslizarBloque, volver, nombreEquipo, equipos, marca
 import { desbloquear, filaMovil } from '../identidad.js';
 import { cromo, inclinar } from './cromo.js';
 import { anillo, leyenda, comparativa, barrasMinutos } from '../graficos.js';
+import { avisoFicha, accionesCumple, diaCumple, esHoy } from '../cumples.js';
 
 /** Periodo de una baja en texto: "Del 3 dic al 10 ene" o "Desde el 3 dic". */
 const periodo = b => (b.hasta ? `Del ${dia(b.desde)} al ${dia(b.hasta)}` : `Desde el ${dia(b.desde)}, sin fecha de vuelta`);
@@ -94,6 +95,7 @@ export default {
   seccion: 'plantilla',
   titulo: ([id]) => alias(jugador(id)),
   acciones: {
+    ...accionesCumple,
     async 'desbloquear-jugador'(b) { if (await desbloquear(b.dataset.id)) return 'repintar'; },
     'ficha-panel'(b) {
       pestana.v = b.dataset.valor;
@@ -120,7 +122,7 @@ export default {
     const hoy = bajaEn(estado, id, diaISO());
     if (pestana.id !== id) pestana = { id, v: PESTANA };
     const contenido = graficos(id, ps, todos);
-    const datos = [demarcacion(j), j.fecha_nacimiento && `${edad(j.fecha_nacimiento)} años`, j.juvenil ? 'Juvenil sin ficha' : !j.activo && 'Ya no está en el equipo'].filter(Boolean);
+    const datos = [demarcacion(j), j.fecha_nacimiento && `${edad(j.fecha_nacimiento)} años`, j.fecha_nacimiento && !esHoy(j) && `Cumple el ${diaCumple(j)}`, j.juvenil ? 'Juvenil sin ficha' : !j.activo && 'Ya no está en el equipo'].filter(Boolean);
 
     return html`
       ${volver('plantilla', 'Plantilla')}
@@ -132,7 +134,8 @@ export default {
           ${estado.esEditor && html`<button type="button" class="boton-icono" data-accion="editar-jugador" data-id="${j.id}" aria-label="Editar jugador">${icono('editar')}</button>`}
         </header>
         <div class="ficha-cuerpo">
-          ${pendientes.some(bloquea) && html`<p class="alerta">${icono('alerta')}<span><strong>No convocable</strong><small>Ha agotado los recargos. Podrá jugar cuando pague.</small></span></p>`}
+          ${avisoFicha(j)}
+          ${pendientes.some(bloquea) && html`<p class="alerta">${icono('alerta')}<span><strong>No convocable</strong><small>Debe pagar la multa para volver a la convocatoria.</small></span></p>`}
           ${hoy && html`<p class="alerta">${icono('alerta')}<span><strong>De baja: ${MOTIVOS_BAJA[hoy.motivo].toLowerCase()}</strong><small>${periodo(hoy)}</small></span></p>`}
           ${bloque({ accion: 'ficha-panel', actual: pestana.v, etiqueta: 'Contenido de la ficha', paneles: [
             ['partidos', 'Partidos', contenido.partidos],

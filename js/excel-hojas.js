@@ -87,7 +87,7 @@ export function hojas() {
   const calendario = [...e.partidos].sort(porFecha).map(p => ({ ...p, citados: e.participaciones.filter(x => x.partido_id === p.id && x.convocado), leidas: p.convocatoria_publicada_at && hayLecturas ? lecturas(p) : null }));
   hoja('Partidos', 'Liga, copa y amistosos, con su convocatoria', calendario, [...elPartido(p => p), ['Casa o fuera', p => (p.local_visitante === 'LOCAL' ? 'Casa' : 'Fuera')],
     ['Goles a favor', p => p.goles_favor], ['Goles en contra', p => p.goles_contra], ['Resultado', p => hechos.has(p.id) && p.goles_favor != null && RESULTADO[resultado(p)]], ['Estado', p => ESTADO_PARTIDO[p.estado] ?? p.estado], ['Campo', p => p.campo],
-    ['Hora de la cita', p => p.hora_convocatoria?.slice(0, 5)], ['Lugar de la cita', p => p.lugar_convocatoria], ['Convocatoria publicada', p => p.convocatoria_publicada_at, 'hora'], ['Convocados', p => p.citados.length], ['Han leído la convocatoria', p => p.leidas?.size]]);
+    ['Hora de la convocatoria', p => p.hora_convocatoria?.slice(0, 5)], ['Lugar de la convocatoria', p => p.lugar_convocatoria], ['Convocatoria publicada', p => p.convocatoria_publicada_at, 'hora'], ['Convocados', p => p.citados.length], ['Han leído la convocatoria', p => p.leidas?.size]]);
 
   // Convocados, quien la leyó sin ir convocado y, si no se ha jugado, la plantilla que falta por leerla.
   const citas = calendario.filter(p => p.citados.length || p.leidas).flatMap(p => {

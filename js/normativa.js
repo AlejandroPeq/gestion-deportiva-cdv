@@ -6,7 +6,11 @@
 //   deportiva  sanción deportiva que se aplica por defecto
 //   opcional   sanción deportiva que la normativa permite añadir ("y/o")
 
-export const DIAS_PARA_PAGAR = 2;
+// Plazo de pago (nota 1): la multa se paga en las dos quedadas (entreno o partido) a las que va
+// el jugador después de la infracción. Si no, en la 3.ª se duplica y en la 4.ª otra vez (MAX_RECARGOS).
+// Si tampoco paga entonces, no es convocable hasta que pague. Lo calcula la base de
+// datos con la asistencia y las convocatorias; cuántas quedadas, en `configuracion`
+// (quedadas_para_pagar y quedadas_entre_recargos, supabase/39_plazo_multas.sql).
 export const MAX_RECARGOS = 2;
 
 export const CONTEXTOS = { ENTRENAMIENTO: 'Entrenamiento', PARTIDO: 'Partido' };

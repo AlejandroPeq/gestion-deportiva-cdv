@@ -1,15 +1,16 @@
 // Cálculos puros a partir de las tablas en caché (sin red ni DOM).
 import { MES_INICIO_TEMPORADA, HORAS_PARTIDO } from './config.js';
-import { DIAS_PARA_PAGAR, MAX_RECARGOS } from './normativa.js';
+import { MAX_RECARGOS } from './normativa.js';
 import { aFecha, diaISO, hora, alias } from './ui.js';
 
 export const POSICIONES = { POR: 'Porteros', DEF: 'Defensas', MED: 'Centrocampistas', DEL: 'Delanteros' };
 export const POSICION = { POR: 'Portero', DEF: 'Defensa', MED: 'Centrocampista', DEL: 'Delantero' };
 /** Posición exacta: [nombre, línea, x, y]; x e y la sitúan en el campo del formulario (0-100). */
 export const DEMARCACION = {
-  DC: ['Delantero centro', 'DEL', 50, 9], EI: ['Extremo izquierdo', 'DEL', 14, 18], ED: ['Extremo derecho', 'DEL', 86, 18], SD: ['Segundo delantero', 'DEL', 50, 23],
-  MCO: ['Mediapunta', 'MED', 50, 37], MI: ['Medio izquierdo', 'MED', 14, 46], MC: ['Mediocentro', 'MED', 50, 51], MD: ['Medio derecho', 'MED', 86, 46], MCD: ['Pivote', 'MED', 50, 65],
-  LI: ['Lateral izquierdo', 'DEF', 14, 74], DFC: ['Defensa central', 'DEF', 50, 79], LD: ['Lateral derecho', 'DEF', 86, 74], POR: ['Portero', 'POR', 50, 92],
+  DC: ['Delantero centro', 'DEL', 50, 8], EI: ['Extremo izquierdo', 'DEL', 14, 16], ED: ['Extremo derecho', 'DEL', 86, 16],
+  MPA: ['Mediapunta', 'MED', 50, 32], MI: ['Interior izquierdo', 'MED', 22, 46], MC: ['Mediocentro', 'MED', 50, 49], MD: ['Interior derecho', 'MED', 78, 46], MCD: ['Pivote', 'MED', 50, 63],
+  LI: ['Lateral izquierdo', 'DEF', 10, 71], DCI: ['Central izquierdo', 'DEF', 30, 79], DFC: ['Defensa central', 'DEF', 50, 79], DCD: ['Central derecho', 'DEF', 70, 79], LD: ['Lateral derecho', 'DEF', 90, 71],
+  POR: ['Portero', 'POR', 50, 92],
 };
 /** Posición exacta en texto o, si no se sabe, la línea. */
 export const demarcacion = j => DEMARCACION[j.posicion_detalle]?.[0] ?? POSICION[j.posicion] ?? '';
@@ -37,11 +38,15 @@ const linea = j => (j.posicion ? ORDEN.indexOf(j.posicion) : ORDEN.length);
 export const porPlantilla = (a, b) => linea(a) - linea(b) || (a.dorsal ?? 100) - (b.dorsal ?? 100) || alias(a).localeCompare(alias(b), 'es');
 
 // ---- Multas -----------------------------------------------------------------
-const diasDesde = dia => Math.round((aFecha(diaISO()) - aFecha(dia)) / 864e5);
-export const fueraDePlazo = s => !s.pagada && diasDesde(s.fecha) > DIAS_PARA_PAGAR;
+// Plazo (normativa, nota 1): se paga en las dos quedadas (entreno o partido) a las que va después de
+// la multa. La base de datos cuenta las quedadas con la asistencia y las convocatorias, y da en
+// `recargos_debidos` cuántos recargos tocan ya (supabase/39_plazo_multas.sql).
+const debidos = s => Math.min(MAX_RECARGOS, s.recargos_debidos ?? 0);
+export const fueraDePlazo = s => !s.pagada && debidos(s) > s.recargos;
 /** Nota 1: agotados los recargos, el jugador no puede ir convocado hasta que pague. */
-export const bloquea = s => !s.pagada && s.recargos >= MAX_RECARGOS;
-export const recargables = e => e.sanciones.filter(s => fueraDePlazo(s) && s.recargos < MAX_RECARGOS);
+export const bloquea = s => !s.pagada && s.recargos >= MAX_RECARGOS && (s.no_convocable ?? true);
+/** Las que ya deben llevar un recargo más según la normativa. */
+export const recargables = e => e.sanciones.filter(fueraDePlazo);
 export const multasTemporada = e => e.sanciones.filter(s => temporadaDe(s.fecha) === e.temporada);
 export const recientes = (a, b) => b.fecha.localeCompare(a.fecha);
 
@@ -86,7 +91,7 @@ export const sinMultas = e => {
 export function impedimentos(e, jugadorId, p) {
   const avisos = [];
   const suyas = e.sanciones.filter(s => s.jugador_id === jugadorId);
-  if (suyas.some(bloquea)) avisos.push('No convocable hasta que pague');
+  if (suyas.some(bloquea)) avisos.push('No convocable: debe pagar la multa');
   if (suyas.some(s => s.sancion_deportiva !== 'NINGUNA' && partidoDeSancion(e, s)?.id === p.id)) avisos.push('Sanción deportiva para este partido');
   const baja = bajaEn(e, jugadorId, diaISO(aFecha(p.fecha)));
   if (baja) avisos.push(`De baja: ${MOTIVOS_BAJA[baja.motivo].toLowerCase()}`);

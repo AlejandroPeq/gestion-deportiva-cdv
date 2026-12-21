@@ -118,7 +118,7 @@ const semana = v => fSemana.format(aFecha(v));
 export const cuandoEs = v => { const t = semana(v); return `${t[0].toUpperCase()}${t.slice(1)}${sinHora(v) ? '' : `, ${hora(v)}`}`; };
 
 /** Los tres botones. `grande` lleva el texto debajo del icono. */
-const tres = (clase, id, elegido, que, grande) => html`<span class="dsp-tres ${grande && 'grande'}" role="group" aria-label="${que}">${Object.entries(ESTADOS).map(([k, [i, t]]) =>
+export const tres = (clase, id, elegido, que, grande) => html`<span class="dsp-tres ${grande && 'grande'}" role="group" aria-label="${que}">${Object.entries(ESTADOS).map(([k, [i, t]]) =>
   html`<button type="button" class="${k}" data-accion="disponer" data-clase="${clase}" data-id="${id}" data-valor="${k}" aria-pressed="${String(k === elegido)}" aria-label="${t}">${icono(i)}${grande && html`<span>${t}</span>`}</button>`)}</span>`;
 
 /** Una línea con la fecha y los tres botones. `cosa`: un partido o un entreno de misEntrenos(). */

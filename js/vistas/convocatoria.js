@@ -36,7 +36,7 @@ function textoConvocatoria(p) {
   return [
     `Convocatoria: ${nombreEquipo(p.rival)} (${p.local_visitante === 'LOCAL' ? 'en casa' : 'fuera'})`,
     `${diaLargo(p.fecha)}${sinHora(p) ? '' : `, partido a las ${hora(p.fecha)}`}`,
-    `Cita: ${p.hora_convocatoria?.slice(0, 5) ?? 'hora por confirmar'}${donde(p) ? ` · ${donde(p)}` : ''}`,
+    `Convocatoria: ${p.hora_convocatoria?.slice(0, 5) ?? 'hora por confirmar'}${donde(p) ? ` · ${donde(p)}` : ''}`,
     '', `Convocados (${lista.length})`,
     ...grupos(lista).map(([titulo, js]) => `${titulo}: ${js.map(alias).join(', ')}`),
     '', pideLectura(p) ? 'Entra y confirma que la has leído:' : 'Ver en la app:', enlace(p),

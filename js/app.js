@@ -22,6 +22,7 @@ import { miJugador } from './identidad.js';
 import { pendientes } from './pendientes.js';
 import { cargarMia } from './disponibilidad.js';
 import { vigilarVersion } from './actualizar.js';
+import { vigilarCumples } from './cumples.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, plantilla, icono, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
 
@@ -43,14 +44,18 @@ const RUTAS = [
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
   [/^eventos$/, () => import('./vistas/eventos.js')],
   [/^evento\/([\w-]+)$/, () => import('./vistas/evento.js')],
-  // Entrenos: solo para gestores (el tercer valor marca las rutas privadas).
-  [/^entrenos(?:\/(ejercicios|balance))?$/, () => import('./vistas/entrenos.js'), true],
+  // Entrenos. Para la plantilla: sus entrenos de la semana y la estrategia (js/vistas/vestuario.js y jugada.js).
+  // Lo demás, solo para gestores (el tercer valor marca las rutas privadas).
+  [/^entrenos\/(estrategia)$/, () => import('./vistas/vestuario.js')],
+  [/^jugada\/([\w-]+)$/, () => import('./vistas/jugada.js')],
+  [/^entrenos$/, () => (gestor() ? import('./vistas/entrenos.js') : import('./vistas/vestuario.js'))],
+  [/^entrenos\/(ejercicios|balance)$/, () => import('./vistas/entrenos.js'), true],
   [/^entreno\/([\w-]+)(?:\/(asistencia|resumen))?$/, () => import('./vistas/entreno.js'), true],
   [/^entreno\/([\w-]+)\/directo$/, () => import('./vistas/directo.js'), true],
   [/^entreno\/([\w-]+)\/pizarra\/([\w-]+)$/, () => import('./vistas/pizarra.js'), true],
   [/^ejercicio\/([\w-]+)$/, () => import('./vistas/pizarra.js'), true],
 ];
-/** Entrenos sale en el menú para los gestores, y sin conexión si este móvil ya los tiene guardados. */
+/** La parte de gestores de Entrenos: para ellos, y sin conexión si este móvil ya la tiene guardada. */
 const gestor = () => estado.esEditor || entrenosPrivados();
 
 const $ = id => document.getElementById(id);
@@ -320,3 +325,4 @@ refrescar().then(() => {
 
 window.cdvLista = true; // la app ha arrancado: lo mira index.html
 vigilarVersion(() => !!vista?.sucio?.());
+vigilarCumples(); // la ventana del cumpleaños de un compañero, una vez al día

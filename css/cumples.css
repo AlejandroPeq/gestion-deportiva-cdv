@@ -1,0 +1,83 @@
+/* Cumpleaños (js/cumples.js): ventana con globos, tarjeta de Inicio, aviso en la ficha y tu fecha en la cuenta.
+   Solo azules y blancos de la app: el color de la posición del jugador se queda en su cromo. */
+
+/* ---- Ventana ---- */
+.cumple header { flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; min-height: 0; padding: 40px 20px 20px; overflow: hidden; text-align: center; }
+.cumple .luz { background: radial-gradient(120% 90% at 50% 0%, #3d6bff, #0a1440 62%, var(--sup)); }
+.cumple-fiesta { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+.cumple-fiesta .escena, .cumple-tarta .escena { margin: 0; }
+.cumple-fiesta svg { display: block; width: 100%; height: 100%; }
+.cumple header h2 { flex: none; font-size: clamp(1.9rem, 8.5vw, 2.4rem); }
+.cumple .hoja-cuerpo { padding-top: 0; }
+.cumple-cuerpo { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.cumple-foto { position: relative; display: grid; padding: 5px; border-radius: 50%; background: conic-gradient(from 200deg, var(--cielo), #fff, var(--azul), var(--cielo)); box-shadow: 0 18px 50px rgb(0 0 0 / .45); }
+.cumple-foto .avatar { width: 112px; height: 112px; font-size: 2rem; box-shadow: 0 0 0 4px #0a1440; }
+.cumple-insignia { position: absolute; right: -2px; bottom: 2px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--tinta); box-shadow: 0 0 0 4px #0a1440; }
+.cumple-insignia .icono { width: 22px; height: 22px; }
+.cumple-anos { display: flex; align-items: baseline; gap: 8px; }
+.cumple-anos b { font-size: 4.4rem; font-weight: 600; line-height: .9; letter-spacing: -.06em; background: linear-gradient(180deg, #fff 30%, var(--cielo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cumple-anos span { color: var(--suave); font-size: 1.1rem; font-weight: 500; }
+.cumple-texto { max-width: 34ch; color: var(--suave); text-wrap: balance; }
+.cumple-felicitan { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 16px; border-radius: 22px; background: var(--sup-2); text-align: left; font-size: .92rem; }
+.cumple-felicitan > span:last-child { flex: 1; }
+.cumple-caras { display: flex; flex: none; }
+.cumple-caras:empty { display: none; }
+.cumple-caras > span + span { margin-left: -12px; }
+.cumple-caras .avatar { width: 36px; height: 36px; font-size: .75rem; box-shadow: 0 0 0 3px var(--sup-2); }
+.cumple footer .boton[data-enviar] { flex: 1; }
+.cumple footer .boton[data-enviar]:disabled { opacity: 1; }
+.cumple-confeti { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; pointer-events: none; z-index: 100; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cumple-foto { animation: cumple-salta .9s .15s var(--muelle) backwards; }
+  .cumple-insignia { animation: cumple-salta .7s .55s var(--muelle) backwards; }
+  .cumple-anos b { animation: sube .7s .3s var(--muelle) backwards; }
+  .cumple-caras > span { animation: cumple-salta .6s calc(.5s + var(--i) * .07s) var(--muelle) backwards; }
+  .cumple-caras > .nueva { animation: cumple-nueva .9s var(--muelle); }
+  .cumple-foto::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--cielo); animation: cumple-onda 2.4s 1s ease-out infinite; opacity: 0; }
+}
+@keyframes cumple-salta { from { scale: .2; opacity: 0; } }
+@keyframes cumple-nueva { 0% { scale: .2; } 60% { scale: 1.35; } }
+@keyframes cumple-onda { 0% { scale: 1; opacity: .8; } 100% { scale: 1.45; opacity: 0; } }
+
+/* ---- Chispas que suben (tarjeta y ficha) ---- */
+.cumple-chispas { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.cumple-chispas i { position: absolute; left: calc(4% + var(--i) * 7%); bottom: -10px; width: 7px; height: 7px; border-radius: 2px; background: #fff; opacity: .0; rotate: calc(var(--i) * 37deg); }
+.cumple-chispas i:nth-child(3n) { background: var(--azul); border-radius: 50%; }
+.cumple-chispas i:nth-child(3n + 1) { background: var(--cielo); }
+@media (prefers-reduced-motion: no-preference) {
+  .cumple-chispas i { animation: cumple-chispa calc(3.2s + var(--i) * .17s) calc(var(--i) * -.53s) linear infinite; }
+}
+@keyframes cumple-chispa { 0% { translate: 0 0; opacity: 0; } 15% { opacity: .9; } 100% { translate: calc((var(--i) - 7) * 3px) -170px; rotate: 300deg; opacity: 0; } }
+
+/* ---- Tarjeta de Inicio ---- */
+.cumple-hoy { position: relative; isolation: isolate; overflow: hidden; flex-direction: row; align-items: center; gap: 14px; text-align: left; background: radial-gradient(120% 140% at 0% 0%, #3d6bff, #16205a 58%, #0b1030); color: #fff; transition: scale .45s var(--muelle); }
+.cumple-hoy:active { scale: .97; }
+.cumple-hoy-caras { display: flex; flex: none; }
+.cumple-hoy-caras .avatar { width: 58px; height: 58px; font-size: 1.1rem; box-shadow: 0 0 0 3px #fff; }
+.cumple-hoy-caras .avatar + .avatar { margin-left: -18px; }
+.cumple-hoy-texto { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.cumple-hoy-texto .pieza-titulo { color: #dfe6ff; }
+.cumple-hoy-texto strong { color: #fff; font-size: 1.45rem; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.cumple-hoy-texto small { color: #dfe6ff; }
+.cumple-cta { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 40px; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: .9rem; font-weight: 600; }
+.cumple-cta .icono { width: 18px; height: 18px; }
+.cumple-pronto { flex-direction: row; align-items: center; gap: 14px; background: var(--sup); }
+.cumple-pronto > span:nth-child(2) { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.cumple-pronto strong { font-size: 1.15rem; letter-spacing: -.02em; }
+.cumple-pronto .avatar { width: 48px; height: 48px; box-shadow: 0 0 0 3px var(--cielo); }
+.cumple-pronto-icono { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgb(61 107 255 / .18); color: var(--cielo); }
+
+/* ---- Ficha del jugador ---- */
+.cumple-ficha { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 26px; text-align: left; background: linear-gradient(120deg, #2f5bf0, #1b2a6b); }
+.cumple-ficha > span:nth-of-type(3) { display: grid; flex: 1; min-width: 0; } .cumple-ficha small { color: #dfe6ff; }
+.cumple-ficha-icono { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--tinta); }
+
+/* ---- Tu cumpleaños (cuenta) ---- */
+.cumple-mio { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 22px; background: var(--sup-2); text-align: left; transition: background .2s; }
+.cumple-mio:active { background: var(--sup-3); }
+.cumple-mio > .icono:first-child { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: rgb(61 107 255 / .18); color: var(--cielo); }
+.cumple-mio > .icono:last-child { color: var(--suave); width: 20px; height: 20px; }
+.cumple-mio span { display: grid; flex: 1; min-width: 0; } .cumple-mio b { font-weight: 500; } .cumple-mio small { font-size: .85rem; }
+.cumple-tarta { margin: -4px -22px 0; border-radius: 26px; overflow: hidden; background: radial-gradient(90% 120% at 50% 100%, rgb(61 107 255 / .35), transparent 70%); }
+.cumple-tarta svg { display: block; width: 100%; height: auto; }

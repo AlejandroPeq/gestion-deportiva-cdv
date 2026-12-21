@@ -1,0 +1,125 @@
+/* Entrenos de la plantilla: Semana, Estrategia y cada jugada. Solo lo carga quien entra (js/entrenos/estilos-vestuario.js). */
+
+/* ---- Pizarras ---- */
+.vs-pizarra { position: relative; width: 100%; flex: none; overflow: hidden; border-radius: 22px; background: #0f1a47; }
+.vs-tablero { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.vs-pizarra.vs-mini { aspect-ratio: 4 / 3; border-radius: 22px 22px 0 0; }
+.vs-pizarra.vs-mini .vs-tablero { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vs-pizarra.grande { border-radius: 28px; box-shadow: 0 30px 60px -30px rgb(61 107 255 / .55); }
+.vs-yo .vs-onda { transform-box: fill-box; transform-origin: center; animation: vs-onda 1.8s cubic-bezier(.2, .8, .2, 1) infinite; }
+@keyframes vs-onda { from { scale: .9; opacity: 1; } to { scale: 1.8; opacity: 0; } }
+.vs-punto { display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--c, var(--cielo)); vertical-align: .05em; }
+
+/* ---- Semana ---- */
+.vs-cartel { min-height: min(64svh, 540px); }
+.vs-cartel .cartel-arriba { position: relative; z-index: 2; }
+.vs-cartel-texto { position: relative; margin-top: auto; }
+.vs-cartel h2 { font-size: clamp(2.4rem, 11vw, 4.2rem); line-height: .95; letter-spacing: -.05em; text-wrap: balance; text-shadow: 0 2px 30px rgb(4 8 40 / .45); }
+.vs-cartel-texto > p:not(.vs-cuando) { position: relative; max-width: 34ch; }
+.vs-cuando { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 16px !important; font-weight: 500; }
+.vs-cuando .icono { width: 18px; height: 18px; color: var(--cielo); }
+.vs-cuando .icono + span { margin-right: 8px; }
+.vs-cartel .cuenta-atras { margin-bottom: 4px; }
+.vs-pregunta { position: relative; z-index: 2; display: grid; gap: 12px; margin-top: 20px; padding: 16px; border-radius: 26px; background: rgb(6 10 34 / .45); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.vs-pregunta > p { margin: 0 !important; color: #dfe6ff; font-weight: 500; }
+.vs-pregunta .dsp-tres button { background: rgb(255 255 255 / .1); color: #fff; height: 76px; }
+.vs-cartel.pendiente .vs-pregunta { box-shadow: inset 0 0 0 1.5px rgb(143 180 255 / .55); }
+.vs-proximos { margin-top: 18px; }
+
+.vs-repaso { margin-top: 26px; }
+.vs-repaso .titulo-seccion a { display: inline-flex; align-items: center; gap: 2px; color: var(--cielo); font-weight: 500; }
+.vs-repaso .titulo-seccion a .icono { width: 18px; height: 18px; }
+.vs-mazo { padding-top: 6px; }
+.vs-mazo li { flex-basis: 260px; }
+
+/* ---- Progreso: un anillo que se llena ---- */
+.vs-progreso { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--r); background: var(--sup); }
+.vs-progreso svg { flex: none; width: 52px; height: 52px; rotate: -90deg; }
+.vs-progreso circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+.vs-progreso .fondo { stroke: var(--sup-3); }
+.vs-progreso .hecho { stroke: var(--azul); stroke-dasharray: var(--largo); stroke-dashoffset: var(--falta); transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1); }
+main.entra .vs-progreso .hecho { animation: vs-llena 1.2s .15s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes vs-llena { from { stroke-dashoffset: var(--largo); } }
+.vs-progreso p { display: grid; gap: 2px; }
+.vs-progreso strong { font-size: 1.6rem; line-height: 1; letter-spacing: -.04em; }
+.vs-progreso strong small { font-size: 1rem; color: var(--suave); letter-spacing: 0; }
+.vs-progreso span { color: var(--suave); font-size: .92rem; }
+.vs-progreso.grande { margin: 6px 0 14px; padding: 18px 20px; background: linear-gradient(135deg, #1b2a6b, #111a40 75%); }
+.vs-progreso.grande svg { width: 76px; height: 76px; }
+.vs-progreso.grande strong { font-size: 2.6rem; }
+.vs-progreso.grande span { color: #c9d4ff; }
+.vs-progreso.completo .hecho { stroke: var(--cielo); }
+
+/* ---- Tarjetas de jugadas ---- */
+.vs-jugadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; margin-bottom: 22px; }
+.vs-jugada { position: relative; animation: vs-entra .6s calc(var(--i, 0) * 60ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes vs-entra { from { opacity: 0; translate: 0 16px; } }
+.vs-jugada > a { display: flex; align-items: stretch; flex-direction: column; height: 100%; overflow: hidden; border-radius: 24px; background: var(--sup); transition: scale .5s var(--muelle); }
+.vs-jugada > a:active { scale: .97; }
+.vs-jugada-texto { display: grid; gap: 4px; padding: 14px 16px 16px; }
+.vs-jugada-texto small { color: var(--suave); font-size: .85rem; }
+.vs-jugada-texto strong { font-size: 1.15rem; line-height: 1.15; letter-spacing: -.02em; }
+.vs-sellos { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.vs-sello { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: rgb(6 10 34 / .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: .78rem; font-weight: 500; }
+.vs-sello .icono { width: 14px; height: 14px; stroke-width: 2.6; }
+.vs-sello.tu { background: #fff; color: var(--tinta); }
+.vs-sello.sabida { background: var(--azul); color: #fff; }
+.vs-jugada.oculta > a { opacity: .6; }
+.vs-compartir { position: absolute; right: 10px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px; background: var(--sup-2); font-size: .88rem; font-weight: 500; cursor: pointer; transition: background .2s, scale .4s var(--muelle); }
+.vs-compartir:active { scale: .94; }
+.vs-compartir .icono { width: 16px; height: 16px; }
+.vs-compartir.si { background: var(--azul); color: #fff; }
+.vs-jugada:has(.vs-compartir) .vs-jugada-texto { padding-bottom: 58px; }
+.vs-aviso { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; padding: 12px 16px; border-radius: 18px; background: var(--sup); color: var(--suave); font-size: .92rem; }
+.vs-aviso .icono { flex: none; width: 18px; height: 18px; color: var(--cielo); }
+
+/* ---- Una jugada ---- */
+.vs-cabeza { padding: 14px 0 12px; }
+.vs-cabeza small { display: flex; align-items: center; color: var(--suave); font-weight: 500; }
+.vs-cabeza h1 { margin-top: 6px; font-size: clamp(2.3rem, 11vw, 4rem); }
+.vs-escenario { position: relative; margin: 0 0 14px; }
+.vs-controles { display: flex; margin-top: 10px; align-items: center; gap: 10px; padding: 6px; border-radius: 99px; background: var(--sup); }
+.vs-play { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--tinta); cursor: pointer; transition: scale .4s var(--muelle); }
+.vs-play:active { scale: .9; }
+.vs-play .icono { width: 20px; height: 20px; }
+.vs-fases { flex: 1; display: flex; justify-content: center; gap: 2px; }
+.vs-fases button { display: grid; place-items: center; width: 30px; height: 40px; cursor: pointer; }
+.vs-fases i { width: 8px; height: 8px; border-radius: 99px; background: rgb(255 255 255 / .35); transition: width .35s var(--muelle), background .2s; }
+.vs-fases [aria-current=true] i { width: 22px; background: #fff; }
+.vs-lento { flex: none; min-width: 52px; height: 44px; margin-left: auto; border-radius: 99px; background: rgb(255 255 255 / .1); font-weight: 500; cursor: pointer; }
+.vs-lento[aria-pressed=true] { background: var(--cielo); color: var(--tinta); }
+
+.vs-sitio { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 14px 16px; border-radius: var(--r); background: var(--sup); }
+.vs-sitio > span:last-child { display: grid; gap: 2px; }
+.vs-sitio small { color: var(--suave); }
+.vs-peto { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; font-weight: 700; box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px #fff; animation: vs-late 2.4s ease-in-out infinite; }
+@keyframes vs-late { 50% { box-shadow: 0 0 0 3px var(--fondo), 0 0 0 9px rgb(255 255 255 / .25); } }
+.vs-sitio.fuera { color: var(--suave); font-size: .95rem; }
+.vs-sitio.fuera .icono { flex: none; width: 22px; height: 22px; }
+.vs-explicacion p { white-space: pre-line; }
+
+.vs-mela { display: flex; align-items: center; gap: 16px; width: 100%; margin: 14px 0; padding: 16px 18px; border-radius: var(--r); background: var(--sup); text-align: left; cursor: pointer; transition: background .3s, scale .5s var(--muelle); }
+.vs-mela:active { scale: .97; }
+.vs-mela > span:last-child { display: grid; gap: 2px; }
+.vs-mela strong { font-size: 1.2rem; }
+.vs-mela small { color: var(--suave); }
+.vs-mela-marca { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sup-3); color: transparent; transition: background .3s, color .3s; }
+.vs-mela-marca .icono { width: 24px; height: 24px; stroke-width: 2.6; }
+.vs-mela.si { background: linear-gradient(135deg, var(--azul), #2547d0); }
+.vs-mela.si small { color: #dfe6ff; }
+.vs-mela.si .vs-mela-marca { background: #fff; color: var(--azul); box-shadow: none; animation: vs-pop .6s var(--muelle); }
+@keyframes vs-pop { from { scale: .4; } }
+.vs-gestion { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.vs-vecinas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.vs-vecinas a { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 10px 14px; border-radius: 22px; background: var(--sup); font-weight: 500; line-height: 1.2; }
+.vs-vecinas a > span { display: grid; gap: 2px; min-width: 0; }
+.vs-vecinas small { color: var(--suave); font-weight: 400; font-size: .8rem; }
+.vs-vecinas .siguiente { justify-content: flex-end; text-align: right; }
+.vs-vecinas .icono { flex: none; width: 20px; height: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-yo .vs-onda, .vs-peto, .vs-jugada { animation: none; }
+}
+@media (min-width: 900px) {
+  .vs-escenario { max-width: 620px; }
+}

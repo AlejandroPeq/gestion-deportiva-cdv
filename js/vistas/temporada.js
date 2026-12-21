@@ -8,7 +8,7 @@ import { nombreEquipo, equipos, adjudicado, filaPartido, etiquetaPartido, tipoPa
 import { faltaEn } from '../pendientes.js';
 
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
-const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+export const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const casa = p => p.local_visitante === 'LOCAL';
 const horaDe = p => (hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha));
 const marcador = p => { const [a, b] = equipos(p); return `${a[1]}-${b[1]}`; };

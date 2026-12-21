@@ -14,6 +14,7 @@ import { resumenCuenta } from './disponibilidad.js';
 import { pendientes } from './pendientes.js';
 import { ponerNumero } from './menu.js';
 import { hayCuotas, resumenCuotas } from './cuotas/calculos.js';
+import { filaMiCumple, formMiCumple } from './cumples.js';
 
 const opciones = (lista, actual) => lista.map(([v, t]) => html`<option value="${v}" ${v === actual && 'selected'}>${t}</option>`);
 const campo = (texto, control, clase = '') => html`<label class="campo ${clase}"><span>${texto}</span>${control}</label>`;
@@ -168,7 +169,7 @@ export async function eliminarConvocatoria(p, antes) {
   const n = estado.participaciones.filter(x => x.partido_id === p.id).length;
   if (!await confirmar({
     titulo: 'Eliminar la convocatoria', boton: 'Eliminar',
-    texto: `Se borrará ${n ? `la lista de ${plural(n, 'convocado')}, con el once si ya estaba preparado, y ` : ''}la hora y el lugar de la cita.${p.convocatoria_publicada_at ? ' El equipo dejará de verla y no le llegará ningún aviso.' : ''} No se puede deshacer. El partido sigue en el calendario.`,
+    texto: `Se borrará ${n ? `la lista de ${plural(n, 'convocado')}, con el once si ya estaba preparado, y ` : ''}la hora y el lugar de la convocatoria.${p.convocatoria_publicada_at ? ' El equipo dejará de verla y no le llegará ningún aviso.' : ''} No se puede deshacer. El partido sigue en el calendario.`,
   })) return false;
   antes?.();
   await borrarConvocatoria(p);
@@ -336,7 +337,7 @@ export function formMulta(s, previo = {}) {
         const notas = [];
         const n = norma();
         if (n?.opcional && c.sancion_deportiva.value === 'NINGUNA') notas.push(`La normativa permite añadir "${DEPORTIVAS[n.opcional]}" a este motivo.`);
-        if (Number(c.recargos.value) === MAX_RECARGOS && !c.pagada.checked) notas.push('Con dos recargos, el jugador no es convocable hasta que pague.');
+        if (Number(c.recargos.value) === MAX_RECARGOS && !c.pagada.checked) notas.push('Con dos recargos, si no paga en la siguiente quedada, no será convocable hasta que pague.');
         if (c.multado.value && c.motivo.value && c.fecha.value) {
           const previas = estado.sanciones.filter(x => x.id !== s?.id && deQuien(x) === c.multado.value && x.motivo === c.motivo.value
             && temporadaDe(x.fecha) === temporadaDe(c.fecha.value)).length;
@@ -524,11 +525,13 @@ export async function formCuenta() {
   const yo = jugadorDeAqui();
   hoja({
     titulo: 'Tu app', boton: 'Entrar',
-    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', unido() && hayTabla('jugador_moviles'))}${atajos()}`,
+    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', unido() && hayTabla('jugador_moviles'))}
+      ${yo && unido() && hayTabla('jugador_moviles') && filaMiCumple(yo)}${atajos()}`,
     alMontar(form, { cerrar }) {
       form.querySelector('.error-formulario').before(plantilla('acceso'));
       montarAtajos(form, cerrar);
       form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); verFoto(FOTO_JUGADOR(yo)); });
+      form.querySelector('[data-mi-cumple]')?.addEventListener('click', () => { cerrar(); formMiCumple(yo); });
     },
     async alEnviar(d) {
       await entrar(d.get('email').trim(), d.get('clave'));

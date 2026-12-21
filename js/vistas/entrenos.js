@@ -12,7 +12,7 @@ import { respectoPartido } from '../entrenos/formularios.js';
 
 await listos;
 
-const PESTANAS = [['entrenos', 'Agenda'], ['entrenos/ejercicios', 'Ejercicios'], ['entrenos/balance', 'Balance']];
+const PESTANAS = [['entrenos', 'Agenda'], ['entrenos/ejercicios', 'Ejercicios'], ['entrenos/estrategia', 'Estrategia'], ['entrenos/balance', 'Balance']];
 const formulario = (n, ...a) => import('../entrenos/formularios.js').then(m => m[n](...a));
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 let semana = null;  // lunes (AAAA-MM-DD) de la semana que se ve
@@ -89,7 +89,7 @@ function calendario(todos) {
 // ---- Biblioteca ------------------------------------------------------------------
 function tarjeta(x) {
   return html`<li><a class="en-tarjeta" href="#/ejercicio/${x.id}"><span class="en-mini">${html([dibujar(sanear(x.tablero), 0, { clase: 'mini' })])}</span>
-    <span class="en-tarjeta-texto"><small><i class="en-punto" style="--c:${CATEGORIAS[x.categoria]?.[1]}"></i>${CATEGORIAS[x.categoria]?.[0]}</small><strong>${x.nombre}</strong><small>${x.minutos} min · intensidad ${x.intensidad}/5</small></span></a></li>`;
+    <span class="en-tarjeta-texto"><small><i class="en-punto" style="--c:${CATEGORIAS[x.categoria]?.[1]}"></i>${CATEGORIAS[x.categoria]?.[0]}</small><strong>${x.nombre}</strong><small>${x.minutos} min · intensidad ${x.intensidad}/5${x.compartido_at ? ' · compartida' : ''}</small></span></a></li>`;
 }
 function biblioteca() {
   const pasa = x => (!categoria || x.categoria === categoria) && (!busqueda || sinTildes(`${x.nombre} ${x.descripcion ?? ''}`).includes(sinTildes(busqueda)));

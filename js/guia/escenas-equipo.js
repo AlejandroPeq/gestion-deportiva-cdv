@@ -59,7 +59,7 @@ export function escenaAvisos() {
   const t = linea(13);
   const interruptor = (y, uno, dos, s) => `${caja(12, y, 176, 34, { r: 12, f: SUP2 })}${texto(22, y + 14.5, uno, { t: 9.5, peso: 600 })}${texto(22, y + 25.5, dos, { t: 7.5, peso: 400, color: SUAVE })}
     ${caja(152, y + 9, 28, 16, { r: 8, f: SUP3, dentro: t.anim('fill', [[0, SUP3], [s, AZUL]], { saltos: true }) })}<circle cx="160" cy="${y + 17}" r="6" fill="#fff">${t.mover([[s - .1, [0, 0]], [s + .15, [12, 0]]])}</circle>`;
-  const hoja = `${interruptor(76, 'Convocatoria publicada', 'Y si te falta confirmarla', 1.6)}${interruptor(114, 'Recordatorio de la cita', 'Unas 2 horas antes', 2.4)}${interruptor(152, 'Comidas y eventos', 'Planes, votos y resultados', 3.2)}
+  const hoja = `${interruptor(76, 'Convocatoria publicada', 'Y si te falta confirmarla', 1.6)}${interruptor(114, 'Recordatorio de la convocatoria', 'Unas 2 horas antes', 2.4)}${interruptor(152, 'Comidas y eventos', 'Planes, votos y resultados', 3.2)}
     ${pulsa(t, 100, 209, 4.7, boton(100, 209, 172, 'Activar avisos', { h: 28, t: 11 }))}`;
   const bloqueo = `<rect width="200" height="270" fill="${NOCHE}"/><rect width="200" height="270" fill="#060709" fill-opacity=".45"/>${texto(100, 64, '12:30', { t: 40, peso: 600, ancla: 'middle' })}${texto(100, 80, 'viernes, 9 de enero', { t: 9, peso: 400, ancla: 'middle', color: CLARO })}`;
   return movil(t, `${titulo('Inicio')}${cabecera(true)}${hojita(t, .5, 5.2, 40, 'Avisos', hoja)}
@@ -98,7 +98,7 @@ export function escenaInicio() {
   const segundos = [0, 1, 2, 3, 4, 5].map(i => entre(t, i, i === 5 ? null : i + 1, cifra(160, 42 - i))).join('');
   const cartel = `${caja(12, 46, 176, 146, { r: 20, f: AZUL })}${texto(24, 64, 'Próximo partido', { t: 8.5 })}${texto(24, 86, RIVALES[0], { t: 19, peso: 600 })}${texto(24, 99, 'Domingo · En casa', { t: 8, peso: 400, color: CLARO })}
     ${[['4', 'días'], ['18', 'h'], ['07', 'min']].map(([n, s], i) => cifra(40 + i * 40, n) + unidad(40 + i * 40, s)).join('')}${segundos}${unidad(160, 's')}
-    ${caja(20, 150, 160, 32, { r: 12, f: 'rgba(6,7,9,.28)' })}${ico('mapa', 34, 166, 13)}${texto(46, 163.5, 'Campo municipal', { t: 9, peso: 600 })}${texto(46, 174, 'Cita a las 10:45', { t: 7.5, peso: 400, color: CLARO })}
+    ${caja(20, 150, 160, 32, { r: 12, f: 'rgba(6,7,9,.28)' })}${ico('mapa', 34, 166, 13)}${texto(46, 163.5, 'Campo municipal', { t: 9, peso: 600 })}${texto(46, 174, 'Convocatoria 10:45', { t: 7.5, peso: 400, color: CLARO })}
     ${pulsa(t, 158, 166, 4, boton(158, 166, 36, 'Ruta', { h: 18, t: 8 }))}`;
   const plan = `${caja(12, 200, 176, 46, { r: 16, f: NOCHE })}${ico('cubiertos', 30, 223, 16, CIELO)}${texto(46, 220, 'Cena del equipo', { peso: 600 })}${texto(46, 231, 'Van 12', { t: 8, peso: 400, color: CLARO })}${pulsa(t, 160, 223, 7.4, boton(160, 223, 44, 'Votar', { h: 20, t: 8.5 }))}`;
   const pieza = (x, y, a, b, c, clara) => `${caja(x, y, 84, 70, { r: 16, f: clara ? CLARO : SUP })}${texto(x + 11, y + 17, a, { t: 8, color: clara ? TINTA : SUAVE })}${texto(x + 11, y + 45, b, { t: 24, peso: 600, color: clara ? TINTA : BLANCO })}${texto(x + 11, y + 59, c, { t: 7.5, peso: 400, color: clara ? TINTA : SUAVE })}`;
@@ -253,5 +253,37 @@ export function escenaDatos() {
     ${menu(t, [[0, 'estadisticas']])}${pestanas(t, ['Equipo', 'Jugadores'], [[0, 0], [4.5, 1]])}`, {
     texto: 'La marcha del equipo, los jugadores cara a cara y los rankings', foto: 8.8,
     mano: [[[0, FUERA], [3.3, FUERA], [4.2, enPestana(1, 2)], [4.8, enPestana(1, 2)], [6.2, FUERA], [6.9, [74, 52]], [7.6, [74, 52]], [8.8, FUERA]], [4.4, 7.2]],
+  });
+}
+
+// ---- Cumpleaños -------------------------------------------------------------------------------------
+export function escenaCumple() {
+  const t = linea(14);
+  // 1. Tu cuenta: pones tu fecha.
+  const fecha = `${caja(12, 132, 176, 34, { r: 12, f: SUP2 })}${texto(22, 146, 'Fecha de nacimiento', { t: 7.5, peso: 400, color: SUAVE })}
+    ${entre(t, 0, 2.2, texto(22, 159, 'Elige el día', { t: 10, peso: 600, color: SUAVE }))}${entre(t, 2.2, null, texto(22, 159, '14 de marzo de 1999', { t: 10, peso: 600 }))}
+    ${ico('partidos', 172, 149, 13, CIELO)}`;
+  const tuya = `${ico('tarta', 100, 102, 30, CIELO)}${texto(100, 124, 'Sale en tu ficha y el equipo te felicita', { t: 8, peso: 400, color: SUAVE, ancla: 'middle' })}${fecha}
+    ${pulsa(t, 100, 209, 3.4, boton(100, 209, 172, 'Guardar', { h: 28, t: 11 }))}`;
+  // 2. El día: llega el aviso.
+  const bloqueo = `<rect width="200" height="270" fill="${NOCHE}"/><rect width="200" height="270" fill="#060709" fill-opacity=".45"/>${texto(100, 64, '9:00', { t: 40, peso: 600, ancla: 'middle' })}${texto(100, 80, 'sábado, 14 de marzo', { t: 9, peso: 400, ancla: 'middle', color: CLARO })}`;
+  // 3. La ventana del cumple, con globos, y el botón de felicitar.
+  const globo = (x, c, s, d) => `<g transform="translate(${x} 0)"><g>${t.mover([[s, [0, 150]], [s + d, [6, -30]]])}<path d="M0 13q-3 7 1 13" stroke="${CLARO}" stroke-opacity=".6" fill="none"/><ellipse rx="9" ry="11" fill="${c}"/></g></g>`;
+  const papel = (x, y, c, s) => `<rect x="-2.5" y="-1.5" width="5" height="3" rx="1" fill="${c}" opacity="0" transform="translate(100 200)">${t.mover([[s, [0, 0]], [s + 1.2, [x, y]]])}${t.anim('opacity', [[s, 0], [s + .05, 1], [s + 1, 1], [s + 1.4, 0]])}</rect>`;
+  const ventana = `${caja(0, 30, 200, 240, { r: 20, f: '#171a20' })}<rect x="0" y="30" width="200" height="86" rx="20" fill="${AZUL}" fill-opacity=".55"/>
+    ${[[26, CIELO, 7.4, 3.4], [70, BLANCO, 7.9, 3], [124, AZUL, 7.2, 3.6], [168, CLARO, 8.1, 3.2]].map(g => globo(...g)).join('')}
+    ${texto(14, 58, '¡Hoy es el cumple de Leo!', { t: 13, peso: 700 })}
+    <circle cx="100" cy="118" r="27" fill="${CIELO}"/>${cara(100, 118, 24, 1)}
+    ${texto(100, 166, '27', { t: 24, peso: 700, ancla: 'middle' })}${texto(100, 178, 'años', { t: 8, peso: 400, color: SUAVE, ancla: 'middle' })}
+    ${caja(12, 184, 176, 18, { r: 9, f: SUP2 })}${entre(t, 7, 9.7, texto(100, 196, 'Sé el primero en felicitarle', { t: 7.5, peso: 400, color: SUAVE, ancla: 'middle' }))}
+    ${entre(t, 9.7, null, `${cara(26, 193, 6, 0)}${cara(36, 193, 6, 2)}${cara(46, 193, 6, 4)}${texto(58, 196, 'Le han felicitado tú, Nico y 4 más', { t: 7, peso: 500 })}`)}
+    ${pulsa(t, 100, 220, 9.4, `${caja(14, 207, 172, 26, { r: 13, f: BLANCO })}${entre(t, 0, 9.6, texto(100, 224, 'Felicitar a Leo', { t: 10.5, peso: 600, color: TINTA, ancla: 'middle' }))}${entre(t, 9.6, null, texto(100, 224, '¡Felicitado!', { t: 10.5, peso: 600, color: TINTA, ancla: 'middle' }))}`)}
+    ${[[-70, -120, AZUL], [-40, -150, BLANCO], [-10, -130, CIELO], [20, -160, CLARO], [50, -125, AZUL], [75, -140, BLANCO], [-60, -90, CIELO], [60, -95, CLARO], [-25, -170, BLANCO], [35, -110, CIELO]].map(([x, y, c], i) => papel(x, y, c, 9.5 + i * .03)).join('')}`;
+  return movil(t, `${titulo('Tu app')}${cabecera()}${hojita(t, .4, 4.3, 60, 'Tu cumpleaños', tuya)}
+    <g opacity="0">${t.ver(4.6, 7, .2)}${bloqueo}</g>
+    ${aviso(t, 5.2, 6.9, '¡Hoy es el cumple de Leo!', 'Cumple 27 años. Entra y felicítale.', 96)}
+    <g opacity="0">${t.ver(7)}<g>${t.mover([[6.8, [0, 70]], [7.3, [0, 0]]])}${ventana}</g></g>`, {
+    texto: 'Pon tu cumpleaños en tu cuenta. Ese día el equipo recibe un aviso y te felicita con un toque', foto: 10.2,
+    mano: [[[0, FUERA], [1.4, [120, 150]], [2.1, [120, 150]], [2.9, [110, 210]], [3.6, [110, 210]], [4.4, FUERA], [8.4, FUERA], [9.1, [110, 222]], [9.8, [110, 222]], [10.8, FUERA]], [2, 3.4, 9.4]],
   });
 }

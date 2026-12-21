@@ -15,6 +15,11 @@ const COLUMNAS = {
   disponibilidad_entreno: 'id,entrenamiento_id,jugador_id,estado,nota', // lo que dice cada jugador (supabase/31_disponibilidad.sql)
 };
 const NUEVA = 'disponibilidad_entreno'; // puede faltar: en la caché de una versión anterior o sin su SQL
+// Jugadas compartidas con la plantilla (supabase/37_entrenos_jugadores.sql). Sin ese SQL se lee y guarda sin la columna.
+let conCompartir = true;
+const columnas = tabla => (tabla === 'ejercicios' && conCompartir ? `${COLUMNAS.ejercicios},compartido_at` : COLUMNAS[tabla]);
+/** false si falta ejecutar el SQL 37 y no se pueden compartir jugadas. */
+export const sePuedeCompartir = () => conCompartir;
 const TABLAS = Object.keys(COLUMNAS);
 const DIAS_CON_PIZARRA = 15; // de las sesiones más antiguas, la pizarra se pide al abrirlas
 
@@ -54,7 +59,11 @@ async function leerTodo() {
     let antes, r;
     do {
       antes = escrituras;
-      const [entrenamientos, ejercicios, ligeros, asistencia, respuestas] = await Promise.all([leer('entrenamientos', COLUMNAS.entrenamientos), leer('ejercicios', COLUMNAS.ejercicios),
+      const [entrenamientos, ejercicios, ligeros, asistencia, respuestas] = await Promise.all([leer('entrenamientos', COLUMNAS.entrenamientos), leer('ejercicios', columnas('ejercicios')).catch(e => {
+          if (!/compartido_at/.test(e.message)) throw e;
+          conCompartir = false;
+          return leer('ejercicios', COLUMNAS.ejercicios);
+        }),
         leer('entrenamiento_ejercicios', BLOQUE), leer('entrenamiento_asistencia', COLUMNAS.entrenamiento_asistencia),
         leer(NUEVA, COLUMNAS[NUEVA]).catch(() => [])]);
       const desde = Date.now() - DIAS_CON_PIZARRA * 864e5;
@@ -136,7 +145,7 @@ function poner(tabla, filas, borrar = () => false) {
 }
 export async function guardar(tabla, { id, ...campos }) {
   await vaciarCola();
-  const fila = await pedir(tabla, t => (id ? t.update(campos).eq('id', id) : t.insert(campos)).select(COLUMNAS[tabla]).single());
+  const fila = await pedir(tabla, t => (id ? t.update(campos).eq('id', id) : t.insert(campos)).select(columnas(tabla)).single());
   poner(tabla, [fila]);
   return fila;
 }

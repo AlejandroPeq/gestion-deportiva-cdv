@@ -25,6 +25,7 @@ const TRAZOS = {
   plantilla: 'M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z',
   multas: 'M5 3v18l2.5-1.6L10 21l2-1.6L14 21l2.5-1.6L19 21V3zM9 8h6M9 12h6',
   partidos: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   estadisticas: 'M5 21v-8M12 21V4M19 21v-12',
   mas: 'M12 5v14M5 12h14',
   editar: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
@@ -51,6 +52,7 @@ const TRAZOS = {
   PERSONAL: 'M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.600c0 6.200-8.500 11.200-8.500 11.200z',
   OTRO: 'M5.500 12h.01M12 12h.01M18.500 12h.01',
   campana: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4',
+  tarta: 'M4 21h16M5.5 21v-7.5h13V21M5.5 17c1.6 1.1 3.3 1.1 4.4 0 1.2-1.1 3-1.1 4.2 0 1.1 1.1 2.8 1.1 4.4 0M12 13.5v-3.5M12 7.2c-1 0-1.7-.7-1.7-1.6 0-1.1 1.7-2.8 1.7-2.8s1.7 1.7 1.7 2.8c0 .9-.7 1.6-1.7 1.6z',
   // Símbolo de cada línea: portería, escudo, pase y diana.
   POR: 'M3 20V5h18v15M7 20V9.5h10V20M3 5l4 4.5M21 5l-4 4.5M7 14.5h10M12 9.5V20',
   DEF: 'M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM12 3v18',
@@ -158,6 +160,9 @@ export async function traer(cargar) {
     if (!navigator.onLine || hace < 60_000) throw new Error('No se ha podido abrir. Comprueba tu conexión, cierra la app y vuelve a abrirla.');
     sessionStorage.setItem('cdv:recarga', Date.now());
     if ('caches' in window) await Promise.all((await caches.keys()).filter(c => c.startsWith('cdv-app-')).map(c => caches.delete(c)));
+    // reload() no renueva los módulos que el navegador guarda por su cuenta (en local no hay service worker): se piden aquí.
+    const mios = performance.getEntriesByType('resource').map(r => r.name).filter(u => u.startsWith(location.origin) && /\.(js|css)$/.test(u));
+    await Promise.all([...new Set(mios)].map(u => fetch(u, { cache: 'reload' }).then(r => r.arrayBuffer()).catch(() => {})));
     location.reload();
     return new Promise(() => {}); // la página se está recargando
   }

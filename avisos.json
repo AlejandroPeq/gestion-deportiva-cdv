@@ -1,0 +1,193 @@
+{
+  "_ayuda": [
+    "Textos de las notificaciones. Cambia aquí el título o el texto, sube el fichero y en unos minutos los avisos salen con el texto nuevo. No hace falta tocar Supabase.",
+    "activo: false deja de mandar ese aviso. Vuelve a true para recuperarlo.",
+    "{rival}, {importe}...: huecos que la función rellena. En «huecos» tienes los que admite cada aviso. Un hueco que no está en su lista sale vacío.",
+    "[ ... ]: trozo opcional. Solo sale si tienen valor todos los huecos que lleva dentro. Ejemplo: «[ Convocatoria a las {hora}.]».",
+    "{multas:una multa|# multas}: singular|plural según el número. La # se cambia por el número.",
+    "{?porteria}: no escribe nada; solo sirve para que su trozo [ ... ] salga cuando se cumple.",
+    "variantes: casos especiales del mismo aviso. Lo que no pongas en la variante se toma del aviso.",
+    "Si el fichero tiene un error, los avisos salen con los textos de siempre. Un aviso o un hueco nuevos sí necesitan cambiar la función enviar-push."
+  ],
+  "siglas": "CDV",
+  "motivos": {
+    "TARDE": "llegar tarde",
+    "TARDE_15": "llegar más de 15 min tarde",
+    "TARDE_30": "llegar más de 30 min tarde",
+    "AUSENCIA_AVISO": "avisar fuera de hora",
+    "AUSENCIA_SIN_AVISO": "faltar sin avisar",
+    "MOVIL": "usar el móvil",
+    "ROPA": "olvidar la ropa",
+    "ROPA_CLUB": "no llevar la ropa del club",
+    "RESPETO": "falta de respeto",
+    "NO_CONVOCADO": "no ir al partido",
+    "AMARILLA": "tarjeta amarilla",
+    "DOBLE_AMARILLA": "segunda amarilla",
+    "ROJA": "tarjeta roja"
+  },
+  "avisos": {
+    "convocatoria": {
+      "activo": true,
+      "titulo": "Convocatoria publicada",
+      "texto": "Contra {rival}, {dia}.[ Convocatoria a las {hora}[ en {sitio}].]",
+      "huecos": { "rival": "Rival", "dia": "sábado, 3 de enero", "hora": "Hora de la convocatoria", "sitio": "Lugar de la convocatoria o campo" },
+      "variantes": {
+        "cambio": { "titulo": "Convocatoria actualizada" }
+      }
+    },
+    "recordatorio": {
+      "activo": true,
+      "titulo": "Convocatoria a las {hora}",
+      "texto": "Hoy, contra {rival}.[ En {sitio}.]",
+      "huecos": { "hora": "Hora de la convocatoria", "rival": "Rival", "sitio": "Lugar de la convocatoria o campo" }
+    },
+    "lectura": {
+      "activo": true,
+      "titulo": "Te falta confirmar la convocatoria",
+      "texto": "Contra {rival}, {dia}. Ábrela y confirma que la has leído.",
+      "huecos": { "rival": "Rival", "dia": "sábado, 3 de enero" }
+    },
+    "disponibilidad": {
+      "activo": true,
+      "titulo": "¿Puedes ir el {dia_semana}?",
+      "texto": "Contra {rival}, {dia}. Dilo con un toque y ayudas a preparar la convocatoria.",
+      "huecos": { "dia_semana": "sábado", "rival": "Rival", "dia": "sábado, 3 de enero" }
+    },
+    "multa": {
+      "activo": true,
+      "titulo": "Tienes una multa de {importe}",
+      "texto": "Por {motivo}. Págala en uno de los dos próximos entrenos o partidos a los que vayas para que no se duplique.",
+      "huecos": { "importe": "10 €", "motivo": "Motivo, como en «motivos» (llegar tarde...)", "fecha": "Día de la multa" },
+      "variantes": {
+        "tarde": { "texto": "Por {motivo}. Págala cuanto antes para que no se duplique." }
+      }
+    },
+    "duplicada": {
+      "activo": true,
+      "titulo": "Tu multa se ha duplicado: {importe}",
+      "texto": "Era por {motivo}. Si no la pagas, se volverá a duplicar.",
+      "huecos": { "importe": "Importe ya duplicado", "motivo": "Motivo", "recargos": "Veces que se ha duplicado" },
+      "variantes": {
+        "bloqueado": { "texto": "Era por {motivo}. Es el último recargo: si no la pagas en la próxima quedada, no podrás ir convocado." }
+      }
+    },
+    "pago": {
+      "activo": true,
+      "titulo": "Tienes {total} por pagar",
+      "texto": "Tienes {multas:una multa pendiente|# multas pendientes}. {multas:Págala|Págalas} cuanto antes para que no se {multas:duplique|dupliquen}.",
+      "huecos": { "total": "25 €", "multas": "Número de multas sin pagar" },
+      "variantes": {
+        "ultimo_dia": { "titulo": "Paga hoy: {total}", "texto": "Tienes {multas:una multa pendiente|# multas pendientes}. {multas:Págala|Págalas} hoy para que no {multas:vaya|vayan} a más." },
+        "bloqueado": { "texto": "Tienes {multas:una multa pendiente|# multas pendientes}. No puedes ir convocado hasta que pagues." }
+      }
+    },
+    "cuota": {
+      "activo": true,
+      "titulo": "Tienes una cuota de {importe} por pagar",
+      "texto": "{concepto}. Puedes pagarla hasta el {dia}.",
+      "huecos": { "importe": "30 €", "concepto": "Nombre de la cuota", "dia": "Último día para pagarla" },
+      "variantes": {
+        "tarde": { "texto": "{concepto}. El plazo acabó el {dia}." }
+      }
+    },
+    "sancion": {
+      "activo": true,
+      "titulo": "{amarillas} amarillas: un partido de sanción",
+      "texto": "Según las actas, has llegado a {amarillas} en liga.[ Te perderías el partido contra {rival}, {dia}.]",
+      "huecos": { "amarillas": "Número de amarillas", "rival": "Rival del próximo partido", "dia": "Día del próximo partido" }
+    },
+    "hazana": {
+      "activo": true,
+      "titulo": "¡Gol!",
+      "texto": "[Marcaste {goles:un gol|# goles} contra {rival}.][ Ya llevas {total} esta temporada.][{?porteria} No encajaste ningún gol contra {rival}.][{?y_ademas} Además, fue tu partido número {decena} de la temporada.][{?solo_partidos} Los cumpliste contra {rival}. ¡Enhorabuena!]",
+      "huecos": {
+        "rival": "Rival", "goles": "Goles en el partido (vacío si no marcó)", "total": "Goles en la temporada (vacío si son los de hoy)",
+        "partidos": "Partidos jugados en la temporada", "decena": "10, 20, 30... cuando llega a una decena de partidos", "redondo": "5, 10, 15... goles en la temporada",
+        "porteria": "Si no encajó ningún gol", "y_ademas": "Si hay decena de partidos y además gol o portería a cero", "solo_partidos": "Si solo hay decena de partidos"
+      },
+      "variantes": {
+        "cinco_o_mas": { "titulo": "¡{goles} goles en un partido!" },
+        "poker": { "titulo": "¡Póker de goles!" },
+        "hat_trick": { "titulo": "¡Hat-trick!" },
+        "redondo": { "titulo": "¡{redondo} goles esta temporada!" },
+        "doblete": { "titulo": "¡Doblete!" },
+        "primer_gol": { "titulo": "¡Tu primer gol de la temporada!" },
+        "porteria": { "titulo": "¡Portería a cero!" },
+        "partidos": { "titulo": "¡{partidos} partidos esta temporada!" }
+      }
+    },
+    "rffm": {
+      "activo": true,
+      "titulo": "Datos actualizados de la RFFM",
+      "texto": "[Último partido: {resultado}.][ Vamos {puesto}.º con {puntos} puntos.]",
+      "huecos": { "resultado": "CDV 2-1 Rival (las siglas salen de «siglas»)", "puesto": "Puesto en la clasificación", "puntos": "Puntos" },
+      "variantes": {
+        "sin_datos": { "texto": "Resultados, actas y clasificación al día." }
+      }
+    },
+    "evento": {
+      "activo": true,
+      "titulo": "Nuevo plan: {evento}",
+      "texto": "[Es el {cuando}. ]Di si vas.",
+      "huecos": { "evento": "Nombre del evento", "cuando": "sábado, 3 de enero a las 14:00" },
+      "variantes": {
+        "votacion": { "texto": "[Es el {cuando}. ]Di si vas y vota tu opción favorita." }
+      }
+    },
+    "evento_falta": {
+      "activo": true,
+      "titulo": "¿Te apuntas? {evento}",
+      "texto": "Aún no has respondido.[ Tienes hasta el {limite}.]",
+      "huecos": { "evento": "Nombre del evento", "limite": "Plazo para responder, si aún no ha pasado" },
+      "variantes": {
+        "votar": { "titulo": "Te falta votar", "texto": "{evento}: entra y elige lo que prefieras.[ Tienes hasta el {limite}.]" },
+        "platos": { "titulo": "Elige tus platos", "texto": "Falta tu pedido para {evento}." }
+      }
+    },
+    "evento_fijado": {
+      "activo": true,
+      "titulo": "{evento}: ha ganado {opcion}",
+      "texto": "[Son {precio} por persona. ]Entra para ver los detalles.",
+      "huecos": { "evento": "Nombre del evento", "opcion": "Opción ganadora", "precio": "Precio por persona", "cuando": "Día y hora elegidos" },
+      "variantes": {
+        "platos": { "texto": "[Son {precio} por persona. ]Entra y elige tus platos." },
+        "fecha": { "titulo": "{evento}: ya hay día", "texto": "Será el {cuando}." }
+      }
+    },
+    "evento_cita": {
+      "activo": true,
+      "titulo": "Hoy: {evento}",
+      "texto": "A las {hora}[ en {lugar}]. Toca para ver cómo llegar.",
+      "huecos": { "evento": "Nombre del evento", "hora": "Hora", "lugar": "Lugar" }
+    },
+    "evento_cancelado": {
+      "activo": true,
+      "titulo": "Cancelado: {evento}",
+      "texto": "Era el {cuando}.",
+      "huecos": { "evento": "Nombre del evento", "cuando": "Día y hora que tenía" },
+      "variantes": {
+        "sin_fecha": { "texto": "Al final no se hace." }
+      }
+    },
+    "cumple": {
+      "activo": true,
+      "titulo": "¡Hoy es el cumple de {nombre}!",
+      "texto": "[Cumple {edad} años. ]Entra en la app y felicítale.",
+      "huecos": { "nombre": "Apodo o nombre del que cumple", "edad": "Años que cumple (vacío si no se sabe)" },
+      "variantes": {
+        "tuyo": { "titulo": "¡Feliz cumpleaños, {nombre}!", "texto": "Todo el equipo te desea un gran día. Entra y mira quién te ha felicitado." }
+      }
+    },
+    "prueba": {
+      "activo": true,
+      "titulo": "Los avisos funcionan",
+      "texto": "Así llegarán la convocatoria y los recordatorios.",
+      "huecos": {}
+    },
+    "desconocido": {
+      "titulo": "Tienes un aviso del equipo",
+      "texto": "Abre la app para verlo.",
+      "huecos": {}
+    }
+  }
+}

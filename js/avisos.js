@@ -3,15 +3,21 @@
 import { estado, alCambiar, refrescar, rpc, rpcJugador, hayTabla, tablaLeida } from './datos.js';
 import { SUPABASE_URL } from './config.js';
 import { html, hoja, plantilla, mensaje } from './ui.js';
-import { miJugador, ponerJugador, campoJugador, avisoUnaVez, unido } from './identidad.js';
+import { miJugador, ponerJugador, campoJugador, montarJugador, revisarEleccion, pinesDe, avisoUnaVez, unido } from './identidad.js';
 
 const TIPOS = [
   ['convocatoria', 'Convocatoria publicada', 'Al subirla o cambiarla, si te falta confirmarla y para decir si puedes ir'],
-  ['recordatorio', 'Recordatorio de la cita', 'Unas 2 horas antes de la hora de convocatoria'],
+  ['recordatorio', 'Recordatorio de la convocatoria', 'Unas 2 horas antes de la hora de convocatoria'],
   ['eventos', 'Comidas y eventos', 'Al publicar un plan, si te falta responder o votar, y ese mismo día'],
+  ['cumples', 'Cumpleaños', 'El día del cumple de un compañero, para felicitarle'],
 ];
-/** Sin 26_eventos.sql, la base de datos no admite los avisos de eventos. */
-const tipos = () => TIPOS.filter(([t]) => t !== 'eventos' || hayTabla('eventos'));
+// Avisos que llegaron después: cada uno con la tabla de su SQL (26_eventos.sql, 36_cumpleanos.sql).
+// Sin ella, la base de datos no los admite. Los móviles que ya tenían avisos los estrenan una vez.
+const NUEVOS = { eventos: 'eventos', cumples: 'felicitaciones' };
+const tipos = () => TIPOS.filter(([t]) => !NUEVOS[t] || hayTabla(NUEVOS[t]));
+/** Los nuevos que este móvil aún no ha estrenado. */
+const porEstrenar = g => Object.keys(NUEVOS).filter(t => !!g && !g[t] && tablaLeida(NUEVOS[t]));
+const estrenados = () => Object.fromEntries(Object.entries(NUEVOS).map(([t, tabla]) => [t, tablaLeida(tabla) || !!leer()?.[t]]));
 // Solo llegan al móvil de ese jugador: hay que decir quién es.
 const PERSONALES = [
   ['multas', 'Mis multas y cuotas', 'Al ponerte una multa, si se duplica y si te falta algo por pagar'],
@@ -53,7 +59,7 @@ async function suscribir(avisos) {
   catch (e) { console.warn(e); throw new Error('Este navegador no ha podido activar los avisos. Comprueba tu conexión o prueba con Chrome.'); }
   const { endpoint, keys } = s.toJSON();
   await rpcJugador('guardar_suscripcion_push', { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth, p_avisos: avisos, p_jugador: miJugador() });
-  anotar({ avisos, jugador: miJugador(), endpoint, visto: Date.now(), usuario: estado.usuario?.id ?? leer()?.usuario ?? null, eventos: tablaLeida('eventos') || !!leer()?.eventos });
+  anotar({ avisos, jugador: miJugador(), endpoint, visto: Date.now(), usuario: estado.usuario?.id ?? leer()?.usuario ?? null, ...estrenados() });
 }
 
 async function desactivar() {
@@ -70,17 +76,17 @@ let guardando = false;
 async function revisar() {
   const g = leer();
   const u = estado.usuario?.id ?? '';
-  // Los móviles que ya tenían avisos estrenan los de eventos, una sola vez: después manda lo que elija cada uno.
-  const estrena = !!g && !g.eventos && tablaLeida('eventos');
+  // Los móviles que ya tenían avisos estrenan los nuevos (eventos, cumpleaños), una sola vez: después manda lo que elija cada uno.
+  const estrena = porEstrenar(g);
   const quien = `${u}|${miJugador() ?? ''}|${estrena}`;
   if (guardando || revisado === quien || !g || !soportado || !navigator.onLine || !unido()) return;
   if (Notification.permission !== 'granted') { anotar(null); return repintar(); } // lo ha quitado en los ajustes
-  if (Date.now() - g.visto < UN_DIA && (!u || u === g.usuario) && (g.jugador ?? null) === miJugador() && !estrena) return;
+  if (Date.now() - g.visto < UN_DIA && (!u || u === g.usuario) && (g.jugador ?? null) === miJugador() && !estrena.length) return;
   revisado = quien;
   try {
     await pedirClave();
     if (!clave) return;
-    const suyos = estrena ? [...new Set([...g.avisos, 'eventos'])] : g.avisos;
+    const suyos = [...new Set([...g.avisos, ...estrena])];
     const avisos = miJugador() ? suyos : suyos.filter(t => !esPersonal(t));
     if (avisos.length) await suscribir(avisos); else await desactivar();
     repintar();
@@ -114,9 +120,9 @@ export function abrirAvisos() {
   hoja({
     titulo: 'Avisos', boton: a ? 'Guardar' : 'Activar avisos',
     extra: a && html`<button type="button" class="boton discreto-peligro" data-desactivar>Desactivar</button>`,
-    cuerpo: html`<p>Elige qué quieres recibir en este móvil. Puedes cambiarlo cuando quieras.</p>
+    cuerpo: html`${campoJugador('No soy jugador')}${avisoUnaVez()}
+      <p>Elige qué quieres recibir en este móvil. Puedes cambiarlo cuando quieras.</p>
       <div class="avisos-grupo">${tipos().map(t => interruptor(t, !a || a.includes(t[0])))}</div>
-      ${campoJugador('No soy jugador')}${avisoUnaVez()}
       <div class="avisos-grupo" data-personales>${PERSONALES.map(t => interruptor(t, !a || a.includes(t[0]) || !miJugador()))}</div>`,
     alMontar(form, { cerrar, fallo }) {
       const personales = form.querySelector('[data-personales]');
@@ -126,6 +132,7 @@ export function abrirAvisos() {
       };
       form.elements.jugador.addEventListener('change', ver);
       ver();
+      montarJugador(form); // crear o meter su PIN
       form.querySelector('[data-desactivar]')?.addEventListener('click', async e => {
         e.target.disabled = true;
         try { await desactivar(); cerrar(); repintar(); mensaje('Avisos desactivados'); }
@@ -135,12 +142,13 @@ export function abrirAvisos() {
     async alEnviar(d) {
       const avisos = d.getAll('avisos');
       if (!avisos.length) throw new Error(a ? 'Elige al menos uno o pulsa Desactivar.' : 'Elige al menos un aviso.');
+      revisarEleccion(d); // el PIN, antes de pedir permiso
       // Lo primero, sin esperas antes: el iPhone solo pregunta justo después de pulsar.
       if (await Notification.requestPermission() !== 'granted') throw new Error('No has dado permiso, así que no se pueden enviar avisos a este móvil.');
       await pedirClave();
       if (!clave) throw new Error('No hay conexión. Inténtalo de nuevo cuando la recuperes.');
       guardando = true; // que el cambio de jugador no lance otra alta a la vez
-      try { await ponerJugador(d.get('jugador')); await suscribir(avisos); } finally { guardando = false; }
+      try { await ponerJugador(d.get('jugador'), pinesDe(d)); await suscribir(avisos); } finally { guardando = false; }
       repintar();
       mensaje(a ? 'Avisos actualizados' : 'Avisos activados');
     },

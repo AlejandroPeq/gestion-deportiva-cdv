@@ -97,8 +97,7 @@ El calendario, los resultados, la clasificación, los goleadores y las actas lle
 
 ## Reglas de las multas
 
-- Hay 2 días para pagar. Después, los gestores pueden aplicar un recargo que duplica el importe.
-- Con dos recargos sin pagar, el jugador no puede ser convocado hasta que pague.
+- Se paga en las dos quedadas (entreno o partido) a las que vaya el jugador después de la multa. Si no, en la 3.ª los gestores aplican un recargo que duplica el importe, y en la 4.ª otro. Si tampoco paga entonces, no es convocable hasta que pague. Solo cuentan las quedadas a las que fue: lo dicen la asistencia de los entrenos y las convocatorias (supabase/39_plazo_multas.sql).
 - Las deudas se mantienen de una temporada a otra. Los podios son de cada temporada, que empieza el 1 de julio.
 
 ## Cómo está hecha

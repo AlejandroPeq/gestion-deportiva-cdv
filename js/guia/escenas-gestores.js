@@ -27,7 +27,7 @@ export function escenaConvocar() {
     ${pulsa(t, 55, 190, 10.7, `${caja(12, 174, 84, 32, { r: 16, f: SUP2 })}${ico('campana', 32, 190, 13, CIELO)}${texto(43, 193.5, 'Avisar')}`)}${caja(104, 174, 84, 32, { r: 16, f: SUP2 })}${ico('compartir', 121, 190, 13, CIELO)}${texto(131, 193.5, 'Compartir')}`;
   return movil(t, `${pantalla(t, 0, 5.4, `${titulo('Convocatoria')}${lista}${publicar}`)}${pantalla(t, 5.8, null, llegada)}${tapa}${cabecera()}
     ${aviso(t, 11.2, null, 'Aviso enviado', 'A quien aún no la ha leído')}`, {
-    texto: 'Marca a los citados, publica y avisa a quien falte por leerla', foto: 9.8,
+    texto: 'Marca a los convocados, publica y avisa a quien falte por leerla', foto: 9.8,
     mano: [[[0, FUERA], [1.4, [172, 86]], [1.8, [172, 86]], [2.2, [172, 120]], [2.6, [172, 120]], [3, [172, 188]], [3.5, [172, 188]], [4.6, [120, 220]], [5.3, [120, 220]], [6.4, FUERA], [9.6, FUERA], [10.4, [55, 192]], [11, [55, 192]], [12, FUERA]], [1.6, 2.4, 3.2, 5, 10.7]],
   });
 }
@@ -124,7 +124,7 @@ export function escenaCuenta() {
   const t = linea(11);
   const acceso = `${texto(14, 88, 'Email', { t: 8, color: SUAVE })}${caja(12, 93, 176, 26, { r: 10, f: SUP2 })}<rect x="22" y="103" height="5" rx="2.5" width="0" fill="${BLANCO}">${t.anim('width', [[1, 0], [1.8, 92]])}</rect>${texto(14, 134, 'Contraseña', { t: 8, color: SUAVE })}${caja(12, 139, 176, 26, { r: 10, f: SUP2 })}${[0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${25 + i * 10}" cy="152" r="2.6" fill="${BLANCO}" opacity="0">${t.ver(2 + i * .09, null, .05)}</circle>`).join('')}${pulsa(t, 100, 209, 3.4, boton(100, 209, 172, 'Entrar', { h: 28, t: 11 }))}`;
   const opcion = (y, i, a, b) => fila(y, { ic: i, uno: a, dos: b, h: 36, f: SUP2 });
-  const cuenta = `${opcion(76, 'movil', 'Móviles de los jugadores', 'Desbloquea a quien cambie de móvil')}${opcion(118, 'descargar', 'Exportar datos a Excel', 'Todos los datos del equipo')}${opcion(160, 'candado', 'Cambiar contraseña', 'Cuando quieras')}
+  const cuenta = `${opcion(76, 'movil', 'Móviles de los jugadores', 'Desbloquea a quien olvide su PIN')}${opcion(118, 'descargar', 'Exportar datos a Excel', 'Todos los datos del equipo')}${opcion(160, 'candado', 'Cambiar contraseña', 'Cuando quieras')}
     ${[[76, 5.6], [118, 7.2], [160, 8.8]].map(([y, s]) => `<rect x="12" y="${y}" width="176" height="36" rx="11" fill="none" stroke="${CIELO}" stroke-width="2" opacity="0">${t.ver(s, s + 1.4)}</rect>`).join('')}`;
   return movil(t, `${titulo('Inicio')}${caja(12, 68, 176, 80, { r: 18, f: AZUL })}${cabecera()}${entre(t, 4, null, `<circle cx="180" cy="22" r="11" fill="#fff"/>${ico('usuario', 180, 22, 12, TINTA)}`)}${menu(t, [[0, 'inicio']])}
     ${hojita(t, .5, 3.9, 48, 'Gestión del equipo', acceso)}${hojita(t, 5, null, 40, 'Tu cuenta', cuenta)}`, {
