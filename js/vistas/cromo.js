@@ -49,7 +49,7 @@ const SIGLAS = {
 const SIGLAS_CARGO = { TECNICO: 'TÉC', DELEGADO: 'DEL', AUXILIAR: 'AUX' };
 const ENTRENADORES = ['Primer entrenador', 'Segundo entrenador', 'Entrenador de porteros', 'Preparador físico'];
 /** Color del cromo según el rol: entrenadores, delegado y el resto. */
-export function tonoTecnico(m) {
+function tonoTecnico(m) {
   const f = funcionTecnico(m);
   if (ENTRENADORES.includes(f)) return 'p-TEC';
   if (f === 'Delegado') return 'p-DLG';

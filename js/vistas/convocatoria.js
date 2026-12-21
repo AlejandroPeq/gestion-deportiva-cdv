@@ -22,15 +22,16 @@ const cambiado = () => {
 const grupos = lista => [...Object.entries(POSICIONES), ['', 'Sin posición']]
   .map(([pos, titulo]) => [titulo, lista.filter(j => (j.posicion ?? '') === pos)]).filter(([, js]) => js.length);
 
-/** Hora y lugar de la cita, y el estado de la publicación. */
-function cita(p) {
+/** Hora y lugar de la convocatoria, y el estado de la publicación. Los gestores los cambian aquí mismo. */
+function cita(p, gestiona) {
   const h = p.hora_convocatoria?.slice(0, 5);
   return html`<section class="conv-cita">
-    <span class="conv-cita-hora"><small>Cita</small><strong>${h ?? 'Por confirmar'}</strong></span>
+    <span class="conv-cita-hora"><small>Hora</small><strong>${h ?? 'Por confirmar'}</strong></span>
     <span class="conv-cita-lugar">${icono('mapa')}<span>${capitalizar(p.lugar_convocatoria || lugar(p)) || 'Lugar por confirmar'}</span></span>
     <span class="conv-estado ${publicada(p) ? 'publicada' : 'borrador'}">${publicada(p)
       ? `Publicada el ${dia(p.convocatoria_publicada_at)} a las ${hora(p.convocatoria_publicada_at)}`
       : 'Sin publicar · solo la ven los gestores'}</span>
+    ${gestiona && hayColumna('partidos', 'hora_convocatoria') && html`<button type="button" class="conv-cita-editar" data-accion="editar-partido" data-id="${p.id}">${icono('editar')}${h ? 'Cambiar hora y lugar' : 'Poner hora y lugar'}</button>`}
   </section>`;
 }
 
@@ -62,7 +63,6 @@ export default {
       if (seleccion.has(j)) seleccion.delete(j); else seleccion.add(j);
       return 'repintar';
     },
-    'todos-fuera'() { seleccion.clear(); return 'repintar'; },
     async 'cancelar-convocatoria'(b) {
       const p = partido(id);
       const filas = estado.participaciones.filter(x => x.partido_id === id);
@@ -123,7 +123,7 @@ export default {
       <header class="titulo-vista conv-titulo"><h1 class="con-contador">Convocatoria${(editar ? seleccion.size : lista.length) > 0
         && html`<span class="contador"><b>${editar ? seleccion.size : lista.length}</b><span class="oculto"> convocados</span></span>`}</h1></header>
       <p class="conv-partido">${nombreEquipo(p.rival)} · ${diaLargo(p.fecha)} · ${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}</p>
-      ${p.estado !== 'JUGADO' && cita(p)}`;
+      ${p.estado !== 'JUGADO' && cita(p, gestiona)}`;
 
     if (!editar) {
       return html`${cabecera}

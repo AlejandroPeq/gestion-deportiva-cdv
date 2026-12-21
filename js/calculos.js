@@ -37,7 +37,7 @@ const linea = j => (j.posicion ? ORDEN.indexOf(j.posicion) : ORDEN.length);
 export const porPlantilla = (a, b) => linea(a) - linea(b) || (a.dorsal ?? 100) - (b.dorsal ?? 100) || alias(a).localeCompare(alias(b), 'es');
 
 // ---- Multas -----------------------------------------------------------------
-export const diasDesde = dia => Math.round((aFecha(diaISO()) - aFecha(dia)) / 864e5);
+const diasDesde = dia => Math.round((aFecha(diaISO()) - aFecha(dia)) / 864e5);
 export const fueraDePlazo = s => !s.pagada && diasDesde(s.fecha) > DIAS_PARA_PAGAR;
 /** Nota 1: agotados los recargos, el jugador no puede ir convocado hasta que pague. */
 export const bloquea = s => !s.pagada && s.recargos >= MAX_RECARGOS;
@@ -197,6 +197,48 @@ export function huecos(formacion) {
 export function huecoLibre(formacion, ocupados, posicion) {
   const libres = huecos(formacion).filter(h => !ocupados.some(o => Math.hypot(o.x - h.x, o.y - h.y) < 8));
   return libres.find(h => h.posicion === posicion) ?? libres.find(h => h.posicion !== 'POR') ?? libres[0] ?? { x: 50, y: 50 };
+}
+/**
+ * El once completo en el campo. El acta dice quién fue titular, pero no dónde jugó: a quien no tiene
+ * sitio guardado se le da uno según su posición, en la formación que mejor encaja con los once.
+ * `once`: [{ jugador, pos_x, pos_y, ... }]. Devuelve { lista, formacion }; sin huecos por llenar, formacion es null.
+ */
+const LINEA_Y = { POR: 92, DEF: 77, MED: 50, DEL: 15 };
+export function colocarOnce(once) {
+  if (once.every(x => x.pos_x != null)) return { lista: once, formacion: null };
+  // Por orden fijo: a igual encaje, el reparto sale siempre el mismo en todas las pantallas.
+  const xs = [...once].sort((a, b) => (a.jugador?.id < b.jugador?.id ? -1 : 1)).slice(0, 11);
+  // Lo lejos que queda un hueco de donde está o de donde suele jugar cada uno.
+  const coste = (x, h) => {
+    if (x.pos_x != null) return 4 * ((x.pos_x - h.x) ** 2 + (x.pos_y - h.y) ** 2);
+    const j = x.jugador, d = DEMARCACION[j?.posicion_detalle], linea = d?.[1] ?? j?.posicion;
+    return (d ? (d[2] - h.x) ** 2 + (d[3] - h.y) ** 2 : LINEA_Y[linea] ? (LINEA_Y[linea] - h.y) ** 2 : 0)
+      + (linea && (linea === 'POR') !== (h.posicion === 'POR') ? 1e5 : 0);
+  };
+  let mejor = null;
+  for (const formacion of FORMACIONES) {
+    const hs = huecos(formacion);
+    // Reparto óptimo: para cada grupo de huecos ya usados, lo mínimo que cuesta colocar a los primeros.
+    const minimo = new Float64Array(1 << hs.length).fill(Infinity), puesto = new Int8Array(1 << hs.length);
+    minimo[0] = 0;
+    let fin = 0;
+    const usados = m => { let n = 0; for (; m; m &= m - 1) n++; return n; };
+    const c = xs.map(x => hs.map(h => coste(x, h)));
+    for (let m = 0; m < minimo.length; m++) {
+      const i = usados(m);
+      if (minimo[m] === Infinity || i > xs.length) continue;
+      if (i === xs.length) { if (!fin || minimo[m] < minimo[fin]) fin = m; continue; }
+      for (let k = 0; k < hs.length; k++) {
+        const s = m | (1 << k);
+        if (s !== m && minimo[m] + c[i][k] < minimo[s]) { minimo[s] = minimo[m] + c[i][k]; puesto[s] = k; }
+      }
+    }
+    if (!mejor || minimo[fin] < mejor.total) mejor = { total: minimo[fin], formacion, hs, puesto: puesto.slice(), fin };
+  }
+  const sitio = [];
+  for (let m = mejor.fin, i = xs.length - 1; i >= 0; i--) { sitio[i] = mejor.hs[mejor.puesto[m]]; m ^= 1 << mejor.puesto[m]; }
+  const r = n => Math.round(n * 10) / 10;
+  return { formacion: mejor.formacion, lista: xs.map((x, i) => (x.pos_x != null ? x : { ...x, pos_x: r(sitio[i].x), pos_y: r(sitio[i].y) })) };
 }
 
 // ---- Cuerpo técnico -------------------------------------------------------------

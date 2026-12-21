@@ -3,9 +3,10 @@
 import { escena, linea, dedo, rotulo } from '../escenas.js';
 import { trazoIco } from './iconos.js';
 import { CATEGORIAS } from './catalogo.js';
+import { tono } from '../marca.js';
 
 const BLANCO = '#f5f6f8', TINTA = '#0a0b0e', NARANJA = '#ff7a4d', SUAVE = '#a3a9bf', SUP = '#2a2e39', SUP3 = '#343949';
-const AZUL = 'style="fill:var(--azul, #3d6bff)"', AZUL_TRAZO = 'style="stroke:var(--azul, #3d6bff)"';
+const AZUL = 'style="fill:var(--azul, #3d6bff)"';
 const color = k => (CATEGORIAS[k] ?? Object.values(CATEGORIAS)[0])[1];
 const r1 = v => Math.round(v * 10) / 10;
 
@@ -109,10 +110,10 @@ export function escenaJugadores() {
 // ---- En el campo ------------------------------------------------------------------------
 export function escenaCampo() {
   const t = linea(8.5), cx = 86, cy = 82, R = 52, largo = r1(2 * Math.PI * R);
-  const digitos = ['0:05', '0:04', '0:03', '0:02', '0:01', '0:00'].map((d, i) => `<text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="30" font-weight="600" fill="${i >= 4 ? '#ffd166' : BLANCO}" opacity="${i ? 0 : 1}" letter-spacing="-1">${entre(t, i, i + 1)}${d}</text>`).join('')
+  const digitos = ['0:05', '0:04', '0:03', '0:02', '0:01', '0:00'].map((d, i) => `<text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="30" font-weight="600" fill="${i >= 4 ? tono('#8fb4ff') : BLANCO}" opacity="${i ? 0 : 1}" letter-spacing="-1">${entre(t, i, i + 1)}${d}</text>`).join('')
     + `<text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="30" font-weight="600" fill="#ff4d6a" opacity="0" letter-spacing="-1">${entre(t, 6, 7.2)}+0:01</text>`;
   const anillo = `<g transform="rotate(-90 ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>
-    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${largo}" ${AZUL_TRAZO}>${t.anim('stroke-dashoffset', [[0, 0], [6, largo], [6.15, 0]])}${t.anim('stroke', [[0, 'var(--azul, #3d6bff)'], [4, '#ffd166'], [6, '#ff4d6a'], [7.4, '#ff4d6a']], { saltos: true })}</circle></g>`;
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${largo}" stroke="${tono('#3d6bff')}">${t.anim('stroke-dashoffset', [[0, 0], [6, largo], [6.15, 0]])}${t.anim('stroke', [[0, tono('#3d6bff')], [4, tono('#8fb4ff')], [6, '#ff4d6a'], [7.4, '#ff4d6a']], { saltos: true })}</circle></g>`;
   const ondas = [0, .25, .5].map(d => `<path d="M${cx + 64} ${cy - 16}q10 16 0 32" fill="none" stroke="#ff4d6a" stroke-width="2.4" stroke-linecap="round" opacity="0">${t.mover([[6 + d, [0, 0]], [6.7 + d, [12, 0]]])}${t.anim('opacity', [[6 + d, 0], [6.1 + d, 1], [6.7 + d, 0]])}</path>`).join('');
   const temblor = t.mover([[5.95, [0, 0]], [6.05, [-3, 0]], [6.15, [3, 0]], [6.25, [-3, 0]], [6.35, [3, 0]], [6.45, [0, 0]]]);
   const pizarra = cesped(176, 18, 124, 76) + `<g>${t.mover([[.6, [0, 0]], [2.4, [46, -18]], [3.4, [46, -18]], [4.4, [0, 0]]])}${ficha(206, 66, BLANCO, TINTA, 7, 7.5)}</g><g>${t.mover([[.8, [0, 0]], [2.6, [-30, -10]], [3.4, [-30, -10]], [4.4, [0, 0]]])}${ficha(268, 44, NARANJA, '#170500', 4, 7.5)}</g>`;

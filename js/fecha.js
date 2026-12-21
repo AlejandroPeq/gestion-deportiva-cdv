@@ -208,13 +208,14 @@ function estilos() {
 .cf-dias button:active { scale: .9; }
 .cf-dias .fuera { color: rgb(255 255 255 / .28); }
 .cf-dias .hoy { box-shadow: inset 0 0 0 1.5px var(--cielo); }
-.cf-dias .marca::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--aviso, #ffd166); }
+.cf-dias .marca::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--cielo, #8fb4ff); }
 .cf-dias [aria-pressed="true"] { background: var(--azul); color: #fff; box-shadow: none; }
 .cf-dias [aria-pressed="true"]::after { background: #fff; }
 .cf-dias button:focus-visible { outline: 2px solid var(--cielo); outline-offset: 1px; }
-.cf-marca { margin: 8px 4px 0; padding: 8px 12px; border-radius: 14px; background: rgb(255 209 102 / .12); color: var(--aviso, #ffd166); font-size: .85rem; font-weight: 500; }
+.cf-marca { margin: 8px 4px 0; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--cielo, #8fb4ff) 14%, transparent); color: var(--cielo, #8fb4ff); font-size: .85rem; font-weight: 500; }
 .cf-horas-titulo { margin: 14px 4px 8px; color: var(--suave); font-size: .8rem; font-weight: 600; }
-.cf-horas { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; scroll-snap-type: x proximity; mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+/* width 0: la tira de horas no ensancha la hoja, esté dentro de lo que esté. */
+.cf-horas { position: relative; width: 0; min-width: 100%; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; scroll-snap-type: x proximity; mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
 .cf-horas::-webkit-scrollbar { display: none; }
 .cf-horas button { flex: none; min-width: 66px; height: 42px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .07); font-weight: 500; font-variant-numeric: tabular-nums; scroll-snap-align: center; cursor: pointer; transition: background .15s; }
 .cf-horas [aria-selected="true"] { background: var(--azul); color: #fff; }

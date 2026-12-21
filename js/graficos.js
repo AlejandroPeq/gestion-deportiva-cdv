@@ -8,9 +8,12 @@ import { tono } from './marca.js';
  */
 export function anillo(partes, total, centro, pie) {
   let desde = 0;
-  const vivas = partes.filter(p => p.valor > 0);
+  // Lo que falta hasta el total es un tramo más, gris. Así los huecos entre tramos dejan ver
+  // el fondo y no el gris, que parecería un tramo «sin convocar» o «perdidos» que no existe.
+  const suma = partes.reduce((t, p) => t + Math.max(p.valor, 0), 0);
+  const vivas = [...partes, { valor: total - suma, color: 'var(--sup-3)' }].filter(p => p.valor > 0);
   const hueco = vivas.length > 1 ? 2.5 : 0; // separación entre tramos
-  return html`<span class="anillo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" pathLength="100"/>
+  return html`<span class="anillo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" pathLength="100" ${vivas.length > 0 && html`style="stroke:none"`}/>
     ${vivas.map(p => {
       const largo = p.valor / total * 100, giro = desde;
       desde += largo;

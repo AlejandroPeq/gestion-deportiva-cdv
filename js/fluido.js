@@ -81,9 +81,9 @@ function paso(ahora) {
   dibujar(ahora);
 }
 
-/** Coloca la luz en un hueco, o la detiene si no hay ninguno. */
+/** Coloca la luz en un hueco, o la detiene si no hay ninguno. Una ventana abierta con hueco propio manda. */
 export function fluir(nuevo) {
-  hueco = nuevo;
+  hueco = document.querySelector('dialog[open] [data-fluido]') ?? nuevo;
   cancelAnimationFrame(marco);
   if (!hueco) { lienzo?.remove(); return; }
   if (!lienzo) preparar();

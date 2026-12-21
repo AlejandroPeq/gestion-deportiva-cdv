@@ -4,6 +4,8 @@ import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural }
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
 import { pideLectura, lecturas } from './lecturas.js';
 import { miJugador } from '../identidad.js';
+import { tipoDe } from '../eventos.js';
+import { proximos, falta, PENDIENTE, personas } from '../eventos/calculos.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
 const mismoSitio = (a, b) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
@@ -48,6 +50,17 @@ function cartel(p) {
   </ul>
   ${cuentaAtras(p.fecha)}
 </article>`;
+}
+
+/** Próxima comida, cena o plan del equipo, con lo que le falta por hacer a quien lo mira. */
+function planEquipo() {
+  const todos = proximos().filter(e => e.publicado_at), yo = miJugador();
+  const e = todos.find(x => falta(x, yo)) ?? todos[0];
+  if (!e) return '';
+  const f = falta(e, yo), n = personas(e);
+  return html`<a class="pieza ancha plan-equipo ${f && 'pendiente'}" href="#/evento/${e.id}">${icono(tipoDe(e).icono)}
+    <span><strong>${e.titulo}</strong><small>${[e.fecha ? `${diaLargo(e.fecha)}, ${hora(e.fecha)}` : 'Se está votando el día', n > 0 && (n === 1 ? 'va 1' : `van ${n}`)].filter(Boolean).join(' · ')}</small></span>
+    ${f ? html`<b>${PENDIENTE[f]}</b>` : icono('siguiente')}</a>`;
 }
 
 /** Último partido. */
@@ -107,9 +120,10 @@ export default {
 
     return html`<div class="bento">
       ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}
+      ${planEquipo()}
       ${faltaCita && html`<div class="pieza ancha aviso-cita"><span class="pieza-fila"><span><span class="pieza-titulo">Falta la hora de convocatoria</span>
         <span class="pieza-pie">${nombreEquipo(sig.rival)} · ${diaLargo(sig.fecha)}</span></span>
-        <button type="button" class="boton mini" data-accion="editar-partido" data-id="${sig.id}">Ponerla</button></span></div>`}
+        <a class="boton mini" href="#/partido/${sig.id}/convocatoria">Ponerla</a></span></div>`}
       ${bloqueados.length > 0 && html`<a class="pieza ancha roja" href="#/multas"><span class="pieza-fila"><span><span class="pieza-titulo">No convocables hasta que paguen</span>
         <strong class="pieza-nombres">${bloqueados.map(m => alias(m.jugador)).join(', ')}</strong></span><span class="montón">${bloqueados.slice(0, 3).map(m => avatar(m.jugador))}</span></span></a>`}
       ${ult && ultimo(ult, b)}

@@ -1,7 +1,7 @@
 // Informe de un partido en PDF. Se dibuja en un lienzo, página a página, con las medidas en
 // puntos de un A4 (595 × 842). Solo se carga al pedirlo desde el partido.
 import { estado, partido, jugador, hayColumna } from './datos.js';
-import { participacionesDe, dorsales, porPlantilla, partidosTemporada, jugados, balance, resultado, multado, total, FUNCION_ACTA, APUNTES, DEL_ACTA } from './calculos.js';
+import { participacionesDe, dorsales, porPlantilla, partidosTemporada, jugados, balance, resultado, multado, total, FUNCION_ACTA, APUNTES, DEL_ACTA, colocarOnce } from './calculos.js';
 import { textoMotivo } from './normativa.js';
 import { alias, aliasCorto, aFecha, diaISO, diaLargo, dia, hora, euros, plural, trazo, hoja, html, entregar } from './ui.js';
 import { equipos, etiquetaPartido, lugar, capitalizar, nombreEquipo } from './vistas/comunes.js';
@@ -145,7 +145,7 @@ function marcador(p, y) {
   const [local, visitante] = equipos(p), lado = 160;
   txt(jugado ? `${local[1]}-${visitante[1]}` : 'vs', ANCHO / 2, y + 87, { cuerpo: 58, peso: 500, a: 'center' });
   const nombre = (t, x) => {
-    if (t === 'CDV') t = 'CD Vallecas';
+    if (t === CLUB.siglas) t = CLUB.medio;
     const palabras = t.split(' '); // en dos líneas si no cabe en una
     if (medir(t, 19, 500) <= lado || palabras.length < 2) { txt(t, x, y + 76, { cuerpo: 19, peso: 500, a: 'center', max: lado }); return; }
     let corte = 1;
@@ -221,15 +221,6 @@ function campo(once, y, h) {
       dibujo('gol', gx - 5.5, gy - 5.5, 11, '#1a2f9c', 2);
     }
     [...Array(Number(x.amarillas ?? 0)).fill('amarilla'), ...(x.roja ? ['roja'] : [])].forEach((c, i) => tarjeta(cx + r * .62 + i * 6, yy - r * 1.05, c, 12));
-  });
-}
-
-/** Sin posiciones guardadas, cada titular va en la línea de su demarcación, repartidos a lo ancho. */
-function orientativa(once) {
-  const linea = x => ({ POR: 90, DEF: 71, DEL: 17 }[x.jugador.posicion] ?? 45);
-  return once.map(x => {
-    const y = linea(x), suyos = once.filter(o => linea(o) === y), n = suyos.length, borde = n >= 4 ? 12 : n === 3 ? 22 : 34;
-    return { ...x, pos_y: y, pos_x: n === 1 ? 50 : borde + suyos.indexOf(x) * (100 - 2 * borde) / (n - 1) };
   });
 }
 
@@ -327,8 +318,8 @@ function dibujar(p, escudo) {
   const dorsal = dorsales(estado), jugado = p.estado === 'JUGADO';
   const lista = participacionesDe(estado, p.id).map(x => ({ ...x, jugador: jugador(x.jugador_id) })).filter(x => x.jugador)
     .map(x => ({ ...x, dorsal: x.dorsal ?? dorsal(x.jugador) })).sort((a, b) => (a.dorsal ?? 100) - (b.dorsal ?? 100) || porPlantilla(a.jugador, b.jugador));
-  const once = lista.filter(x => x.titular), suplentes = lista.filter(x => !x.titular), puestos = once.filter(x => x.pos_x != null);
-  const colocados = puestos.length ? puestos : orientativa(once);
+  const once = lista.filter(x => x.titular), suplentes = lista.filter(x => !x.titular);
+  const { lista: colocados, formacion } = colocarOnce(once);
   paginas = [];
 
   // Primera página: marcador, once y números del equipo
@@ -336,7 +327,7 @@ function dibujar(p, escudo) {
   let y = marcador(p, cabecera(escudo, p, true)) + 30;
   const tope = numeros(p, lista, FIN - 4);
   if (colocados.length) {
-    seccion('El once', y, !puestos.length && 'Colocación orientativa, según la demarcación');
+    seccion('El once', y, formacion && 'Colocación orientativa, según la demarcación');
     campo(colocados, y + 26, tope - 26 - (y + 26));
     nuevaPagina();
     y = cabecera(escudo, p, false);
@@ -398,7 +389,7 @@ async function imagen(src) {
 }
 
 /** Devuelve el fichero y la imagen de cada página. */
-export async function crearInforme(id) {
+async function crearInforme(id) {
   const p = partido(id);
   const [escudo] = await Promise.all([imagen(MARCA.logo), ...[400, 500, 600].map(n => document.fonts.load(`${n} 12px "Google Sans"`))]);
   dibujar(p, escudo);
@@ -410,7 +401,7 @@ export async function crearInforme(id) {
     lienzo.width = lienzo.height = 0; // libera memoria, que en el móvil es poca
   }
   paginas = g = null;
-  const titulo = `CDV ${p.jornada ? `Jornada ${p.jornada} ` : ''}${nombreEquipo(p.rival)} ${diaISO(aFecha(p.fecha))}`;
+  const titulo = `${CLUB.siglas} ${p.jornada ? `Jornada ${p.jornada} ` : ''}${nombreEquipo(p.rival)} ${diaISO(aFecha(p.fecha))}`;
   return { fichero: new File([crearPdf(hojas, titulo)], `${titulo.replace(/[\\/:*?"<>|]/g, '')}.pdf`, { type: 'application/pdf' }), vistas: hojas.map(h => h.blob) };
 }
 

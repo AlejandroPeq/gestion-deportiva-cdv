@@ -68,8 +68,5 @@ export default {
   montar(el) {
     if (!el.querySelector('.buscador')) return;
     montarBuscador(el, texto => { busqueda = texto; el.querySelector('[data-resultados]').innerHTML = resultados(); });
-    // La pestaña elegida queda a la vista aunque esté al final de la tira.
-    const tira = el.querySelector('.fichas'), elegida = tira.querySelector('[aria-pressed=true]');
-    tira.scrollLeft = elegida.offsetLeft - (tira.clientWidth - elegida.offsetWidth) / 2;
   },
 };

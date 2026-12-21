@@ -165,9 +165,6 @@ export function podioMultas() {
     </div></div>`;
 }
 
-/** Deja a la vista la ficha elegida de la tira. */
 export function montarPodio(el) {
-  const tira = el.querySelector('.podio-multas .fichas'), b = tira?.querySelector('[aria-pressed=true]');
-  if (b) tira.scrollLeft = b.offsetLeft - (tira.clientWidth - b.offsetWidth) / 2;
   deslizarBloque(el.querySelector('.bloque'));
 }

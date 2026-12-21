@@ -69,9 +69,6 @@ export default {
       <div class="partidos-cuerpo">${cuerpo}</div>`;
   },
   montar(el) {
-    // "Resto de equipos" queda a la derecha de la fila: se deja a la vista la forma elegida.
-    const elegido = el.querySelector('.partidos-vista [aria-pressed="true"]');
-    if (elegido) elegido.parentElement.scrollLeft = Math.max(0, elegido.offsetLeft + elegido.offsetWidth - elegido.parentElement.clientWidth + 20);
     // La fila de jornadas se repinta al elegir una: se vuelve a dejar a la vista la elegida.
     if (elegida.resultados === 'liga' && location.hash.includes('resultados')) { centrarJornada(el); return; }
     if (!centrar) return;

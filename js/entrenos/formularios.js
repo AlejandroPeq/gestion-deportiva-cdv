@@ -16,7 +16,7 @@ const DURACIONES = ENTRENOS.duraciones;
 
 // ---- Relación con los partidos ------------------------------------------------------
 /** Partido más cercano antes y después de una fecha. */
-export function alrededor(fecha) {
+function alrededor(fecha) {
   const t = aFecha(fecha).getTime(), ps = estado.partidos.filter(p => p.estado !== 'APLAZADO').sort(porFechaPartido);
   return { antes: ps.filter(p => aFecha(p.fecha) < t).at(-1), despues: ps.find(p => aFecha(p.fecha) >= t) };
 }

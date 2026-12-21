@@ -26,6 +26,7 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <script>if (!location.hash.replace(/^#\/?/, '')) document.body.classList.add('en-portada');</script> <!-- la portada no lleva cabecera ni menú -->
   <!-- Móvil en horizontal: solo se ve con la regla .girar de css/app.css -->
   <div class="girar" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="6"/><path d="M29 50h6"/></svg><div><strong>Gira el móvil</strong><p>La app está pensada para verse en vertical.</p></div></div>
   <a class="saltar" href="#vista" id="saltar">Saltar al contenido</a>
@@ -33,14 +34,183 @@
     <a class="marca" href="#/"><img src="resources/iconos/icono.svg" alt="" width="38" height="43"><span><span class="marca-larga">Centro Deportivo Vallecas</span><span class="marca-corta">C.D. Vallecas</span><small>Aficionado A</small></span></a>
     <div class="cabecera-acciones">
       <label class="temporada" hidden><span class="oculto">Temporada</span><select id="temporada"></select></label>
-      <button class="boton-icono" id="cuenta" type="button" aria-label="Gestión del equipo"></button>
+      <button class="boton-icono" id="cuenta" type="button" aria-label="Gestión del equipo" data-foto=""><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg></button>
     </div>
   </header>
   <p id="aviso" class="aviso-red" role="status" hidden></p>
-  <main id="vista" tabindex="-1"><div class="cargando"><i></i><i></i><i></i></div></main>
-  <div class="muelle"><nav class="pestanas" aria-label="Pestañas" hidden></nav><nav class="navegacion" aria-label="Principal"></nav></div>
-  <button class="subir" id="subir" type="button" aria-label="Volver arriba" inert></button>
+  <main id="vista" tabindex="-1"></main>
+  <div class="muelle"><nav class="pestanas" aria-label="Pestañas" hidden></nav><nav class="navegacion" aria-label="Principal">
+    <!-- Menú principal: cada enlace es una sección, en este orden. data-gestores: solo la ven los gestores. -->
+    <a href="#/inicio"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
+    <a href="#/plantilla"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/></svg><span>Plantilla</span></a>
+    <a href="#/multas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l2.5-1.6L10 21l2-1.6L14 21l2.5-1.6L19 21V3zM9 8h6M9 12h6"/></svg><span>Multas</span></a>
+    <a href="#/partidos"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Partidos</span></a>
+    <a href="#/entrenos" hidden data-gestores><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5h4.8L19 19H5zM3 19h18M7.9 11.5h8.2"/></svg><span>Entrenos</span></a>
+    <a href="#/eventos"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.5l4 1.100-1.800 6.400a3 3 0 0 1-5.800-1.500zM15.400 3.500l-4 1.100 1.800 6.400a3 3 0 0 0 5.800-1.500zM7.200 12l-2 7.300M2.800 18.600l4.800 1.300M16.800 12l2 7.300M21.200 18.600l-4.800 1.300"/></svg><span>Eventos</span><b class="oculto" hidden>Tienes algo pendiente</b></a>
+    <a href="#/estadisticas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-8M12 21V4M19 21v-12"/></svg><span>Datos</span></a>
+  </nav></div>
+  <button class="subir" id="subir" type="button" aria-label="Volver arriba" inert><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
   <div id="mensajes" aria-live="polite"></div>
+
+  <!-- ======== Partes fijas: la app las copia cuando hacen falta (plantilla() de js/ui.js) ======== -->
+
+  <!-- Mientras llegan los datos. -->
+  <template id="cargando"><div class="cargando"><i></i><i></i><i></i></div></template>
+
+  <!-- Portada. Se ve antes de que cargue la app; el nombre y el equipo mandan los de js/config.js. -->
+  <template id="portada">
+    <section class="cubierta">
+      <div class="luz" data-fluido></div>
+      <canvas class="cubierta-particulas" aria-hidden="true"></canvas>
+      <p class="oculto" data-club>Centro Deportivo Vallecas</p>
+      <p class="cubierta-club" aria-hidden="true"><span><b>C</b><i>entro</i></span><span><b>D</b><i>eportivo</i></span><span><b>V</b><i>allecas</i></span></p>
+      <div class="cubierta-pie">
+        <h1>Aficionado A</h1>
+        <div data-cita></div>
+        <a class="boton principal cubierta-entrar" href="#/inicio" data-entrar>Entrar</a>
+      </div>
+    </section>
+  </template>
+
+  <!-- Ventana (formularios, ayudas y avisos): js/ui.js, hoja(). -->
+  <template id="hoja">
+    <form novalidate>
+      <header><h2></h2><button type="button" class="boton-icono" data-cerrar aria-label="Cerrar"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+      <div class="hoja-cuerpo"><p class="error-formulario" role="alert" hidden></p></div>
+      <footer><button class="boton" data-enviar></button></footer>
+    </form>
+  </template>
+
+  <!-- Ventanas de texto fijo o casi: js/formularios.js y js/avisos.js. -->
+  <template id="acceso">
+    <h3 class="acceso-titulo">Gestión del equipo</h3>
+    <p>Acceso controlado para los gestores de la información del equipo.</p>
+    <label class="campo"><span>Email</span><input name="email" type="email" required autocomplete="username" autocapitalize="none"></label>
+    <label class="campo"><span>Contraseña</span><input name="clave" type="password" required autocomplete="current-password"></label>
+  </template>
+  <template id="cambiar-clave">
+    <input class="oculto" type="email" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+    <label class="campo"><span>Contraseña actual</span><input name="actual" type="password" required autocomplete="current-password"></label>
+    <label class="campo"><span>Contraseña nueva (mínimo 8 caracteres)</span><input name="nueva" type="password" required minlength="8" autocomplete="new-password"></label>
+    <label class="campo"><span>Repite la contraseña nueva</span><input name="repetida" type="password" required autocomplete="new-password"></label>
+  </template>
+  <template id="avisos-instalar">
+    <p>En el iPhone, los avisos solo llegan si la app está en la pantalla de inicio. Hace falta iOS 16.4 o posterior.</p>
+    <ol class="pasos"><li>Abre esta página en Safari y pulsa Compartir.</li><li>Elige "Añadir a pantalla de inicio".</li><li>Abre la app desde su icono y vuelve a entrar en Avisos.</li></ol>
+  </template>
+  <template id="avisos-ios-antiguo">
+    <p>Los avisos necesitan iOS 16.4 o posterior.</p>
+    <ol class="pasos"><li>Abre Ajustes &gt; General &gt; Actualización de software.</li></ol>
+  </template>
+  <template id="avisos-otro-navegador">
+    <p>Este navegador no admite avisos.</p>
+    <ol class="pasos"><li>Abre la app con Chrome, Edge o Firefox actualizados.</li></ol>
+  </template>
+  <template id="avisos-bloqueados-ios">
+    <p>Este dispositivo tiene bloqueados los avisos de la app.</p>
+    <ol class="pasos"><li>Abre Ajustes &gt; Notificaciones y busca el nombre de la app.</li><li>Activa "Permitir notificaciones".</li><li>Vuelve a entrar en Avisos.</li></ol>
+  </template>
+  <template id="avisos-bloqueados">
+    <p>Este dispositivo tiene bloqueados los avisos de la app.</p>
+    <ol class="pasos"><li>Abre los ajustes del sitio: icono junto a la dirección o, en la app instalada, mantén pulsado su icono &gt; Información.</li><li>Permite las notificaciones.</li><li>Vuelve a entrar en Avisos.</li></ol>
+  </template>
+
+  <!-- Guía de Entrenos, un tema por pestaña: js/entrenos/ayuda.js pone los dibujos. -->
+  <template id="ayuda-planificar">
+    <div data-escena></div>
+    <p class="en-guia-intro">Un entreno es una sesión con fecha, duración y una lista de ejercicios en orden. Solo lo ven los gestores.</p>
+    <ol>
+      <li><b>Crea el entreno</b><span>En Agenda, «+ Entreno» o toca un día de la semana. Elige la fecha, la duración (de 15 a 240 minutos) y un plan tipo. La app propone el plan según el partido: recuperación el día después y previa el día antes.</span></li>
+      <li><b>Los ejercicios salen montados</b><span>Cada plan trae ejercicios del catálogo con los minutos ya repartidos. «En blanco» empieza vacío.</span></li>
+      <li><b>Ajusta el plan</b><span>En la pestaña Plan cambias los minutos con − y +, reordenas arrastrando el asa (o con las flechas del teclado) y quitas con la papelera. Cada ejercicio muestra la hora a la que empieza.</span></li>
+      <li><b>Cuadra el tiempo</b><span>La barra de colores compara lo planificado con la duración. Si no coincide, «Ajustar a 90 min» reparte la diferencia.</span></li>
+      <li><b>Añade más</b><span>«Añadir ejercicio» abre tu biblioteca y el catálogo. Puedes elegir varios a la vez.</span></li>
+    </ol>
+    <section><h3>Repetir y suspender</h3><p>«Repetir» copia el entreno a otro día con sus ejercicios y pizarras. En «Editar» puedes marcarlo como suspendido o borrarlo.</p></section>
+  </template>
+  <template id="ayuda-pizarra">
+    <div data-escena></div>
+    <p class="en-guia-intro">Toca un ejercicio para abrir su pizarra a pantalla completa. Abajo están las herramientas: Fichas, Material (conos, picas, vallas, miniporterías…), Zonas y textos, Flechas y Campo.</p>
+    <ol>
+      <li><b>Mover y seleccionar</b><span>Arrastra una pieza para moverla: salen guías para alinearla. Tócala para cambiar su peto, su número o girarla.</span></li>
+      <li><b>Dibujar flechas</b><span>En Flechas, elige el tipo y dibuja con el dedo desde la pieza.</span></li>
+      <li><b>Fases y animación</b><span>Con «+» se crea la fase siguiente: cada pieza va a donde apunta su flecha. ▶ reproduce la jugada, y «3D» la inclina para verla como desde la grada.</span></li>
+      <li><b>Deshacer y guardar</b><span>Las flechas de arriba deshacen y rehacen. «Guardar» guarda la pizarra. Si sales sin guardar, la app te avisa.</span></li>
+    </ol>
+    <section><h3>Compartir</h3><p>En Campo, «Imagen» saca un PNG de la pizarra y «Guardar en mis ejercicios» lo deja en tu biblioteca para otros entrenos.</p></section>
+  </template>
+  <template id="ayuda-jugadores">
+    <div data-escena></div>
+    <p class="en-guia-intro">Quién viene ese día y dónde juega cada uno en cada ejercicio.</p>
+    <ol>
+      <li><b>Asistencia</b><span>En la pestaña Asistencia, toca a cada jugador para cambiar entre viene, al margen y no viene. Los que están de baja salen ya como «no viene», con el motivo.</span></li>
+      <li><b>Colocar en la pizarra</b><span>En la pizarra de un ejercicio, la herramienta Jugadores muestra solo a los que vienen. Toca un jugador y luego su ficha, o la ficha y luego el jugador. Se pasa solo al siguiente.</span></li>
+      <li><b>Reparto automático</b><span>«Repartir» llena las fichas libres respetando los puestos (portero, defensa, medio, delantero) y equilibrando los equipos. «Mezclar» rehace los equipos. Desde Asistencia, «Repartir» lo hace en todos los ejercicios a la vez.</span></li>
+      <li><b>Quién queda fuera</b><span>La app avisa de los jugadores que no están en ningún ejercicio.</span></li>
+    </ol>
+  </template>
+  <template id="ayuda-campo">
+    <div data-escena></div>
+    <p class="en-guia-intro">«Al campo» convierte el móvil en el cronómetro del entreno.</p>
+    <ol>
+      <li><b>Cuenta atrás</b><span>Cada ejercicio tiene su reloj. Pita y vibra cuando queda un minuto y al terminar. Si te pasas, el tiempo extra sale en rojo.</span></li>
+      <li><b>Mandos</b><span>Pausa, +1 minuto, anterior y siguiente. En el último, el botón termina el entreno y te deja valorarlo.</span></li>
+      <li><b>Lo que ves</b><span>La pizarra animada en bucle, quién va con cada peto, la explicación y el ejercicio siguiente.</span></li>
+      <li><b>Sin sorpresas</b><span>La pantalla no se apaga. Si cierras la app o te llaman, al volver el reloj sigue donde debía. Funciona sin cobertura.</span></li>
+    </ol>
+    <section><h3>Hoja en PDF</h3><p>El botón PDF del entreno crea una hoja para imprimir o compartir: cada ejercicio con su pizarra, minutos, explicación y jugadores, y la asistencia al final.</p></section>
+  </template>
+  <template id="ayuda-biblioteca">
+    <div data-escena></div>
+    <p class="en-guia-intro">En Ejercicios están los tuyos y los <span data-total></span> del catálogo de serie.</p>
+    <ol>
+      <li><b>Busca y filtra</b><span>Por nombre, por texto de la explicación o por tipo de trabajo.</span></li>
+      <li><b>Crea los tuyos</b><span>«+ Ejercicio» abre una pizarra vacía. Al guardar le pones nombre, tipo, minutos, intensidad y explicación.</span></li>
+      <li><b>Copia del catálogo</b><span>Abre uno del catálogo, cámbialo y pulsa «Copiar»: pasa a ser tuyo.</span></li>
+      <li><b>Balance</b><span>La pestaña Balance resume la temporada: entrenos, horas, asistencia de cada jugador, minutos por tipo de trabajo y carga semanal (minutos × intensidad).</span></li>
+    </ol>
+  </template>
+
+  <!-- «Cómo funciona» de Eventos: js/eventos/ayuda.js pone los dibujos. -->
+  <template id="ayuda-eventos">
+    <div data-escena="votar"></div>
+    <ol class="ev-pasos">
+      <li><strong>Di si vas</strong><span>Voy, quizá o no voy. Si se puede llevar a alguien, dilo ahí mismo.</span></li>
+      <li><strong>Vota</strong><span>Marca todos los días que puedes y elige un menú o un plan. Puedes cambiar hasta que acabe el plazo.</span></li>
+      <li><strong>Elige tus platos</strong><span>Cuando gana un menú, cada uno pide lo suyo.</span></li>
+    </ol>
+    <div data-escena="mesa"></div>
+  </template>
+  <template id="ayuda-eventos-gestores">
+    <h3 class="acceso-titulo">Para organizarlo</h3><ol class="ev-pasos">
+      <li><strong>Crea el borrador</strong><span>Solo lo ven los gestores. Pon el día o propón varios, y añade los menús: puedes pegar el que te pase el restaurante.</span></li>
+      <li><strong>Publícalo</strong><span>Llega un aviso al equipo. A quien no responda o no vote se le recuerda al día siguiente y en las últimas 24 horas. Con «Avisar» lo haces tú cuando quieras.</span></li>
+      <li><strong>Decide</strong><span>Con «Elegir este» cierras la votación y se avisa del resultado.</span></li>
+      <li><strong>Pide y cobra</strong><span>El pedido suma los platos de todos, listo para enviar al restaurante. En las respuestas marcas quién ha pagado.</span></li>
+    </ol>
+  </template>
+  <template id="ayuda-eventos-equipo">
+    <p>Activa «Comidas y eventos» en Avisos, en el botón de tu cuenta, para enterarte de los planes nuevos y de lo que te falte.</p>
+  </template>
+
+  <script>
+    // Lo primero que se ve, sin esperar a la app: la portada o, en las demás direcciones, los puntos de carga.
+    document.getElementById('vista').append(document.getElementById(document.body.matches('.en-portada') ? 'portada' : 'cargando').content.cloneNode(true));
+  </script>
+  <script>
+    // Red de seguridad: si con la app ya guardada en el móvil no llega a arrancar (una actualización
+    // a medias), se borra su copia y se descarga de nuevo, una sola vez.
+    setTimeout(async function () {
+      try {
+        if (window.cdvLista || !navigator.serviceWorker?.controller || sessionStorage.getItem('cdv:rescate')) return;
+        if (!(await fetch('manifest.webmanifest?' + Date.now(), { cache: 'no-store' })).ok || window.cdvLista) return; // sin conexión no se borra nada
+        sessionStorage.setItem('cdv:rescate', '1');
+        for (const c of await caches.keys()) if (c.startsWith('cdv-app-')) await caches.delete(c);
+        for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+        location.reload();
+      } catch { /* sin conexión: se queda como está */ }
+    }, 8000);
+  </script>
   <noscript>Esta aplicación necesita JavaScript.</noscript>
 </body>
 </html>

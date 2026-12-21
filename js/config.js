@@ -2,6 +2,7 @@
 // Aparte, por ser listas largas:
 //   js/campos.js      cómo llegar a cada campo
 //   js/normativa.js   multas: motivos, importes, plazo de pago y recargos
+//   js/novedades.js   lo que cuenta la app al actualizarse
 //   js/ejercicios.js  entrenos: catálogo de ejercicios, categorías, sesiones tipo y duraciones
 // Al publicar (subir a main) la versión sube sola y los móviles se actualizan.
 
@@ -14,6 +15,7 @@ export const VERSION_APP = 'desarrollo';
 export const CLUB = {
   nombre: 'Centro Deportivo Vallecas',
   corto: 'C.D. Vallecas', // en móviles estrechos
+  medio: 'CD Vallecas',  // junto a los nombres de los rivales: marcadores y PDF
   siglas: 'CDV',
   equipo: 'Aficionado A',
 };

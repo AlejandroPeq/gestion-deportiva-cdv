@@ -3,6 +3,7 @@
 // sin librerías ni servidores, así que los datos no salen del dispositivo.
 import { estado, hayColumna } from './datos.js';
 import { APUNTES, FUNCION_ACTA, estadisticas, agrupar, multado, total, temporadas, temporadaDe, porFecha, demarcacion, resultado, jugados } from './calculos.js';
+import { CLUB } from './config.js';
 import { textoMotivo, CONTEXTOS, DEPORTIVAS } from './normativa.js';
 import { aFecha, diaISO, entregar } from './ui.js';
 import { COMPETICION } from './vistas/comunes.js';
@@ -131,6 +132,6 @@ function zip(ficheros) {
 
 // ---- Salida -----------------------------------------------------------------------
 const TIPO = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-export const crearExcel = () => new File(zip(libro(hojas())), `CDV multas y estadísticas ${diaISO()}.xlsx`, { type: TIPO });
+const crearExcel = () => new File(zip(libro(hojas())), `${CLUB.siglas} multas y estadísticas ${diaISO()}.xlsx`, { type: TIPO });
 
 export const exportarExcel = () => entregar(crearExcel());

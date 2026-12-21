@@ -97,9 +97,9 @@ function pantalla(e, bs) {
     </header>
     <section class="dr-reloj" aria-live="off">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="dr-pista"/><circle cx="50" cy="50" r="46" class="dr-arco" data-arco stroke-dasharray="${ARCO}" stroke-dashoffset="0"/></svg>
-      <div><strong data-cuenta role="timer">${mmss(restante())}</strong><small>${st.pausa ? 'En pausa' : `de ${b.minutos} min`}</small></div>
+      <div><strong data-reloj role="timer">${mmss(restante())}</strong><small>${st.pausa ? 'En pausa' : `de ${b.minutos} min`}</small></div>
     </section>
-    <section class="dr-ejercicio"><span class="dr-eti">${st.i + 1} de ${bs.length} · ${cat[0]} · ${INTENSIDAD[b.intensidad]}</span><h1>${b.nombre}</h1></section>
+    <section class="dr-ejercicio"><span class="dr-eti"><i class="dr-punto" aria-hidden="true"></i>${st.i + 1} de ${bs.length} · ${cat[0]} · ${INTENSIDAD[b.intensidad]}</span><h1>${b.nombre}</h1></section>
     ${tab ? html`<div class="dr-pizarra">${html([dibujar(tab, 0, { quien, clase: 'dr-svg' })])}</div>` : ''}
     ${equipos(b, quien)}
     ${b.descripcion && html`<details class="dr-texto"><summary>Explicación</summary><p>${b.descripcion}</p></details>`}
@@ -116,7 +116,7 @@ function pantalla(e, bs) {
 function latido(el) {
   if (!st || st.i >= bloques().length || !el.isConnected) return;
   const b = bloques()[st.i], ms = restante(), total = b.minutos * 6e4;
-  const cuenta = el.querySelector('[data-cuenta]'), arco = el.querySelector('[data-arco]'), caja = el.querySelector('.dr');
+  const cuenta = el.querySelector('[data-reloj]'), arco = el.querySelector('[data-arco]'), caja = el.querySelector('.dr');
   if (cuenta) cuenta.textContent = mmss(ms);
   if (arco) arco.setAttribute('stroke-dashoffset', (ms <= 0 ? 0 : ARCO * Math.min(1, 1 - ms / total)).toFixed(1));
   caja?.classList.toggle('ultimo', ms > 0 && ms <= 60e3);

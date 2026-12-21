@@ -1,10 +1,11 @@
 // Piezas que comparten varias vistas.
 import { estado, campoRffm } from '../datos.js';
-import { MODO_VIAJE } from '../config.js';
+import { CLUB, MODO_VIAJE } from '../config.js';
 import { CAMPOS } from '../campos.js';
 import { fueraDePlazo, bloquea, resultado, multado, total, agrupar } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono, segmentos, sinTildes } from '../ui.js';
+import { colocarTiras } from '../tiras.js';
 
 export const COMPETICION = { LIGA: 'Liga', COPA: 'Copa', AMISTOSO: 'Amistoso' };
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
@@ -12,8 +13,8 @@ export const marcaResultado = p => html`<b class="marca-resultado ${resultado(p)
 export const racha = ps => html`<span class="racha" role="img" aria-label="Últimos resultados: ${ps.map(p => RESULTADO[resultado(p)]).join(', ')}">${ps.map(marcaResultado)}</span>`;
 
 export const equipos = p => (p.local_visitante === 'LOCAL'
-  ? [['CDV', p.goles_favor], [nombreEquipo(p.rival), p.goles_contra]]
-  : [[nombreEquipo(p.rival), p.goles_contra], ['CDV', p.goles_favor]]);
+  ? [[CLUB.siglas, p.goles_favor], [nombreEquipo(p.rival), p.goles_contra]]
+  : [[nombreEquipo(p.rival), p.goles_contra], [CLUB.siglas, p.goles_favor]]);
 
 export const etiquetaPartido = p => [COMPETICION[p.competicion], p.jornada && `Jornada ${p.jornada}`].filter(Boolean).join(' · ');
 export const lugar = p => p.campo || (p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera');
@@ -88,14 +89,22 @@ export function volver(ruta, texto) {
   return html`<a class="volver" data-volver href="#/${ruta}">${icono('atras')}<span>${texto}</span></a>`;
 }
 
-/** Campo de fútbol con jugadores. `fichas`: [{ jugador, dorsal, x, y }] */
+// Lo que hizo cada uno, alrededor de su dorsal: goles y asistencias a la izquierda, tarjetas a la derecha.
+const insignia = (clase, dibujo, n) => n > 0 && html`<i class="insignia ${clase}">${icono(dibujo)}${n > 1 && html`<em>${n}</em>`}</i>`;
+const insignias = d => html`${insignia('goles', 'gol', d.goles)}${insignia('asistencias', 'asistencia', d.asistencias)}
+  ${(d.amarillas > 0 || d.roja) && html`<i class="cartulinas">${Array.from({ length: d.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla"></i>`)}${d.roja && html`<i class="tarjeta roja"></i>`}</i>`}`;
+const enPalabras = d => [d.goles > 0 && plural(d.goles, 'gol', 'goles'), d.asistencias > 0 && plural(d.asistencias, 'asistencia'),
+  d.amarillas > 0 && plural(d.amarillas, 'amarilla'), d.roja && 'roja'].filter(Boolean).join(', ');
+
+/** Campo de fútbol con jugadores. `fichas`: [{ jugador, dorsal, x, y, datos }]; `datos`: { goles, asistencias, amarillas, roja } del partido. */
 export const campo = (fichas, editable = false) => html`<div class="campo-futbol ${editable && 'editable'}">
   <svg viewBox="0 0 68 88" aria-hidden="true"><path d="M2 2h64v84H2zM2 44h64M34 53a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 2v13h38V2M25 2v5h18V2M15 86V73h38v13M25 86v-5h18v5"/></svg>
-  ${fichas.map(({ jugador: j, dorsal, x, y }) => {
-    const dentro = html`<b class="${tono(j)}">${dorsal ?? '–'}</b><span>${aliasCorto(j)}</span>`;
+  ${fichas.map(({ jugador: j, dorsal, x, y, datos = {} }) => {
+    const dentro = html`<b class="${tono(j)}">${dorsal ?? '–'}</b><span>${aliasCorto(j)}</span>${insignias(datos)}`;
+    const nombre = [alias(j), enPalabras(datos)].filter(Boolean).join(': ');
     return editable
-      ? html`<button type="button" class="ficha" data-jugador="${j.id}" style="left:${x}%;top:${y}%" aria-label="${alias(j)}. Mueve con las flechas">${dentro}</button>`
-      : html`<a class="ficha" href="#/jugador/${j?.id}" style="left:${x}%;top:${y}%">${dentro}</a>`;
+      ? html`<button type="button" class="ficha" data-jugador="${j.id}" style="left:${x}%;top:${y}%;z-index:${100 - Math.round(y)}" aria-label="${nombre}. Mueve con las flechas">${dentro}</button>`
+      : html`<a class="ficha" href="#/jugador/${j?.id}" style="left:${x}%;top:${y}%;z-index:${100 - Math.round(y)}" aria-label="${dorsal ? `${dorsal}, ` : ''}${nombre}">${dentro}</a>`;
   })}
 </div>`;
 
@@ -141,6 +150,8 @@ export const convocatoria = p => {
 // Se recuerda cuáles están abiertas para que no se cierren al repintar la vista.
 const abiertas = new Map();
 document.addEventListener('toggle', e => { const k = e.target.dataset?.plegable; if (k) abiertas.set(k, e.target.open); }, true);
+/** true si el desplegable con esa clave (data-plegable) está abierto. */
+export const estaAbierta = clave => !!abiertas.get(clave);
 /** Lista que se abre al pulsar. Cerrada enseña el título, un detalle y las caras de los primeros. */
 export const listaPlegable = ({ clave, titulo, detalle, jugadores, abierta = false, contenido }) => html`
   <details class="plegable plegable-lista" data-plegable="${clave}" ${(abiertas.get(clave) ?? abierta) && 'open'}>
@@ -159,7 +170,11 @@ export function bloque({ accion, paneles, actual, etiqueta }) {
 /** Cambia de pestaña sin repintar la vista. */
 export function verBloque(caja, v) {
   caja.querySelectorAll('.segmentos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.valor === v)));
-  caja.querySelectorAll('[data-panel]').forEach(d => { d.hidden = d.dataset.panel !== v; });
+  caja.querySelectorAll('[data-panel]').forEach(d => {
+    const abre = d.hidden && d.dataset.panel === v;
+    d.hidden = d.dataset.panel !== v;
+    if (abre) colocarTiras(d); // escondidas no se podían centrar
+  });
   caja.classList.add('estrena');
   encuadrarBloque(caja);
 }
@@ -228,7 +243,7 @@ export const capitalizar = t => (t ?? '').trim().split(/\s+/).map((p, i) => MAYU
 const PUNTO = /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/;
 const rutaA = lugar => `https://www.google.com/maps/dir/?${new URLSearchParams({ api: 1, destination: lugar, travelmode: MODO_VIAJE })}`;
 /** Dirección de Google Maps de una `ruta` de js/campos.js: coordenadas, enlace o dirección. */
-function enlaceRuta(ruta) {
+export function enlaceRuta(ruta) {
   const t = ruta.trim();
   if (/^https:\/\//i.test(t)) return t;
   const m = t.match(PUNTO);

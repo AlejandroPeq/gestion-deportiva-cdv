@@ -57,11 +57,14 @@ export function perfilGrupo(tabla, mio, otro) {
   });
 }
 
+// Lo que se compara de un jugador. En las últimas, menos es mejor.
+const facetasJugador = (filas, puntos) => [['Minutos', f => f.minutos], ['Goles', f => f.goles], ['Asistencias', f => f.asistencias], ['Disparos', f => f.tiros],
+    ['Titular', f => f.titular], ['Puntos', f => puntos(f)], ['Faltas', f => f.faltas], ['Partidos', f => f.partidos], ['Tarjetas', f => f.amarillas + f.rojas]]
+  .map(([texto, f]) => ({ texto, f, max: Math.max(...filas.map(f)) })).filter(x => x.max > 0);
+
 /** Seis facetas de un jugador, cada una respecto al mejor del equipo. `b`: otro jugador o, sin él, la media. */
 export function perfilJugador(filas, a, b, puntos) {
-  const facetas = [['Minutos', f => f.minutos], ['Goles', f => f.goles], ['Asistencias', f => f.asistencias], ['Disparos', f => f.tiros],
-    ['Titular', f => f.titular], ['Puntos', f => puntos(f)], ['Faltas', f => f.faltas], ['Partidos', f => f.partidos], ['Tarjetas', f => f.amarillas + f.rojas]]
-    .map(([texto, f]) => ({ texto, f, max: Math.max(...filas.map(f)) })).filter(x => x.max > 0).slice(0, 6);
+  const facetas = facetasJugador(filas, puntos).slice(0, 6);
   if (facetas.length < 6) return [];
   const leer = n => decimal(n);
   return facetas.map(({ texto, f, max }) => {
@@ -69,6 +72,12 @@ export function perfilJugador(filas, a, b, puntos) {
     return { texto, valor: b ? `${leer(f(a))}–${leer(otro)}` : leer(f(a)), a: f(a) / max, b: otro / max };
   });
 }
+/** Las mismas facetas y las que no caben en la araña, en cifras. `gana`: 'a', 'b' o '' si empatan. */
+export const comparativaJugador = (filas, a, b, puntos) => facetasJugador(filas, puntos).map(({ texto, f, max }) => {
+  const x = f(a), y = b ? f(b) : media(filas, f), menos = texto === 'Faltas' || texto === 'Tarjetas';
+  const [va, vb] = [decimal(x), decimal(y)];
+  return { texto, a: va, b: vb, mejor: menos ? decimal(Math.min(...filas.map(f))) : decimal(max), gana: va === vb ? '' : (x > y) !== menos ? 'a' : 'b' };
+});
 /** Puntos por partido del equipo con cada jugador en el campo. */
 export function puntosCon(e, ps) {
   const r = jugados(ps);
@@ -106,6 +115,80 @@ function mejorRacha(r, cumple) {
     if (n && n >= mejor.n) mejor = { n, desde: r[i - n + 1], hasta: p, viva: i === r.length - 1 };
   });
   return mejor;
+}
+
+/** Las rachas del curso: la mejor y la que va abierta ahora, para cada condición. */
+export function rachas(ps) {
+  const r = jugados(ps);
+  const abierta = cumple => { let n = 0; for (let i = r.length - 1; i >= 0 && cumple(r[i]); i--) n++; return n; };
+  return [
+    ['Sin perder', p => resultado(p) !== 'D'], ['Ganando', p => resultado(p) === 'V'],
+    ['Marcando', p => p.goles_favor > 0], ['Sin encajar', p => p.goles_contra === 0],
+  ].map(([texto, cumple]) => {
+    const mejor = mejorRacha(r, cumple), fin = r.indexOf(mejor.hasta);
+    return { texto, mejor, ahora: abierta(cumple), partidos: r.map((p, i) => ({ si: cumple(p), tramo: mejor.n > 0 && i > fin - mejor.n && i <= fin })) };
+  });
+}
+
+/**
+ * Puesto de cada equipo tras cada jornada, rehecho con los resultados del grupo
+ * (partidos_liga). Solo cuentan partidos ya jugados: la RFFM adelanta los de un equipo
+ * retirado. Desempata por puntos, diferencia y goles (la RFFM mira antes el cara a cara).
+ */
+export function puestosPorJornada(liga, hoy) {
+  const hechos = liga.filter(p => p.goles_local != null && p.goles_visitante != null && p.fecha && p.fecha <= hoy);
+  const t = new Map();
+  liga.forEach(p => [[p.rffm_local, p.local], [p.rffm_visitante, p.visitante]].forEach(([k, nombre]) => t.has(k) || t.set(k, { nombre, puntos: 0, gf: 0, gc: 0, pj: 0 })));
+  return [...new Set(hechos.map(p => p.jornada))].sort((a, b) => a - b).map(jornada => {
+    hechos.filter(p => p.jornada === jornada).forEach(p => {
+      const l = t.get(p.rffm_local), v = t.get(p.rffm_visitante), d = p.goles_local - p.goles_visitante;
+      l.pj++; v.pj++; l.gf += p.goles_local; l.gc += p.goles_visitante; v.gf += p.goles_visitante; v.gc += p.goles_local;
+      l.puntos += d > 0 ? 3 : d ? 0 : 1; v.puntos += d < 0 ? 3 : d ? 0 : 1;
+    });
+    const orden = [...t].map(([k, x]) => ({ rffm: k, ...x })).sort((a, b) => b.puntos - a.puntos || (b.gf - b.gc) - (a.gf - a.gc) || b.gf - a.gf);
+    return { jornada, tabla: orden.map((x, i) => ({ ...x, puesto: i + 1 })) };
+  });
+}
+
+/** Nuestros partidos de liga contra la mitad de arriba y la de abajo de la tabla de hoy. */
+export function contraQuien(ps, tabla, mio) {
+  const otros = tabla.filter(f => f !== mio), corte = Math.ceil(otros.length / 2);
+  const arriba = new Set(otros.slice(0, corte).map(f => f.equipo)), abajo = new Set(otros.slice(corte).map(f => f.equipo));
+  const lado = nombres => {
+    const l = jugados(ps).filter(p => p.competicion === 'LIGA' && nombres.has(p.rival));
+    return { pj: l.length, b: balance(l), puntos: media(l, puntosDe), favor: media(l, p => p.goles_favor), contra: media(l, p => p.goles_contra) };
+  };
+  return { corte, arriba: lado(arriba), abajo: lado(abajo) };
+}
+
+/** Goles y asistencias de cada jugador, y cada cuántos minutos participa en un gol. */
+export function participacionGol(e, ps) {
+  return estadisticas(e, ps).filter(f => f.jugador && f.goles + f.asistencias > 0)
+    .map(f => ({ ...f, total: f.goles + f.asistencias, cada: Math.round(f.minutos / (f.goles + f.asistencias)) }))
+    .sort((a, b) => b.total - a.total || b.goles - a.goles || a.cada - b.cada);
+}
+
+/** Tarjetas de cada persona, jugadores y banquillo juntos, de más a menos. */
+export function tarjetasPorPersona(e, ps) {
+  const ids = new Set(jugados(ps).map(p => p.id));
+  const jugadores = estadisticas(e, ps).filter(f => f.jugador && f.amarillas + f.rojas > 0)
+    .map(f => ({ persona: f.jugador, amarillas: f.amarillas, rojas: f.rojas, partidos: f.partidos }));
+  const llano = v => String(v ?? '').normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
+  const banquillo = new Map();
+  (e.tecnicos_partido ?? []).filter(t => ids.has(t.partido_id) && ((t.amarillas ?? 0) > 0 || t.roja)).forEach(t => {
+    const m = (e.cuerpo_tecnico ?? []).find(c => (t.rffm_tecnico != null && c.rffm_codigo === t.rffm_tecnico) || llano(c.nombre) === llano(t.nombre));
+    const k = m?.id ?? llano(t.nombre), x = banquillo.get(k) ?? { persona: m ? { ...m, esTecnico: true } : { nombre: t.nombre, esTecnico: true }, amarillas: 0, rojas: 0 };
+    x.amarillas += t.amarillas ?? 0; x.rojas += t.roja ? 1 : 0; banquillo.set(k, x);
+  });
+  return [...jugadores, ...banquillo.values()].sort((a, b) => b.rojas * 2 + b.amarillas - (a.rojas * 2 + a.amarillas) || b.rojas - a.rojas);
+}
+
+/** Cómo se reparte cada jugador los partidos jugados: titular, suplente o sin convocar. */
+export function reparto(e, ps) {
+  const n = jugados(ps).filter(p => participacionesDe(e, p.id).length).length;
+  return { n, filas: estadisticas(e, ps).filter(f => f.jugador && f.convocatorias > 0)
+    .map(f => ({ ...f, fuera: Math.max(n - f.convocatorias, 0), banquillo: f.suplente }))
+    .sort((a, b) => b.titular - a.titular || b.convocatorias - a.convocatorias) };
 }
 
 /** Puesto en el grupo (1 = mejor) según un valor por partido, y si lo comparte. */

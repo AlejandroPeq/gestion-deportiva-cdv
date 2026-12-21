@@ -1,7 +1,11 @@
 // Catálogo: monta los ejercicios de serie (con su animación) a partir de js/ejercicios.js,
 // que es la configuración: categorías, sesiones tipo y lista de ejercicios.
 import { avanzar, sanear, dist, redondo } from './campo.js';
-import { ENTRENOS, CATEGORIAS, INTENSIDAD, SESIONES, CATALOGO as DEFINICIONES } from '../ejercicios.js';
+import { ENTRENOS, CATEGORIAS as BASE, INTENSIDAD, SESIONES, CATALOGO as DEFINICIONES } from '../ejercicios.js';
+import { tono } from '../marca.js';
+
+/** Tipos de trabajo con su color pasado al de la marca (con la marca original quedan igual). */
+const CATEGORIAS = Object.fromEntries(Object.entries(BASE).map(([k, [nombre, color]]) => [k, [nombre, tono(color)]]));
 
 export { ENTRENOS, CATEGORIAS, INTENSIDAD, SESIONES };
 

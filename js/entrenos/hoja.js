@@ -156,7 +156,7 @@ async function dibujarHoja(e, escudo) {
 
 const imagen = src => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = no; i.src = src; });
 
-export async function crearHoja(e) {
+async function crearHoja(e) {
   const [escudo] = await Promise.all([imagen(MARCA.logo), ...[400, 600].map(n => document.fonts.load(`${n} 12px "Google Sans"`).catch(() => null))]);
   await dibujarHoja(e, escudo);
   const hojas = [];

@@ -1,6 +1,7 @@
 // Vistas alternativas de la temporada (pestañas Calendario y Resultados):
 // línea de tiempo, mes en cuadrícula, evolución de puntos y tarjetas de marcador.
 // Clases con prefijo tl-, mes-, evo- y marc-.
+import { CLUB } from '../config.js';
 import { resultado, jugados } from '../calculos.js';
 import { html, icono, dia, hora, diaISO, aFecha, plural } from '../ui.js';
 import { nombreEquipo, equipos, adjudicado, filaPartido } from './comunes.js';
@@ -145,8 +146,8 @@ export function marcadores(ps) {
     const [a, b] = equipos(p), r = resultado(p);
     return html`<li class="marc-tarjeta es-${r}"><a href="#/partido/${p.id}" aria-label="${texto(p)}">
       <span class="marc-arriba"><span>J${p.jornada} · ${dia(p.fecha)}</span><b class="marca-resultado ${r}">${r}</b></span>
-      <span class="marc-equipo ${casa(p) && 'nuestro'}"><span>${casa(p) ? 'CD Vallecas' : a[0]}</span><b>${a[1]}</b></span>
-      <span class="marc-equipo ${!casa(p) && 'nuestro'}"><span>${casa(p) ? b[0] : 'CD Vallecas'}</span><b>${b[1]}</b></span>
+      <span class="marc-equipo ${casa(p) && 'nuestro'}"><span>${casa(p) ? CLUB.medio : a[0]}</span><b>${a[1]}</b></span>
+      <span class="marc-equipo ${!casa(p) && 'nuestro'}"><span>${casa(p) ? b[0] : CLUB.medio}</span><b>${b[1]}</b></span>
       <small class="marc-pie">${casa(p) ? 'En casa' : 'Fuera'}</small></a></li>`;
   })}</ol>
   <p class="nota">${plural(lista.length, 'partido jugado', 'partidos jugados')}, del más reciente al más antiguo.</p>`;

@@ -1,6 +1,8 @@
 // Escribe un PDF A4 a mano, sin librerías. Cada página es una imagen a toda la hoja (así se
 // ve igual en todas partes, con la tipografía y los degradados de la app) y lleva encima el
 // mismo texto, invisible, para poder buscarlo y copiarlo.
+import { CLUB } from './config.js';
+
 export const ANCHO = 595, ALTO = 842; // A4 en puntos
 
 // Windows-1252, la codificación de las fuentes básicas del PDF, más allá de Latin-1.
@@ -23,7 +25,7 @@ export function crearPdf(paginas, titulo) {
   objeto(1, '<< /Type /Catalog /Pages 2 0 R /Lang (es-ES) >>');
   objeto(2, `<< /Type /Pages /Count ${paginas.length} /Kids [${paginas.map((_, i) => `${hoja(i)} 0 R`).join(' ')}] >>`);
   objeto(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-  objeto(4, `<< /Title ${utf16(titulo)} /Creator ${utf16('Centro Deportivo Vallecas')} >>`);
+  objeto(4, `<< /Title ${utf16(titulo)} /Creator ${utf16(CLUB.nombre)} >>`);
   paginas.forEach(({ jpeg, ancho, alto, textos }, i) => {
     const n = hoja(i);
     const c = `q ${ANCHO} 0 0 ${ALTO} 0 0 cm /Im Do Q\nBT 3 Tr\n${textos.map(({ t, x, y, cuerpo }) =>

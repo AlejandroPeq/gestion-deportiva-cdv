@@ -1,5 +1,5 @@
 import { estado, partido, jugador } from '../datos.js';
-import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA } from '../calculos.js';
+import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA, colocarOnce } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
@@ -57,13 +57,14 @@ export default {
     const conLecturas = antes && pideLectura(p) && lista.length > 0;
     const once = antes ? [] : lista.filter(x => x.titular);
     const suplentes = antes ? lista : lista.filter(x => !x.titular);
-    const enCampo = once.some(x => x.pos_x != null);
+    const { lista: puestos, formacion } = colocarOnce(once);
     const ul = xs => xs.length > 0 && html`<ul class="lista compacta">${xs.map(x => fila(x, jugado, !antes))}</ul>`;
     const multas = estado.sanciones.filter(s => s.partido_id === id);
     const [local, visitante] = equipos(p);
     if (pestana.id !== id) pestana = { id, v: 'once' };
     const paneles = [
-      ['once', 'Once', enCampo && campo(once.filter(x => x.pos_x != null).map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y })))],
+      ['once', 'Once', once.length > 0 && html`${campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })))}
+        ${formacion && html`<p class="nota">Colocación orientativa, según la posición de cada uno.</p>`}`],
       ['titulares', 'Titulares', ul(once)],
       ['suplentes', once.length ? 'Suplentes' : 'Convocados', !conLecturas && ul(suplentes)],
       ['banquillo', 'Técnicos', !antes && banquillo(id)],
@@ -81,9 +82,8 @@ export default {
         ${convocatoria(p)}
         ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
       </header>
-      ${!jugado && (estado.esEditor || !conLecturas) && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${estado.esEditor ? (p.convocatoria_publicada_at ? 'Publicada · modificarla o retirarla' : 'Elegir a los citados y publicarla') : 'Los jugadores citados para este partido'}</small></span>${icono('siguiente')}</a>`}
+      ${!jugado && (estado.esEditor || !conLecturas) && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${estado.esEditor ? (p.convocatoria_publicada_at ? 'Publicada · citados, hora y lugar' : 'Citados, hora y lugar, y publicarla') : 'Los jugadores citados para este partido'}</small></span>${icono('siguiente')}</a>`}
       ${estado.esEditor && html`<div class="partido-gestion"><a href="#/partido/${id}/alineacion">${icono('campo')}Alineación</a>
-        <button type="button" data-accion="editar-partido" data-id="${id}">${icono('reloj')}Cita</button>
         <button type="button" data-accion="nueva-multa" data-partido="${id}">${icono('multas')}Multa</button>
         <a href="#/partido/${id}/datos">${icono('estadisticas')}Datos</a></div>
         ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}`}

@@ -1,7 +1,7 @@
 // Editor de convocatoria, once y datos de cada jugador en un partido.
 // Trabaja sobre un borrador que solo se envía al pulsar Guardar.
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
-import { porPlantilla, impedimentos, dorsales, FORMACIONES, huecos, huecoLibre } from '../calculos.js';
+import { porPlantilla, impedimentos, dorsales, FORMACIONES, huecos, huecoLibre, colocarOnce } from '../calculos.js';
 import { FORMACION } from '../config.js';
 import { html, icono, alias, vacio, mensaje, fichas, confirmar } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
@@ -14,6 +14,7 @@ let formacion = FORMACION;
 let id = null;
 let borrador = null; // Map jugador_id -> datos
 let original = null;
+let sugerido = false; // hay titulares sin sitio guardado, puestos por su posición
 
 const igual = (a, b) => CAMPOS.every(c => a[c] === b[c]);
 const cambiado = () => !!borrador && (borrador.size !== original.size || [...borrador].some(([k, v]) => !original.has(k) || !igual(v, original.get(k))));
@@ -26,6 +27,13 @@ function leer() {
   const copia = () => new Map(filas.map(p => [p.jugador_id, Object.fromEntries(CAMPOS.map(c => [c, p[c]]))]));
   original = copia();
   borrador = copia();
+  // El acta trae los titulares sin decir dónde jugaron: salen ya todos en el campo.
+  const { lista, formacion: encaja } = colocarOnce(titulares().map(([k, v]) => ({ k, jugador: jugador(k), pos_x: v.pos_x, pos_y: v.pos_y })));
+  sugerido = !!encaja;
+  if (!encaja) return;
+  formacion = encaja;
+  // También en `original`: ver la pantalla no cuenta como un cambio sin guardar.
+  lista.forEach(({ k, pos_x, pos_y }) => [original, borrador].forEach(m => Object.assign(m.get(k), { pos_x, pos_y })));
 }
 
 function colocar(jugadorId, v) {
@@ -117,6 +125,8 @@ export default {
     const dorsal = dorsales(estado);
     const once = titulares();
     const jugado = p.estado === 'JUGADO';
+    // Las asistencias se apuntan en Datos: aquí solo se enseñan.
+    const asistencias = new Map(estado.participaciones.filter(x => x.partido_id === id).map(x => [x.jugador_id, x.asistencias]));
     const goles = [...borrador.values()].reduce((t, v) => t + v.goles, 0);
     return html`
       ${volver(`partido/${id}`, nombreEquipo(p.rival))}
@@ -124,8 +134,8 @@ export default {
       <div class="columnas editor">
         <section><header class="titulo-seccion"><h2>Once</h2><span>${once.length} de ${MAX_TITULARES}</span></header>
           ${fichas('formacion', FORMACIONES.map(f => [f, f]), formacion, 'Formación')}
-          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y })), true)}
-          <p class="nota">${once.length ? 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p></section>
+          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y, datos: jugado ? { ...v, asistencias: asistencias.get(k) } : {} })), true)}
+          <p class="nota">${once.length ? sugerido ? 'El acta no dice dónde jugó cada uno: están puestos según su posición habitual. Arrástralos si hace falta y guarda.' : 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p></section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
           ${jugado && once.some(([, v]) => !v.minutos) && html`<button type="button" class="boton ancho" data-accion="noventa">Poner 90 minutos a los titulares</button>`}
           ${jugado && html`<a class="boton ancho" href="#/partido/${id}/datos">${icono('estadisticas')}Apuntar más datos</a>`}
@@ -188,9 +198,9 @@ export default {
         titulo: 'Jugadores con impedimentos', boton: 'Convocar igualmente',
         texto: `Según la normativa no deberían ir convocados: ${vetados.join(', ')}.`,
       })) return;
-      const existentes = new Map(estado.participaciones.filter(x => x.partido_id === id).map(x => [x.jugador_id, x.id]));
-      const quitar = [...original.keys()].filter(k => !borrador.has(k)).map(k => existentes.get(k)).filter(Boolean);
-      const filas = [...borrador].filter(([k, v]) => !original.has(k) || !igual(v, original.get(k)))
+      const guardadas = new Map(estado.participaciones.filter(x => x.partido_id === id).map(x => [x.jugador_id, x]));
+      const quitar = [...original.keys()].filter(k => !borrador.has(k)).map(k => guardadas.get(k)?.id).filter(Boolean);
+      const filas = [...borrador].filter(([k, v]) => !original.has(k) || !igual(v, guardadas.get(k) ?? original.get(k)))
         .map(([k, v]) => ({ partido_id: id, jugador_id: k, convocado: true, ...v }));
       await guardarConvocatoria(filas, quitar);
       borrador = null;

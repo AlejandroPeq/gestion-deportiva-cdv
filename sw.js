@@ -1,16 +1,17 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // Al publicar, .github/workflows/publicar.yml cambia VERSION por la de la app (AAAA.MM.N) y los móviles
 // se actualizan. En local, súbela a mano para probar una actualización.
-const VERSION = '2026-12-21.4';
+const VERSION = '2026-12-21.21';
 const APP = `cdv-app-${VERSION}`;
 const CDN = 'cdv-cdn-v1';
 
 const ARCHIVOS = [
   './', 'css/app.css', 'manifest.webmanifest', 'resources/iconos/icono.svg', 'resources/iconos/icono-192.png',
   'resources/fonts/google-sans-latin.woff2', 'resources/fonts/google-sans-latin-ext.woff2',
-  'js/app.js', 'js/ui.js', 'js/datos.js', 'js/avisos.js', 'js/identidad.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js',
-  'js/fluido.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/pdf.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js',
+  'js/app.js', 'js/ui.js', 'js/datos.js', 'js/avisos.js', 'js/identidad.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/novedades.js', 'js/actualizar.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js',
+  'js/fluido.js', 'js/tiras.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/pdf.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js',
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/jornadas.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
+  'css/eventos.css', 'js/eventos.js', 'js/eventos/calculos.js', 'js/eventos/estilos.js', 'js/eventos/formularios.js', 'js/eventos/ayuda.js', 'js/vistas/eventos.js', 'js/vistas/evento.js',
   // Entrenos (solo gestores): se guardan igual, para usarlos en el campo sin cobertura.
   'css/entrenos.css', 'js/ejercicios.js', 'js/entrenos/ayuda.js', 'js/entrenos/animaciones.js', 'js/escenas.js', 'js/fecha.js', 'js/vistas/escenas-datos.js', 'js/entrenos/estilos.js', 'js/entrenos/iconos.js', 'js/entrenos/campo.js', 'js/entrenos/catalogo.js', 'js/entrenos/datos.js', 'js/entrenos/formularios.js', 'js/entrenos/hoja.js',
   'js/vistas/entrenos.js', 'js/vistas/entreno.js', 'js/vistas/pizarra.js', 'js/vistas/directo.js',
@@ -18,16 +19,27 @@ const ARCHIVOS = [
 
 self.addEventListener('install', e => {
   // cache: 'reload' evita guardar copias antiguas de la caché HTTP del navegador.
-  e.waitUntil(caches.open(APP).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))));
+  e.waitUntil(caches.open(APP).then(c => Promise.all(ARCHIVOS.map(async a => {
+    const r = await fetch(a, { cache: 'reload' });
+    if (!r.ok) throw new Error(`${a}: ${r.status}`);
+    await c.put(a, sinMemoria(r));
+  }))));
 });
+// GitHub Pages deja que el navegador reutilice cada fichero 10 minutos sin preguntar. Al actualizar,
+// eso puede mezclar ficheros viejos y nuevos y dejar la app sin arrancar. Con 'no-cache' siempre se pregunta aquí.
+function sinMemoria(r) {
+  const headers = new Headers(r.headers);
+  headers.set('cache-control', 'no-cache');
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers });
+}
 // La versión nueva espera a que la app lo pida (js/app.js) o a que se cierre. Si entrara con la
 // app abierta, se mezclarían ficheros de las dos versiones y algunas pantallas no abrirían.
 self.addEventListener('message', e => { if (e.data === 'activar') self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(claves => Promise.all(claves.filter(c => c.startsWith('cdv-') && c !== APP && c !== CDN).map(c => caches.delete(c))))
-    .then(() => self.clients.claim()));
+  // Las copias antiguas se borran sin hacer esperar: la app se recarga en cuanto esto termina.
+  caches.keys().then(claves => claves.filter(c => c.startsWith('cdv-') && c !== APP && c !== CDN).forEach(c => caches.delete(c)));
+  e.waitUntil(self.clients.claim());
 });
 
 async function deCache(peticion, nombre, guardar) {
@@ -36,6 +48,11 @@ async function deCache(peticion, nombre, guardar) {
   if (guardada) return guardada;
   // 'no-cache': si falta un fichero de la app, que no llegue una copia antigua del navegador.
   const r = await fetch(peticion, nombre === APP ? { cache: 'no-cache' } : undefined);
+  if (nombre === APP && r.ok) {
+    const propia = sinMemoria(r);
+    if (guardar) cache.put(peticion, propia.clone());
+    return propia;
+  }
   if (guardar && r.ok) cache.put(peticion, r.clone());
   return r;
 }
@@ -56,7 +73,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data.json(); } catch { /* sin contenido: se muestra un aviso genérico */ }
   e.waitUntil(Promise.all([
-    self.registration.showNotification(d.titulo ?? 'CDV Aficionado A', {
+    self.registration.showNotification(d.titulo ?? 'Nuevo aviso', {
       body: d.texto ?? 'Hay novedades del equipo.', lang: 'es',
       icon: 'resources/iconos/icono-192.png',
       ...(d.tema && { tag: d.tema, renotify: true }), // uno nuevo del mismo tema sustituye al anterior

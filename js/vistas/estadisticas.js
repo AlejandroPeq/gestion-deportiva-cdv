@@ -1,8 +1,10 @@
 // Datos: qué cuentan los números de la temporada. Cálculos en js/insights.js.
+import { CLUB } from '../config.js';
 import { estado, config } from '../datos.js';
-import { partidosTemporada, jugados, balance, estadisticas, clasificar, resultado, APUNTES } from '../calculos.js';
-import { perfilGrupo, perfilJugador, puntosCon, parejas, conApuntes, acumulado, casaFuera, conYSin, matriz, titularesEquipo, titularesJugadores, decimal } from '../insights.js';
-import { html, icono, vacio, fichas, plural, dia, alias, aliasCorto, partirNombre, avatar } from '../ui.js';
+import { partidosTemporada, jugados, balance, estadisticas, clasificar, resultado, rutaFicha, APUNTES } from '../calculos.js';
+import { perfilGrupo, perfilJugador, comparativaJugador, puntosCon, parejas, conApuntes, acumulado, casaFuera, conYSin, matriz, titularesEquipo, titularesJugadores, decimal,
+  rachas, puestosPorJornada, contraQuien, participacionGol, tarjetasPorPersona, reparto } from '../insights.js';
+import { html, icono, vacio, fichas, plural, dia, diaISO, alias, aliasCorto, partirNombre, avatar } from '../ui.js';
 import { COMPETICION, nombreEquipo, tablaLiga, listaLarga, bloque, verBloque, deslizarBloque } from './comunes.js';
 import { leyenda, aranaDoble, anillo } from '../graficos.js';
 import { tono } from '../marca.js';
@@ -14,6 +16,7 @@ let parada = null;      // partido elegido en la carrera
 const panel = { equipo: 'grupo', jugadores: 'perfil' }; // pestaña abierta en cada vista
 let perfil = [];        // uno o dos jugadores en la araña
 let equipo = null;      // equipo elegido en el mapa del grupo
+let jornadaPuesto = null; // jornada elegida en la línea del puesto
 
 const resumen = p => `${jornadaDe(p)} · ${p.goles_favor}-${p.goles_contra} ${p.local_visitante === 'LOCAL' ? 'en casa con' : 'fuera con'} ${nombreEquipo(p.rival)}`;
 const jornadaDe = p => (p.jornada ? `J${p.jornada}` : dia(p.fecha));
@@ -108,8 +111,66 @@ function mapa(tabla, mio) {
   return html`<section><h2>El mapa del grupo</h2><p class="panel-nota">Toca un punto para ver el equipo</p>
     <span class="dt-eje">↑ Encaja menos</span><div class="dt-mapa">
       <s style="left:${x(med('a'))}%"></s><s class="h" style="top:${y(med('d'))}%"></s>
-      ${f.map(p => html`<button type="button" data-accion="equipo" data-valor="${p.e.rffm_equipo}" class="${p.e === mio && 'nos'}" aria-pressed="${String(p === ver)}" aria-label="${nombreEquipo(p.e.equipo)}: ${decimal(p.a)} goles a favor y ${decimal(p.d)} en contra por partido" style="left:${x(p.a)}%;top:${y(p.d)}%"><i>${p.e === mio ? 'CDV' : p.e.posicion}</i></button>`)}</div><span class="dt-eje derecha">Marca más →</span>
+      ${f.map(p => html`<button type="button" data-accion="equipo" data-valor="${p.e.rffm_equipo}" class="${p.e === mio && 'nos'}" aria-pressed="${String(p === ver)}" aria-label="${nombreEquipo(p.e.equipo)}: ${decimal(p.a)} goles a favor y ${decimal(p.d)} en contra por partido" style="left:${x(p.a)}%;top:${y(p.d)}%"><i>${p.e === mio ? CLUB.siglas : p.e.posicion}</i></button>`)}</div><span class="dt-eje derecha">Marca más →</span>
     <p class="dt-lectura"><strong>${ver.e.posicion}.º ${nombreEquipo(ver.e.equipo)}</strong><span>Marca <b>${decimal(ver.a)}</b> y encaja <b>${decimal(ver.d)}</b> por partido</span></p></section>`;
+}
+
+/** Nuestro puesto tras cada jornada, rehecho con los resultados de todo el grupo. */
+function puestos() {
+  const yo = config()?.rffm_equipo;
+  const serie = puestosPorJornada((estado.partidos_liga ?? []).filter(p => p.temporada === estado.temporada), diaISO())
+    .map(x => ({ ...x, mio: x.tabla.find(f => f.rffm === yo) })).filter(x => x.mio?.pj);
+  if (serie.length < 2) return '';
+  const n = serie[0].tabla.length, ver = serie.find(x => x.jornada === jornadaPuesto) ?? serie.at(-1);
+  const x = i => (i + .5) / serie.length * 100, y = p => (p - 1) / (n - 1) * 100;
+  const mejor = Math.min(...serie.map(s => s.mio.puesto)), lider = ver.tabla[0], segundo = ver.tabla[1];
+  const distancia = ver.mio.puesto === 1 ? `Líderes, con ${plural(ver.mio.puntos - segundo.puntos, 'punto')} sobre el segundo`
+    : `A ${plural(lider.puntos - ver.mio.puntos, 'punto')} del líder, ${nombreEquipo(lider.nombre)}`;
+  return html`<section><h2>El puesto, jornada a jornada</h2><p class="panel-nota">Rehecho tras cada jornada con los resultados de todo el grupo</p>
+    <div class="dt-pista dt-puesto"><span class="dt-puesto-eje">1.º</span><span class="dt-puesto-eje abajo">${n}.º</span>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="${y((n + 1) / 2)}" x2="100" y2="${y((n + 1) / 2)}"/>
+        <polyline points="${serie.map((s, i) => `${x(i)},${y(s.mio.puesto)}`).join(' ')}"/></svg>
+      ${serie.map((s, i) => html`<button type="button" data-accion="puesto" data-valor="${s.jornada}" aria-pressed="${String(s === ver)}" aria-label="Jornada ${s.jornada}: ${s.mio.puesto}.º"
+        style="left:${i / serie.length * 100}%;width:${100 / serie.length}%"><i class="${s.mio.puesto === mejor && 'mejor'}" style="top:${y(s.mio.puesto)}%"></i><small>${s.jornada}</small></button>`)}
+    </div>
+    <p class="dt-lectura"><strong>Jornada ${ver.jornada}: ${ver.mio.puesto}.º con ${plural(ver.mio.puntos, 'punto')}</strong><span>${distancia}. Nuestro mejor puesto: ${mejor}.º</span></p>
+    <ul class="dt-claves"><li><i></i>Mitad de la tabla</li></ul></section>`;
+}
+
+/** Puntos y goles contra la mitad de arriba y la de abajo de la tabla. */
+function contra(ps, tabla, mio) {
+  if (!mio || tabla.length < 6) return '';
+  const { corte, arriba: a, abajo: b } = contraQuien(ps, tabla, mio);
+  if (!a.pj || !b.pj) return '';
+  const balanceDe = l => `${l.b.v}G ${l.b.e}E ${l.b.d}P`;
+  return html`<section><h2>Contra los de arriba y los de abajo</h2><p class="panel-nota">Rivales repartidos según la tabla de hoy: los ${corte} primeros y el resto</p>
+    <div class="dt-lados"><span><b>Arriba</b><small>${balanceDe(a)}</small></span><span><b>Abajo</b><small>${balanceDe(b)}</small></span></div>
+    <ul class="dt-mariposa">${[['Puntos', 'puntos'], ['Goles a favor', 'favor'], ['Goles en contra', 'contra']].map(([t, k]) => {
+      const max = Math.max(a[k], b[k]) || 1;
+      return html`<li><small>${t} por partido</small><span><b>${decimal(a[k])}</b><i style="--n:${a[k] / max}"></i><i style="--n:${b[k] / max}"></i><b>${decimal(b[k])}</b></span></li>`;
+    })}</ul></section>`;
+}
+
+/** La mejor racha del curso y la que va abierta, con los partidos que la cumplen. */
+function rachasPanel(ps) {
+  if (jugados(ps).length < 3) return '';
+  const tramo = m => (m.n ? `${m.n > 1 ? `De la ${jornadaDe(m.desde)} a la ${jornadaDe(m.hasta)}` : `En la ${jornadaDe(m.hasta)}`}` : 'Todavía ninguna');
+  return html`<section><h2>Rachas</h2><p class="panel-nota">Cada punto es un partido. Resaltada, la mejor racha del curso</p>
+    <ul class="dt-rachas">${rachas(ps).map(r => html`<li><strong>${r.mejor.n}</strong><h3>${r.texto}</h3>
+      <span class="dt-puntos">${r.partidos.map(x => html`<i class="${x.si && 'si'} ${x.tramo && 'alto'}"></i>`)}</span>
+      <p>${tramo(r.mejor)}${r.mejor.viva ? ', y sigue abierta' : html`. Ahora: <b>${r.ahora}</b>`}</p></li>`)}</ul></section>`;
+}
+
+/** Qué parte de los disparos a puerta acaba en gol, partido a partido. */
+function acierto(ps) {
+  const lista = conApuntes(estado, ps).filter(x => x.disparos > 0);
+  if (lista.length < 2) return '';
+  const g = lista.reduce((t, x) => t + x.partido.goles_favor, 0), d = lista.reduce((t, x) => t + x.disparos, 0);
+  return html`<section class="dt-goles"><h2>Acierto</h2><p class="dt-cifra"><strong>${Math.round(Math.min(g / d, 1) * 100)} %</strong><span>de los disparos a puerta acaban en gol: ${plural(g, 'gol', 'goles')} de ${plural(d, 'disparo')}</span></p>
+    <figure class="grafica una" style="--max:100"><ol>${lista.map(({ partido: p, disparos }) => {
+      const v = Math.round(Math.min(p.goles_favor / disparos, 1) * 100);
+      return html`<li><a href="#/partido/${p.id}" aria-label="${nombreEquipo(p.rival)}: ${plural(p.goles_favor, 'gol', 'goles')} de ${plural(disparos, 'disparo')} a puerta"><span class="barra favor" style="--n:${v}">${v}<i></i></span><small>${jornadaDe(p)}</small></a></li>`;
+    })}</ol></figure><p class="panel-pie">Porcentaje de acierto en cada partido con disparos apuntados.</p></section>`;
 }
 
 function lados(ps) {
@@ -138,17 +199,57 @@ function tarjetas(m) {
 }
 
 // ---- Jugadores --------------------------------------------------------------------
+/** Goles y asistencias de cada uno, y cada cuánto participa en un gol. */
+function aporta(ps) {
+  const lista = participacionGol(estado, ps);
+  if (lista.length < 2) return '';
+  const max = lista[0].total;
+  const fila = f => html`<li><a href="#/jugador/${f.jugador.id}">${avatar(f.jugador)}<span><span><strong>${alias(f.jugador)}</strong><small>${f.total} · uno cada ${f.cada}′</small></span>
+    <span class="dt-apila" aria-label="${plural(f.goles, 'gol', 'goles')} y ${plural(f.asistencias, 'asistencia')}"><i style="--n:${f.goles / max}"></i><i class="a" style="--n:${f.asistencias / max}"></i></span></span></a></li>`;
+  const primeros = html`<ul class="dt-tiro">${lista.slice(0, 6).map(fila)}</ul>`;
+  return html`<section><h2>Goles y asistencias</h2>${leyenda([{ texto: 'Gol', color: '#fff' }, { texto: 'Asistencia', color: 'var(--azul)' }])}
+    ${lista.length > 6 ? listaLarga({ clave: 'aporta', primeros, resto: html`<ul class="dt-tiro">${lista.slice(6).map(fila)}</ul>`, texto: `Ver ${plural(lista.length - 6, 'jugador', 'jugadores')} más` }) : primeros}
+    <p class="panel-pie">El minuto es cada cuánto participa en un gol, marcándolo o dándolo.</p></section>`;
+}
+
+/** Titular, suplente o sin convocar en los partidos jugados, jugador a jugador. */
+function repartoPanel(ps) {
+  const { n, filas } = reparto(estado, ps);
+  if (n < 2 || !filas.length) return '';
+  const fila = f => html`<li><a href="#/jugador/${f.jugador.id}">${corto(f.jugador)}</a><span class="dt-reparto-barra" aria-label="${f.titular} de titular, ${f.banquillo} de suplente, ${f.fuera} sin convocar">
+    <i style="flex:${f.titular}"></i><i class="s" style="flex:${f.banquillo}"></i><i class="f" style="flex:${f.fuera}"></i></span><b>${f.titular}<small>/${f.convocatorias}</small></b></li>`;
+  const primeros = html`<ol class="dt-reparto">${filas.slice(0, 11).map(fila)}</ol>`;
+  return html`<section><h2>Cómo se reparten los partidos</h2><p class="panel-nota">De los ${n} jugados. La cifra: titularidades de las convocatorias</p>
+    ${leyenda([{ texto: 'Titular', color: 'var(--gana)' }, { texto: 'Suplente', color: 'var(--empata)' }, { texto: 'Sin convocar', color: 'var(--sup-3)' }])}
+    ${filas.length > 11 ? listaLarga({ clave: 'reparto', primeros, resto: html`<ol class="dt-reparto">${filas.slice(11).map(fila)}</ol>`, texto: `Ver ${plural(filas.length - 11, 'jugador', 'jugadores')} más` }) : primeros}</section>`;
+}
+
+/** Tarjetas por persona, también las del cuerpo técnico. */
+function disciplina(ps) {
+  const lista = tarjetasPorPersona(estado, ps);
+  if (!lista.length) return '';
+  const fila = x => {
+    const dentro = html`${avatar(x.persona)}<span><span><strong>${alias(x.persona)}</strong><small>${x.persona.esTecnico ? 'Cuerpo técnico' : plural(x.partidos, 'partido')}</small></span>
+      <span class="dt-cartulinas">${Array.from({ length: x.rojas }, () => html`<i class="tarjeta roja"></i>`)}${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla"></i>`)}</span></span>`;
+    return html`<li aria-label="${alias(x.persona)}: ${[x.amarillas && plural(x.amarillas, 'amarilla'), x.rojas && plural(x.rojas, 'roja')].filter(Boolean).join(' y ')}">${x.persona.id ? html`<a href="${rutaFicha(x.persona)}">${dentro}</a>` : html`<a>${dentro}</a>`}</li>`;
+  };
+  const primeros = html`<ul class="dt-tiro">${lista.slice(0, 8).map(fila)}</ul>`;
+  return html`<section><h2>Quién ve tarjetas</h2>${leyenda([{ texto: 'Amarilla', color: 'var(--amarilla)' }, { texto: 'Roja', color: 'var(--roja)' }])}
+    ${lista.length > 8 ? listaLarga({ clave: 'disciplina', primeros, resto: html`<ul class="dt-tiro">${lista.slice(8).map(fila)}</ul>`, texto: `Ver ${plural(lista.length - 8, 'persona', 'personas')} más` }) : primeros}</section>`;
+}
+
 /** Araña de un jugador frente a la media o frente a otro. Se eligen tocando las caras. */
 function cara(filas, ps) {
   perfil = perfil.filter(id => filas.some(f => f.jugador.id === id));
   const a = filas.find(f => f.jugador.id === perfil[0]) ?? filas[0], b = filas.find(f => f.jugador.id === perfil[1]);
-  const ejes = perfilJugador(filas, a, b, puntosCon(estado, ps));
+  const puntos = puntosCon(estado, ps), ejes = perfilJugador(filas, a, b, puntos);
   if (!ejes.length) return '';
   const marca = j => (j.id === a.jugador.id ? 'uno' : j.id === b?.jugador.id ? 'dos' : '');
   return html`<section><h2>${b ? 'Cara a cara' : 'Perfil del jugador'}</h2><p class="panel-nota">${b ? 'Toca a otro para cambiar la comparación.' : 'Toca a otro para compararlos.'} El borde es el mejor del equipo.</p>
     <div class="dt-caras" role="group" aria-label="Jugadores">${filas.map(({ jugador: j }) => html`<button type="button" class="${marca(j)}" data-accion="perfil" data-valor="${j.id}" aria-pressed="${String(!!marca(j))}" aria-label="${alias(j)}">${avatar(j)}<small>${corto(j)}</small></button>`)}</div>
     ${aranaDoble(ejes, `${alias(a.jugador)}: ${ejes.map(e => `${e.texto} ${e.valor}`).join(', ')}`)}
-    ${leyenda([{ texto: alias(a.jugador), color: 'var(--azul)' }, { texto: b ? alias(b.jugador) : 'Media del equipo', color: '#fff' }])}
+    <table class="dt-tabla"><thead><tr><th scope="col">Dato</th><th scope="col"><i class="a"></i>${corto(a.jugador)}</th><th scope="col"><i></i>${b ? corto(b.jugador) : 'Media'}</th><th scope="col">Mejor</th></tr></thead>
+      <tbody>${comparativaJugador(filas, a, b, puntos).map(x => html`<tr><th scope="row">${x.texto}</th><td class="${x.gana === 'a' && 'gana'}">${x.a}</td><td class="${x.gana === 'b' && 'gana'}">${x.b}</td><td>${x.mejor}</td></tr>`)}</tbody></table>
     ${ejes.some(e => e.texto === 'Puntos') && html`<p class="panel-pie">Puntos: los que suma el equipo por partido cuando juega.</p>`}</section>`;
 }
 
@@ -227,11 +328,6 @@ function ranking(ps) {
 
 /** Contenido de una pestaña, o nada si todas sus partes están vacías. */
 const junto = (...partes) => { const hay = partes.filter(Boolean); return hay.length > 0 && html`${hay}`; };
-/** La cara elegida, a la vista en su tira. */
-function verCaras(el) {
-  const tira = el.querySelector('.dt-caras'), b = tira?.querySelector('.dos') ?? tira?.querySelector('.uno');
-  if (b) tira.scrollLeft = b.offsetLeft - (tira.clientWidth - b.offsetWidth) / 2;
-}
 
 export default {
   seccion: 'estadisticas',
@@ -239,7 +335,7 @@ export default {
   titulo: () => 'Datos',
   acciones: {
     'datos-equipo'(b) { panel.equipo = b.dataset.valor; verBloque(b.closest('.bloque'), panel.equipo); },
-    'datos-jugadores'(b) { panel.jugadores = b.dataset.valor; verBloque(b.closest('.bloque'), panel.jugadores); verCaras(document); },
+    'datos-jugadores'(b) { panel.jugadores = b.dataset.valor; verBloque(b.closest('.bloque'), panel.jugadores); },
     perfil(b) {
       const id = b.dataset.valor, primero = document.querySelector('.dt-caras .uno')?.dataset.valor;
       perfil = id === primero ? (perfil[1] ? [perfil[1]] : perfil) : id === perfil[1] ? [primero] : [primero, id];
@@ -250,6 +346,7 @@ export default {
     ritmo: b => { ritmo = Number(b.dataset.valor); return 'repintar'; },
     parada: b => { parada = b.dataset.valor; return 'repintar'; },
     equipo: b => { equipo = Number(b.dataset.valor); return 'repintar'; },
+    puesto: b => { jornadaPuesto = Number(b.dataset.valor); return 'repintar'; },
   },
   pintar([pestana]) {
     const todos = partidosTemporada(estado);
@@ -268,14 +365,15 @@ export default {
       ${!b.pj ? vacio('Aún no hay partidos jugados', 'Los datos aparecerán con el primer resultado.')
         : pestana ? (!m.filas.length ? sinActas : html`${titulares(titularesJugadores(estado, ps))}
           ${bloque({ accion: 'datos-jugadores', actual: panel.jugadores, etiqueta: 'Datos de los jugadores', paneles: [
-            ['perfil', 'Perfil', junto(cara(m.filas, ps))], ['gol', 'Gol', junto(goleadores(m.filas), porLineas(m.filas), punteria(ps))],
-            ['minutos', 'Minutos', junto(rotacion(m))], ['duos', 'Dúos', junto(duos(ps), efecto(ps))], ['ranking', 'Ranking', junto(ranking(ps))]] })}`)
+            ['perfil', 'Perfil', junto(cara(m.filas, ps))], ['gol', 'Gol', junto(goleadores(m.filas), aporta(ps), porLineas(m.filas), punteria(ps))],
+            ['minutos', 'Minutos', junto(rotacion(m), repartoPanel(ps))], ['duos', 'Dúos', junto(duos(ps), efecto(ps))],
+            ['tarjetas', 'Tarjetas', junto(disciplina(ps))], ['ranking', 'Ranking', junto(ranking(ps))]] })}`)
         : html`${jugados(liga).length > 0 && carrera(liga, tabla, mio)}
           ${titulares(titularesEquipo(ps, tabla, mio))}
           ${bloque({ accion: 'datos-equipo', actual: panel.equipo, etiqueta: 'Datos del equipo', paneles: [
-            ['grupo', 'Grupo', junto(grupo(tabla, mio), mapa(tabla, mio))], ['goles', 'Goles', junto(goles(jugados(ps), b))],
-            ['lados', 'Casa y fuera', junto(lados(ps))], ['juego', 'Juego', junto(juego(ps), tarjetas(m))]] })}`}
+            ['grupo', 'Grupo', junto(liga.length > 0 && puestos(), grupo(tabla, mio), mapa(tabla, mio), liga.length > 0 && contra(liga, tabla, mio))], ['goles', 'Goles', junto(goles(jugados(ps), b))],
+            ['rachas', 'Rachas', junto(rachasPanel(ps))], ['lados', 'Localía', junto(lados(ps))], ['juego', 'Juego', junto(juego(ps), acierto(ps), tarjetas(m))]] })}`}
     </div>`;
   },
-  montar(el) { verCaras(el); deslizarBloque(el.querySelector('.bloque')); },
+  montar(el) { deslizarBloque(el.querySelector('.bloque')); },
 };

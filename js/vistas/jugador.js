@@ -2,6 +2,7 @@ import { estado, jugador } from '../datos.js';
 import { demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas } from '../calculos.js';
 import { html, icono, alias, vacio, dia, diaISO, plural } from '../ui.js';
 import { bloque, verBloque, deslizarBloque, volver, nombreEquipo, equipos, marcaResultado, listaLarga, listaMultas, resumenMultas } from './comunes.js';
+import { desbloquear, filaMovil } from '../identidad.js';
 import { cromo, inclinar } from './cromo.js';
 import { anillo, leyenda, comparativa, barrasMinutos } from '../graficos.js';
 
@@ -57,13 +58,14 @@ function graficos(id, ps, todos) {
   const serie = [['V', 'Victorias', AZUL], ['E', 'Empates', CLARO], ['D', 'Derrotas', 'var(--pierde)']].map(([r, texto, color]) => ({ r, texto, color, valor: conEl.filter(y => y === r).length }));
   const ultimo = puntos.findLastIndex(({ x }) => x);
 
-  const suyos = puntos.filter(({ x }) => x).reverse().map(y => html`<li>${detalle(y)}</li>`);
+  // El último ya sale arriba, en el detalle: la lista desplegable trae los anteriores.
+  const suyos = puntos.filter(({ x }, i) => x && i !== ultimo).reverse().map(y => html`<li>${detalle(y)}</li>`);
   return { partidos: html`
     <section><h2>Minutos por partido</h2>
       ${leyenda([{ texto: 'Titular', color: AZUL }, { texto: 'Suplente', color: CLARO }, { texto: 'Sin convocar', color: GRIS }, ...(s.goles ? [{ texto: 'Goles', color: '#fff' }] : []), ...(s.amarillas ? [{ texto: 'Amarillas', color: 'var(--amarilla)' }] : [])])}
       ${barrasMinutos(puntos, ultimo)}
       <div class="detalle" data-detalle aria-live="polite">${detalle(puntos[ultimo])}</div></section>
-    ${suyos.length > 1 && listaLarga({ clave: `partidos-${id}`, primeros: '', resto: html`<ul class="lista">${suyos}</ul>`, texto: `Ver sus ${suyos.length} partidos` })}`,
+    ${suyos.length > 0 && listaLarga({ clave: `partidos-${id}`, primeros: '', resto: html`<ul class="lista">${suyos}</ul>`, texto: `Ver ${suyos.length === 1 ? 'el partido anterior' : `sus ${suyos.length} partidos anteriores`}` })}`,
   estadisticas: html`
     <div class="podio-anillos">
       <section><h2>Convocatorias</h2>${anillo(papeles.slice(0, 2), n, s.convocatorias, `de ${n}`)}${leyenda(papeles)}</section>
@@ -71,12 +73,19 @@ function graficos(id, ps, todos) {
         ${leyenda([{ texto: 'Jugados', valor: `${s.minutos}′`, color: AZUL }, { texto: 'Sin jugar', valor: `${Math.max(posibles - s.minutos, 0)}′`, color: GRIS }])}
         ${s.partidos > 0 && html`<p class="panel-pie">${Math.round(s.minutos / s.partidos)}′ de media por partido</p>`}</section>
     </div>
-    ${APUNTES.some(a => s[a.campo] > 0) && html`<section><h2>Su juego</h2><ul class="su-juego">${APUNTES.map(a => html`<li class="${!s[a.campo] && 'cero'}">${icono(a.icono)}<b>${s[a.campo]}</b><span>${a.texto}</span></li>`)}</ul></section>`}
+    ${(s.goles > 0 || APUNTES.some(a => s[a.campo] > 0) || s.amarillas > 0 || s.rojas > 0) && html`<section><h2>Su juego</h2><ul class="su-juego nueve">
+      ${casilla('gol', s.goles, 'Goles')}${casilla(APUNTES[0].icono, s[APUNTES[0].campo], APUNTES[0].texto)}
+      <li class="su-tarjetas ${!s.amarillas && !s.rojas && 'cero'}" aria-label="${plural(s.amarillas, 'amarilla')} y ${plural(s.rojas, 'roja')}"><span class="su-tarjetas-iconos" aria-hidden="true"><i class="tarjeta amarilla"></i><i class="tarjeta roja"></i></span>
+        <b aria-hidden="true">${s.amarillas}<small>·</small>${s.rojas}</b><span aria-hidden="true">Tarjetas</span></li>
+      ${APUNTES.slice(1).map(a => casilla(a.icono, s[a.campo], a.texto))}</ul></section>`}
     <section><h2>Frente al equipo</h2><p class="panel-nota"><s></s>Media de los ${todos.length} jugadores convocados esta temporada</p>${comparativa(frenteAlEquipo(s, todos))}</section>
     ${conEl.length > 0 && html`<section><h2>El equipo, cuando juega</h2>
       <div class="cf-barra">${serie.map(f => f.valor > 0 && html`<i class="${f.r}" style="flex:${f.valor}" title="${f.texto}">${f.valor}</i>`)}</div>
       ${leyenda(serie)}</section>`}` };
 }
+
+/** Una casilla de «Su juego»: goles, asistencias y lo apuntado en cada partido. */
+const casilla = (ic, n, texto) => html`<li class="${!n && 'cero'}">${icono(ic)}<b>${n ?? 0}</b><span>${texto}</span></li>`;
 
 /** El gráfico de minutos, desplazado hasta el último partido. */
 const alFinal = el => { const m = el.querySelector('.minutero'); if (m) m.scrollLeft = m.scrollWidth; };
@@ -85,6 +94,7 @@ export default {
   seccion: 'plantilla',
   titulo: ([id]) => alias(jugador(id)),
   acciones: {
+    async 'desbloquear-jugador'(b) { if (await desbloquear(b.dataset.id)) return 'repintar'; },
     'ficha-panel'(b) {
       pestana.v = b.dataset.valor;
       verBloque(b.closest('.bloque'), pestana.v);
@@ -131,7 +141,7 @@ export default {
               ${multas.length > 0 && listaMultas(multas, id)}</section>`],
             ['bajas', 'Bajas', estado.esEditor && html`<section><header class="titulo-seccion"><h2>Disponibilidad</h2><button type="button" class="boton mini" data-accion="nueva-baja" data-jugador="${j.id}">Apuntar baja</button></header>
             ${bajas.length ? html`<ul class="lista">${bajas.map(filaBaja)}</ul>` : html`<p class="nota">Disponible. Si se lesiona o no puede venir, apúntalo aquí y la app avisará al convocar.</p>`}
-            </section>`]] })}
+            </section>${filaMovil(id)}`]] })}
         </div>
       </div>`;
   },

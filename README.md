@@ -6,7 +6,7 @@ Está pensada sobre todo para el móvil, donde se puede instalar como una app m�
 
 ## Quién la usa
 
-- **Jugadores y visitantes:** consultan toda la información sin necesidad de cuenta. Cada jugador puede indicar quién es para confirmar las convocatorias y recibir sus avisos.
+- **Jugadores y visitantes:** consultan toda la información sin necesidad de cuenta. Cada jugador elige quién es para confirmar las convocatorias, votar en los eventos y recibir sus avisos. Lo elige una sola vez y queda unido a su móvil: nadie más puede usarlo. Si cambia de móvil, un gestor lo desbloquea (necesita `supabase/27_jugador_movil.sql`). Desde ese móvil también puede poner su propia foto (`supabase/28_foto_del_jugador.sql`).
 - **Gestores del equipo:** entran con su usuario y pueden editar jugadores y partidos, preparar convocatorias y alineaciones, poner y cobrar multas y apuntar bajas.
 
 ## Qué se puede hacer
@@ -23,7 +23,7 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 
 ### Partidos
 - Calendario, resultados y clasificación del grupo, con distintas formas de verlos.
-- El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego.
+- El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
 
 ### Convocatoria
 - Los gestores eligen a los convocados y la publican cuando está lista. Hasta entonces solo la ven ellos.
@@ -34,6 +34,14 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 - Multas de entrenamiento y de partido según la normativa interna, con su importe y su sanción deportiva.
 - Se ve quién debe, cuánto se ha cobrado y el historial de la temporada.
 - El podio muestra quién ha pagado más y quién repite en cada concepto, además de los que no tienen ninguna multa.
+
+### Eventos
+- Comidas, cenas, reuniones y otros planes del equipo, con su sitio y un botón para llegar con Google Maps.
+- Cada jugador dice si va, vota los días que puede y el menú que prefiere, y elige sus platos cuando el menú está decidido.
+- Se ve quién va, cuánto toca por persona y cuánto pone el bote de multas.
+- Los gestores preparan un borrador, pegan los menús tal como los pasa el restaurante, lo publican y cierran las votaciones. También avisan a los que faltan, apuntan los pagos y sacan el pedido para el restaurante.
+
+Necesita ejecutar una vez `supabase/26_eventos.sql` en Supabase, después de volver a desplegar la función `enviar-push`. Con `supabase/29_evento_invitados.sql` (después del 27 y de publicar la app), acompañantes, cuerpo técnico, dirección y otros cargos tienen cada uno su registro, con sus platos y su pago. Los tipos de evento, los cargos, los grupos del menú y el plazo que se propone se configuran en `js/eventos.js`.
 
 ### Datos
 - **Equipo:** puntos frente al ritmo de los rivales, goles por partido, comparación con el grupo, rendimiento en casa y fuera, y tarjetas.
@@ -58,6 +66,7 @@ Necesita ejecutar una vez `supabase/22_entrenamientos.sql` en Supabase. El catá
 Cada persona elige en su móvil qué avisos quiere recibir:
 - Convocatoria publicada o modificada, y recordatorio si falta confirmarla.
 - Recordatorio antes de la hora de la cita.
+- Comidas y eventos: plan nuevo, si falta responder o votar, qué se ha decidido y recordatorio el mismo día.
 - Avisos personales: multas, sanción por amarillas y logros.
 
 ## De dónde salen los datos
@@ -69,3 +78,7 @@ El calendario, los resultados, la clasificación, los goleadores y las actas lle
 - Hay 2 días para pagar. Después, los gestores pueden aplicar un recargo que duplica el importe.
 - Con dos recargos sin pagar, el jugador no puede ser convocado hasta que pague.
 - Las deudas se mantienen de una temporada a otra. Los podios son de cada temporada, que empieza el 1 de julio.
+
+## Cómo está hecha
+
+La arquitectura, los ficheros de configuración y los pasos para montarla para otro equipo están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).

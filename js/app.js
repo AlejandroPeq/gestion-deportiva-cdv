@@ -10,14 +10,18 @@
 //   sucio()              opcional, true si hay cambios sin guardar
 //   completa             opcional: pantalla completa; se pinta una vez y luego actualizar(el)
 //   desmontar()          opcional, al salir de la vista
-import { estado, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
+import { estado, jugador, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
 import { temporadas } from './calculos.js';
 import { CLUB } from './config.js';
 import { aplicarMarca } from './marca.js';
 import { latir, verMas } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
+import { medirTiras, colocarTiras } from './tiras.js';
+import { miJugador } from './identidad.js';
+import { hayPendientes } from './eventos/calculos.js';
+import { vigilarVersion } from './actualizar.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
-import { html, icono, mensaje, traer, vacio, confirmar, diaISO, aFecha } from './ui.js';
+import { html, plantilla, icono, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
 
 const RUTAS = [
   [/^$/, () => import('./vistas/portada.js')],
@@ -33,6 +37,8 @@ const RUTAS = [
   [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
   [/^partido\/([\w-]+)\/convocatoria$/, () => import('./vistas/convocatoria.js')],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
+  [/^eventos$/, () => import('./vistas/eventos.js')],
+  [/^evento\/([\w-]+)$/, () => import('./vistas/evento.js')],
   // Entrenos: solo para gestores (el tercer valor marca las rutas privadas).
   [/^entrenos(?:\/(ejercicios|balance))?$/, () => import('./vistas/entrenos.js'), true],
   [/^entreno\/([\w-]+)(?:\/(asistencia|resumen))?$/, () => import('./vistas/entreno.js'), true],
@@ -40,11 +46,8 @@ const RUTAS = [
   [/^entreno\/([\w-]+)\/pizarra\/([\w-]+)$/, () => import('./vistas/pizarra.js'), true],
   [/^ejercicio\/([\w-]+)$/, () => import('./vistas/pizarra.js'), true],
 ];
-const MENU = [['inicio', 'inicio', 'Inicio'], ['plantilla', 'plantilla', 'Plantilla'], ['multas', 'multas', 'Multas'], ['partidos', 'partidos', 'Partidos'], ['estadisticas', 'estadisticas', 'Datos']];
-const ENTRENOS = ['entrenos', 'entrenos', 'Entrenos'];
 /** Entrenos sale en el menú para los gestores, y sin conexión si este móvil ya los tiene guardados. */
 const gestor = () => estado.esEditor || entrenosPrivados();
-const menu = () => (gestor() ? [...MENU.slice(0, 4), ENTRENOS, MENU[4]] : MENU);
 
 const $ = id => document.getElementById(id);
 const el = $('vista');
@@ -53,18 +56,19 @@ let params = [];
 let rutaActual = null;
 let turno = 0;
 let finEntrada = 0;
+let portadaLista = false; // ya tiene sus partículas y sus botones
 
 // ---- Pintado ----------------------------------------------------------------
-const ESQUELETO = '<div class="cargando"><i></i><i></i><i></i></div>';
 
-function pintar() {
+/** `nueva`: se acaba de llegar a la vista, no es un repintado. */
+function pintar(nueva = false) {
   pintarMarco();
   if (!vista) return;
-  if (vista.completa && el.querySelector('.cubierta')) return vista.actualizar(el);
+  const portada = vista.completa && el.querySelector('.cubierta');
+  if (portada && portadaLista) return vista.actualizar(el);
   if (!estado.cargado && !vista.completa) {
-    el.innerHTML = estado.sinConexion
-      ? vacio('No se han podido cargar los datos', 'Comprueba tu conexión y vuelve a intentarlo.', html`<button type="button" class="boton principal" data-accion="reintentar">Reintentar</button>`)
-      : ESQUELETO;
+    if (!estado.sinConexion) el.replaceChildren(plantilla('cargando'));
+    else el.innerHTML = vacio('No se han podido cargar los datos', 'Comprueba tu conexión y vuelve a intentarlo.', html`<button type="button" class="boton principal" data-accion="reintentar">Reintentar</button>`);
     return;
   }
   document.title = `${vista.titulo(params)} · ${CLUB.siglas} ${CLUB.equipo}`;
@@ -72,9 +76,13 @@ function pintar() {
   const foco = el.contains(document.activeElement) ? document.activeElement.closest('[data-accion]') : null;
   const selector = foco && Object.entries(foco.dataset).map(([k, v]) =>
     `[data-${k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${CSS.escape(v)}"]`).join('');
-  el.innerHTML = vista.pintar(params);
+  const tiras = nueva ? undefined : medirTiras(el);
+  portadaLista = !!vista.completa;
+  const contenido = portada || vista.pintar(params); // la portada de index.html se aprovecha tal cual
+  if (contenido instanceof Node) { if (!portada) el.replaceChildren(contenido); } else el.innerHTML = contenido;
   fluir(el.querySelector('[data-fluido]'));
   vista.montar?.(el, params);
+  colocarTiras(el, tiras); // la opción pulsada sigue a la vista y su marca se desliza
   if (selector) el.querySelector(selector)?.focus({ preventScroll: true });
 }
 
@@ -84,13 +92,16 @@ function pintarMarco() {
   sel.innerHTML = html`${lista.map(t => html`<option ${t === estado.temporada && 'selected'}>${t}</option>`)}`;
   sel.parentElement.hidden = lista.length < 2;
   const cuenta = $('cuenta');
-  const foto = fotoPerfil();
+  // Sin sesión, la foto del jugador de este móvil, si la tiene.
+  const yo = !estado.usuario && jugador(miJugador());
+  const foto = estado.usuario ? fotoPerfil() : yo?.foto_url || '';
   if (cuenta.dataset.foto !== foto) { // solo si cambia, para que la imagen no parpadee
     cuenta.dataset.foto = foto;
-    cuenta.innerHTML = html`${icono('usuario')}${foto && html`<img src="${foto}" alt="" decoding="async">`}`;
+    cuenta.innerHTML = html`${icono('usuario')}${foto && html`<img src="${foto}" alt="" decoding="async" referrerpolicy="no-referrer">`}`;
+    cuenta.classList.toggle('con-jugador', !!yo && !!foto);
   }
   cuenta.classList.toggle('activo', estado.esEditor);
-  cuenta.setAttribute('aria-label', estado.usuario ? 'Tu cuenta' : 'Gestión del equipo');
+  cuenta.setAttribute('aria-label', estado.usuario ? 'Tu cuenta' : yo ? `Tu app, ${alias(yo)}` : 'Gestión del equipo');
   const aviso = $('aviso');
   aviso.hidden = !(estado.sinConexion && estado.cargado);
   if (!aviso.hidden) {
@@ -104,9 +115,20 @@ function pintarMenu() {
   caja.hidden = !pestanas;
   caja.innerHTML = html`${pestanas?.map(([ruta, texto]) => html`<a href="#/${ruta}" ${ruta === rutaActual && html`aria-current="page"`}>${texto}</a>`)}`;
   const nav = document.querySelector('.navegacion');
-  nav.classList.toggle('seis', gestor());
-  nav.innerHTML = html`${menu().map(([ruta, nombre, texto]) =>
-    html`<a href="#/${ruta}" ${vista?.seccion === nombre && html`aria-current="page"`}>${icono(nombre)}<span>${texto}</span></a>`)}`;
+  const enlaces = [...nav.children];
+  for (const a of enlaces) {
+    const seccion = a.hash.slice(2);
+    if ('gestores' in a.dataset) a.hidden = !gestor();
+    if (vista?.seccion === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (seccion === 'eventos') { // le falta responder, votar o elegir platos
+      const punto = hayPendientes(miJugador());
+      a.classList.toggle('con-punto', punto);
+      a.querySelector('b').hidden = !punto;
+    }
+  }
+  const total = enlaces.filter(a => !a.hidden).length;
+  nav.classList.toggle('seis', total === 6);
+  nav.classList.toggle('siete', total === 7);
 }
 
 // ---- Rutas ------------------------------------------------------------------
@@ -181,7 +203,7 @@ async function navegar() {
     el.classList.toggle('entra', !primera && !vista.completa);
     clearTimeout(finEntrada);
     finEntrada = setTimeout(() => el.classList.remove('entra'), 1200); // al repintar ya no se anima
-    pintar();
+    pintar(true);
     pintarMenu();
     if (primera) return;
     recuperar(posicion);
@@ -239,7 +261,6 @@ el.addEventListener('click', async e => {
 $('cuenta').addEventListener('click', () => formulario('formCuenta').catch(() => mensaje('No hay conexión.', { error: true })));
 // Volver arriba: aparece al bajar casi una pantalla, para tener las pestañas a un toque.
 const subir = $('subir');
-subir.innerHTML = html`${icono('subir')}`;
 const verSubir = () => { subir.inert = scrollY < innerHeight * .8; }; // el estilo depende de [inert]
 addEventListener('scroll', verSubir, { passive: true });
 addEventListener('resize', verSubir);
@@ -257,7 +278,7 @@ $('saltar').addEventListener('click', e => { e.preventDefault(); el.focus(); });
 
 // ---- Arranque ---------------------------------------------------------------
 alCambiar(() => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); });
-addEventListener('cdv:jugador', () => { if (!vista?.sucio?.()) pintar(); }); // «¿Quién eres?» desde la cuenta
+addEventListener('cdv:jugador', () => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); }); // «¿Quién eres?» desde la cuenta
 addEventListener('hashchange', navegar);
 addEventListener('online', refrescar);
 addEventListener('empieza', () => { if (!vista?.sucio?.()) pintar(); refrescar(); }); // empieza el partido: ya se ve el once
@@ -275,46 +296,5 @@ refrescar().then(() => {
   (window.requestIdleCallback ?? setTimeout)(() => RUTAS.forEach(([, cargar, privada]) => (!privada || gestor()) && cargar().catch(() => {})));
 });
 
-const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-// Una pestaña o la app instalada pueden pasar horas abiertas: al volver a ellas se
-// mira si hay versión nueva y se ofrece actualizar.
-const avisarVersion = () => mensaje('Hay una versión nueva de la app', { accion: 'Actualizar', alPulsar: () => location.reload() });
-const alVolver = f => document.addEventListener('visibilitychange', () => { if (!document.hidden) f(); });
-if ('serviceWorker' in navigator && (!local || location.search === '?sw')) {
-  const sw = navigator.serviceWorker;
-  const ocupada = () => !!vista?.sucio?.() || !!document.querySelector('dialog[open]');
-  let controlada = !!sw.controller, espera = null;
-  // Con el móvil en otra cosa se cambia de versión sin molestar; si no, se ofrece.
-  const activar = () => espera?.postMessage('activar');
-  const ofrecer = r => {
-    if (!r.waiting || !sw.controller) return;
-    espera = r.waiting;
-    if (document.hidden && !ocupada()) activar();
-    else mensaje('Hay una versión nueva de la app', { accion: 'Actualizar', alPulsar: activar });
-  };
-  sw.register('sw.js', { updateViaCache: 'none' }).then(r => {
-    ofrecer(r);
-    r.addEventListener('updatefound', () => {
-      const nuevo = r.installing;
-      nuevo?.addEventListener('statechange', () => { if (nuevo.state === 'installed') ofrecer(r); });
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) r.update().catch(() => {});
-      else if (espera && !ocupada()) activar();
-    });
-  }).catch(e => console.warn('Sin modo sin conexión', e));
-  // Cambia la versión: se recarga entera para no mezclar ficheros de las dos.
-  sw.addEventListener('controllerchange', () => {
-    if (!controlada) controlada = true; // primera visita
-    else if (ocupada()) avisarVersion();
-    else location.reload();
-  });
-} else if (local) {
-  // En desarrollo no hay service worker: se compara su VERSION.
-  const version = () => fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => t.match(/VERSION = '(.+?)'/)?.[1]).catch(() => null);
-  version().then(inicial => {
-    const mirar = async () => { const v = await version(); if (inicial && v && v !== inicial) { inicial = v; avisarVersion(); } };
-    alVolver(mirar);
-    setInterval(mirar, 30000);
-  });
-}
+window.cdvLista = true; // la app ha arrancado: lo mira index.html
+vigilarVersion(() => !!vista?.sucio?.());

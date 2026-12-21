@@ -1,11 +1,12 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
-import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, borrarFotoJugador, fotoTecnico, hayColumna } from './datos.js';
+import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayColumna, hayTabla } from './datos.js';
 import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
-import { html, icono, hoja, confirmar, mensaje, alias, avatar, aFecha, diaISO, dia, diaLargo, hora, euros, plural } from './ui.js';
-import { HORARIO_RFFM, VERSION_APP } from './config.js';
-import { miJugador, formQuienSoy } from './identidad.js';
+import { html, plantilla, icono, hoja, confirmar, mensaje, alias, avatar, aFecha, diaISO, dia, diaLargo, hora, euros, plural } from './ui.js';
+import { CLUB, HORARIO_RFFM, VERSION_APP } from './config.js';
+import { verNovedades } from './actualizar.js';
+import { miJugador, unido, elegirJugador, verMoviles } from './identidad.js';
 import { montarEscenas } from './escenas.js';
 import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
 import { escenaActualizacion } from './vistas/escenas-datos.js';
@@ -58,7 +59,7 @@ export function formJugador(j) {
       aviso: 'Se borrará su ficha y no se puede deshacer. Si ha dejado el equipo, es mejor quitarle de la plantilla.',
       hecho() {
         location.hash = '#/plantilla';
-        if (j.foto_url) borrarFotoJugador(j.id).catch(e => mensaje(`Jugador eliminado, pero su foto no: ${e.message}`, { error: true }));
+        if (j.foto_url) borrarFotoJugador(j).catch(e => mensaje(`Jugador eliminado, pero su foto no: ${e.message}`, { error: true }));
       },
       });
     },
@@ -152,24 +153,24 @@ function montarFoto(form, fallo, actual, alCambiar) {
 // ---- Partido ----------------------------------------------------------------
 // Los partidos llegan de la RFFM: aquí solo se pone la cita de la convocatoria.
 export function formPartido(p) {
-  if (!hayColumna('partidos', 'hora_convocatoria')) return mensaje('Para poner la cita falta ejecutar un SQL en Supabase.', { error: true });
+  if (!hayColumna('partidos', 'hora_convocatoria')) return mensaje('Para poner la hora de la convocatoria falta ejecutar un SQL en Supabase.', { error: true });
   hoja({
-    titulo: 'Cita del partido',
-    boton: 'Guardar cita',
-    cuerpo: html`<p>${p.local_visitante === 'LOCAL' ? `CDV - ${nombreEquipo(p.rival)}` : `${nombreEquipo(p.rival)} - CDV`} · ${dia(p.fecha)}, ${hora(p.fecha)}</p>
-      ${campoHora({ nombre: 'hora_convocatoria', etiqueta: 'Hora de la cita', valor: p.hora_convocatoria?.slice(0, 5) ?? '', requerido: false })}
+    titulo: 'Hora y lugar de la convocatoria',
+    boton: 'Guardar',
+    cuerpo: html`<p>${p.local_visitante === 'LOCAL' ? `${CLUB.siglas} - ${nombreEquipo(p.rival)}` : `${nombreEquipo(p.rival)} - ${CLUB.siglas}`} · ${dia(p.fecha)}, ${hora(p.fecha)}</p>
+      ${campoHora({ nombre: 'hora_convocatoria', etiqueta: 'Hora', valor: p.hora_convocatoria?.slice(0, 5) ?? '', requerido: false })}
       ${campo('Lugar', html`<input name="lugar_convocatoria" maxlength="120" autocomplete="off" placeholder="En el campo" value="${p.lugar_convocatoria}">`)}
       <p class="cita-nota">El rival, la fecha, el campo y el resultado vienen de la RFFM.</p>`,
     alMontar: form => montarFechas(form),
     async alEnviar(d) {
       await guardar('partidos', { id: p.id, hora_convocatoria: d.get('hora_convocatoria') || null, lugar_convocatoria: texto(d.get('lugar_convocatoria')) });
-      mensaje('Cita guardada');
+      mensaje('Hora y lugar guardados');
     },
   });
 }
 
 // ---- Multa ------------------------------------------------------------------
-const nombrePartido = p => `${dia(p.fecha)} · ${p.local_visitante === 'LOCAL' ? `CDV - ${p.rival}` : `${p.rival} - CDV`}`;
+const nombrePartido = p => `${dia(p.fecha)} · ${p.local_visitante === 'LOCAL' ? `${CLUB.siglas} - ${p.rival}` : `${p.rival} - ${CLUB.siglas}`}`;
 
 export function formMulta(s, previo = {}) {
   const jugadores = estado.jugadores.filter(j => j.activo || j.id === s?.jugador_id || j.id === previo.jugador_id).sort(porPlantilla);
@@ -316,12 +317,19 @@ export function formBaja(b, previo = {}) {
 
 // ---- Cuenta -----------------------------------------------------------------
 // ---- Avisos e información de los datos -----------------------------------------
+const jugadorDeAqui = () => !estado.usuario && estado.jugadores.find(j => j.id === miJugador());
+/** Foto y nombre. Si se puede cambiar, la foto es un botón con una cámara. */
+function perfil(foto, nombre, nota, editable) {
+  const dentro = html`<span class="perfil-foto">${icono('usuario')}${foto && html`<img src="${foto}" alt="" referrerpolicy="no-referrer">`}</span>`;
+  return html`<div class="perfil">${editable
+    ? html`<button type="button" class="perfil-boton" data-perfil aria-label="${foto ? 'Cambiar o quitar tu foto' : 'Poner tu foto'}">${dentro}<span class="perfil-camara">${icono('camara')}</span></button>` : dentro}
+    <span><strong>${nombre}</strong>${nota && html`<small>${nota}</small>`}</span></div>`;
+}
 // Dos accesos que se ven en la ventana de la cuenta, con sesión o sin ella.
 function atajos() {
   const leida = config()?.sincronizado_at;
-  const yo = !estado.usuario && estado.jugadores.find(j => j.id === miJugador());
   return html`<div class="atajos">
-    ${!estado.usuario && html`<button type="button" class="atajo-yo" data-yo>${yo ? avatar(yo) : icono('usuario')}<span><b>${yo ? alias(yo) : '¿Quién eres?'}</b><small>${yo ? 'Toca para cambiarlo' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
+    ${!estado.usuario && !(jugadorDeAqui() && unido() && hayTabla('jugador_moviles')) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
     <button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>
     <button type="button" data-info>${icono('info')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
   </div>`;
@@ -329,11 +337,11 @@ function atajos() {
 function montarAtajos(form, cerrar) {
   form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
   form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); infoDatos(); });
-  form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); formQuienSoy(); });
+  form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); elegirJugador(); });
 }
 
 /** Cuándo se actualizó cada cosa: el único sitio de la app donde se cuenta. */
-export function infoDatos() {
+function infoDatos() {
   const leida = config()?.sincronizado_at;
   const movil = estado.actualizado && new Date(estado.actualizado).toISOString();
   const fila = (titulo, valor, nota) => html`<li><span>${titulo}</span><b>${valor}</b>${nota && html`<small>${nota}</small>`}</li>`;
@@ -343,10 +351,11 @@ export function infoDatos() {
         ${fila('Última consulta a la RFFM', leida ? `${diaLargo(leida)}, ${hora(leida)}` : 'Aún no se ha consultado', 'Resultados, actas, clasificación y plantilla')}
         ${fila('Próximas consultas', HORARIO_RFFM, 'Si la RFFM corrige un acta, se recoge durante las tres semanas siguientes al partido')}
         ${fila('En este móvil', movil ? `${diaLargo(movil)}, ${hora(movil)}` : 'Cargando…', estado.sinConexion ? 'Sin conexión: son los últimos datos guardados' : 'Se refrescan solos al abrir la app')}
-        ${fila('Versión de la app', VERSION_APP)}
-      </ul>`,
-    alMontar(form) {
+        ${fila('Versión de la app', VERSION_APP === 'desarrollo' ? 'Copia de tu ordenador, sin publicar' : VERSION_APP)}
+      </ul><button type="button" class="boton" data-novedades>${icono('info')}Ver las novedades</button>`,
+    alMontar(form, { cerrar }) {
       montarEscenas(form);
+      form.querySelector('[data-novedades]').addEventListener('click', () => { cerrar(); verNovedades(); });
     },
   });
 }
@@ -355,18 +364,18 @@ export async function formCuenta() {
   if (estado.usuario) {
     hoja({
       titulo: 'Tu cuenta', boton: 'Cerrar sesión',
-      cuerpo: html`<div class="perfil"><span class="perfil-foto">${icono('usuario')}${fotoPerfil() && html`<img src="${fotoPerfil()}" alt="Tu foto de perfil">`}</span>
-          <strong>${estado.usuario.email}</strong></div><p>${estado.esEditor
+      cuerpo: html`${perfil(fotoPerfil(), estado.usuario.email, '', estado.esEditor)}<p>${estado.esEditor
         ? 'Puedes añadir y modificar jugadores, partidos y multas.'
         : 'Has entrado, pero tu usuario no tiene permiso de edición. Hay que añadirlo a la tabla "editores" en Supabase.'}</p>
-        ${estado.esEditor && html`<label class="boton ancho elegir-foto">${fotoPerfil() ? 'Cambiar foto' : 'Añadir foto'}<input class="oculto" type="file" accept="image/*" data-foto></label>
-          ${fotoPerfil() && html`<button type="button" class="boton ancho" data-quitar-foto>Quitar foto</button>`}`}
         ${atajos()}
+        ${estado.esEditor && hayTabla('jugador_moviles') && html`<button type="button" class="boton ancho" data-moviles>${icono('movil')}Móviles de los jugadores</button>`}
         ${estado.esEditor && html`<button type="button" class="boton ancho" data-excel>${icono('descargar')}Exportar datos a Excel</button>`}
         <button type="button" class="boton ancho" data-clave>Cambiar contraseña</button>`,
       alMontar(form, { cerrar, fallo }) {
         montarAtajos(form, cerrar);
+        form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); verFoto(FOTO_GESTOR()); });
         form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); formClave(); });
+        form.querySelector('[data-moviles]')?.addEventListener('click', () => { cerrar(); verMoviles(); });
         const excel = form.querySelector('[data-excel]');
         // Se pide ya: en el móvil, compartir solo funciona justo después de tocar el botón.
         const modulo = excel && import('./excel.js');
@@ -379,29 +388,20 @@ export async function formCuenta() {
           } catch (err) { console.error(err); fallo('No se ha podido crear el Excel. Recarga la página y prueba otra vez.'); }
           excel.disabled = false;
         });
-        form.querySelector('[data-foto]')?.addEventListener('change', async e => {
-          const [fichero] = e.target.files;
-          e.target.value = '';
-          if (!fichero) return;
-          try { const imagen = await leerImagen(fichero); cerrar(); formFoto(imagen); } catch (err) { fallo(err.message); }
-        });
-        form.querySelector('[data-quitar-foto]')?.addEventListener('click', async e => {
-          e.target.disabled = true;
-          try { await quitarFoto(); cerrar(); mensaje('Foto quitada'); } catch (err) { fallo(err.message); e.target.disabled = false; }
-        });
       },
       alEnviar: async () => { await salir(); mensaje('Sesión cerrada'); },
     });
     return;
   }
+  const yo = jugadorDeAqui();
   hoja({
     titulo: 'Tu app', boton: 'Entrar',
-    cuerpo: html`${atajos()}
-      <h3 class="acceso-titulo">Gestión del equipo</h3>
-      <p>Acceso controlado para los gestores de la información del equipo.</p>
-      ${campo('Email', html`<input name="email" type="email" required autocomplete="username" autocapitalize="none">`)}
-      ${campo('Contraseña', html`<input name="clave" type="password" required autocomplete="current-password">`)}`,
-    alMontar: (form, { cerrar }) => montarAtajos(form, cerrar),
+    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', unido() && hayTabla('jugador_moviles'))}${atajos()}`,
+    alMontar(form, { cerrar }) {
+      form.querySelector('.error-formulario').before(plantilla('acceso'));
+      montarAtajos(form, cerrar);
+      form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); verFoto(FOTO_JUGADOR(yo)); });
+    },
     async alEnviar(d) {
       await entrar(d.get('email').trim(), d.get('clave'));
       mensaje(estado.esEditor ? 'Ya puedes editar' : 'Has entrado, pero sin permiso de edición', { error: !estado.esEditor });
@@ -467,22 +467,51 @@ function encuadrar(imagen, { titulo, boton, ancho, alto, clase = '', fondo, alEn
     alEnviar: async () => alEnviar(await exportar(lienzo, ctx)),
   });
 }
-const formFoto = imagen => encuadrar(imagen, {
-  titulo: 'Tu foto', boton: 'Guardar foto', ancho: LADO, alto: LADO, clase: 'redondo', fondo: '#fff',
-  async alEnviar(blob) { await guardarFoto(blob); mensaje('Foto guardada'); },
-});
+// La foto propia: la del gestor (redonda) o la del jugador, que es la de su cromo.
+const FOTO_GESTOR = () => ({ foto: fotoPerfil(), redonda: true, poner: guardarFoto, quitar: quitarFoto,
+  recorte: { titulo: 'Tu foto', ancho: LADO, alto: LADO, clase: 'redondo', fondo: '#fff' } });
+const FOTO_JUGADOR = j => ({ foto: j.foto_url, nota: 'Es la que ve todo el equipo en tu cromo y en las listas.',
+  poner: blob => miFotoJugador(j.id, blob), quitar: () => miFotoJugador(j.id, null),
+  recorte: { titulo: 'Tu foto', ancho: 560, alto: 640 } });
 
-const MIN_CLAVE = 8;
-function formClave() {
+/** Ventana para ver la foto propia en grande, cambiarla o quitarla. */
+function verFoto({ foto, redonda, nota, poner, quitar, recorte }) {
   hoja({
-    titulo: 'Cambiar contraseña', boton: 'Cambiar',
-    cuerpo: html`<input class="oculto" type="email" autocomplete="username" value="${estado.usuario.email}" readonly tabindex="-1" aria-hidden="true">
-      ${campo('Contraseña actual', html`<input name="actual" type="password" required autocomplete="current-password">`)}
-      ${campo(`Contraseña nueva (mínimo ${MIN_CLAVE} caracteres)`, html`<input name="nueva" type="password" required minlength="${MIN_CLAVE}" autocomplete="new-password">`)}
-      ${campo('Repite la contraseña nueva', html`<input name="repetida" type="password" required autocomplete="new-password">`)}`,
+    titulo: 'Tu foto', boton: foto ? 'Cambiar foto' : 'Elegir foto',
+    extra: foto && html`<button type="button" class="boton discreto-peligro" data-quitar-foto>Quitar foto</button>`,
+    cuerpo: html`<div class="foto-grande ${redonda && 'redonda'}">${foto ? html`<img src="${foto}" alt="Tu foto" referrerpolicy="no-referrer">` : icono('camara')}</div>
+      ${nota && html`<p class="encuadre-ayuda">${nota}</p>`}<input class="oculto" type="file" accept="image/*" data-foto tabindex="-1" aria-hidden="true">`,
+    alMontar(form, { cerrar, fallo }) {
+      const elegir = form.querySelector('[data-foto]'), boton = form.querySelector('[data-enviar]');
+      boton.type = 'button'; // abre el selector del móvil: la ventana sigue hasta que haya foto
+      boton.addEventListener('click', () => elegir.click());
+      elegir.addEventListener('change', async () => {
+        const [fichero] = elegir.files;
+        elegir.value = '';
+        if (!fichero) return;
+        try {
+          const imagen = await leerImagen(fichero);
+          cerrar();
+          encuadrar(imagen, { ...recorte, boton: 'Guardar foto', async alEnviar(blob) { await poner(blob); mensaje('Foto guardada'); } });
+        } catch (err) { fallo(err.message); }
+      });
+      form.querySelector('[data-quitar-foto]')?.addEventListener('click', async e => {
+        e.target.disabled = true;
+        try { await quitar(); cerrar(); mensaje('Foto quitada'); } catch (err) { fallo(err.message); e.target.disabled = false; }
+      });
+    },
+  });
+}
+
+function formClave() {
+  const cuerpo = plantilla('cambiar-clave');
+  cuerpo.querySelector('[type=email]').value = estado.usuario.email; // para el gestor de contraseñas
+  const minimo = cuerpo.querySelector('[name=nueva]').minLength;
+  hoja({
+    titulo: 'Cambiar contraseña', boton: 'Cambiar', cuerpo,
     async alEnviar(d) {
       const nueva = d.get('nueva');
-      if (nueva.length < MIN_CLAVE) throw new Error(`La contraseña nueva necesita al menos ${MIN_CLAVE} caracteres.`);
+      if (nueva.length < minimo) throw new Error(`La contraseña nueva necesita al menos ${minimo} caracteres.`);
       if (nueva !== d.get('repetida')) throw new Error('Las dos contraseñas nuevas no coinciden.');
       await cambiarClave(d.get('actual'), nueva);
       mensaje('Contraseña cambiada');

@@ -27,11 +27,12 @@ export const ENTRENOS = {
 // ---- Categorías ----------------------------------------------------------------------
 /**
  * Clave: [nombre, color]. Las claves son mayúsculas sin espacios (A-Z y _). Se pueden añadir
- * más: la base de datos acepta cualquier clave con ese formato.
+ * más: la base de datos acepta cualquier clave con ese formato. Los colores son tonos de la paleta de
+ * la app (azules y neutros); se adaptan solos al color de MARCA.
  */
 export const CATEGORIAS = {
-  ACTIVACION: ['Activación', '#ffd166'], TECNICA: ['Técnica', '#8fb4ff'], POSESION: ['Posesión', '#3fe3dc'], TACTICA: ['Táctica', '#6f93ff'], FINALIZACION: ['Finalización', '#ff9a85'],
-  FISICO: ['Físico', '#f07be0'], ABP: ['Balón parado', '#d9f26a'], PARTIDO: ['Partido', '#f5f6f8'], CALMA: ['Vuelta a la calma', '#a3a9bf'],
+  ACTIVACION: ['Activación', '#dbe5ff'], TECNICA: ['Técnica', '#8fb4ff'], POSESION: ['Posesión', '#6f93ff'], TACTICA: ['Táctica', '#3d6bff'], FINALIZACION: ['Finalización', '#2547d0'],
+  FISICO: ['Físico', '#b3c7ff'], ABP: ['Balón parado', '#5a6fb8'], PARTIDO: ['Partido', '#f5f6f8'], CALMA: ['Vuelta a la calma', '#a3a9bf'],
 };
 /** Nombre de cada nivel de intensidad, del 1 al 5. */
 export const INTENSIDAD = ['', 'Muy suave', 'Suave', 'Media', 'Alta', 'Máxima'];

@@ -21,7 +21,6 @@ let busqueda = '', categoria = '';
 const lunes = d => { const x = aFecha(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return diaISO(x); };
 const masDias = (d, n) => { const x = aFecha(d); x.setDate(x.getDate() + n); return diaISO(x); };
 const delDia = (lista, d) => lista.filter(x => diaISO(aFecha(x.fecha)) === d);
-const minutosDe = e => sumaMinutos(bloquesDe(e.id));
 const temporada = () => datos.entrenamientos.filter(e => temporadaDe(diaISO(aFecha(e.fecha))) === estado.temporada);
 const hechos = () => temporada().filter(e => !e.cancelado && finDe(e) < Date.now()).sort(porFecha);
 

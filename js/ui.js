@@ -9,6 +9,9 @@ const pintar = v => v instanceof Html ? v.s
 /** Plantilla que escapa todo lo interpolado salvo otros `html`. */
 export const html = (partes, ...valores) => new Html(partes.reduce((a, p, i) => a + pintar(valores[i - 1]) + p));
 
+/** Copia de una parte fija de index.html: el contenido de <template id="id">. */
+export const plantilla = id => document.getElementById(id).content.cloneNode(true);
+
 const TRAZOS = {
   gol: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8.2l3.7 2.7-1.4 4.3H9.7l-1.4-4.3zM12 8.2v-5M15.7 10.9l4.7-1.6M14.3 15.2l2.9 4M9.7 15.2l-2.9 4M8.3 10.9L3.6 9.3',
   asistencia: 'M5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.5 15C10 9.5 13.5 7 20 7M16 3l4.5 4L16 11',
@@ -59,12 +62,18 @@ const TRAZOS = {
   reloj: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5.2l3.5 2',
   tarjeta: 'M9 3.5h9v13H9zM6 8v12.5h8.5',
   ausencia: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21c0-4 3-6.5 7-6.5 1.2 0 2.300.2 3.300.6M16 16l5 5M21 16l-5 5',
+  candado: 'M6 10.500h12V20H6zM8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3M12 14v2.500',
   movil: 'M7 2.5h10v19H7zM11 18.5h2',
   respeto: 'M4 5h16v11h-8l-5 4v-4H4zM12 8v3.5M12 13.5v.1',
   alerta: 'M12 4l9 16H3zM12 10v4M12 17v.2',
   campo: 'M3 5h18v14H3zM12 5v14M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   ruta: 'M11 3.4a1.4 1.4 0 0 1 2 0l7.6 7.6a1.4 1.4 0 0 1 0 2L13 20.6a1.4 1.4 0 0 1-2 0L3.4 13a1.4 1.4 0 0 1 0-2zM9 15.2V13a2 2 0 0 1 2-2h4.4M13.4 8.4L16 11l-2.6 2.6',
   mapa: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  eventos: 'M8.6 3.5l4 1.100-1.800 6.400a3 3 0 0 1-5.800-1.500zM15.400 3.500l-4 1.100 1.800 6.400a3 3 0 0 0 5.800-1.500zM7.200 12l-2 7.300M2.800 18.600l4.800 1.300M16.800 12l2 7.300M21.200 18.600l-4.800 1.300',
+  cubiertos: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2.200 0-3.500-1.500-3.500-5 0-3.800 1.600-6 3.500-6z',
+  copa: 'M7 3h10l.6 6a5.600 5.600 0 0 1-11.200 0zM12 14.800V21M8 21h8M6.600 8.500h10.800',
+  entrada: 'M3 7h18v3.500a1.800 1.800 0 0 0 0 3.500V17.500H3V14a1.800 1.800 0 0 0 0-3.500zM14.500 7v10.500',
+  compartir: 'M12 15V3.500M7.500 7.500L12 3l4.500 4.500M6 11.500H4.500V21h15v-9.500H18',
   entrenos: 'M9.6 4.5h4.8L19 19H5zM3 19h18M7.9 11.5h8.2',
   pizarra: 'M3 5h18v13H3zM12 18v3M8 21h8M6.5 8.5l3 3M9.5 8.5l-3 3M16 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 14c2 1 3.5 0 4.5-1.5',
 };
@@ -135,7 +144,7 @@ export function mensaje(texto, { error = false, accion, alPulsar } = {}) {
   const quitar = () => el.remove();
   el.querySelector('button')?.addEventListener('click', () => { quitar(); alPulsar(); });
   document.getElementById('mensajes').replaceChildren(el);
-  setTimeout(quitar, accion || error ? 6500 : 3000);
+  setTimeout(quitar, accion || error ? 10000 : 4000);
 }
 
 // ---- Módulos bajo demanda -----------------------------------------------------
@@ -170,21 +179,22 @@ export async function entregar(fichero) {
 // ---- Hojas (diálogo inferior en móvil, centrado en escritorio) --------------
 /**
  * Abre una hoja con un formulario. `alEnviar(FormData)` puede ser asíncrona;
- * si lanza un error se muestra y la hoja sigue abierta.
+ * si lanza un error se muestra y la hoja sigue abierta. `cuerpo`: un `html` o una `plantilla()`.
  */
 export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra = '', alMontar, alEnviar }) {
   const d = document.createElement('dialog');
   d.className = 'hoja';
   d.setAttribute('aria-label', titulo);
-  d.innerHTML = html`<form novalidate>
-    <header><h2>${titulo}</h2><button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button></header>
-    <div class="hoja-cuerpo">${cuerpo}<p class="error-formulario" role="alert" hidden></p></div>
-    <footer>${extra}<button class="boton ${peligro ? 'peligro' : 'principal'}" data-enviar>${boton}</button></footer>
-  </form>`;
+  d.append(plantilla('hoja'));
   document.body.append(d);
   const form = d.querySelector('form');
   const aviso = d.querySelector('.error-formulario');
   const enviar = d.querySelector('[data-enviar]');
+  d.querySelector('h2').textContent = titulo;
+  if (cuerpo instanceof Node) aviso.before(cuerpo); else aviso.insertAdjacentHTML('beforebegin', html`${cuerpo}`);
+  enviar.insertAdjacentHTML('beforebegin', html`${extra}`);
+  enviar.classList.add(peligro ? 'peligro' : 'principal');
+  enviar.textContent = boton;
   let ocupado = false;
   const fallo = t => { aviso.textContent = t; aviso.hidden = false; aviso.scrollIntoView({ block: 'nearest' }); };
   const cerrar = () => d.close();

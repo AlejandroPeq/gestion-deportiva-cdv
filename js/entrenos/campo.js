@@ -25,7 +25,7 @@ export const TRAZOS = {
   carrera: ['Carrera', '#ffffff'], pase: ['Pase', '#ffd84d'], conduccion: ['Conducción', '#5fe0d8'], tiro: ['Tiro', '#ff8e73'],
 };
 export const COLOR_ZONA = ['#8fb4ff', '#ffd84d', '#ff8e73', '#35d39a'];
-export const RADIO = 4.4;
+const RADIO = 4.4;
 
 export const altoDe = tab => CAMPOS[tab.campo]?.alto ?? 100;
 export const nuevoId = () => Math.random().toString(36).slice(2, 8);
@@ -45,7 +45,7 @@ export function sanear(tab) {
 
 // ---- Curvas -------------------------------------------------------------------
 /** Puntos intermedios de la curva suave que pasa por `p` (Catmull-Rom). */
-export function muestrear(p, paso = 1.2) {
+function muestrear(p, paso = 1.2) {
   if (p.length < 2) return p;
   const r = [];
   for (let i = 0; i < p.length - 1; i++) {
@@ -132,7 +132,7 @@ export const iconoPieza = t => `<svg viewBox="${t === 'escalera' ? '-10 -10 20 2
 export const iconoTrazo = t => `<svg viewBox="0 0 40 16" aria-hidden="true">${trazoSvg({ t, p: t === 'conduccion' ? [[3, 8], [37, 8]] : [[3, 12], [20, 5], [37, 8]] }, { grosor: 1.6 })}</svg>`;
 
 /** Trazo con su punta. La conducción va ondulada, el pase discontinuo y el tiro doble. */
-export function trazoSvg({ id, t, p }, { grosor = 1, elegido = false } = {}) {
+function trazoSvg({ id, t, p }, { grosor = 1, elegido = false } = {}) {
   const color = TRAZOS[t][1], m = muestrear(p), total = recorrido(m).total;
   const fin = m.at(-1), antes = [...m].reverse().find(q => dist(q, fin) > 2.4) ?? m[0];
   const ang = Math.atan2(fin[1] - antes[1], fin[0] - antes[0]), punta = 2.6 * grosor;

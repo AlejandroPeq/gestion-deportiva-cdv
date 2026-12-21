@@ -4,7 +4,7 @@ import { estado } from '../datos.js';
 import { CLUB, MARCA } from '../config.js';
 import { enjambre } from '../particulas.js';
 import { partidosTemporada, proximo, jugados } from '../calculos.js';
-import { html, dia, hora } from '../ui.js';
+import { html, plantilla, dia, hora } from '../ui.js';
 import { equipos, cuentaAtras, nombreEquipo } from './comunes.js';
 
 let motor = null;
@@ -26,22 +26,19 @@ function cita() {
 export default {
   completa: true, // ocupa toda la pantalla, sin cabecera ni menú
   titulo: () => CLUB.equipo,
-  pintar: () => html`<section class="cubierta">
-    <div class="luz" data-fluido></div>
-    <canvas class="cubierta-particulas" aria-hidden="true"></canvas>
-    <p class="oculto">${CLUB.nombre}</p>
-    <p class="cubierta-club" aria-hidden="true"><span><b>C</b><i>entro</i></span><span><b>D</b><i>eportivo</i></span><span><b>V</b><i>allecas</i></span></p>
-    <div class="cubierta-pie">
-      <h1>${CLUB.equipo}</h1>
-      <div data-cita></div>
-      <a class="boton principal cubierta-entrar" href="#/inicio" data-entrar>Entrar</a>
-    </div>
-  </section>`,
+  /** Su HTML está en index.html: <template id="portada">. Al abrir la app ya está puesto. */
+  pintar: () => plantilla('portada'),
 
   actualizar(el) { el.querySelector('[data-cita]').innerHTML = cita(); },
 
   async montar(el) {
     const mio = ++turno;
+    const club = el.querySelector('[data-club]');
+    if (club.textContent !== CLUB.nombre) { // otro equipo: se escribe el de la configuración
+      club.textContent = CLUB.nombre;
+      el.querySelector('.cubierta-club').innerHTML = html`${CLUB.nombre.split(' ').map(p => html`<span><b>${p[0]}</b><i>${p.slice(1)}</i></span>`)}`;
+    }
+    el.querySelector('h1').textContent = CLUB.equipo;
     this.actualizar(el);
     el.querySelector('[data-entrar]').addEventListener('click', e => {
       if (!motor || e.ctrlKey || e.metaKey) return;

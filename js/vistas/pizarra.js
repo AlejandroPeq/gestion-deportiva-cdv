@@ -5,7 +5,6 @@
 // Se trabaja sobre una copia; solo se envía al pulsar Guardar. Lo que se dibuja se guarda
 // también en el móvil, por si la app se cierra antes de guardar.
 import { listos } from '../entrenos/estilos.js';
-import { estado } from '../datos.js';
 import { html, icono, mensaje, confirmar, entregar, avatar, aliasCorto, plural, sinTildes, hoja } from '../ui.js';
 import { ico } from '../entrenos/iconos.js';
 import {
