@@ -7,7 +7,7 @@ import { diaISO } from './ui.js';
 const CLAVE_CACHE = 'cdv:datos:v2';
 const PAGINA = 1000; // máximo de filas por respuesta de Supabase
 const COLUMNAS = {
-  jugadores: 'id,nombre,apodo,dorsal,posicion,fecha_nacimiento,foto_url,activo,posicion_detalle',
+  jugadores: 'id,nombre,apodo,dorsal,posicion,fecha_nacimiento,foto_url,activo,posicion_detalle,juvenil',
   partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at',
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
@@ -34,6 +34,11 @@ const COLUMNAS = {
   evento_invitados: 'id,evento_id,cargo,nombre,de_jugador,tecnico_id,platos,paga,pagado,created_at', // 29_evento_invitados.sql
   // Jugadores que ya están elegidos en un móvil (supabase/27_jugador_movil.sql)
   jugador_moviles: 'jugador_id,reclamado_at',
+  // Quién puede ir a cada partido (supabase/31_disponibilidad.sql). Solo lo leen los editores; cada jugador, lo suyo (js/disponibilidad.js).
+  disponibilidad: 'id,partido_id,jugador_id,estado,nota,por_gestor,respondido_at',
+  // Cuotas (supabase/32_cuotas.sql)
+  cuotas: 'id,concepto,importe,fecha',
+  cuota_pagos: 'id,cuota_id,jugador_id,importe,pagado,fecha_pago',
 };
 // Clave de cada tabla (las de la RFFM sin id usan el código de la RFFM).
 const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'jugador_id' };
@@ -42,7 +47,8 @@ const TABLAS = Object.keys(COLUMNAS);
 // Columnas que añaden los SQL nuevos. Si alguno aún no se ha ejecutado, se prueba
 // quitando las más recientes, de una en una, hasta llegar a las de siempre.
 const RESERVA = {
-  jugadores: [COLUMNAS.jugadores.replace(/,posicion_detalle$/, '')], // sin 09
+  jugadores: [COLUMNAS.jugadores.replace(/,juvenil$/, ''), // sin 33
+    COLUMNAS.jugadores.replace(/,posicion_detalle.*$/, '')], // sin 09
   partidos: [
     COLUMNAS.partidos.replace(/,convocatoria_publicada_at$/, ''), // sin 12
     COLUMNAS.partidos.replace(/,rffm_campo.*$/, ''),          // sin 06
@@ -57,7 +63,7 @@ const RESERVA = {
   tecnicos_partido: [COLUMNAS.tecnicos_partido.replace(/,amarillas,roja$/, '')], // sin 24
 };
 // Si aún no se ha ejecutado el SQL de la RFFM, la app funciona igual sin ellas.
-const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles']);
+const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles', 'disponibilidad', 'cuotas', 'cuota_pagos']);
 // Tablas opcionales que no estaban en la última lectura (su SQL aún no se ha ejecutado).
 const faltan = new Set();
 export const hayTabla = t => !faltan.has(t);
@@ -67,7 +73,7 @@ export const tablaLeida = t => ultima > 0 && !faltan.has(t);
 export const estado = {
   jugadores: [], partidos: [], sanciones: [], participaciones: [],
   configuracion: [], clasificacion: [], goleadores: [], cuerpo_tecnico: [], tecnicos_partido: [], partidos_liga: [], campos: [], bajas: [], convocatoria_lecturas: [],
-  eventos: [], evento_opciones: [], evento_votos: [], evento_asistencia: [], evento_invitados: [], jugador_moviles: [],
+  eventos: [], evento_opciones: [], evento_votos: [], evento_asistencia: [], evento_invitados: [], jugador_moviles: [], disponibilidad: [], cuotas: [], cuota_pagos: [],
   cargado: false, sinConexion: false, actualizado: null,
   usuario: null, esEditor: false,
   temporada: temporadaDe(diaISO()),
@@ -150,7 +156,7 @@ async function comprobarEditor() {
     if (!error) estado.esEditor = data === true;
     if (!error && !estado.esEditor) entrenosPrivados(false);
   } else estado.esEditor = false;
-  if (!estado.esEditor) estado.bajas = []; // datos privados: fuera en cuanto no hay editor
+  if (!estado.esEditor) Object.assign(estado, { bajas: [], disponibilidad: [] }); // datos privados: fuera en cuanto no hay editor
   avisar();
   // Al entrar un editor se vuelve a leer: hay tablas (bajas) que solo él puede ver.
   if (estado.esEditor && !antes) refrescar();
@@ -205,6 +211,13 @@ export async function rpcJugador(nombre, args) {
   try { return await rpc(nombre, { ...args, p_llave: llave() }); } catch (e) {
     if (e.codigo === 'PGRST202') { faltan.add('jugador_moviles'); return rpc(nombre, args); }
     if (e.codigo === 'CDV02') refrescar(); // lo han desbloqueado: js/identidad.js lo verá en los datos nuevos
+    throw e;
+  }
+}
+/** Para las funciones que nacieron después del 27: siempre con la llave. Si falta su SQL, el error lleva `codigo` PGRST202. */
+export async function rpcLlave(nombre, args) {
+  try { return await rpc(nombre, { ...args, p_llave: llave() }); } catch (e) {
+    if (e.codigo === 'CDV02') refrescar();
     throw e;
   }
 }
@@ -325,6 +338,24 @@ export async function guardarConvocatoria(filas, quitar) {
   }
 }
 
+/** Si hay algo que eliminar: citados, hora, lugar o publicación. */
+export const hayConvocatoria = p => !!(p.hora_convocatoria || p.lugar_convocatoria || p.convocatoria_publicada_at)
+  || estado.participaciones.some(x => x.partido_id === p.id);
+/** Deja el partido como si nunca se hubiera convocado: sin citados, hora, lugar ni publicación. */
+export async function borrarConvocatoria(p) {
+  await guardarConvocatoria([], estado.participaciones.filter(x => x.partido_id === p.id).map(x => x.id));
+  const campos = ['hora_convocatoria', 'lugar_convocatoria', 'convocatoria_publicada_at'].filter(c => p[c] && hayColumna('partidos', c));
+  if (campos.length) await guardar('partidos', { id: p.id, ...Object.fromEntries(campos.map(c => [c, null])) });
+}
+
+/** Borra un partido creado en la app, con su convocatoria y sus datos. Sus multas se conservan, sin partido. */
+export async function eliminarPartido(p) {
+  if (p.competicion === 'LIGA') throw new Error('Los partidos de liga vienen de la RFFM y no se pueden eliminar.');
+  aplicar('sanciones', await pedir('sanciones', t => t.update({ partido_id: null }).eq('partido_id', p.id).select(COLUMNAS.sanciones)));
+  aplicar('participaciones', [], (await pedir('participaciones', t => t.delete().eq('partido_id', p.id).select('id'))).map(x => x.id));
+  await eliminar('partidos', p.id);
+}
+
 /** El jugador confirma que ha leído la convocatoria publicada (14_lecturas_convocatoria.sql). */
 export async function confirmarLectura(partidoId, jugadorId) {
   const leida_at = await rpcJugador('confirmar_convocatoria', { p_jugador: jugadorId, p_partido: partidoId });
@@ -353,6 +384,37 @@ function ponerLectura(partidoId, jugadorId, fila) {
     .filter(l => l.partido_id !== partidoId || l.jugador_id !== jugadorId).concat(fila ? [fila] : []);
   guardarCache();
   avisar();
+}
+
+// ---- Disponibilidad (31_disponibilidad.sql) ------------------------------------
+/** Un gestor apunta lo que le ha dicho un jugador. Con `situacion` null, borra su respuesta. */
+export async function apuntarDisponibilidad(partidoId, jugadorId, situacion, nota) {
+  const antes = estado.disponibilidad.find(d => d.partido_id === partidoId && d.jugador_id === jugadorId);
+  if (!situacion) return antes && eliminar('disponibilidad', antes.id);
+  const filas = await pedir('disponibilidad', t => t.upsert({ partido_id: partidoId, jugador_id: jugadorId, estado: situacion, nota: nota || null, por_gestor: true, respondido_at: new Date().toISOString() },
+    { onConflict: 'partido_id,jugador_id' }).select(COLUMNAS.disponibilidad));
+  if (!filas.length) throw new Error(traducir({ code: '42501' }));
+  aplicar('disponibilidad', filas, antes && antes.id !== filas[0].id ? [antes.id] : []);
+}
+/** Un gestor pide respuesta ahora a los que faltan. Devuelve { pendientes, con_avisos }. */
+export const avisarDisponibilidad = partidoId => rpc('avisar_disponibilidad', { p_partido: partidoId });
+
+// ---- Cuotas (32_cuotas.sql) ----------------------------------------------------
+/** Crea o cambia una cuota y a quién le toca. A quien ya ha pagado no se le toca. */
+export async function guardarCuota({ id = null, concepto, importe, fecha, jugadores }) {
+  const cuotaId = await rpc('guardar_cuota', { p_id: id, p_concepto: concepto, p_importe: importe, p_fecha: fecha, p_jugadores: jugadores });
+  const [cuotas, pagos] = await Promise.all([
+    pedir('cuotas', t => t.select(COLUMNAS.cuotas).eq('id', cuotaId)),
+    pedir('cuota_pagos', t => t.select(COLUMNAS.cuota_pagos).eq('cuota_id', cuotaId))]);
+  estado.cuota_pagos = estado.cuota_pagos.filter(p => p.cuota_id !== cuotaId).concat(pagos);
+  aplicar('cuotas', cuotas);
+}
+/** Notificación a quien no la ha pagado. Devuelve { pendientes, con_avisos }. */
+export const avisarCuota = id => rpc('avisar_cuota', { p_cuota: id });
+export async function eliminarCuota(id) {
+  await pedir('cuotas', t => t.delete().eq('id', id).select('id').single());
+  estado.cuota_pagos = estado.cuota_pagos.filter(p => p.cuota_id !== id); // la base de datos los borra con ella
+  aplicar('cuotas', [], [id]);
 }
 
 // ---- Eventos (26_eventos.sql) -------------------------------------------------

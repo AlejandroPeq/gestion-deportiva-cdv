@@ -4,10 +4,11 @@
 // Publicada, toda la plantilla confirma que la ha leído (lecturas.js, SQL 14), y los
 // gestores pueden avisar a los que faltan (SQL 30) y compartirla por WhatsApp.
 // Clases con prefijo conv-.
-import { estado, partido, jugador, guardar, guardarConvocatoria, hayColumna, avisarLecturas, refrescar } from '../datos.js';
+import { estado, partido, jugador, guardar, guardarConvocatoria, hayColumna, avisarLecturas, refrescar, hayConvocatoria } from '../datos.js';
 import { POSICIONES, porPlantilla, impedimentos, demarcacion, dorsales, participacionesDe } from '../calculos.js';
-import { html, icono, alias, avatar, vacio, mensaje, confirmar, diaLargo, dia, hora, aFecha, compartirTexto } from '../ui.js';
+import { html, icono, alias, avatar, vacio, mensaje, confirmar, diaLargo, dia, hora, aFecha, compartirTexto, traer } from '../ui.js';
 import { volver, nombreEquipo, lugar, capitalizar, avisados } from './comunes.js';
+import { ESTADOS, verTodos, admite, respuestaDe, repaso, accesoTodos } from '../disponibilidad.js';
 import { bloqueLecturas, accionesLectura, pideLectura, sinLeer } from './lecturas.js';
 
 let id = null;
@@ -47,6 +48,10 @@ const difundir = p => html`<div class="partido-gestion">
   ${pideLectura(p) && p.estado === 'PROGRAMADO' && !empezado(p) && html`<button type="button" data-accion="avisar-convocatoria">${icono('campana')}Avisar</button>`}
   <button type="button" data-accion="compartir-convocatoria">${icono('compartir')}Compartir</button></div>`;
 
+const formularios = () => traer(() => import('../formularios.js'));
+const olvidar = () => { seleccion = null; editando = false; };
+const botonEliminar = p => hayConvocatoria(p) && html`<button type="button" class="conv-cancelar" data-accion="eliminar-convocatoria">${icono('cerrar')}Eliminar convocatoria</button>`;
+
 /** Hora y lugar de la convocatoria, y el estado de la publicación. Los gestores los cambian aquí mismo. */
 function cita(p, gestiona) {
   const h = p.hora_convocatoria?.slice(0, 5);
@@ -66,13 +71,28 @@ function filaVer(j, dorsal) {
     <b class="numero">${dorsal ?? ''}</b></a></li>`;
 }
 
+/** Los que han dicho que pueden y no tienen nada que lo impida. */
+const libres = p => (verTodos() && admite(p) ? repaso(p).SI.map(x => x.jugador.id).filter(j => !impedimentos(estado, j, p).length) : []);
+/** Lo que ha contestado un jugador, en pequeño: "✓ Puede". */
+function dicho(p, j) {
+  const r = verTodos() && admite(p) && respuestaDe(p, j.id);
+  return r && html`<span class="dsp-mini ${r.estado}">${icono(ESTADOS[r.estado][0])}${ESTADOS[r.estado][2]}${r.nota && `: ${r.nota}`}</span>`;
+}
+
 function filaEditar(j, dorsal, p) {
   const dentro = seleccion.has(j.id);
   const avisos = impedimentos(estado, j.id, p);
+  const dice = dicho(p, j);
   return html`<li><button type="button" class="conv-jugador conv-elegible ${dentro && 'dentro'}" data-accion="convocar" data-id="${j.id}" aria-pressed="${String(dentro)}">
     ${avatar(j)}<span class="cuerpo"><strong>${alias(j)}</strong>
-      <small>${avisos.length ? html`<span class="texto-mal">${avisos.join(' · ')}</span>` : (demarcacion(j) || 'Jugador')}</small></span>
+      <small>${avisos.length ? html`<span class="texto-mal">${avisos.join(' · ')}</span>` : !dice && (demarcacion(j) || 'Jugador')}${avisos.length > 0 && dice && html`<br>`}${dice}</small></span>
     <b class="numero">${dorsal ?? ''}</b><span class="conv-check" aria-hidden="true">${dentro && icono('hecho')}</span></button></li>`;
+}
+
+/** Aviso a los gestores: hay convocados que han dicho que no pueden. */
+function noPueden(p, lista) {
+  const caidos = verTodos() && admite(p) ? lista.filter(j => respuestaDe(p, j.id)?.estado === 'NO') : [];
+  return caidos.length > 0 && html`<a class="alerta" href="#/partido/${p.id}/disponibilidad">${icono('alerta')}<span><strong>${caidos.length === 1 ? 'Un convocado no puede ir' : `${caidos.length} convocados no pueden ir`}</strong><small>${caidos.map(alias).join(', ')}</small></span></a>`;
 }
 
 export default {
@@ -88,6 +108,7 @@ export default {
       if (seleccion.has(j)) seleccion.delete(j); else seleccion.add(j);
       return 'repintar';
     },
+    'marcar-libres'() { libres(partido(id)).forEach(j => seleccion.add(j)); return 'repintar'; },
     'compartir-convocatoria': () => compartirTexto(textoConvocatoria(partido(id))),
     async 'avisar-convocatoria'() {
       const p = partido(id), faltan = sinLeer(p);
@@ -100,32 +121,18 @@ export default {
       if (!r.pendientes) refrescar(); // la han leído todos mientras tanto
       mensaje(r.pendientes ? avisados(r) : 'No falta nadie: toda la plantilla la ha leído.');
     },
-    async 'cancelar-convocatoria'(b) {
-      const p = partido(id);
-      const filas = estado.participaciones.filter(x => x.partido_id === id);
-      if (!await confirmar({
-        titulo: 'Cancelar la convocatoria', boton: 'Cancelar convocatoria',
-        texto: `Se quitará a ${filas.length === 1 ? 'el jugador citado' : `los ${filas.length} jugadores citados`}${publicada(p) ? ' y dejará de estar publicada' : ''}. La hora y el lugar de la cita se mantienen.`,
-      })) return;
-      b.disabled = true;
-      try {
-        await guardarConvocatoria([], filas.map(x => x.id));
-        if (publicada(p) && hayColumna('partidos', 'convocatoria_publicada_at')) await guardar('partidos', { id, convocatoria_publicada_at: null });
-        seleccion = null;
-        editando = false;
-        mensaje('Convocatoria cancelada');
-        return 'repintar';
-      } catch (e) { mensaje(e.message, { error: true }); b.disabled = false; }
-    },
+    // La ventana de hora y lugar también deja eliminarla, y hay que olvidar lo que se estaba marcando.
+    'editar-partido': async () => (await formularios()).formPartido(partido(id), olvidar),
+    'eliminar-convocatoria': async () => (await formularios()).eliminarConvocatoria(partido(id), olvidar),
     async 'guardar-convocatoria'(b) {
       const p = partido(id);
       const publicar = b.dataset.valor === 'publicar';
       const antes = new Set(convocados());
       const nuevos = [...seleccion].filter(j => !antes.has(j));
-      const vetados = nuevos.filter(j => impedimentos(estado, j, p).length).map(j => alias(jugador(j)));
+      const vetados = nuevos.filter(j => impedimentos(estado, j, p).length || (verTodos() && respuestaDe(p, j)?.estado === 'NO')).map(j => alias(jugador(j)));
       if (vetados.length && !await confirmar({
         titulo: 'Jugadores con impedimentos', boton: 'Convocar igualmente',
-        texto: `Según la normativa o sus bajas no deberían ir convocados: ${vetados.join(', ')}.`,
+        texto: `Por la normativa, por una baja o porque han dicho que no pueden, no deberían ir convocados: ${vetados.join(', ')}.`,
       })) return;
       if (publicar && !seleccion.size) { mensaje('Elige al menos a un jugador antes de publicar.', { error: true }); return; }
       b.disabled = true;
@@ -165,25 +172,29 @@ export default {
     if (!editar) {
       return html`${cabecera}
         ${gestiona && publicada(p) && lista.length > 0 && difundir(p)}
+        ${noPueden(p, lista)}
         ${estado.esEditor && html`<a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Alineación y datos</strong><small>Once, suplentes y estadísticas del partido</small></span>${icono('siguiente')}</a>`}
         ${!visible || !lista.length ? vacio('Aún no hay convocatoria', 'Aparecerá aquí en cuanto los entrenadores la publiquen.')
           : pideLectura(p) ? bloqueLecturas(p, { abierta: true })
           : grupos(lista).map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2><span>${js.length}</span></header>
             <ul class="lista compacta">${js.map(j => filaVer(j, dorsal(j)))}</ul></section>`)}
-        ${gestiona && lista.length > 0 && html`<button type="button" class="conv-cancelar" data-accion="cancelar-convocatoria">${icono('cerrar')}Cancelar convocatoria</button>`}
+        ${gestiona && botonEliminar(p)}
         ${gestiona && html`<div class="barra-guardar conv-barra">
           <button type="button" class="boton" data-accion="guardar-convocatoria" data-valor="retirar">Retirar</button>
           <button type="button" class="boton principal" data-accion="modificar">${icono('editar')}Modificar convocatoria</button></div>`}`;
     }
 
-    const plantilla = estado.jugadores.filter(j => j.activo || seleccion.has(j.id)).sort(porPlantilla);
-    const hayCambios = cambiado();
+    const plantilla = estado.jugadores.filter(j => !j.juvenil && (j.activo || seleccion.has(j.id))).sort(porPlantilla);
+    const juveniles = estado.jugadores.filter(j => j.juvenil).sort(porPlantilla); // sin ficha, pero se les puede citar
+    const hayCambios = cambiado(), pueden = libres(p), porMarcar = pueden.filter(j => !seleccion.has(j)).length;
     return html`${cabecera}
+      ${accesoTodos(p)}
+      ${porMarcar > 0 && html`<button type="button" class="boton ancho dsp-marcar" data-accion="marcar-libres">${icono('hecho')}${pueden.length === porMarcar ? `Marcar a los ${porMarcar} que pueden` : `Marcar a los ${porMarcar} que faltan y pueden`}</button>`}
       <p class="nota conv-ayuda">${publicada(p) && conColumna ? 'Al publicar los cambios, toda la plantilla tendrá que volver a confirmar que la ha leído.' : 'Marca a los citados. El once y los suplentes se eligen el día del partido, en la alineación.'}</p>
-      ${grupos(plantilla).map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2>
+      ${[...grupos(plantilla), ...(juveniles.length ? [['Juveniles', juveniles]] : [])].map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2>
         <span>${js.filter(j => seleccion.has(j.id)).length} de ${js.length}</span></header>
         <ul class="lista compacta">${js.map(j => filaEditar(j, dorsal(j), p))}</ul></section>`)}
-      ${convocados().length > 0 && html`<button type="button" class="conv-cancelar" data-accion="cancelar-convocatoria">${icono('cerrar')}Cancelar convocatoria</button>`}
+      ${botonEliminar(p)}
       <a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Preparar el once</strong><small>El día del partido: titulares, suplentes y posiciones</small></span>${icono('siguiente')}</a>
       <div class="barra-guardar conv-barra">
         ${conColumna && !publicada(p)

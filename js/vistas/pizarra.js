@@ -167,7 +167,6 @@ function bandeja() {
     <div class="pz-fila pz-envuelve"><button type="button" class="pz-chip" data-accion="imagen">${ico('imagen')}Imagen</button>
       ${enSesion() && html`<button type="button" class="pz-chip" data-accion="a-biblioteca">${ico('copiar')}Guardar en mis ejercicios</button>`}
       <button type="button" class="pz-chip" data-accion="a-config" aria-label="Copiar para el catálogo de js/ejercicios.js">${ico('codigo')}Copiar para el catálogo</button>
-      <button type="button" class="pz-chip" data-accion="ayuda">${icono('info')}Cómo se usa</button>
       <button type="button" class="pz-chip peligro" data-accion="limpiar" ${!tab.piezas.length && 'disabled'}>${ico('papelera')}Vaciar</button></div>`;
 }
 const herramientas = () => html`${HERRAMIENTAS.filter(([k]) => k !== 'jugadores' || enSesion()).map(([k, t, i]) => html`<button type="button" data-accion="panel" data-valor="${k}" aria-pressed="${String(panel === k)}">${ico(i)}<span>${t}</span></button>`)}`;
@@ -582,7 +581,6 @@ export default {
           alMontar: form => { const t = form.querySelector('textarea'); t.focus(); t.select(); } });
       }
     },
-    ayuda: () => import('../entrenos/ayuda.js').then(m => m.ayuda('pizarra')),
     async imagen() {
       const lienzo = await aLienzo(tab, fase, { quien }, 1400);
       const blob = await new Promise(r => lienzo.toBlob(r, 'image/png'));

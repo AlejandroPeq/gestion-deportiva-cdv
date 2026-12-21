@@ -10,8 +10,9 @@
 //   montarEscenas(caja);
 //
 // Todo lo de una escena usa el mismo bucle (`linea`), así que nunca se desincroniza. Las
-// coordenadas van en un lienzo de 320 de ancho por 180 de alto, o el `alto` que se pida. Con «reducir movimiento» la escena se queda
-// quieta en el fotograma más explicativo (`foto`, en segundos), y fuera de la vista se pausa.
+// coordenadas van en un lienzo de 320 de ancho por el `alto` que se pida. Con «reducir movimiento»
+// la escena se queda quieta en el fotograma más explicativo (`foto`, en segundos), y fuera de la vista
+// se pausa.
 import { html } from './ui.js';
 
 const ANCHO = 320;
@@ -76,14 +77,8 @@ export function dedo(t, camino, toques = [], arrastres = []) {
   return `<g class="escena-dedo">${t.mover(camino)}${onda}${yema}</g>`;
 }
 
-/** Un rótulo con fondo, para nombrar lo que pasa (aparece entre `desde` y `hasta`). */
-export const rotulo = (t, texto, x, y, desde, hasta, { color = '#fff', tinta = '#0a0b0e' } = {}) => {
-  const ancho = 12 + texto.length * 6.1;
-  return `<g opacity="0" transform="translate(${n(x - ancho / 2)} ${n(y - 11)})">${t.ver(desde + .15, hasta - .15, .15)}<rect width="${n(ancho)}" height="22" rx="11" fill="${color}"/><text x="${n(ancho / 2)}" y="15" text-anchor="middle" font-size="11.5" font-weight="600" fill="${tinta}">${texto}</text></g>`;
-};
-
 /** La escena lista para meter en `html`. `foto`: segundo que se muestra quieto con «reducir movimiento». */
-export function escena(contenido, { texto = '', foto = 0, alto = 180, fondo = 'var(--sup-2, #1f222a)' } = {}) {
+export function escena(contenido, { texto = '', foto = 0, alto = 180, fondo = '#0b0d12' } = {}) {
   return html([`<figure class="escena"><svg class="escena-svg" viewBox="0 0 ${ANCHO} ${alto}" data-foto="${foto}" role="img" aria-label="${texto.replace(/"/g, '&quot;')}" font-family="'Google Sans', system-ui, sans-serif"><rect width="${ANCHO}" height="${alto}" fill="${fondo}"/>${contenido}</svg></figure>`]);
 }
 

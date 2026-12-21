@@ -19,7 +19,7 @@ function enJuego(e) {
   return lista.length ? `Se votan ${lista.join(' y ')}` : '';
 }
 /** Lo más importante para quien lo mira: su tarea pendiente o cómo va el evento. */
-export function situacion(e) {
+function situacion(e) {
   if (e.cancelado) return html`<span class="etiqueta mal">Cancelado</span>`;
   if (!e.publicado_at) return html`<span class="etiqueta aviso">Borrador</span>`;
   const f = falta(e, miJugador());
@@ -54,7 +54,6 @@ export default {
   titulo: () => 'Eventos',
   acciones: {
     'nuevo-evento': () => formulario('formEvento'),
-    'ayuda-eventos': () => import('../eventos/ayuda.js').then(m => m.ayuda()),
   },
   pintar() {
     if (!hayTabla('eventos')) {
@@ -64,7 +63,7 @@ export default {
     const [primero, ...resto] = proximos(), pasados = anteriores();
     const lista = xs => html`<ul class="lista">${xs.map(fila)}</ul>`;
     return html`
-      <header class="titulo-vista"><h1>Eventos</h1><button type="button" class="boton-icono ev-info" data-accion="ayuda-eventos" aria-label="Cómo funciona">${icono('info')}</button></header>
+      <header class="titulo-vista"><h1>Eventos</h1></header>
       ${primero ? cartel(primero) : vacio('Nada en la agenda', estado.esEditor
         ? 'Crea una comida, una cena o cualquier plan. El equipo dice si va, vota el menú y ve lo que cuesta.'
         : 'Cuando haya una comida, una cena o un plan, podrás apuntarte y votar aquí.',

@@ -2,7 +2,7 @@
 // en que figura en el acta (supabase/10_tecnicos_partido.sql). Los gestores
 // editan foto, nombre a mostrar, rol y si sigue (supabase/11_cuerpo_tecnico_editable.sql).
 import { estado } from '../datos.js';
-import { partidosTemporada, funcionTecnico, estadisticasTecnico, FUNCION_ACTA, multasTemporada, recientes } from '../calculos.js';
+import { deLiga, partidosTemporada, funcionTecnico, estadisticasTecnico, FUNCION_ACTA, multasTemporada, recientes } from '../calculos.js';
 import { html, vacio, plural, dia, icono, alias } from '../ui.js';
 import { listaMultas, resumenMultas, bloque, verBloque, deslizarBloque, listaLarga, volver, racha, equipos, marcaResultado, nombreEquipo } from './comunes.js';
 import { anillo, leyenda } from '../graficos.js';
@@ -49,7 +49,7 @@ export default {
   pintar([id]) {
     const m = tecnico(id);
     if (!m) return html`${volver('plantilla/tecnicos', 'Cuerpo técnico')}${vacio('No encontrado', 'Puede que ya no esté en la ficha del equipo en la RFFM.')}`;
-    const s = estadisticasTecnico(estado, m, partidosTemporada(estado));
+    const s = estadisticasTecnico(estado, m, deLiga(partidosTemporada(estado)));
     const chips = [funcionTecnico(m), m.activo === false && 'Ya no está en el equipo',
       s.totales > 0 && `En el acta de ${s.pj} de ${plural(s.totales, 'partido')}`,
       (s.amarillas > 0 || s.rojas > 0) && [s.amarillas > 0 && plural(s.amarillas, 'amarilla'), s.rojas > 0 && plural(s.rojas, 'roja')].filter(Boolean).join(' y ')].filter(Boolean);

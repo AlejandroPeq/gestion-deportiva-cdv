@@ -17,8 +17,10 @@ import { aplicarMarca } from './marca.js';
 import { latir, verMas } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
 import { medirTiras, colocarTiras } from './tiras.js';
+import { cerrarMenu, pintarBoton } from './menu.js';
 import { miJugador } from './identidad.js';
 import { hayPendientes } from './eventos/calculos.js';
+import { cargarMia, meFalta } from './disponibilidad.js';
 import { vigilarVersion } from './actualizar.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, plantilla, icono, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
@@ -36,6 +38,8 @@ const RUTAS = [
   [/^partido\/([\w-]+)\/alineacion$/, () => import('./vistas/alineacion.js')],
   [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
   [/^partido\/([\w-]+)\/convocatoria$/, () => import('./vistas/convocatoria.js')],
+  [/^(?:partido\/([\w-]+)\/)?disponibilidad$/, () => import('./vistas/disponibilidad.js')],
+  [/^cuotas$/, () => import('./vistas/cuotas.js')],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
   [/^eventos$/, () => import('./vistas/eventos.js')],
   [/^evento\/([\w-]+)$/, () => import('./vistas/evento.js')],
@@ -111,7 +115,10 @@ function pintarMarco() {
     cuenta.classList.toggle('con-jugador', !!yo && !!foto);
   }
   cuenta.classList.toggle('activo', estado.esEditor);
-  cuenta.setAttribute('aria-label', estado.usuario ? 'Tu cuenta' : yo ? `Tu app, ${alias(yo)}` : 'Gestión del equipo');
+  cargarMia();
+  const falta = meFalta(); // no ha dicho si puede ir al próximo partido
+  cuenta.classList.toggle('con-punto', falta);
+  cuenta.setAttribute('aria-label', estado.usuario ? 'Tu cuenta' : `${yo ? `Tu app, ${alias(yo)}` : 'Gestión del equipo'}${falta ? '. Te falta decir si puedes ir al próximo partido' : ''}`);
   const aviso = $('aviso');
   aviso.hidden = !(estado.sinConexion && estado.cargado);
   if (!aviso.hidden) {
@@ -136,9 +143,11 @@ function pintarMenu() {
       a.querySelector('b').hidden = !punto;
     }
   }
+  pintarBoton(nav.querySelector('.con-punto') !== null);
   const total = enlaces.filter(a => !a.hidden).length;
   nav.classList.toggle('seis', total === 6);
   nav.classList.toggle('siete', total === 7);
+  nav.classList.toggle('ocho', total === 8);
 }
 
 // ---- Rutas ------------------------------------------------------------------
@@ -185,6 +194,7 @@ async function navegar() {
   const ruta = rutaDe();
   if (ruta === rutaActual) return;
   if (vista?.sucio?.()) {
+    cerrarMenu();
     // Se vuelve a la pantalla con cambios mientras se pregunta.
     const destino = history.state;
     history.replaceState({ ...entrada, atras: false }, '', `#/${rutaActual}`);
@@ -199,13 +209,14 @@ async function navegar() {
   const [patron, cargar] = RUTAS.find(([r]) => r.test(ruta)) ?? [];
   if (!patron) { location.replace('#/'); return; }
   let modulo;
-  try { modulo = await traer(cargar); } catch (e) { mensaje(e.message, { error: true }); return; }
+  try { modulo = await traer(cargar); } catch (e) { cerrarMenu(); mensaje(e.message, { error: true }); return; }
   if (mio !== turno) return;
   const primera = rutaActual === null;
   const cambiar = () => {
     const posicion = anotarEntrada(ruta);
     vista?.desmontar?.();
     vista = modulo.default;
+    cerrarMenu(true);
     document.body.classList.toggle('en-portada', !!vista.completa);
     params = patron.exec(ruta).slice(1);
     rutaActual = ruta;
@@ -241,6 +252,8 @@ const COMUNES = {
   'nuevo-jugador': () => formulario('formJugador'),
   'editar-jugador': b => formulario('formJugador', buscar('jugadores', b.dataset.id)),
   'editar-partido': b => formulario('formPartido', buscar('partidos', b.dataset.id)),
+  'nuevo-partido': () => formulario('formPartidoPropio'),
+  'editar-partido-propio': b => formulario('formPartidoPropio', buscar('partidos', b.dataset.id)),
   'nueva-multa': b => formulario('formMulta', null, { jugador_id: b.dataset.jugador, partido_id: b.dataset.partido }),
   'editar-multa': b => formulario('formMulta', buscar('sanciones', b.dataset.id)),
   'nueva-baja': b => formulario('formBaja', null, { jugador_id: b.dataset.jugador }),

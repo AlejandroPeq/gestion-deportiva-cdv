@@ -4,7 +4,7 @@
 import { CLUB } from '../config.js';
 import { resultado, jugados } from '../calculos.js';
 import { html, icono, dia, hora, diaISO, aFecha, plural } from '../ui.js';
-import { nombreEquipo, equipos, adjudicado, filaPartido } from './comunes.js';
+import { nombreEquipo, equipos, adjudicado, filaPartido, etiquetaPartido, tipoPartido } from './comunes.js';
 
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -13,7 +13,7 @@ const horaDe = p => (hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha));
 const marcador = p => { const [a, b] = equipos(p); return `${a[1]}-${b[1]}`; };
 /** Jugado de verdad: con resultado y ya en su fecha (un adjudicado espera a su día). */
 const hecho = p => p.estado === 'JUGADO' && !adjudicado(p);
-const texto = p => [`Jornada ${p.jornada ?? '–'}`, dia(p.fecha), nombreEquipo(p.rival), casa(p) ? 'en casa' : 'fuera',
+const texto = p => [etiquetaPartido(p), dia(p.fecha), nombreEquipo(p.rival), casa(p) ? 'en casa' : 'fuera',
   hecho(p) ? `${RESULTADO[resultado(p)]} ${marcador(p)}` : horaDe(p)].join(', ');
 
 // ---- Línea de tiempo -----------------------------------------------------------
@@ -32,8 +32,8 @@ export function lineaTiempo(ps) {
       ${cabeza && html`<li class="tl-mes">${m}</li>`}
       <li class="tl-paso ${r ? `es-${r}` : 'pendiente'} ${i === corte && 'siguiente'}"><a href="#/partido/${p.id}" aria-label="${texto(p)}">
         <span class="tl-punto">${r ?? icono(casa(p) ? 'inicio' : 'mapa')}</span>
-        <span class="tl-dia"><b>${numero}</b><small>J${p.jornada ?? '–'}</small></span>
-        <span class="tl-cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${casa(p) ? 'En casa' : 'Fuera'}${i === corte ? ' · Próximo partido' : ''}${adjudicado(p) ? ' · Adjudicado' : ''}</small></span>
+        <span class="tl-dia"><b>${numero}</b>${p.jornada && html`<small>J${p.jornada}</small>`}</span>
+        <span class="tl-cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${tipoPartido(p)}${casa(p) ? 'En casa' : 'Fuera'}${i === corte ? ' · Próximo partido' : ''}${adjudicado(p) ? ' · Adjudicado' : ''}</small></span>
         <span class="tl-dato">${r ? marcador(p) : adjudicado(p) ? marcador(p) : horaDe(p)}</span>
       </a></li>`;
   });
@@ -65,7 +65,8 @@ export function mes(ps, actual) {
   const meses = [...new Set(ps.map(p => clave(diaISO(aFecha(p.fecha)))))];
   const [primero, ultimo] = [meses[0] ?? actual, meses.at(-1) ?? actual];
   const delMes = ps.filter(p => clave(diaISO(aFecha(p.fecha))) === actual);
-  const porDia = new Map(delMes.map(p => [diaISO(aFecha(p.fecha)), p]));
+  // Si coinciden dos el mismo día, en la casilla va el de liga; en la lista de abajo salen los dos.
+  const porDia = new Map([...delMes].sort((a, b) => (a.competicion === 'LIGA') - (b.competicion === 'LIGA')).map(p => [diaISO(aFecha(p.fecha)), p]));
   const inicio = new Date(`${actual}-01T12:00`);
   const hueco = (inicio.getDay() + 6) % 7; // lunes primero
   const dias = new Date(inicio.getFullYear(), inicio.getMonth() + 1, 0).getDate();
@@ -85,10 +86,10 @@ export function mes(ps, actual) {
       const p = porDia.get(d), r = p && hecho(p) ? resultado(p) : null;
       const numero = html`<b>${Number(d.slice(8))}</b>`;
       if (!p) return html`<li class="${d === hoy && 'mes-hoy'}">${numero}</li>`;
-      return html`<li class="mes-partido ${casa(p) ? 'casa' : 'fuera'} ${r ? `es-${r}` : 'pendiente'} ${d === hoy && 'mes-hoy'}"><a href="#/partido/${p.id}" aria-label="${texto(p)}">
-        ${numero}<span class="mes-marca">${r ? marcador(p) : horaDe(p) === 'Sin hora' ? `J${p.jornada}` : horaDe(p)}</span></a></li>`;
+      return html`<li class="mes-partido ${p.competicion !== 'LIGA' && 'propio'} ${casa(p) ? 'casa' : 'fuera'} ${r ? `es-${r}` : 'pendiente'} ${d === hoy && 'mes-hoy'}"><a href="#/partido/${p.id}" aria-label="${texto(p)}">
+        ${numero}<span class="mes-marca">${r ? marcador(p) : horaDe(p) === 'Sin hora' && p.jornada ? `J${p.jornada}` : horaDe(p)}</span></a></li>`;
     })}</ol>
-    <p class="mes-leyenda"><span><i class="casa"></i>En casa</span><span><i class="fuera"></i>Fuera</span><span><i class="es-V"></i>V</span><span><i class="es-E"></i>E</span><span><i class="es-D"></i>D</span></p>
+    <p class="mes-leyenda"><span><i class="casa"></i>En casa</span><span><i class="fuera"></i>Fuera</span><span><i class="es-V"></i>V</span><span><i class="es-E"></i>E</span><span><i class="es-D"></i>D</span>${delMes.some(p => p.competicion !== 'LIGA') && html`<span><i class="propio"></i>Amistoso o copa</span>`}</p>
   </section>
   ${delMes.length > 0 ? html`<ul class="lista">${delMes.map(filaPartido)}</ul>` : html`<p class="nota">No hay partidos este mes.</p>`}`;
 }
@@ -145,7 +146,7 @@ export function marcadores(ps) {
   return html`<ol class="marc">${lista.map(p => {
     const [a, b] = equipos(p), r = resultado(p);
     return html`<li class="marc-tarjeta es-${r}"><a href="#/partido/${p.id}" aria-label="${texto(p)}">
-      <span class="marc-arriba"><span>J${p.jornada} · ${dia(p.fecha)}</span><b class="marca-resultado ${r}">${r}</b></span>
+      <span class="marc-arriba"><span>${p.jornada ? `J${p.jornada} · ` : tipoPartido(p)}${dia(p.fecha)}</span><b class="marca-resultado ${r}">${r}</b></span>
       <span class="marc-equipo ${casa(p) && 'nuestro'}"><span>${casa(p) ? CLUB.medio : a[0]}</span><b>${a[1]}</b></span>
       <span class="marc-equipo ${!casa(p) && 'nuestro'}"><span>${casa(p) ? b[0] : CLUB.medio}</span><b>${b[1]}</b></span>
       <small class="marc-pie">${casa(p) ? 'En casa' : 'Fuera'}</small></a></li>`;

@@ -53,7 +53,7 @@ function filaJugador(j, p, dorsal) {
   const v = borrador.get(j.id);
   const papel = !v ? 'FUERA' : v.titular ? 'TITULAR' : 'SUPLENTE';
   return html`<li class="convocable ${v && 'dentro'}">
-    <div class="convocable-arriba"><b class="puesto">${dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(j)}</strong>
+    <div class="convocable-arriba"><b class="puesto">${dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(j)}</strong>${j.juvenil && html`<small>Juvenil</small>`}
       ${impedimentos(estado, j.id, p).map(a => html`<small class="texto-mal">${a}</small>`)}</span>
       <div class="segmentos mini" role="group" aria-label="Papel de ${alias(j)}">${[['FUERA', 'No'], ['SUPLENTE', 'Supl.'], ['TITULAR', 'Once']].map(([k, t]) =>
         html`<button type="button" data-accion="papel" data-id="${j.id}" data-valor="${k}" aria-pressed="${String(k === papel)}">${t}</button>`)}</div></div>
@@ -121,7 +121,8 @@ export default {
     if (!estado.esEditor && !cambiado()) return html`${volver(`partido/${id}`, 'Partido')}${vacio('Solo para gestores', 'Entra con tu usuario para cambiar la alineación.')}`;
     // Sin cambios propios se muestra siempre lo último que haya en la base de datos.
     if (!cambiado()) leer();
-    const jugadores = estado.jugadores.filter(j => j.activo || borrador.has(j.id)).sort(porPlantilla);
+    const jugadores = estado.jugadores.filter(j => j.activo || j.juvenil || borrador.has(j.id))
+      .sort((a, b) => !!a.juvenil - !!b.juvenil || porPlantilla(a, b)); // los juveniles, al final
     const dorsal = dorsales(estado);
     const once = titulares();
     const jugado = p.estado === 'JUGADO';

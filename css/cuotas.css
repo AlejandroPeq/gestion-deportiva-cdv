@@ -1,0 +1,59 @@
+/* Cuotas (js/vistas/cuotas.js). Todas las clases llevan el prefijo cu-. */
+.cu-total { margin-bottom: 10px; padding: 22px; border-radius: 36px; background: linear-gradient(135deg, #1b2a6b, #111a40 75%); }
+.cu-total > small { display: block; font-size: .95rem; font-weight: 500; }
+.cu-total > strong { display: block; margin: 14px 0 6px; font-size: clamp(3.6rem, 17vw, 6rem); font-weight: 500; line-height: .95; letter-spacing: -.07em; white-space: nowrap; }
+.cu-total > .cu-pista { height: 12px; margin-top: 18px; border-radius: 6px; background: rgb(255 255 255 / .14); }
+.cu-total > .cu-pista i { border-radius: 6px; }
+.cu-total dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.cu-total dt { color: #c9d4ff; font-size: .92rem; }
+.cu-total dd { font-size: 1.7rem; font-weight: 500; line-height: 1.2; letter-spacing: -.04em; }
+.cu-tuyo { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; padding: 14px 18px; border-radius: 24px; background: var(--sup); }
+.cu-tuyo .cuerpo { flex: 1; min-width: 0; }
+.cu-tuyo strong { display: block; font-size: 1.15rem; font-weight: 500; }
+.cu-tuyo small { display: block; color: var(--suave); line-height: 1.3; }
+.cu-tuyo.debe { background: var(--aviso); color: var(--tinta); }
+.cu-tuyo.debe small { color: rgb(10 11 14 / .75); }
+.cu-sello { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--azul); color: #fff; }
+.cu-sello .icono { width: 18px; height: 18px; }
+
+.cu-pista { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--sup-2); overflow: hidden; }
+.cu-pista i { display: block; height: 100%; background: var(--gana); min-width: 4px; border-radius: 4px; }
+.cu-pista .debe { background: var(--pierde); }
+
+.cu-cuota { margin-bottom: 10px; padding: 6px 18px 16px; border-radius: var(--r); background: var(--sup); }
+.cu-cuota .plegable { margin: 0; padding: 0; background: none; border: 0; }
+.cu-cuota summary { padding-inline: 0; }
+.cu-avance > .cu-pista { margin: 0 0 8px; }
+.cu-avance > span:last-child { color: var(--suave); font-size: .9rem; }
+.cu-avance b { color: var(--texto); }
+.cu-ayuda { padding-top: 0; }
+.cu-caras { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.cu-cara { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; padding: 10px 2px; border-radius: 18px; background: var(--sup-2); text-align: center; transition: background .2s, scale .4s var(--muelle); }
+button.cu-cara { cursor: pointer; }
+button.cu-cara:active { scale: .93; }
+.cu-cara .avatar { width: 38px; height: 38px; }
+.cu-cara span:not(.avatar) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 500; }
+.cu-cara small { color: var(--mal); font-size: .72rem; }
+.cu-cara.si { background: rgb(61 107 255 / .16); }
+.cu-cara.si small { color: var(--cielo); }
+.cu-tic { position: absolute; top: 34px; left: calc(50% + 8px); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--azul); color: #fff; }
+.cu-tic .icono { width: 11px; height: 11px; stroke-width: 3; }
+.cu-botones { display: flex; gap: 8px; margin: 14px 0 16px; }
+.cu-botones .boton { flex: 1; height: 48px; }
+.cu-caras:last-child { margin-bottom: 16px; }
+.cu-deben li { display: flex; align-items: center; gap: 12px; min-height: 58px; }
+.cu-deben .cuerpo { flex: 1; min-width: 0; }
+.cu-deben .cuerpo strong { font-weight: 500; }
+.cu-deben .importe { min-width: 68px; gap: 0; }
+.cu-deben .importe small { color: var(--suave); }
+
+/* Formulario */
+.cu-elegir input { position: absolute; opacity: 0; min-height: 0 !important; width: 1px !important; }
+.cu-elegir-todos { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--suave); }
+.cu-elegir { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.cu-elegir label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 10px 2px; border-radius: 18px; cursor: pointer; opacity: .5; transition: background .2s, opacity .2s; }
+.cu-elegir label:has(:checked) { background: rgb(61 107 255 / .22); opacity: 1; }
+.cu-elegir label:has(:focus-visible) { outline: 2px solid var(--cielo); }
+.cu-elegir .avatar { width: 38px; height: 38px; }
+.cu-elegir span:not(.avatar) { max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto); font-size: .85rem; }
+.cu-elegir small { color: var(--cielo); font-size: .72rem; }

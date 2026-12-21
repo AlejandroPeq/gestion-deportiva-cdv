@@ -17,6 +17,8 @@ export const equipos = p => (p.local_visitante === 'LOCAL'
   : [[nombreEquipo(p.rival), p.goles_contra], [CLUB.siglas, p.goles_favor]]);
 
 export const etiquetaPartido = p => [COMPETICION[p.competicion], p.jornada && `Jornada ${p.jornada}`].filter(Boolean).join(' · ');
+/** Etiqueta de los partidos que no son de liga: Amistoso o Copa. */
+export const tipoPartido = p => p.competicion !== 'LIGA' && html`<span class="tipo-partido">${COMPETICION[p.competicion]}</span>`;
 export const lugar = p => p.campo || (p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera');
 
 /** Resultado publicado antes de la fecha del partido: la RFFM lo ha adjudicado (rival retirado...). */
@@ -25,7 +27,7 @@ export const filaPartido = p => {
   const [numero, mes] = dia(p.fecha).split(' ');
   return html`<li><a class="fila partido" href="#/partido/${p.id}">
     <span class="cuando"><strong>${numero}</strong><small>${mes}</small></span>
-    <span class="cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${etiquetaPartido(p)} · ${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}${adjudicado(p) && ' · Adjudicado'}</small></span>
+    <span class="cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${tipoPartido(p) || `${etiquetaPartido(p)} · `}${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}${adjudicado(p) && ' · Adjudicado'}</small></span>
     ${p.estado === 'JUGADO' ? html`<span class="marcador">${equipos(p)[0][1]}-${equipos(p)[1][1]}</span>${marcaResultado(p)}`
       : html`<span class="etiqueta">${p.estado === 'APLAZADO' ? 'Aplazado' : hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha)}</span>`}
   </a></li>`;
@@ -273,9 +275,9 @@ export function destino(p) {
   return { nombre, direccion: propio?.direccion || deRffm, ruta };
 }
 
-/** Campo para buscar jugadores. La vista lo conecta con `montarBuscador`. */
-export const buscador = texto => html`<div class="buscador" role="search">${icono('buscar')}
-  <input type="search" data-accion="buscar" value="${texto}" placeholder="Nombre, apellido o dorsal" aria-label="Buscar jugador" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+/** Campo para buscar personas. La vista lo conecta con `montarBuscador`. */
+export const buscador = (texto, pista = 'Nombre, apellido o dorsal', etiqueta = 'Buscar jugador') => html`<div class="buscador" role="search">${icono('buscar')}
+  <input type="search" data-accion="buscar" value="${texto}" placeholder="${pista}" aria-label="${etiqueta}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
   <button type="button" data-accion="borrar-busqueda" aria-label="Borrar búsqueda" ${!texto && 'hidden'}>${icono('cerrar')}</button></div>`;
 /** Llama a `alEscribir` con cada cambio. Al volver al campo se selecciona lo escrito, para buscar a otro sin borrar. */
 export function montarBuscador(el, alEscribir) {

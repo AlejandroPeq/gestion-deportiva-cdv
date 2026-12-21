@@ -151,6 +151,8 @@ main.entra .en-carga span { animation: en-crece .8s .1s var(--muelle) backwards;
 .en-cara .avatar { width: 38px; height: 38px; box-shadow: 0 0 0 2px var(--sup-2), 0 0 0 4px var(--anillo, transparent); }
 .en-cara span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 500; }
 .en-cara small { font-size: .7rem; }
+.en-dicen { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.en-dicen h3 { font-size: 1rem; font-weight: 500; }
 .en-cara.VIENE { --anillo: var(--cielo); }
 .en-cara.VIENE small { color: var(--cielo); }
 .en-cara.MARGEN { --anillo: var(--cielo); }
@@ -350,9 +352,7 @@ body:is(.en-pizarra, .en-directo) main { max-width: none; padding: 0; }
 
 @media (prefers-reduced-motion: reduce) { .pz-lienzo.en-3d .tablero { transform: none; } }
 
-/* ---- Cabeceras, acciones y guía ---- */
-.en-titulo-lado { display: flex; align-items: center; gap: 10px; }
-.titulo-vista .en-titulo-lado > span { font-size: 1rem; color: var(--suave); white-space: nowrap; }
+/* ---- Cabeceras y acciones ---- */
 .en-titulo { display: grid; gap: 6px; padding: 6px 0 2px; }
 .en-titulo h1 { font-size: clamp(2.2rem, 10vw, 3.6rem); }
 .en-titulo.cancelado h1 { color: var(--suave); text-decoration: line-through; }
@@ -362,12 +362,5 @@ body:is(.en-pizarra, .en-directo) main { max-width: none; padding: 0; }
 .en-accion:active { scale: .9; }
 @media (hover: hover) { .en-accion:hover { background: rgb(255 255 255 / .2); } }
 .en-accion svg { width: 20px; height: 20px; }
-.en-guia { display: grid; gap: 16px; }
-.en-guia-tabs { display: flex; gap: 6px; margin: 0 -22px; padding: 2px 22px 4px; overflow-x: auto; scrollbar-width: none; position: sticky; top: -10px; z-index: 1; background: var(--sup); }
-.en-guia-tabs button { flex: none; height: 40px; padding: 0 16px; border-radius: 99px; color: var(--suave); font-weight: 500; font-size: .92rem; }
-.en-guia-tabs [aria-selected=true] { color: var(--tinta); }
-.en-guia-intro { color: var(--texto) !important; font-size: 1rem !important; }
-.en-guia h3 { font-size: 1rem; margin-bottom: 6px; }
 .pz-fila.pz-envuelve { flex-wrap: wrap; overflow: visible; }
-.en-guia-panel .escena { margin: 2px 0 16px; }
 .dr-punto { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--c); vertical-align: 1px; }

@@ -1,5 +1,5 @@
 import { estado, jugador } from '../datos.js';
-import { demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas } from '../calculos.js';
+import { oficiales, demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas } from '../calculos.js';
 import { html, icono, alias, vacio, dia, diaISO, plural } from '../ui.js';
 import { bloque, verBloque, deslizarBloque, volver, nombreEquipo, equipos, marcaResultado, listaLarga, listaMultas, resumenMultas } from './comunes.js';
 import { desbloquear, filaMovil } from '../identidad.js';
@@ -109,7 +109,7 @@ export default {
   pintar([id]) {
     const j = jugador(id);
     if (!j) return html`${volver('plantilla', 'Plantilla')}${vacio('Jugador no encontrado', 'Puede que se haya eliminado.')}`;
-    const ps = partidosTemporada(estado);
+    const ps = oficiales(partidosTemporada(estado));
     const todos = estadisticas(estado, ps);
     const dorsal = j.dorsal ?? dorsalesActas(estado).get(id);
     const deTemporada = new Set(multasTemporada(estado).map(m => m.id));
@@ -120,7 +120,7 @@ export default {
     const hoy = bajaEn(estado, id, diaISO());
     if (pestana.id !== id) pestana = { id, v: PESTANA };
     const contenido = graficos(id, ps, todos);
-    const datos = [demarcacion(j), j.fecha_nacimiento && `${edad(j.fecha_nacimiento)} años`, !j.activo && 'Ya no está en el equipo'].filter(Boolean);
+    const datos = [demarcacion(j), j.fecha_nacimiento && `${edad(j.fecha_nacimiento)} años`, j.juvenil ? 'Juvenil sin ficha' : !j.activo && 'Ya no está en el equipo'].filter(Boolean);
 
     return html`
       ${volver('plantilla', 'Plantilla')}
@@ -137,9 +137,9 @@ export default {
           ${bloque({ accion: 'ficha-panel', actual: pestana.v, etiqueta: 'Contenido de la ficha', paneles: [
             ['partidos', 'Partidos', contenido.partidos],
             ['estadisticas', 'Estadísticas', contenido.estadisticas],
-            ['multas', 'Multas', html`<section>${resumenMultas(multas, estado.esEditor && html`<button type="button" class="boton mini" data-accion="nueva-multa" data-jugador="${j.id}">Poner multa</button>`)}
+            ['multas', 'Multas', (!j.juvenil || multas.length > 0) && html`<section>${resumenMultas(multas, estado.esEditor && !j.juvenil && html`<button type="button" class="boton mini" data-accion="nueva-multa" data-jugador="${j.id}">Poner multa</button>`)}
               ${multas.length > 0 && listaMultas(multas, id)}</section>`],
-            ['bajas', 'Bajas', estado.esEditor && html`<section><header class="titulo-seccion"><h2>Disponibilidad</h2><button type="button" class="boton mini" data-accion="nueva-baja" data-jugador="${j.id}">Apuntar baja</button></header>
+            ['bajas', 'Bajas', estado.esEditor && (!j.juvenil || bajas.length > 0) && html`<section><header class="titulo-seccion"><h2>Disponibilidad</h2><button type="button" class="boton mini" data-accion="nueva-baja" data-jugador="${j.id}">Apuntar baja</button></header>
             ${bajas.length ? html`<ul class="lista">${bajas.map(filaBaja)}</ul>` : html`<p class="nota">Disponible. Si se lesiona o no puede venir, apúntalo aquí y la app avisará al convocar.</p>`}
             </section>${filaMovil(id)}`]] })}
         </div>

@@ -3,8 +3,9 @@
 import { linea } from '../escenas.js';
 import {
   movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, fila, aviso, hojita, tapa,
-  BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, xMenu, Y_MENU,
+  BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, xMenu, Y_MENU, BOTON_MENU, enPanel, enPestana, panelMenu,
 } from './piezas.js';
+import { FILA } from '../menu.js';
 
 const FUERA = [230, 250]; // de donde sale y a donde vuelve el dedo
 const RIVALES = ['Rayo Sur', 'Villa Norte', 'Atlético Este', 'Unión Oeste'];
@@ -19,15 +20,17 @@ export function escenaMoverse() {
   const jugado = (i, m, gana) => fila(68 + i * 35, { ic: 'partidos', uno: RIVALES[(i + 3) % 4], dos: 'En casa', lado: `${texto(160, 88 + i * 35, m, { t: 11, peso: 700, ancla: 'end' })}<circle cx="172" cy="${84 + i * 35}" r="4" fill="${gana ? AZUL : SUP3}"/>` });
   const partidos = `${titulo('Partidos')}
     ${entre(t, 5.2, 7.3, [0, 1, 2].map(i => fila(68 + i * 35, { ic: 'partidos', uno: RIVALES[i], dos: 'Por jugar', lado: derecha(88 + i * 35, ['12:00', '18:30', '11:00'][i]) })).join(''))}
-    <g opacity="0">${t.ver(7.4)}<g>${t.mover([[9.2, [0, 0]], [10, [0, -62]], [11, [0, -62]], [11.6, [0, 0]]])}${jugado(0, '2-1', 1)}${jugado(1, '3-0', 1)}${jugado(2, '1-1', 0)}${jugado(3, '2-0', 1)}</g></g>
-    ${pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [7.3, 1]])}
+    <g opacity="0">${t.ver(7.4)}<g>${t.mover([[9.2, [0, 0]], [10, [0, -67]], [11, [0, -67]], [11.6, [0, 0]]])}${jugado(0, '2-1', 1)}${jugado(1, '3-0', 1)}${jugado(2, '1-1', 0)}${jugado(3, '2-0', 1)}</g></g>
+    ${FILA ? '' : pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [7.3, 1]])}
     ${nace(t, 9.9, 176, 146, `<circle r="13" fill="${BLANCO}"/>${ico('subir', 0, 0, 13, TINTA)}`, 11.5)}`;
   return movil(t, `${pantalla(t, 0, 2.6, inicio)}${pantalla(t, 2.9, 5, plantilla)}${pantalla(t, 5.3, null, partidos)}${tapa}${cabecera()}
     <circle cx="180" cy="22" r="13" fill="none" stroke="${CIELO}" stroke-width="2" opacity="0">${t.anim('opacity', [[12, 0], [12.2, 1]])}${t.anim('r', [[12, 24], [12.4, 13]])}</circle>
-    ${menu(t, [[0, 'inicio'], [2.6, 'plantilla'], [5, 'partidos']])}`, {
+    ${menu(t, [[0, 'inicio'], [2.6, 'plantilla'], [5, 'partidos']])}
+    ${FILA ? `${entre(t, 2.8, 5.1, pestanas(t, ['Jugadores', 'Cuerpo técnico'], [[0, 0]]))}${entre(t, 5.3, null, pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [7.3, 1]]))}${panelMenu(t, 1.4, 2.6, 'inicio')}${panelMenu(t, 3.9, 5, 'plantilla')}` : ''}`, {
     texto: 'El menú de abajo cambia de sección y las pestañas azules, lo que se ve dentro', foto: 8.5,
-    mano: [[[0, FUERA], [1.6, [xMenu('plantilla'), Y_MENU]], [3.2, [xMenu('plantilla'), Y_MENU]], [4.5, [xMenu('partidos'), Y_MENU]], [5.8, [xMenu('partidos'), Y_MENU]], [6.8, [100, 179]], [8, [100, 179]], [9.1, [70, 160]], [10, [70, 95]], [10.8, [176, 146]], [11.4, [176, 146]], [12.2, [180, 24]], [13.2, [180, 24]]],
-      [2.5, 4.9, 7.2, 11, 12.7], [[9.2, 10]]],
+    mano: [[[0, FUERA], ...(FILA ? [[1, BOTON_MENU], [1.6, BOTON_MENU], [2.2, enPanel('plantilla')], [2.8, enPanel('plantilla')], [3.5, BOTON_MENU], [4.1, BOTON_MENU], [4.7, enPanel('partidos')], [5.4, enPanel('partidos')]]
+      : [[1.6, [xMenu('plantilla'), Y_MENU]], [3.2, [xMenu('plantilla'), Y_MENU]], [4.5, [xMenu('partidos'), Y_MENU]], [5.8, [xMenu('partidos'), Y_MENU]]]), [6.8, enPestana(1, 3)], [8, enPestana(1, 3)], [9.1, [70, 160]], [10, [70, 95]], [10.8, [176, 146]], [11.4, [176, 146]], [12.2, [180, 24]], [13.2, [180, 24]]],
+      [...(FILA ? [1.3, 3.8] : []), 2.5, 4.9, 7.2, 11, 12.7], [[9.2, 10]]],
   });
 }
 
@@ -122,7 +125,7 @@ export function escenaPlantilla() {
   const ficha = `${caja(0, 36, 200, 62, { r: 0, f: NOCHE })}${cara(40, 68, 21, 3)}${texto(72, 66, GENTE[2], { t: 18, peso: 600 })}${texto(72, 80, 'Portero · 24 años', { t: 8.5, peso: 400, color: CLARO })}
     ${caja(10, 104, 180, 22, { r: 11 })}<g>${t.mover([[9.1, [0, 0]], [9.4, [60, 0]]])}${caja(12, 106, 56, 18, { r: 9, f: BLANCO })}</g>${nombre('Partidos', 40, [[0, TINTA], [9.2, SUAVE]])}${nombre('Estadísticas', 100, [[0, SUAVE], [9.2, TINTA]])}${nombre('Multas', 160)}
     <g>${t.anim('opacity', [[9.1, 1], [9.3, 0]])}${barras}</g><g opacity="0">${t.ver(9.4)}${anillo(58, .82, '82%', 'Minutos', AZUL)}${anillo(142, .64, '11', 'Convocatorias', CIELO)}</g>`;
-  return movil(t, `${pantalla(t, 0, 5, lista)}${pantalla(t, 5.3, null, ficha)}${tapa}${cabecera()}${menu(t, [[0, 'plantilla']])}`, {
+  return movil(t, `${pantalla(t, 0, 5, lista)}${pantalla(t, 5.3, null, ficha)}${tapa}${cabecera()}${menu(t, [[0, 'plantilla'], [5, 'plantilla', false]])}${FILA ? entre(t, 0, 5, pestanas(t, ['Jugadores', 'Cuerpo técnico'], [[0, 0]])) : ''}`, {
     texto: 'Pasa los cromos con el dedo y toca uno para abrir su ficha', foto: 7.5,
     mano: [[[0, FUERA], [1.5, [150, 130]], [2.3, [50, 130]], [3.1, [150, 130]], [3.9, [50, 130]], [4.5, [100, 130]], [5.1, [100, 130]], [6, FUERA], [8, FUERA], [8.9, [100, 116]], [9.6, [100, 116]], [10.6, FUERA]], [4.8, 9.1], [[1.6, 2.3], [3.2, 3.9]]],
   });
@@ -139,7 +142,7 @@ export function escenaPartidos() {
     ${[20, 50, 80, 110, 140, 170].map((x, i) => nace(t, 3.1 + i * .12, x, 130, `<circle r="9" fill="${i < 4 ? AZUL : SUP2}" stroke="#0b0d12" stroke-width="2"/>${i < 4 ? texto(0, 3, 'VVEV'[i], { t: 8, peso: 700, ancla: 'middle' }) : ''}`)).join('')}${texto(110, 112, 'Hoy', { t: 9, peso: 600, ancla: 'middle' })}</g>`;
   // Detalle: el once entra en el campo por líneas y salen sus goles.
   const detalle = `${texto(100, 54, RIVALES[0], { t: 11, peso: 600, ancla: 'middle' })}${texto(100, 74, '3-0', { t: 19, peso: 700, ancla: 'middle' })}
-    ${caja(12, 80, 176, 92, { r: 12, f: '#14482f' })}<path d="M12 126H188M100 138a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM70 172v-14h60v14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+    ${caja(12, 80, 176, 92, { r: 12, f: NOCHE })}<path d="M12 126H188M100 138a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM70 172v-14h60v14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
     ${ONCE.map(([x, y], i) => nace(t, 5.9 + i * .07, x, y, `<circle r="7.5" fill="${BLANCO}"/>${texto(0, 3, i + 1, { t: 7.5, peso: 700, color: TINTA, ancla: 'middle' })}`)).join('')}
     ${[[88, 87], [128, 87], [168, 108]].map(([x, y], i) => nace(t, 7.4 + i * .25, x, y, `<circle r="5.5" fill="${AZUL}"/>${ico('gol', 0, 0, 8)}`)).join('')}`;
   const tabla = `${titulo('Clasificación', 58)}${[['Villa Norte', 30], ['Unión Oeste', 28], ['Nosotros', 27], ['Rayo Sur', 24]].map(([n, p], i) => {
@@ -147,7 +150,7 @@ export function escenaPartidos() {
     return `<g>${dy ? t.mover([[11.2, [0, 0]], [11.9, [0, dy]]]) : ''}${caja(12, y, 176, 21, { r: 9, f: nos ? AZUL : SUP })}${texto(40, y + 14, n, { t: 9.5, peso: nos ? 700 : 500 })}${nos ? entre(t, 0, 11.2, puntos(p)) + entre(t, 11.2, null, puntos(p + 3)) : puntos(p)}</g>`;
   }).join('')}${[1, 2, 3, 4].map((n, i) => texto(24, 82 + i * 24, n, { t: 9, ancla: 'middle' })).join('')}`;
   return movil(t, `${pantalla(t, 0, 5.2, `${titulo('Partidos')}${formas}${lista}${cronologia}`)}${pantalla(t, 5.5, 9.3, detalle)}${pantalla(t, 9.7, null, tabla)}
-    ${tapa}${cabecera()}<g>${t.anim('opacity', [[5.2, 1], [5.4, 0], [9.3, 0], [9.5, 1]])}${pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [9.6, 2]])}</g>${menu(t, [[0, 'partidos']])}`, {
+    ${tapa}${cabecera()}${menu(t, [[0, 'partidos'], [5.2, 'partidos', false], [9.3, 'partidos']])}<g>${t.anim('opacity', [[5.2, 1], [5.4, 0], [9.3, 0], [9.5, 1]])}${pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [9.6, 2]])}</g>`, {
     texto: 'Calendario, detalle de cada partido con su once y clasificación del grupo', foto: 8.6,
     mano: [[[0, FUERA], [2.2, [100, 78]], [3, [100, 78]], [4.6, [110, 132]], [5.2, [110, 132]], [6, FUERA], [10, FUERA]], [2.6, 4.9]],
   });
@@ -184,9 +187,9 @@ export function escenaMultas() {
   const columna = (x, h, i, s, p) => `<rect x="${x}" width="44" rx="10" fill="${p === 1 ? AZUL : SUP2}" y="${146 - h}" height="${h + 14}">${t.anim('height', [[s, 0], [s + .7, h + 14]])}${t.anim('y', [[s, 160], [s + .7, 146 - h]])}</rect>${nace(t, s + .6, x + 22, 131 - h, cara(0, 0, 11, i))}${aparece(t, s + .5, texto(x + 22, 154, `${p}º`, { t: 12, peso: 700, ancla: 'middle' }))}`;
   const podio = `${titulo('Podio')}${columna(30, 30, 3, 9.7, 2)}${columna(78, 52, 1, 10.1, 1)}${columna(126, 18, 4, 9.5, 3)}`;
   return movil(t, `${pantalla(t, 0, 4.5, `${titulo('Multas')}${total}${deuda}`)}${pantalla(t, 4.8, 8.8, `${titulo('Multas')}${plazo}`)}${pantalla(t, 9.2, null, podio)}
-    ${tapa}${cabecera()}${pestanas(t, ['Pendientes', 'Historial', 'Podio'], [[0, 0], [8.9, 2]])}${menu(t, [[0, 'multas']])}`, {
+    ${tapa}${cabecera()}${menu(t, [[0, 'multas']])}${pestanas(t, ['Pendientes', 'Historial', 'Podio'], [[0, 0], [8.9, 2]])}`, {
     texto: 'Quién debe, cuánto tiempo hay para pagar y el podio de la temporada', foto: 7.9,
-    mano: [[[0, FUERA], [7.8, FUERA], [8.5, [161, 179]], [9.2, [161, 179]], [10.2, FUERA]], [8.8]],
+    mano: [[[0, FUERA], [7.8, FUERA], [8.5, enPestana(2, 3)], [9.2, enPestana(2, 3)], [10.2, FUERA]], [8.8]],
   });
 }
 
@@ -246,8 +249,8 @@ export function escenaDatos() {
     ${['Goles', 'Minutos', 'Asistencias', 'Tiros', 'Partidos'].map((s, i) => { const [x, y] = punta(50, 1, i); return texto(x, +y + 3, s, { t: 7.5, color: SUAVE, ancla: ['middle', 'start', 'start', 'end', 'end'][i] }); }).join('')}</g>`;
   const ranking = `${titulo('Ranking')}${[[3, 9, 128], [0, 7, 100], [2, 4, 60]].map(([i, n, w], k) => `${cara(24, 82 + k * 30, 10, i)}<rect x="40" y="${74 + k * 30}" height="16" rx="8" fill="${k ? NOCHE : AZUL}" width="0">${t.anim('width', [[10.3 + k * .25, 0], [11.2 + k * .25, w]])}</rect>${aparece(t, 11 + k * .25, texto(48 + w, 86.5 + k * 30, n, { t: 12, peso: 700 }), { dy: 0, dx: -8 })}`).join('')}`;
   return movil(t, `${pantalla(t, 0, 4.5, equipo)}${pantalla(t, 4.8, 9.6, jugadores)}${pantalla(t, 9.9, null, ranking)}${tapa}${cabecera()}
-    ${pestanas(t, ['Equipo', 'Jugadores'], [[0, 0], [4.5, 1]])}${menu(t, [[0, 'estadisticas']])}`, {
+    ${menu(t, [[0, 'estadisticas']])}${pestanas(t, ['Equipo', 'Jugadores'], [[0, 0], [4.5, 1]])}`, {
     texto: 'La marcha del equipo, los jugadores cara a cara y los rankings', foto: 8.8,
-    mano: [[[0, FUERA], [3.3, FUERA], [4.2, [146, 179]], [4.8, [146, 179]], [6.2, FUERA], [6.9, [74, 52]], [7.6, [74, 52]], [8.8, FUERA]], [4.4, 7.2]],
+    mano: [[[0, FUERA], [3.3, FUERA], [4.2, enPestana(1, 2)], [4.8, enPestana(1, 2)], [6.2, FUERA], [6.9, [74, 52]], [7.6, [74, 52]], [8.8, FUERA]], [4.4, 7.2]],
   });
 }

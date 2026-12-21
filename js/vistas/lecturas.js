@@ -29,6 +29,9 @@ function plantillaLectura(p) {
   return { convocados: todos.filter(x => x.convocado), fuera: todos.filter(x => !x.convocado), todos };
 }
 
+/** Los juveniles pueden ir convocados, pero no tienen que confirmar: no cuentan. */
+const cuentan = filas => filas.filter(x => !x.j.juvenil);
+
 const cuando = v => (diaISO(new Date(v)) === diaISO() ? hora(v) : `${dia(v)} · ${hora(v)}`);
 
 /** Jugadores de la plantilla que aún no la han leído. */
@@ -56,7 +59,7 @@ function miTarjeta(p, todos) {
 }
 
 function fila({ j, leida }, dorsal, p) {
-  const estadoLectura = leida
+  const estadoLectura = j.juvenil ? html`<span class="conv-leida no">Juvenil</span>` : leida
     ? (estado.esEditor
       ? html`<button type="button" class="conv-leida si" data-accion="anular-lectura" data-partido="${p.id}" data-id="${j.id}" title="Quitar esta confirmación">${icono('hecho')}${cuando(leida)}</button>`
       : html`<span class="conv-leida si">${icono('hecho')}${cuando(leida)}</span>`)
@@ -68,13 +71,13 @@ function fila({ j, leida }, dorsal, p) {
 
 const grupo = (titulo, filas, p, dorsal, abierta) => filas.length > 0 && listaPlegable({
   clave: `${abierta === undefined ? 'partido' : 'convocatoria'}-${p.id}-${titulo}`, titulo, abierta, jugadores: filas.map(x => x.j),
-  detalle: `Leída por ${filas.filter(x => x.leida).length} de ${filas.length}`,
+  detalle: `Leída por ${cuentan(filas).filter(x => x.leida).length} de ${cuentan(filas).length}`,
   contenido: html`<ul class="lista compacta conv-lecturas">${filas.map(x => fila(x, dorsal(x.j), p))}</ul>`,
 });
 
 /** Resumen, tarjeta propia y las dos listas plegables. En la vista Convocatoria la de convocados sale abierta. */
 export function bloqueLecturas(p, { abierta } = {}) {
-  const { convocados, fuera, todos } = plantillaLectura(p);
+  const { convocados, fuera, todos: lista } = plantillaLectura(p), todos = cuentan(lista);
   const leidas = todos.filter(x => x.leida).length;
   const dorsal = dorsales(estado);
   const pct = todos.length ? Math.round(leidas / todos.length * 100) : 0;

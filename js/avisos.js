@@ -2,11 +2,11 @@
 // El envío está en supabase/functions/enviar-push y en los SQL 13 (equipo) y 15 (personales).
 import { estado, alCambiar, refrescar, rpc, rpcJugador, hayTabla, tablaLeida } from './datos.js';
 import { SUPABASE_URL } from './config.js';
-import { html, icono, hoja, plantilla, mensaje } from './ui.js';
+import { html, hoja, plantilla, mensaje } from './ui.js';
 import { miJugador, ponerJugador, campoJugador, avisoUnaVez, unido } from './identidad.js';
 
 const TIPOS = [
-  ['convocatoria', 'Convocatoria publicada', 'Al subirla o cambiarla, y si te falta confirmarla'],
+  ['convocatoria', 'Convocatoria publicada', 'Al subirla o cambiarla, si te falta confirmarla y para decir si puedes ir'],
   ['recordatorio', 'Recordatorio de la cita', 'Unas 2 horas antes de la hora de convocatoria'],
   ['eventos', 'Comidas y eventos', 'Al publicar un plan, si te falta responder o votar, y ese mismo día'],
 ];
@@ -14,7 +14,7 @@ const TIPOS = [
 const tipos = () => TIPOS.filter(([t]) => t !== 'eventos' || hayTabla('eventos'));
 // Solo llegan al móvil de ese jugador: hay que decir quién es.
 const PERSONALES = [
-  ['multas', 'Mis multas', 'Al ponerte una, si se duplica y si está sin pagar'],
+  ['multas', 'Mis multas y cuotas', 'Al ponerte una multa, si se duplica y si te falta algo por pagar'],
   ['sanciones', 'Sanción por amarillas', 'Al llegar a 5 y perderte un partido'],
   ['hazanas', 'Mis logros', 'Goles, portería a cero y partidos jugados'],
 ];

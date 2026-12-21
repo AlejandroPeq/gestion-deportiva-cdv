@@ -1,16 +1,17 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
-import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayColumna, hayTabla } from './datos.js';
-import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO } from './calculos.js';
+import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayColumna, hayTabla, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
+import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, esPropio } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
-import { html, plantilla, icono, hoja, confirmar, mensaje, alias, avatar, aFecha, diaISO, dia, diaLargo, hora, euros, plural } from './ui.js';
+import { html, plantilla, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
 import { CLUB, HORARIO_RFFM, VERSION_APP } from './config.js';
 import { verNovedades } from './actualizar.js';
 import { miJugador, unido, elegirJugador, verMoviles } from './identidad.js';
-import { montarEscenas } from './escenas.js';
 import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
-import { escenaActualizacion } from './vistas/escenas-datos.js';
-import { nombreEquipo } from './vistas/comunes.js';
+import { nombreEquipo, destino, capitalizar } from './vistas/comunes.js';
+import { CAMPOS } from './campos.js';
+import { resumenCuenta, meFalta } from './disponibilidad.js';
+import { hayCuotas, resumenCuotas } from './cuotas/calculos.js';
 
 const opciones = (lista, actual) => lista.map(([v, t]) => html`<option value="${v}" ${v === actual && 'selected'}>${t}</option>`);
 const campo = (texto, control, clase = '') => html`<label class="campo ${clase}"><span>${texto}</span>${control}</label>`;
@@ -31,6 +32,8 @@ function montarEliminar(form, cerrar, { tabla, id, titulo, aviso, hecho }) {
 }
 
 // ---- Jugador ----------------------------------------------------------------
+/** De la plantilla, juvenil sin ficha (supabase/33_juveniles.sql) o ya fuera del equipo. */
+const situacion = j => (j?.juvenil ? 'JUVENIL' : !j || j.activo ? 'PLANTILLA' : 'FUERA');
 export function formJugador(j) {
   const nuevo = !j;
   let foto; // undefined: no se toca; null: quitarla; Blob: la nueva
@@ -49,7 +52,9 @@ export function formJugador(j) {
       </div>
       ${campoPosicion(j)}
       ${campoFecha({ nombre: 'fecha_nacimiento', etiqueta: 'Fecha de nacimiento', valor: j?.fecha_nacimiento ?? '', max: diaISO(), requerido: false })}
-      ${j && interruptor('activo', 'En la plantilla', j.activo)}`,
+      ${hayColumna('jugadores', 'juvenil') ? html`${radios('situacion', 'Situación', [['PLANTILLA', 'Plantilla'], ['JUVENIL', 'Juvenil'], ...(j ? [['FUERA', 'Ya no está']] : [])], situacion(j))}
+        <p class="nota">Un juvenil sin ficha conserva sus partidos, pero no cuenta para cuotas, multas, disponibilidad ni avisos. Al marcarlo se le quitan las cuotas sin pagar.</p>`
+        : j && interruptor('activo', 'En la plantilla', j.activo)}`,
     alMontar(form, { cerrar, fallo }) {
       montarPosicion(form);
       montarFechas(form);
@@ -68,8 +73,11 @@ export function formJugador(j) {
       if (!nombre) throw new Error('Escribe el nombre del jugador.');
       const fila = await guardar('jugadores', {
         id: j?.id, nombre, apodo: texto(d.get('apodo')), dorsal: numero(d.get('dorsal')), ...posicionElegida(d, j),
-        fecha_nacimiento: d.get('fecha_nacimiento') || null, activo: j ? d.has('activo') : true,
+        fecha_nacimiento: d.get('fecha_nacimiento') || null, ...(hayColumna('jugadores', 'juvenil')
+          ? { activo: d.get('situacion') === 'PLANTILLA', juvenil: d.get('situacion') === 'JUVENIL' }
+          : { activo: j ? d.has('activo') : true }),
       });
+      if (fila.juvenil) refrescar(); // la base de datos le ha quitado las cuotas sin pagar
       j = fila; // si falla la foto y se reintenta, no se crea dos veces
       if (foto !== undefined) await fotoJugador(fila.id, foto);
       mensaje(nuevo ? 'Jugador añadido' : 'Jugador actualizado');
@@ -151,20 +159,115 @@ function montarFoto(form, fallo, actual, alCambiar) {
 }
 
 // ---- Partido ----------------------------------------------------------------
-// Los partidos llegan de la RFFM: aquí solo se pone la cita de la convocatoria.
-export function formPartido(p) {
+// Los de liga llegan de la RFFM: de ellos solo se pone la cita de la convocatoria.
+// Los amistosos y los de copa se crean y se editan en formPartidoPropio.
+/** Pregunta y elimina la convocatoria entera. `antes` se llama justo antes de borrar. Devuelve si se ha eliminado. */
+export async function eliminarConvocatoria(p, antes) {
+  const n = estado.participaciones.filter(x => x.partido_id === p.id).length;
+  if (!await confirmar({
+    titulo: 'Eliminar la convocatoria', boton: 'Eliminar',
+    texto: `Se borrará ${n ? `la lista de ${plural(n, 'convocado')}, con el once si ya estaba preparado, y ` : ''}la hora y el lugar de la cita.${p.convocatoria_publicada_at ? ' El equipo dejará de verla y no le llegará ningún aviso.' : ''} No se puede deshacer. El partido sigue en el calendario.`,
+  })) return false;
+  antes?.();
+  await borrarConvocatoria(p);
+  mensaje('Convocatoria eliminada');
+  return true;
+}
+export function formPartido(p, antesDeEliminar) {
   if (!hayColumna('partidos', 'hora_convocatoria')) return mensaje('Para poner la hora de la convocatoria falta ejecutar un SQL en Supabase.', { error: true });
   hoja({
     titulo: 'Hora y lugar de la convocatoria',
     boton: 'Guardar',
+    extra: hayConvocatoria(p) && html`<button type="button" class="boton discreto-peligro" data-eliminar>Eliminar convocatoria</button>`,
     cuerpo: html`<p>${p.local_visitante === 'LOCAL' ? `${CLUB.siglas} - ${nombreEquipo(p.rival)}` : `${nombreEquipo(p.rival)} - ${CLUB.siglas}`} · ${dia(p.fecha)}, ${hora(p.fecha)}</p>
       ${campoHora({ nombre: 'hora_convocatoria', etiqueta: 'Hora', valor: p.hora_convocatoria?.slice(0, 5) ?? '', requerido: false })}
       ${campo('Lugar', html`<input name="lugar_convocatoria" maxlength="120" autocomplete="off" placeholder="En el campo" value="${p.lugar_convocatoria}">`)}
-      <p class="cita-nota">El rival, la fecha, el campo y el resultado vienen de la RFFM.</p>`,
-    alMontar: form => montarFechas(form),
+      ${!esPropio(p) && html`<p class="cita-nota">El rival, la fecha, el campo y el resultado vienen de la RFFM.</p>`}`,
+    alMontar(form, { cerrar, fallo }) {
+      montarFechas(form);
+      form.querySelector('[data-eliminar]')?.addEventListener('click', async () => {
+        try { if (await eliminarConvocatoria(p, antesDeEliminar)) cerrar(); } catch (e) { fallo(e.message); }
+      });
+    },
     async alEnviar(d) {
       await guardar('partidos', { id: p.id, hora_convocatoria: d.get('hora_convocatoria') || null, lugar_convocatoria: texto(d.get('lugar_convocatoria')) });
       mensaje('Hora y lugar guardados');
+    },
+  });
+}
+
+// Campos que ya conoce la app: elegir uno de ellos da también la ruta para llegar.
+function camposConocidos() {
+  const lista = CAMPOS.map(c => ({ nombre: c.campo, rffm: c.rffm ?? null }));
+  estado.campos.forEach(c => { if (!lista.some(x => x.rffm === c.rffm_codigo)) lista.push({ nombre: capitalizar(c.nombre), rffm: c.rffm_codigo }); });
+  return lista;
+}
+/** Crea o edita un partido que no viene de la RFFM (amistoso o copa). La sincronización solo toca los de liga. */
+export function formPartidoPropio(p) {
+  const conocidos = camposConocidos();
+  const deCasa = estado.partidos.filter(x => x.local_visitante === 'LOCAL' && (x.campo || x.rffm_campo)).sort(porFecha);
+  const enCasa = deCasa.length ? destino(deCasa.findLast(x => !esPropio(x)) ?? deCasa.at(-1)).nombre : '';
+  const marcas = Object.fromEntries(estado.partidos.filter(x => x.id !== p?.id).map(x => [diaISO(aFecha(x.fecha)), `Partido: ${nombreEquipo(x.rival)}`]));
+  const empezado = v => !!v && new Date(v) <= Date.now();
+  const situacion = p && !(p.estado === 'PROGRAMADO' && aFecha(p.fecha) <= Date.now()) ? p.estado : p ? 'JUGADO' : 'PROGRAMADO';
+  hoja({
+    titulo: p ? 'Editar partido' : 'Nuevo partido',
+    boton: p ? 'Guardar' : 'Crear partido',
+    extra: p && botonEliminar,
+    cuerpo: html`
+      ${!p && html`<p class="cita-nota">Para amistosos y otros partidos que no están en la RFFM. Los de liga llegan solos.</p>`}
+      ${radios('competicion', 'Tipo de partido', [['AMISTOSO', 'Amistoso'], ['COPA', 'Copa']], p?.competicion ?? 'AMISTOSO')}
+      ${campo('Rival', html`<input name="rival" required maxlength="80" autocomplete="off" value="${p?.rival}">`)}
+      ${campoFecha({ nombre: 'fecha', etiqueta: 'Fecha y hora', valor: p ? paraCampo(p.fecha) : '', hora: true, marcas })}
+      ${radios('local_visitante', 'Dónde se juega', [['LOCAL', 'En casa'], ['VISITANTE', 'Fuera']], p?.local_visitante ?? 'LOCAL')}
+      ${campo('Campo', html`<input name="campo" maxlength="80" autocomplete="off" list="campos-conocidos" placeholder="Opcional" value="${p ? destino(p).nombre : enCasa}">`)}
+      <datalist id="campos-conocidos">${conocidos.map(c => html`<option value="${c.nombre}"></option>`)}</datalist>
+      <div data-situacion>${radios('estado', 'Estado', [['PROGRAMADO', 'Por jugar'], ['JUGADO', 'Jugado'], ['APLAZADO', 'Aplazado']], situacion)}</div>
+      <div class="fila-campos" data-resultado>
+        ${campo(`Goles ${CLUB.siglas}`, html`<input name="goles_favor" type="number" inputmode="numeric" min="0" max="99" required value="${p?.goles_favor}">`)}
+        ${campo('Goles rival', html`<input name="goles_contra" type="number" inputmode="numeric" min="0" max="99" required value="${p?.goles_contra}">`)}
+      </div>`,
+    alMontar(form, { cerrar, fallo }) {
+      const c = form.elements;
+      const ver = () => {
+        const jugado = c.estado.value === 'JUGADO';
+        form.querySelector('[data-situacion]').hidden = !p && !empezado(c.fecha.value); // uno nuevo por jugar no tiene más estados
+        form.querySelector('[data-resultado]').hidden = !jugado;
+        c.goles_favor.disabled = c.goles_contra.disabled = !jugado;
+      };
+      form.addEventListener('change', e => {
+        if (e.target.name === 'fecha' && !p) c.estado.value = empezado(c.fecha.value) ? 'JUGADO' : 'PROGRAMADO';
+        if (e.target.name === 'local_visitante') { // el campo propio se pone y se quita solo
+          if (e.target.value === 'LOCAL' && !c.campo.value.trim()) c.campo.value = enCasa;
+          else if (e.target.value === 'VISITANTE' && c.campo.value === enCasa) c.campo.value = '';
+        }
+        ver();
+      });
+      montarFechas(form);
+      ver();
+      form.querySelector('[data-eliminar]')?.addEventListener('click', async () => {
+        const multas = estado.sanciones.filter(s => s.partido_id === p.id).length;
+        if (!await confirmar({
+          titulo: 'Eliminar partido', boton: 'Eliminar',
+          texto: `Se borrará el partido contra ${nombreEquipo(p.rival)} con su convocatoria, su alineación y sus datos.${multas ? ` ${multas === 1 ? 'Su multa se conserva' : `Sus ${multas} multas se conservan`}, sin partido asociado.` : ''} No se puede deshacer.`,
+        })) return;
+        try { await eliminarPartido(p); cerrar(); location.hash = '#/partidos'; mensaje('Partido eliminado'); } catch (e) { fallo(e.message); }
+      });
+    },
+    async alEnviar(d) {
+      const rival = texto(d.get('rival')), lugar = texto(d.get('campo')), jugado = d.get('estado') === 'JUGADO';
+      if (!rival) throw new Error('Escribe el nombre del rival.');
+      if (!d.get('fecha')) throw new Error('Pon la fecha y la hora del partido.');
+      if (jugado && !empezado(d.get('fecha'))) throw new Error('Ese día aún no ha llegado: no puede estar jugado.');
+      const fecha = new Date(d.get('fecha')), temporada = temporadaDe(diaISO(fecha));
+      const conocido = lugar && conocidos.find(c => sinTildes(c.nombre) === sinTildes(lugar));
+      const fila = await guardar('partidos', {
+        id: p?.id, rival, fecha: fecha.toISOString(), temporada, jornada: null, competicion: d.get('competicion'), local_visitante: d.get('local_visitante'),
+        campo: lugar, estado: d.get('estado'), goles_favor: jugado ? numero(d.get('goles_favor')) : null, goles_contra: jugado ? numero(d.get('goles_contra')) : null,
+        ...(hayColumna('partidos', 'rffm_campo') && { rffm_campo: estado.campos.find(c => c.rffm_codigo === conocido?.rffm)?.rffm_codigo ?? null }),
+      });
+      mensaje(p ? 'Partido actualizado' : `Partido creado${temporada === estado.temporada ? '' : ` en la temporada ${temporada}`}`);
+      if (!p) location.hash = `#/partido/${fila.id}`;
     },
   });
 }
@@ -316,7 +419,6 @@ export function formBaja(b, previo = {}) {
 }
 
 // ---- Cuenta -----------------------------------------------------------------
-// ---- Avisos e información de los datos -----------------------------------------
 const jugadorDeAqui = () => !estado.usuario && estado.jugadores.find(j => j.id === miJugador());
 /** Foto y nombre. Si se puede cambiar, la foto es un botón con una cámara. */
 function perfil(foto, nombre, nota, editable) {
@@ -325,16 +427,24 @@ function perfil(foto, nombre, nota, editable) {
     ? html`<button type="button" class="perfil-boton" data-perfil aria-label="${foto ? 'Cambiar o quitar tu foto' : 'Poner tu foto'}">${dentro}<span class="perfil-camara">${icono('camara')}</span></button>` : dentro}
     <span><strong>${nombre}</strong>${nota && html`<small>${nota}</small>`}</span></div>`;
 }
-// Dos accesos que se ven en la ventana de la cuenta, con sesión o sin ella.
+// Los accesos de la ventana de la cuenta, con sesión o sin ella.
 function atajos() {
   const leida = config()?.sincronizado_at;
   return html`<div class="atajos">
+    <button type="button" class="atajo-guia" data-guia>${icono('pizarra')}<span><b>Guía de la app</b><small>Aprende a usarla con animaciones</small></span>${icono('siguiente')}</button>
     ${!estado.usuario && !(jugadorDeAqui() && unido() && hayTabla('jugador_moviles')) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
+    ${(jugadorDeAqui() || miJugador() || estado.esEditor) && html`<button type="button" class="${meFalta() && 'atajo-falta'}" data-ir="disponibilidad">${icono('disponible')}<span><b>Disponibilidad</b><small>${resumenCuenta()}</small></span></button>`}
+    ${hayCuotas() && html`<button type="button" data-ir="cuotas">${icono('cuotas')}<span><b>Cuotas</b><small>${resumenCuotas()}</small></span></button>`}
     <button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>
-    <button type="button" data-info>${icono('info')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
+    <button type="button" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
   </div>`;
 }
 function montarAtajos(form, cerrar) {
+  form.querySelector('[data-guia]').addEventListener('click', async () => {
+    cerrar();
+    try { (await traer(() => import('./guia.js'))).abrirGuia(); } catch (e) { mensaje(e.message, { error: true }); }
+  });
+  form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
   form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
   form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); infoDatos(); });
   form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); elegirJugador(); });
@@ -347,14 +457,13 @@ function infoDatos() {
   const fila = (titulo, valor, nota) => html`<li><span>${titulo}</span><b>${valor}</b>${nota && html`<small>${nota}</small>`}</li>`;
   hoja({
     titulo: 'Datos de la app', boton: 'Entendido', alEnviar: () => {},
-    cuerpo: html`${escenaActualizacion()}<ul class="info-datos">
+    cuerpo: html`<ul class="info-datos">
         ${fila('Última consulta a la RFFM', leida ? `${diaLargo(leida)}, ${hora(leida)}` : 'Aún no se ha consultado', 'Resultados, actas, clasificación y plantilla')}
         ${fila('Próximas consultas', HORARIO_RFFM, 'Si la RFFM corrige un acta, se recoge durante las tres semanas siguientes al partido')}
         ${fila('En este móvil', movil ? `${diaLargo(movil)}, ${hora(movil)}` : 'Cargando…', estado.sinConexion ? 'Sin conexión: son los últimos datos guardados' : 'Se refrescan solos al abrir la app')}
         ${fila('Versión de la app', VERSION_APP === 'desarrollo' ? 'Copia de tu ordenador, sin publicar' : VERSION_APP)}
-      </ul><button type="button" class="boton" data-novedades>${icono('info')}Ver las novedades</button>`,
+      </ul><button type="button" class="boton" data-novedades>${icono('informe')}Ver las novedades</button>`,
     alMontar(form, { cerrar }) {
-      montarEscenas(form);
       form.querySelector('[data-novedades]').addEventListener('click', () => { cerrar(); verNovedades(); });
     },
   });

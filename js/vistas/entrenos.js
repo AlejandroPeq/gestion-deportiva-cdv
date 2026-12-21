@@ -149,7 +149,7 @@ export default {
     cargar();
     if (!puedeVer()) return vacio('Solo para gestores', 'Entra con tu usuario para preparar los entrenos.');
     if (!datos.cargado) return datos.error ? vacio('No se han podido cargar', datos.error, html`<button type="button" class="boton principal" data-accion="recargar">Reintentar</button>`) : html`<div class="cargando"><i></i><i></i></div>`;
-    return html`<header class="titulo-vista"><h1>${pestana === 'ejercicios' ? 'Ejercicios' : pestana === 'balance' ? 'Balance' : 'Entrenos'}</h1><span class="en-titulo-lado">${pestana === 'balance' && html`<span>Temporada ${estado.temporada}</span>`}<button type="button" class="boton-icono" data-accion="ayuda" aria-label="Cómo funciona Entrenos">${icono('info')}</button></span></header>
+    return html`<header class="titulo-vista"><h1>${pestana === 'ejercicios' ? 'Ejercicios' : pestana === 'balance' ? 'Balance' : 'Entrenos'}</h1>${pestana === 'balance' && html`<span>Temporada ${estado.temporada}</span>`}</header>
       ${datos.error && html`<p class="aviso-red">${datos.error}</p>`}
       ${pestana === 'ejercicios' ? biblioteca() : pestana === 'balance' ? balance() : agenda()}`;
   },
@@ -172,6 +172,5 @@ export default {
     },
     categoria(b) { categoria = b.dataset.valor; return 'repintar'; },
     recargar: () => cargar(true),
-    ayuda: () => import('../entrenos/ayuda.js').then(m => m.ayuda(location.hash.includes('/ejercicios') ? 'biblioteca' : 'planificar')),
   },
 };

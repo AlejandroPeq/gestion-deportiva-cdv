@@ -1,0 +1,49 @@
+/* Menú de una sola fila, en móvil: un botón con la sección actual y, al lado, sus pestañas.
+   El botón abre un panel con todas las secciones. Solo actúa con class="menu-fila" en el <body> de
+   index.html; sin ella queda el menú de css/app.css, que es también el que se usa en ordenador. */
+.secciones, .velo-menu { display: none; }
+
+@media (max-width: 899px) {
+  body.menu-fila.con-pestanas { --nav: 80px; }
+  body.menu-fila .muelle { left: max(12px, 50% - 200px); translate: none; display: flex; align-items: center; gap: 4px; width: max-content; max-width: min(100% - 24px, 400px); box-shadow: 0 -8px 44px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .07); }
+  body.menu-fila.con-pestanas .muelle { width: 100%; }
+
+  /* El botón de la sección */
+  .menu-fila .secciones { position: relative; display: flex; align-items: center; gap: 8px; flex: none; height: 52px; padding: 0 14px 0 16px; border-radius: 26px; background: #fff; color: var(--tinta); font-weight: 500; font-size: .95rem; white-space: nowrap; view-transition-name: seccion; }
+  .menu-fila.con-pestanas .secciones { gap: 5px; padding: 0 11px 0 14px; }
+  .menu-fila.con-pestanas .secciones span { display: none; }
+  .secciones .icono { flex: none; }
+  .secciones .flecha { width: 14px; height: 14px; stroke-width: 3; transition: rotate .42s cubic-bezier(.3, 1.2, .4, 1); }
+  .secciones[aria-expanded=true] .flecha { rotate: 180deg; }
+  .secciones.con-punto::after { content: ''; position: absolute; top: 9px; left: 32px; width: 10px; height: 10px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 2.5px #fff; }
+  .con-pestanas .secciones.con-punto::after { left: 30px; }
+
+  /* Las pestañas */
+  body.menu-fila .muelle .pestanas { flex: 1; min-width: 0; gap: 0; padding: 0; border-radius: 26px; background: none; }
+  body.menu-fila .muelle .pestanas[hidden] { display: none; }
+  .menu-fila .pestanas a { height: 52px; padding: 0 5px; border-radius: 26px; color: #c3c9de; font-size: clamp(.76rem, 3.75vw, .93rem); letter-spacing: -.015em; white-space: nowrap; }
+  .menu-fila .pestanas a:hover, .menu-fila .pestanas a[aria-current] { color: #fff; }
+
+  /* El panel con todas las secciones nace del botón */
+  body.menu-fila .navegacion { position: absolute; left: 0; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100vw - 24px, 400px); padding: 10px; border-radius: 32px; background: #1d2028; box-shadow: 0 -8px 60px rgb(0 0 0 / .8), inset 0 0 0 1px rgb(255 255 255 / .07); transform-origin: 38px calc(100% + 40px); transform: scale(.3); opacity: 0; visibility: hidden; transition: transform .42s cubic-bezier(.3, 1.2, .4, 1), opacity .18s, visibility 0s .3s; }
+  body.menu-abierto .navegacion { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; view-transition-name: secciones; }
+  body.menu-fila .muelle .navegacion a[href] { flex-direction: column; gap: 6px; min-width: 0; height: 76px; padding: 0; border-radius: 24px; color: #c3c9de; font-size: .82rem; view-transition-name: none; }
+  body.menu-fila .muelle .navegacion a[hidden] { display: none; }
+  body.menu-fila .muelle .navegacion a[aria-current] { background: #fff; color: var(--tinta); }
+  body.menu-fila .muelle .navegacion a[href] > span { display: inline; }
+  body.menu-fila .muelle .navegacion > a[aria-current]::before { content: none; }
+  body.menu-fila .muelle .navegacion > a.con-punto::after { top: 13px; left: calc(50% + 6px); }
+
+  .menu-fila .velo-menu { display: block; position: fixed; inset: 0; z-index: 10; background: #000; opacity: 0; visibility: hidden; touch-action: none; transition: opacity .25s, visibility 0s .25s; }
+  .menu-abierto .velo-menu { opacity: .6; visibility: visible; transition-delay: 0s; }
+  body:is(.en-portada, .en-pizarra, .en-directo) .velo-menu { display: none; }
+
+  /* Al cambiar de sección, la fila y el botón se estiran y el panel vuelve al botón. */
+  :root:has(.menu-fila)::view-transition-group(menu) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 1.2, .4, 1); animation-name: revert; border-radius: 32px; background: #1d2028; box-shadow: 0 -8px 44px rgb(0 0 0 / .6); }
+  :root:has(.menu-fila)::view-transition-new(menu) { width: 100%; height: 100%; object-fit: none; object-position: left; overflow: clip; border-radius: 32px; }
+  :root:has(.menu-fila)::view-transition-new(seccion) { object-position: left; overflow: clip; border-radius: 26px; }
+  ::view-transition-old(secciones):only-child { transform-origin: 38px calc(100% + 40px); animation: recoge .26s cubic-bezier(.4, 0, .8, .6) both; }
+}
+@media (max-width: 349px) { .menu-fila .pestanas a { padding: 0 2px; font-size: .7rem; } }
+@keyframes recoge { to { transform: scale(.3); opacity: 0; } }
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) { .menu-fila :is(.navegacion, .velo-menu, .flecha) { transition: none; } }

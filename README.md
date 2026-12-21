@@ -24,17 +24,34 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 ### Partidos
 - Calendario, resultados y clasificación del grupo, con distintas formas de verlos.
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
+- Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.
+- Los amistosos llevan su etiqueta y no cuentan para los puntos ni para las estadísticas de los jugadores: se consultan aparte, en Datos.
 
 ### Convocatoria
 - Los gestores eligen a los convocados y la publican cuando está lista. Hasta entonces solo la ven ellos.
 - Toda la plantilla, convocada o no, confirma con un toque que la ha leído, y se ve quién falta.
 - Los gestores pueden avisar al móvil de quien aún no la ha leído (necesita `supabase/30_avisar_convocatoria.sql`) y compartirla con la cita, los convocados y el enlace.
+- También pueden eliminarla entera: convocados, hora, lugar y publicación.
 - La app avisa si un jugador está de baja, sancionado o no puede ir por multas sin pagar.
 
 ### Multas
 - Multas de entrenamiento y de partido según la normativa interna, con su importe y su sanción deportiva.
 - Se ve quién debe, cuánto se ha cobrado y el historial de la temporada.
 - El podio muestra quién ha pagado más y quién repite en cada concepto, además de los que no tienen ninguna multa.
+
+### Disponibilidad
+- Cada jugador dice con un toque si puede ir al próximo partido y a los entrenos de los próximos días, con el motivo si quiere. Está en Inicio, dentro del partido y en el botón de la cuenta.
+- Los gestores ven cuántos pueden ir, en total y por posición, contestan por quien haga falta, avisan a los que faltan y los marcan de una vez en la convocatoria.
+- En los entrenos se cuenta con todos salvo con quien avise. Sale en Asistencia, con su motivo.
+- Las respuestas solo las ven los gestores y el propio jugador. Del entreno, el jugador solo ve el día, la hora y el lugar.
+
+Necesita ejecutar una vez `supabase/31_disponibilidad.sql`, después de volver a desplegar la función `enviar-push`.
+
+### Cuotas
+- Cuánto falta por cobrar, quién ha pagado cada cuota, quién debe y, para cada jugador, si está al día. Están en el menú y en el botón de la cuenta.
+- Los gestores crean las cuotas, eligen a quién le toca cada una, marcan quién paga con un toque y avisan al móvil de quien falta. El resto del equipo las ve, sin poder cambiarlas.
+
+Necesita ejecutar una vez `supabase/32_cuotas.sql`, después de volver a desplegar la función `enviar-push`. La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las puede leer cualquiera que abra la app.
 
 ### Eventos
 - Comidas, cenas, reuniones y otros planes del equipo, con su sitio y un botón para llegar con Google Maps.
@@ -59,16 +76,20 @@ Un espacio privado para preparar los entrenamientos. No lo ve nadie más que los
 - **Modo campo:** cuenta atrás de cada ejercicio con pitido y vibración, la pizarra animada, quién va con cada peto y lo que viene después. La pantalla no se apaga.
 - **Hoja del entreno en PDF** para imprimir o compartir, y **balance** de la temporada con asistencia, minutos por tipo de trabajo y carga semanal.
 
-- **Guía integrada:** el botón (i) explica cada parte de la sección en pestañas.
-
 Necesita ejecutar una vez `supabase/22_entrenamientos.sql` en Supabase. El catálogo de ejercicios, los tipos de trabajo y sus colores, las sesiones tipo y las duraciones se configuran en `js/ejercicios.js`. Para añadir un ejercicio al catálogo, dibújalo en la pizarra y usa «Copiar para el catálogo».
+
+### Guía de la app
+Está en el botón de la cuenta, arriba a la derecha, para jugadores y gestores. Explica cada sección con una animación corta y unos pasos que se van marcando.
+- Se puede seguir de principio a fin o saltar a un tema desde el índice, que recuerda en cada móvil lo que ya se ha visto.
+- Los gestores tienen además sus temas: convocar, disponibilidad, colocar el once, multas, cuotas, eventos y Entrenos.
+- Reúne toda la ayuda de la app: ninguna otra pantalla lleva la suya.
 
 ### Notificaciones
 Cada persona elige en su móvil qué avisos quiere recibir:
-- Convocatoria publicada o modificada, y recordatorio si falta confirmarla.
+- Convocatoria publicada o modificada, recordatorio si falta confirmarla y petición de disponibilidad antes del partido.
 - Recordatorio antes de la hora de la cita.
 - Comidas y eventos: plan nuevo, si falta responder o votar, qué se ha decidido y recordatorio el mismo día.
-- Avisos personales: multas, sanción por amarillas y logros.
+- Avisos personales: multas, cuotas, sanción por amarillas y logros.
 
 ## De dónde salen los datos
 

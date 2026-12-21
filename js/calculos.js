@@ -100,18 +100,25 @@ export const bajaEn = (e, jugadorId, dia) => (e.bajas ?? []).find(b => b.jugador
 /** Bajas de un jugador que siguen vigentes o están por venir, de la más próxima a la más lejana. */
 export const bajasVigentes = (e, jugadorId) => (e.bajas ?? []).filter(b => b.jugador_id === jugadorId && (!b.hasta || b.hasta >= diaISO()))
   .sort((a, b) => a.desde.localeCompare(b.desde));
-// "Sin convocar" afecta al partido de la multa; "1 partido de sanción", al siguiente.
+// "Sin convocar" afecta al partido de la multa; "1 partido de sanción", al siguiente. Un amistoso no sirve para cumplirla.
 function partidoDeSancion(e, s) {
   const mismo = s.sancion_deportiva === 'SIN_CONVOCAR';
   if (mismo && s.partido_id) return e.partidos.find(p => p.id === s.partido_id);
   return e.partidos.filter(p => {
     const d = diaISO(aFecha(p.fecha));
-    return p.estado !== 'APLAZADO' && p.id !== s.partido_id && (mismo ? d >= s.fecha : d > s.fecha);
+    return p.estado !== 'APLAZADO' && !esAmistoso(p) && p.id !== s.partido_id && (mismo ? d >= s.fecha : d > s.fecha);
   }).sort(porFecha)[0];
 }
 
 // ---- Partidos ---------------------------------------------------------------
 export const porFecha = (a, b) => aFecha(a.fecha) - aFecha(b.fecha);
+/** Los de liga llegan de la RFFM; los demás los crean los gestores en la app y la sincronización no los toca. */
+export const esPropio = p => p.competicion !== 'LIGA';
+export const esAmistoso = p => p.competicion === 'AMISTOSO';
+/** Para puntos y rachas: solo liga. */
+export const deLiga = ps => ps.filter(p => !esPropio(p));
+/** Para los datos de los jugadores: todo menos los amistosos, que se consultan aparte en Datos. */
+export const oficiales = ps => ps.filter(p => !esAmistoso(p));
 export const partidosTemporada = e => e.partidos.filter(p => p.temporada === e.temporada).sort(porFecha);
 // Un resultado con fecha futura (p. ej. un rival retirado) no cuenta hasta que llegue su fecha.
 export const jugados = ps => ps.filter(p => p.estado === 'JUGADO' && aFecha(p.fecha) <= Date.now());
@@ -249,6 +256,8 @@ export const ROLES_TECNICO = ['Primer entrenador', 'Segundo entrenador', 'Entren
   'Delegado', 'Encargado de material', 'Fisioterapeuta', 'Auxiliar'];
 /** Función en el equipo: la elegida por un gestor, la del acta (primer entrenador...) o, si no, su cargo. */
 export const funcionTecnico = m => m.funcion_manual ?? m.funcion ?? CARGO[m.cargo];
+/** Tiene un rol concreto. Quien en la RFFM es solo «Técnico» sale en «Otros» hasta que un gestor le ponga uno. */
+export const conRol = m => ROLES_TECNICO.includes(funcionTecnico(m));
 /** Orden del cuerpo técnico: primero los entrenadores. */
 export const pesoTecnico = m => {
   const i = ROLES_TECNICO.indexOf(funcionTecnico(m));

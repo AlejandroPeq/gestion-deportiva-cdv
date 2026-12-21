@@ -2,7 +2,7 @@
 // pedirlo desde "Tu cuenta". Un .xlsx es un ZIP con XML dentro: aquí se escribe a mano,
 // sin librerías ni servidores, así que los datos no salen del dispositivo.
 import { estado, hayColumna } from './datos.js';
-import { APUNTES, FUNCION_ACTA, estadisticas, agrupar, multado, total, temporadas, temporadaDe, porFecha, demarcacion, resultado, jugados } from './calculos.js';
+import { APUNTES, FUNCION_ACTA, estadisticas, agrupar, multado, total, temporadas, temporadaDe, porFecha, demarcacion, resultado, jugados, oficiales } from './calculos.js';
 import { CLUB } from './config.js';
 import { textoMotivo, CONTEXTOS, DEPORTIVAS } from './normativa.js';
 import { aFecha, diaISO, entregar } from './ui.js';
@@ -25,7 +25,7 @@ function hojas() {
     .sort((a, b) => b.temporada.localeCompare(a.temporada) || total(b.l) - total(a.l));
   const actuaciones = e.participaciones.map(x => ({ ...x, partido: partidos.get(x.partido_id), jugador: jugadores.get(x.jugador_id) }))
     .filter(x => x.partido).sort((a, b) => porFecha(a.partido, b.partido) || b.titular - a.titular || (a.dorsal ?? 100) - (b.dorsal ?? 100));
-  const totales = temporadas(e).flatMap(t => estadisticas(e, e.partidos.filter(p => p.temporada === t)).map(s => ({ ...s, temporada: t }))).sort((a, b) => b.temporada.localeCompare(a.temporada) || b.minutos - a.minutos);
+  const totales = temporadas(e).flatMap(t => estadisticas(e, oficiales(e.partidos).filter(p => p.temporada === t)).map(s => ({ ...s, temporada: t }))).sort((a, b) => b.temporada.localeCompare(a.temporada) || b.minutos - a.minutos);
   const hechos = new Set(jugados(e.partidos).map(p => p.id));
   // Quién estuvo en el banquillo de cada partido y sus tarjetas (supabase/10 y 24).
   const fichas = new Map(e.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
@@ -42,7 +42,7 @@ function hojas() {
     ['Estadísticas por partido', actuaciones, [['Temporada', x => x.partido.temporada], ['Competición', x => COMPETICION[x.partido.competicion] ?? x.partido.competicion], ['Jornada', x => x.partido.jornada], ['Fecha', x => x.partido.fecha, 'hora'], ['Rival', x => x.partido.rival],
       ['Jugador', x => nombre(x.jugador)], ['Dorsal', x => x.dorsal], ['Convocado', x => si(x.convocado)], ['Titular', x => si(x.titular)], ['Capitán', x => si(x.capitan)], ['Minutos', x => x.minutos], ['Entra (min)', x => x.minuto_entrada], ['Sale (min)', x => x.minuto_salida],
       ['Goles', x => x.goles], ['Goles de penalti', x => x.goles_penalti], ...apuntes, ['Amarillas', x => x.amarillas], ['Rojas', x => Number(!!x.roja)], ['Acta', x => (x.origen === 'RFFM' ? 'RFFM' : 'Manual')]]],
-    ['Totales por jugador', totales, [['Temporada', s => s.temporada], ['Jugador', s => nombre(s.jugador)], ['Posición', s => s.jugador && demarcacion(s.jugador)], ['Convocatorias', s => s.convocatorias], ['Partidos', s => s.partidos], ['Titular', s => s.titular], ['Suplente', s => s.suplente],
+    ['Totales sin amistosos', totales, [['Temporada', s => s.temporada], ['Jugador', s => nombre(s.jugador)], ['Posición', s => s.jugador && demarcacion(s.jugador)], ['Convocatorias', s => s.convocatorias], ['Partidos', s => s.partidos], ['Titular', s => s.titular], ['Suplente', s => s.suplente],
       ['Minutos', s => s.minutos], ['Goles', s => s.goles], ...apuntes, ['Amarillas', s => s.amarillas], ['Rojas', s => s.rojas]]],
     ['Cuerpo técnico por partido', banquillo, [['Temporada', t => t.partido.temporada], ['Jornada', t => t.partido.jornada], ['Fecha', t => t.partido.fecha, 'hora'], ['Rival', t => t.partido.rival],
       ['Técnico', t => fichas.get(t.rffm_tecnico)?.nombre ?? t.nombre], ['Función', t => (t.funcion === 'OTRO' ? t.detalle ?? 'Técnico' : FUNCION_ACTA[t.funcion])], ['Amarillas', t => t.amarillas ?? 0], ['Rojas', t => Number(!!t.roja)]]],

@@ -30,7 +30,6 @@ const TRAZOS = {
   editar: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   atras: 'M15 5l-7 7 7 7',
   abajo: 'M6 9.5l6 6 6-6',
-  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.5v.1',
   relevo: 'M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5',
   informe: 'M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 13h7M9 17h5',
   descargar: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 20h15',
@@ -74,6 +73,9 @@ const TRAZOS = {
   copa: 'M7 3h10l.6 6a5.600 5.600 0 0 1-11.200 0zM12 14.800V21M8 21h8M6.600 8.500h10.800',
   entrada: 'M3 7h18v3.500a1.800 1.800 0 0 0 0 3.500V17.500H3V14a1.800 1.800 0 0 0 0-3.500zM14.500 7v10.500',
   compartir: 'M12 15V3.500M7.500 7.500L12 3l4.500 4.500M6 11.500H4.500V21h15v-9.500H18',
+  disponible: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8.500 15.300l2.400 2.400 4.600-4.700',
+  duda: 'M8.700 8.800a3.400 3.400 0 1 1 5 3c-1.200.7-1.700 1.400-1.700 2.700M12 18.500v.1',
+  cuotas: 'M4 7.500A2.500 2.500 0 0 1 6.500 5H18v3M4 7.500V18a2 2 0 0 0 2 2h14V8H6M16 14v.1',
   entrenos: 'M9.6 4.5h4.8L19 19H5zM3 19h18M7.9 11.5h8.2',
   pizarra: 'M3 5h18v13H3zM12 18v3M8 21h8M6.5 8.5l3 3M9.5 8.5l-3 3M16 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 14c2 1 3.5 0 4.5-1.5',
 };
@@ -185,6 +187,17 @@ export async function compartirTexto(texto) {
   mensaje('Texto copiado: pégalo en el grupo');
 }
 
+/** Botón de volver arriba de una ventana: sale al bajar casi una pantalla de `rueda`, lo que se desplaza. */
+export function ponerSubir(ventana, rueda) {
+  ventana.insertAdjacentHTML('beforeend', html`<button type="button" class="subir" aria-label="Volver arriba" inert>${icono('subir')}</button>`.toString());
+  const b = ventana.lastElementChild;
+  rueda.addEventListener('scroll', () => { b.inert = rueda.scrollTop < rueda.clientHeight * .8; }, { passive: true });
+  b.addEventListener('click', () => {
+    ventana.querySelector('[data-cerrar]')?.focus({ preventScroll: true }); // el botón va a desaparecer
+    rueda.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
+}
+
 // ---- Hojas (diálogo inferior en móvil, centrado en escritorio) --------------
 /**
  * Abre una hoja con un formulario. `alEnviar(FormData)` puede ser asíncrona;
@@ -226,6 +239,7 @@ export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra
     catch (err) { fallo(err.message); }
     finally { ocupado = enviar.disabled = false; }
   });
+  ponerSubir(d, d.querySelector('.hoja-cuerpo'));
   d.showModal();
   alMontar?.(form, { cerrar, fallo });
   return d;

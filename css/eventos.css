@@ -1,5 +1,4 @@
 /* Eventos: comidas, cenas y planes del equipo. Lo carga js/eventos/estilos.js. Clases con prefijo ev-. */
-.ev-info { flex: none; }
 .ev-pendiente { background: var(--azul); color: #fff; }
 .ev-explica { margin: -4px 0 14px; color: var(--suave); }
 .ev-nota { display: block; margin-top: 7px; color: var(--suave); font-size: .84rem; line-height: 1.35; }
@@ -208,7 +207,6 @@ p.ev-nota { margin-top: -8px; }
 .ev-pegar[open] .campo { margin: 10px 0; } .ev-pegar textarea { min-height: 150px; }
 .hoja .acceso-titulo { font-size: 1.1rem; font-weight: 500; }
 .ev-sin-pedir { display: flex; align-items: center; gap: 12px; } .ev-sin-pedir p { flex: 1; min-width: 0; }
-.ev-pasos { display: grid; gap: 12px; } .ev-pasos strong { display: block; } .ev-pasos span { color: var(--suave); }
 
 /* ---- Pestañas: se quedan arriba al bajar ---- */
 .ev-pestanas { position: sticky; top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 10; }

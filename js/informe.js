@@ -1,7 +1,7 @@
 // Informe de un partido en PDF. Se dibuja en un lienzo, página a página, con las medidas en
 // puntos de un A4 (595 × 842). Solo se carga al pedirlo desde el partido.
 import { estado, partido, jugador, hayColumna } from './datos.js';
-import { participacionesDe, dorsales, porPlantilla, partidosTemporada, jugados, balance, resultado, multado, total, FUNCION_ACTA, APUNTES, DEL_ACTA, colocarOnce } from './calculos.js';
+import { participacionesDe, dorsales, porPlantilla, partidosTemporada, jugados, balance, resultado, multado, total, FUNCION_ACTA, APUNTES, DEL_ACTA, colocarOnce, esPropio } from './calculos.js';
 import { textoMotivo } from './normativa.js';
 import { alias, aliasCorto, aFecha, diaISO, diaLargo, dia, hora, euros, plural, trazo, hoja, html, entregar } from './ui.js';
 import { equipos, etiquetaPartido, lugar, capitalizar, nombreEquipo } from './vistas/comunes.js';
@@ -287,9 +287,9 @@ function temporada(p, x, y, w, h) {
   const hasta = jugados(partidosTemporada({ ...estado, temporada: p.temporada })).filter(q => q.competicion === p.competicion && aFecha(q.fecha) <= aFecha(p.fecha));
   const b = balance(hasta);
   caja(x, y, w, h, 18, C.caja);
-  txt('La temporada hasta aquí', x + 16, y + 24, { cuerpo: 11.5, peso: 600 });
+  txt(esPropio(p) ? { AMISTOSO: 'Los amistosos hasta aquí', COPA: 'La copa hasta aquí' }[p.competicion] : 'La temporada hasta aquí', x + 16, y + 24, { cuerpo: 11.5, peso: 600 });
   if (!b.pj) { txt('Es el primer partido.', x + 16, y + 46, { color: C.suave }); return; }
-  [[b.pj, 'partidos'], [b.v * 3 + b.e, 'puntos'], [b.gf, 'a favor'], [b.gc, 'en contra']].forEach(([n, t], i) => {
+  [[b.pj, 'partidos'], esPropio(p) ? [b.v, 'victorias'] : [b.v * 3 + b.e, 'puntos'], [b.gf, 'a favor'], [b.gc, 'en contra']].forEach(([n, t], i) => {
     const cx = x + 16 + i * (w - 32) / 4;
     txt(n, cx, y + 54, { cuerpo: 21, peso: 600 });
     txt(t, cx, y + 66, { cuerpo: 8.2, color: C.suave });
@@ -378,7 +378,7 @@ function dibujar(p, escudo) {
       y += 38;
     }
   }
-  pies(`${lista.some(x => x.origen === 'RFFM') ? 'Goles, tarjetas y minutos según el acta de la RFFM.' : 'Datos provisionales, sin el acta de la RFFM.'} Generado el ${dia(diaISO())}.`);
+  pies(`${lista.some(x => x.origen === 'RFFM') ? 'Goles, tarjetas y minutos según el acta de la RFFM.' : esPropio(p) ? 'Datos apuntados por el equipo.' : 'Datos provisionales, sin el acta de la RFFM.'} Generado el ${dia(diaISO())}.`);
 }
 
 async function imagen(src) {

@@ -39,13 +39,15 @@ La carpeta `supabase/` está en `.gitignore`: no se sube a GitHub. **Guarda una 
 ### Carpetas
 
 ```
-index.html              Página única: cabecera, menú, portada, ventanas y textos de ayuda
+index.html              Página única: cabecera, menú, portada, y ventanas
 manifest.webmanifest    Nombre e iconos de la app instalada
 sw.js                   Guarda la app en el móvil (arranque sin conexión) y recibe los avisos
 css/
   app.css               Estilos generales
   entrenos.css          Solo se descarga al entrar en Entrenos
   eventos.css           Solo se descarga al entrar en Eventos
+  cuotas.css            Solo se descarga al entrar en Cuotas
+  guia.css              Solo se descarga al abrir la guía de la app
 js/
   app.js                Arranque, rutas, menú y acciones comunes
   config.js             CONFIGURACIÓN: club, marca, temporada y conexión
@@ -59,11 +61,14 @@ js/
   tiras.js              Selectores de opciones: centra la elegida y desliza su marca
   formularios.js, fecha.js      Altas, ediciones y selector de fecha y hora
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
+  disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
+  guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
-  campos.js, normativa.js, ejercicios.js, eventos.js   CONFIGURACIÓN por temas
+  campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
   vistas/               Una pantalla por fichero
-  entrenos/, eventos/   Piezas de esas dos secciones
+  entrenos/, eventos/, cuotas/   Piezas de esas secciones
+  guia/                 Textos (temas.js) y animaciones (escenas-*.js) de la guía
 resources/
   fonts/                Google Sans (licencia en OFL.txt)
   iconos/               Escudo e iconos de la app instalada
@@ -73,10 +78,25 @@ docs/                   Este documento
 
 ### Qué va en HTML y qué en JavaScript
 
-- **En `index.html`** está lo que no depende de los datos: la cabecera, el menú, la portada, el marco de las ventanas, el acceso, los pasos para activar los avisos y las guías de ayuda. Las partes que no se ven siempre van en etiquetas `<template id="...">`, y `plantilla('id')` de `js/ui.js` las copia cuando hacen falta.
+- **En `index.html`** está lo que no depende de los datos: la cabecera, el menú, la portada, el marco de las ventanas, el acceso y los pasos para activar los avisos. Las partes que no se ven siempre van en etiquetas `<template id="...">`, y `plantilla('id')` de `js/ui.js` las copia cuando hacen falta.
 - **En `js/`** se genera lo que sale de los datos: listas, fichas, gráficos y formularios con valores.
 
-Para corregir un texto de ayuda o cambiar el orden del menú basta con editar `index.html`.
+Para cambiar el orden del menú basta con editar `index.html`.
+
+El menú tiene dos diseños para el móvil, y se elige en el `<body>` de `index.html`:
+
+- **`<body class="menu-fila">`**: una sola fila, con un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
+- **`<body>`**, sin la clase: todas las secciones a la vista y las pestañas encima.
+
+La guía se adapta sola. Si se cambia, hay que revisar también la novedad «El menú, en una sola fila». En ordenador salen siempre todas las secciones.
+
+### La guía de la app
+
+Toda la ayuda está en un solo sitio: la guía que se abre desde el botón de la cuenta. Los jugadores ven los temas generales y los gestores, además, los suyos. Ninguna pantalla lleva ayuda propia.
+
+- **`js/guia/temas.js`** tiene los textos, por grupos y temas. Cada paso lleva el segundo de la animación al que corresponde, y se resalta cuando llega.
+- **`js/guia/escenas-*.js`** dibuja las animaciones en SVG. `piezas.js` trae el móvil, el menú, los botones y las listas en pequeño, para montar una nueva con pocas líneas.
+- El escudo y los colores salen de `MARCA`, y el horario, los plazos y los recargos, de la configuración. Los nombres de las animaciones son inventados.
 
 ### Cómo funciona una pantalla
 
@@ -90,7 +110,7 @@ Cada vista exporta un objeto:
 | `pintar(params)` | Devuelve el contenido, con `` html`...` `` o `plantilla('id')` |
 | `montar(el, params)` | Opcional: lo que necesita la pantalla ya pintada |
 | `acciones` | Qué hace cada botón con `data-accion="nombre"`. Si devuelve `'repintar'`, la pantalla se vuelve a pintar |
-| `seccion`, `pestanas` | Qué se marca en el menú y qué pestañas salen encima |
+| `seccion`, `pestanas` | Qué se marca en el menú y qué pestañas salen con él |
 | `sucio()`, `descartar()` | Para avisar si se sale con cambios sin guardar |
 
 `` html`...` `` escapa todo lo que se le pasa. Así, un nombre o una nota con símbolos no puede romper la página ni ejecutar código.
@@ -101,16 +121,19 @@ Cada vista exporta un objeto:
 2. Después pide los datos a Supabase y repinta si algo ha cambiado.
 3. Sin conexión se queda con la copia y lo dice en pantalla.
 
-**Los permisos están en la base de datos**, no en la app. Cualquiera puede leer lo público. Escribir solo pueden los usuarios que figuran en la tabla `editores`. Las bajas y los entrenos solo los ven ellos. Los jugadores no tienen cuenta: eligen su nombre una vez, y su móvil queda unido a ese jugador con una llave que comprueba la base de datos.
+**Los permisos están en la base de datos**, no en la app. Cualquiera puede leer lo público. Escribir solo pueden los usuarios que figuran en la tabla `editores`. Las bajas, los entrenos y la disponibilidad solo los ven ellos; cada jugador lee la suya con una función que comprueba su móvil. Los jugadores no tienen cuenta: eligen su nombre una vez, y su móvil queda unido a ese jugador con una llave que comprueba la base de datos.
 
 | Tablas | Contenido |
 | --- | --- |
 | `jugadores`, `cuerpo_tecnico`, `bajas` | Plantilla, técnicos y ausencias |
 | `partidos`, `participaciones`, `tecnicos_partido` | Partidos, actas y convocatorias |
 | `clasificacion`, `goleadores`, `partidos_liga`, `equipos`, `campos` | El resto del grupo |
+| `jugadores.juvenil` | Juveniles sin ficha: juegan algún partido, pero no son de la plantilla ni cuentan para cuotas, multas o avisos |
 | `sanciones` | Multas |
 | `convocatoria_lecturas`, `jugador_moviles`, `foto_permisos` | Quién ha confirmado, qué móvil es de quién y permisos para subir la foto propia |
 | `ejercicios`, `entrenamientos`, `entrenamiento_*` | Entrenos |
+| `disponibilidad`, `disponibilidad_entreno` | Si cada jugador puede ir a un partido o a un entreno |
+| `cuotas`, `cuota_pagos` | Cuotas de la plantilla y quién las ha pagado |
 | `eventos`, `evento_*` | Comidas, votaciones y asistencia |
 | `push_suscripciones`, `avisos_push` | Móviles con avisos y cola de envíos |
 | `configuracion`, `sincronizaciones`, `editores` | Equipo que se sigue, historial de lecturas y gestores |
@@ -137,8 +160,10 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena |
 | `js/ejercicios.js` | Catálogo de ejercicios, tipos de trabajo, sesiones tipo y duraciones |
 | `js/eventos.js` | Tipos de evento, grupos de los menús y plazo para responder |
+| `js/cuotas.js` | Cuota que se propone al crear una |
 | `js/novedades.js` | Lo que cuenta la app al actualizarse, por secciones |
-| `index.html` | Título, descripción, textos de portada y cabecera, menú y ayudas |
+| `js/guia/temas.js` | Textos de la guía de la app |
+| `index.html` | Título, descripción, textos de portada y cabecera, y menú |
 | `manifest.webmanifest` | Nombre de la app instalada |
 | `resources/iconos/` | Escudo (`icono.svg`) e iconos (`icono-*.png`) |
 
@@ -185,6 +210,7 @@ No subas nada a `main` hasta el paso 5.
 4. **`index.html`:** `<title>`, `description`, `apple-mobile-web-app-title`, los nombres de la cabecera y los de la portada. La app los corrige con los de `config.js` al cargar, pero así salen bien desde el primer instante.
 5. **`js/normativa.js`**, **`js/campos.js`** y **`js/ejercicios.js`:** adáptalos. En `campos.js`, borra los campos del otro grupo.
 6. **`js/novedades.js`:** deja `NOVEDADES = []`.
+7. **`js/guia/temas.js`:** léelo una vez. Vale tal cual para cualquier equipo de la RFFM. Solo hay que tocarlo si el equipo se organiza de otra manera.
 
 ### Paso 3 · Crear la base de datos
 
@@ -203,7 +229,7 @@ No subas nada a `main` hasta el paso 5.
 1. En **Database > Extensions**, activa `pg_cron` y `pg_net`.
 2. Crea las claves de los avisos con `npx --yes web-push generate-vapid-keys` y guárdalas en **Edge Functions > Secrets**.
 3. Despliega `sync-rffm` y `enviar-push`, las dos **sin verificación JWT**.
-4. En **SQL Editor**, ejecuta los ficheros por orden de número, del 01 al 30, con dos excepciones:
+4. En **SQL Editor**, ejecuta los ficheros por orden de número, del 01 al 33, con dos excepciones:
 
 | Fichero | Qué hacer |
 | --- | --- |
@@ -230,13 +256,14 @@ Sube a `main`. En un par de minutos la web está en `https://<usuario>.github.io
 - [ ] En **Partidos** están el calendario y la clasificación, con el equipo resaltado.
 - [ ] En **Plantilla** están los jugadores. Dorsal, posición y foto se completan desde la app.
 - [ ] Entras con tu usuario y puedes editar.
+- [ ] La **guía de la app**, en el botón de la cuenta, enseña el escudo y el color del equipo nuevo.
 - [ ] La app se instala con su nombre y su icono.
 - [ ] Los avisos llegan: actívalos en tu móvil y ejecuta `select public.probar_push();`.
 - [ ] No queda nada del equipo anterior: busca `CDV`, `Vallecas` y la referencia antigua de Supabase en todo el proyecto. Es normal que quede `cdv:` y `cdv-` (nombres internos), `CDV01` y `CDV02` (códigos de error) y los comentarios.
 
 ## 5. Límites que conviene conocer
 
-- **Solo la RFFM.** Un equipo de otra federación necesita otra función en lugar de `sync-rffm`, o crear los partidos y la clasificación a mano en las tablas de Supabase: la app edita partidos, pero no los crea.
+- **Solo la RFFM.** Un equipo de otra federación necesita otra función en lugar de `sync-rffm`, o meter los partidos de liga y la clasificación a mano en las tablas de Supabase: la app solo crea amistosos y partidos de copa. La sincronización busca siempre `competicion = 'LIGA'`, así que esos no los cambia ni los borra.
 - **La RFFM no ofrece una API oficial.** Si cambia su web, la lectura se para sin estropear los datos y lo anota en `sincronizaciones`.
 - **Un equipo por instalación.** Cada equipo necesita su proyecto de Supabase y su web.
 - **Horario de España.** Las tareas y los avisos usan la hora de Madrid.
@@ -252,7 +279,8 @@ Sube a `main`. En un par de minutos la web está en `https://<usuario>.github.io
 | **Publicar** | Sube a `main`. La versión sube sola |
 | **Contar un cambio** | Añade un punto en `js/novedades.js`, con su sección |
 | **Añadir un fichero** | Inclúyelo en `ARCHIVOS`, en `sw.js`. Si falta, esa parte no funciona sin conexión |
-| **Añadir una pantalla** | Crea la vista en `js/vistas/`, su dirección en `RUTAS` de `js/app.js` y, si va en el menú, su enlace en `index.html` |
+| **Añadir una pantalla** | Crea la vista en `js/vistas/`, su dirección en `RUTAS` de `js/app.js` y, si va en el menú, su enlace en `index.html`. Explícala en la guía |
+| **Corregir o ampliar la guía** | El texto, en `js/guia/temas.js`. Un tema nuevo necesita además su animación en `js/guia/escenas-*.js`: copia una parecida y cambia sus piezas |
 | **Cambiar de temporada** | Actualiza los códigos de la tabla `configuracion` y lanza la sincronización. Las temporadas anteriores se conservan |
 | **Ver si la RFFM se ha leído bien** | `select * from public.sincronizaciones order by ejecutada_at desc limit 10;` |
 

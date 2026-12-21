@@ -3,11 +3,8 @@
 // Goles y tarjetas también se pueden apuntar mientras no llega el acta de la RFFM: la
 // sincronización los sustituye por los del acta y desde entonces ya no se tocan aquí.
 import { estado, partido, jugador, guardarConvocatoria, hayColumna } from '../datos.js';
-import { participacionesDe, dorsales, porPlantilla, APUNTES, DEL_ACTA } from '../calculos.js';
-import { HORARIO_RFFM } from '../config.js';
-import { montarEscenas } from '../escenas.js';
-import { escenaOrigen, escenaQuienManda } from './escenas-datos.js';
-import { html, icono, alias, avatar, vacio, mensaje, aFecha, hoja } from '../ui.js';
+import { participacionesDe, dorsales, porPlantilla, APUNTES, DEL_ACTA, esPropio } from '../calculos.js';
+import { html, icono, alias, avatar, vacio, mensaje, aFecha } from '../ui.js';
 import { volver, nombreEquipo, buscador, montarBuscador, borrarBusqueda, coincide } from './comunes.js';
 
 const MAX = 50;
@@ -41,12 +38,12 @@ export default {
     const orden = filas().map(f => ({ ...f, n: f.x.dorsal ?? dorsal(f.j) }))
       .sort((a, b) => (b.x.titular - a.x.titular) || ((b.x.minutos > 0) - (a.x.minutos > 0)) || (a.n ?? 100) - (b.n ?? 100) || porPlantilla(a.j, b.j));
     return html`
-      <div class="volver-info">${volver(`partido/${id}`, nombreEquipo(p.rival))}<button type="button" class="boton-icono" data-accion="explicar" aria-label="De dónde sale cada dato">${icono('info')}</button></div>
+      ${volver(`partido/${id}`, nombreEquipo(p.rival))}
       <header class="titulo-vista"><h1>Apuntar datos</h1></header>
       ${aFecha(p.fecha) > Date.now() ? vacio('Aún no ha empezado', 'Aquí apuntarás goles, asistencias, disparos, faltas y más de cada convocado desde la hora del partido.')
         : !orden.length ? vacio('Sin jugadores', 'Elige antes la convocatoria del partido.') : html`
       <div class="apuntes-datos" role="group" aria-label="Dato que se apunta">${lista.map(a => html`<button type="button" data-accion="dato" data-valor="${a.campo}" aria-pressed="${String(a === actual)}">${a.tarjeta ? html`<i class="tarjeta ${a.tarjeta}"></i>` : icono(a.icono)}<b>${suma(a.campo)}</b><span>${a.texto}</span></button>`)}</div>
-      ${DEL_ACTA.includes(actual) && html`<button type="button" class="apuntes-acta" data-accion="explicar"><b>RFFM</b><span>${bloqueado ? 'Datos del acta oficial, ya consolidados.' : 'Provisional hasta que llegue el acta.'} <u>Cómo funciona</u></span></button>`}
+      ${DEL_ACTA.includes(actual) && !esPropio(p) && html`<p class="apuntes-acta"><b>RFFM</b><span>${bloqueado ? 'Datos del acta oficial, ya consolidados.' : 'Provisional hasta que llegue el acta.'}</span></p>`}
       ${lista.length < APUNTES.length + DEL_ACTA.length && html`<p class="nota">Para apuntar todos los datos falta ejecutar ${hayColumna('participaciones', 'disparos') ? '' : '20_estadisticas_partido.sql y '}21_mas_estadisticas.sql en Supabase.</p>`}
       ${buscador(busqueda)}
       <ul class="apuntes">${orden.map(({ x, j, n }) => { const v = valor(x, dato); return html`<li class="${v > 0 && 'con'}" data-busca="${[j.nombre, j.apodo, n].filter(x => x != null).join(' ')}">
@@ -70,7 +67,6 @@ export default {
   },
 
   acciones: {
-    explicar,
     'borrar-busqueda': borrarBusqueda,
     dato(b) { dato = b.dataset.valor; return 'repintar'; },
     sumar: b => mover(b.dataset.id, 1),
@@ -88,20 +84,6 @@ export default {
     },
   },
 };
-
-/** Qué manda en cada dato: lo apuntado aquí o el acta de la RFFM. Los horarios son los de supabase/03. */
-function explicar() {
-  hoja({
-    titulo: 'De dónde sale cada dato', boton: 'Entendido', alEnviar: () => {}, alMontar: f => montarEscenas(f),
-    cuerpo: html`<div class="origen">
-      ${escenaOrigen()}
-      <ol><li><b>Durante el partido</b><span>Apuntas lo que quieras. Los goles y las tarjetas quedan como provisionales.</span></li>
-        <li><b>${HORARIO_RFFM}</b><span>La app consulta la RFFM y recoge el acta, si ya está publicada.</span></li>
-        <li><b>Cuando llega el acta</b><span>Goles y tarjetas pasan a ser los oficiales y aquí ya no se pueden cambiar.</span></li></ol>
-      ${escenaQuienManda()}
-      <p class="origen-nota">Si la RFFM corrige un acta, la app lo recoge durante las tres semanas siguientes al partido.</p></div>`,
-  });
-}
 
 /** Solo oculta filas, así el teclado no se cierra mientras se escribe. */
 function filtrar(el) {

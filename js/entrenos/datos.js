@@ -12,11 +12,13 @@ const COLUMNAS = {
   ejercicios: 'id,nombre,categoria,minutos,intensidad,descripcion,tablero',
   entrenamiento_ejercicios: `${BLOQUE},tablero`,
   entrenamiento_asistencia: 'id,entrenamiento_id,jugador_id,estado',
+  disponibilidad_entreno: 'id,entrenamiento_id,jugador_id,estado,nota', // lo que dice cada jugador (supabase/31_disponibilidad.sql)
 };
+const NUEVA = 'disponibilidad_entreno'; // puede faltar: en la caché de una versión anterior o sin su SQL
 const TABLAS = Object.keys(COLUMNAS);
 const DIAS_CON_PIZARRA = 15; // de las sesiones más antiguas, la pizarra se pide al abrirlas
 
-export const datos = { entrenamientos: [], ejercicios: [], entrenamiento_ejercicios: [], entrenamiento_asistencia: [], cargado: false, error: null };
+export const datos = { entrenamientos: [], ejercicios: [], entrenamiento_ejercicios: [], entrenamiento_asistencia: [], disponibilidad_entreno: [], cargado: false, error: null };
 
 // ---- Caché: en el campo muchas veces no hay cobertura ---------------------------
 function guardarCache() {
@@ -27,8 +29,8 @@ function guardarCache() {
   if (!entrenosPrivados()) return;
   try {
     const c = JSON.parse(localStorage.getItem(CACHE));
-    if (!c || !TABLAS.every(t => Array.isArray(c[t]))) return;
-    TABLAS.forEach(t => { datos[t] = c[t]; });
+    if (!c || !TABLAS.every(t => Array.isArray(c[t]) || t === NUEVA)) return;
+    TABLAS.forEach(t => { datos[t] = c[t] ?? []; });
     datos.cargado = true;
   } catch { /* ilegible: se ignora */ }
 })();
@@ -52,15 +54,16 @@ async function leerTodo() {
     let antes, r;
     do {
       antes = escrituras;
-      const [entrenamientos, ejercicios, ligeros, asistencia] = await Promise.all([leer('entrenamientos', COLUMNAS.entrenamientos), leer('ejercicios', COLUMNAS.ejercicios),
-        leer('entrenamiento_ejercicios', BLOQUE), leer('entrenamiento_asistencia', COLUMNAS.entrenamiento_asistencia)]);
+      const [entrenamientos, ejercicios, ligeros, asistencia, respuestas] = await Promise.all([leer('entrenamientos', COLUMNAS.entrenamientos), leer('ejercicios', COLUMNAS.ejercicios),
+        leer('entrenamiento_ejercicios', BLOQUE), leer('entrenamiento_asistencia', COLUMNAS.entrenamiento_asistencia),
+        leer(NUEVA, COLUMNAS[NUEVA]).catch(() => [])]);
       const desde = Date.now() - DIAS_CON_PIZARRA * 864e5;
       const recientes = entrenamientos.filter(e => aFecha(e.fecha) > desde).map(e => e.id);
       const tableros = new Map(datos.entrenamiento_ejercicios.filter(b => b.tablero).map(b => [b.id, b.tablero]));
       for (let i = 0; i < recientes.length; i += 40) {
         (await leer('entrenamiento_ejercicios', 'id,tablero', q => q.in('entrenamiento_id', recientes.slice(i, i + 40)))).forEach(b => tableros.set(b.id, b.tablero));
       }
-      r = { entrenamientos, ejercicios, entrenamiento_asistencia: asistencia, entrenamiento_ejercicios: ligeros.map(b => (tableros.has(b.id) ? { ...b, tablero: tableros.get(b.id) } : b)) };
+      r = { entrenamientos, ejercicios, entrenamiento_asistencia: asistencia, disponibilidad_entreno: respuestas, entrenamiento_ejercicios: ligeros.map(b => (tableros.has(b.id) ? { ...b, tablero: tableros.get(b.id) } : b)) };
     } while (antes !== escrituras || cola.size);
     const huella = () => JSON.stringify(TABLAS.map(t => datos[t]));
     const previa = huella(), estaba = datos.cargado && !datos.error;
@@ -99,13 +102,17 @@ export const sumaMinutos = bs => bs.reduce((t, b) => t + b.minutos, 0);
 export const porFecha = (a, b) => aFecha(a.fecha) - aFecha(b.fecha);
 export const finDe = e => aFecha(e.fecha).getTime() + e.duracion * 6e4;
 
-/** Situación de cada jugador en una sesión: [{ jugador, estado, baja, marcado }]. */
+/**
+ * Situación de cada jugador en una sesión: [{ jugador, estado, baja, marcado, aviso }].
+ * Manda lo que marca el gestor; después, la baja y lo que ha dicho el jugador (`aviso`). Si no hay nada, viene.
+ */
 export function asistentes(e) {
   const marcas = new Map(datos.entrenamiento_asistencia.filter(a => a.entrenamiento_id === e.id).map(a => [a.jugador_id, a.estado]));
+  const avisos = new Map(datos.disponibilidad_entreno.filter(a => a.entrenamiento_id === e.id).map(a => [a.jugador_id, a]));
   const dia = diaISO(aFecha(e.fecha));
   return estado.jugadores.filter(j => j.activo || marcas.has(j.id)).sort(porPlantilla).map(j => {
-    const baja = bajaEn(estado, j.id, dia);
-    return { jugador: j, estado: marcas.get(j.id) ?? (baja ? 'FALTA' : 'VIENE'), baja: baja && MOTIVOS_BAJA[baja.motivo], marcado: marcas.has(j.id) };
+    const baja = bajaEn(estado, j.id, dia), aviso = avisos.get(j.id);
+    return { jugador: j, estado: marcas.get(j.id) ?? (baja || aviso?.estado === 'NO' ? 'FALTA' : 'VIENE'), baja: baja && MOTIVOS_BAJA[baja.motivo], marcado: marcas.has(j.id), aviso };
   });
 }
 export const disponibles = e => asistentes(e).filter(a => a.estado === 'VIENE').map(a => a.jugador);
@@ -140,6 +147,7 @@ export async function eliminar(tabla, id) {
     cola.delete(id);
     datos.entrenamiento_ejercicios = datos.entrenamiento_ejercicios.filter(b => b.entrenamiento_id !== id);
     datos.entrenamiento_asistencia = datos.entrenamiento_asistencia.filter(a => a.entrenamiento_id !== id);
+    datos.disponibilidad_entreno = datos.disponibilidad_entreno.filter(a => a.entrenamiento_id !== id);
   }
   poner(tabla, [], f => f.id === id);
 }

@@ -4,9 +4,9 @@
 //   aparte, los resultados del resto de equipos jornada a jornada.
 // La tercera pestaña, Clasificación, es otra vista.
 import { estado } from '../datos.js';
-import { partidosTemporada, balance, jugados } from '../calculos.js';
+import { partidosTemporada, balance, jugados, deLiga } from '../calculos.js';
 import { html, vacio, plural } from '../ui.js';
-import { filaPartido, racha, PESTANAS_LIGA } from './comunes.js';
+import { filaPartido, racha, flotante, PESTANAS_LIGA } from './comunes.js';
 import { jornadas, accionesJornadas, centrarJornada } from './jornadas.js';
 import { lineaTiempo, centrarLinea, mes, mesInicial, otroMes, evolucion, marcadores } from './temporada.js';
 
@@ -41,7 +41,7 @@ export default {
   alEntrar() { centrar = true; mesVisto = null; },
   pintar([pestana]) {
     const ps = partidosTemporada(estado);
-    const b = balance(ps);
+    const b = balance(deLiga(ps)); // la racha, como en la clasificación: sin amistosos
     const hechos = jugados(ps);
     // Un resultado con fecha futura (adjudicado por la RFFM) sigue en el calendario hasta su día.
     const porJugar = ps.filter(p => !hechos.includes(p));
@@ -56,7 +56,7 @@ export default {
     else if (resultados && !hechos.length) cuerpo = vacio('Aún no hay resultados', `Los partidos de la temporada ${estado.temporada} aparecerán aquí cuando se jueguen.`);
     else if (vista === 'linea') cuerpo = lineaTiempo(ps);
     else if (vista === 'mes') cuerpo = mes(ps, mesVisto);
-    else if (vista === 'evolucion') cuerpo = evolucion(ps);
+    else if (vista === 'evolucion') cuerpo = evolucion(deLiga(ps));
     else if (vista === 'marcadores') cuerpo = marcadores(ps);
     else if (resultados) cuerpo = html`<section>${titulo('Jugados', hechos.length)}<ul class="lista">${[...hechos].reverse().map(filaPartido)}</ul></section>`;
     else cuerpo = porJugar.length
@@ -66,7 +66,8 @@ export default {
     return html`
       <header class="titulo-vista"><h1>Partidos</h1>${b.racha.length > 0 && racha(b.racha)}</header>
       ${ps.length > 0 && selector(clave)}
-      <div class="partidos-cuerpo">${cuerpo}</div>`;
+      <div class="partidos-cuerpo">${cuerpo}</div>
+      ${vista !== 'liga' && flotante('nuevo-partido', 'Partido')}`;
   },
   montar(el) {
     // La fila de jornadas se repinta al elegir una: se vuelve a dejar a la vista la elegida.

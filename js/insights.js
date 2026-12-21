@@ -1,15 +1,15 @@
 // Lo que cuentan los datos: cálculos y titulares de la vista Datos (sin DOM).
 // Cada titular solo aparece si los datos lo sostienen, así que cambian con la temporada.
 import { jugados, balance, resultado, estadisticas, participacionesDe, APUNTES } from './calculos.js';
-import { alias, plural } from './ui.js';
+import { alias, plural, dia } from './ui.js';
 
 const PUNTOS = { V: 3, E: 1, D: 0 };
-export const puntosDe = p => PUNTOS[resultado(p)];
+const puntosDe = p => PUNTOS[resultado(p)];
 const sumar = (l, f) => l.reduce((t, x) => t + f(x), 0);
 const media = (l, f) => (l.length ? sumar(l, f) / l.length : 0);
 export const decimal = (n, max = 1) => n.toLocaleString('es-ES', { maximumFractionDigits: max });
 const porciento = (a, b) => `${Math.round(a / b * 100)} %`;
-const jornada = p => (p.jornada ? `J${p.jornada}` : 'el último');
+const jornada = p => (p.jornada ? `J${p.jornada}` : `del ${dia(p.fecha)}`);
 
 /** Puntos acumulados tras cada partido. */
 export function acumulado(ps) {

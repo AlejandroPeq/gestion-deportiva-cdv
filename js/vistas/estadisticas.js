@@ -1,7 +1,7 @@
 // Datos: qué cuentan los números de la temporada. Cálculos en js/insights.js.
 import { CLUB } from '../config.js';
 import { estado, config } from '../datos.js';
-import { partidosTemporada, jugados, balance, estadisticas, clasificar, resultado, rutaFicha, APUNTES } from '../calculos.js';
+import { esAmistoso, partidosTemporada, jugados, balance, estadisticas, clasificar, resultado, rutaFicha, APUNTES } from '../calculos.js';
 import { perfilGrupo, perfilJugador, comparativaJugador, puntosCon, parejas, conApuntes, acumulado, casaFuera, conYSin, matriz, titularesEquipo, titularesJugadores, decimal,
   rachas, puestosPorJornada, contraQuien, participacionGol, tarjetasPorPersona, reparto } from '../insights.js';
 import { html, icono, vacio, fichas, plural, dia, diaISO, alias, aliasCorto, partirNombre, avatar } from '../ui.js';
@@ -10,7 +10,7 @@ import { leyenda, aranaDoble, anillo } from '../graficos.js';
 import { tono } from '../marca.js';
 
 const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', tiros: 'Disparos', disparos: 'A puerta', corners: 'Córners', saques_puerta: 'Saques de puerta', faltas: 'Faltas', fueras_juego: 'Fueras de juego', amarillas: 'Amarillas', rojas: 'Rojas' };
-let campo = 'minutos', competicion = 'TODAS';
+let campo = 'minutos', competicion = 'OFICIALES'; // sin amistosos, que se ven aparte
 let ritmo = 1;          // puesto con el que se compara la carrera de puntos (0 = media del grupo)
 let parada = null;      // partido elegido en la carrera
 const panel = { equipo: 'grupo', jugadores: 'perfil' }; // pestaña abierta en cada vista
@@ -19,6 +19,7 @@ let equipo = null;      // equipo elegido en el mapa del grupo
 let jornadaPuesto = null; // jornada elegida en la línea del puesto
 
 const resumen = p => `${jornadaDe(p)} · ${p.goles_favor}-${p.goles_contra} ${p.local_visitante === 'LOCAL' ? 'en casa con' : 'fuera con'} ${nombreEquipo(p.rival)}`;
+const laDe = p => (p.jornada ? `J${p.jornada}` : `del ${dia(p.fecha)}`);
 const jornadaDe = p => (p.jornada ? `J${p.jornada}` : dia(p.fecha));
 const conSigno = n => `${n > 0 ? '+' : ''}${decimal(n)}`;
 
@@ -154,7 +155,7 @@ function contra(ps, tabla, mio) {
 /** La mejor racha del curso y la que va abierta, con los partidos que la cumplen. */
 function rachasPanel(ps) {
   if (jugados(ps).length < 3) return '';
-  const tramo = m => (m.n ? `${m.n > 1 ? `De la ${jornadaDe(m.desde)} a la ${jornadaDe(m.hasta)}` : `En la ${jornadaDe(m.hasta)}`}` : 'Todavía ninguna');
+  const tramo = m => (m.n ? `${m.n > 1 ? `De la ${laDe(m.desde)} a la ${laDe(m.hasta)}` : `En la ${laDe(m.hasta)}`}` : 'Todavía ninguna');
   return html`<section><h2>Rachas</h2><p class="panel-nota">Cada punto es un partido. Resaltada, la mejor racha del curso</p>
     <ul class="dt-rachas">${rachas(ps).map(r => html`<li><strong>${r.mejor.n}</strong><h3>${r.texto}</h3>
       <span class="dt-puntos">${r.partidos.map(x => html`<i class="${x.si && 'si'} ${x.tramo && 'alto'}"></i>`)}</span>
@@ -351,17 +352,20 @@ export default {
   pintar([pestana]) {
     const todos = partidosTemporada(estado);
     const hay = Object.entries(COMPETICION).filter(([c]) => todos.some(p => p.competicion === c));
-    if (!hay.some(([c]) => c === competicion)) competicion = 'TODAS';
-    const ps = todos.filter(p => competicion === 'TODAS' || p.competicion === competicion);
+    // «Oficiales» solo hace falta si hay liga y copa.
+    const filtros = hay.filter(([c]) => c !== 'AMISTOSO').length > 1 ? [['OFICIALES', 'Oficiales'], ...hay] : hay;
+    if (!filtros.some(([c]) => c === competicion)) competicion = filtros[0]?.[0] ?? 'OFICIALES';
+    const ps = todos.filter(p => competicion === 'OFICIALES' ? !esAmistoso(p) : p.competicion === competicion);
     const b = balance(ps);
-    const liga = ['TODAS', 'LIGA'].includes(competicion) ? ps.filter(p => p.competicion === 'LIGA') : [];
+    const liga = ['OFICIALES', 'LIGA'].includes(competicion) ? ps.filter(p => p.competicion === 'LIGA') : [];
     const tabla = liga.length ? tablaLiga(estado, config()) : [];
     const mio = tabla.find(f => f.rffm_equipo === config()?.rffm_equipo);
     const m = matriz(estado, ps);
-    const sinActas = vacio('Aún no hay actas', 'Los datos de los jugadores llegan con el acta de cada partido.');
+    const sinActas = competicion === 'AMISTOSO' ? vacio('Aún no hay datos', 'Salen de la alineación y de los datos que apunten los gestores en cada amistoso.')
+      : vacio('Aún no hay actas', 'Los datos de los jugadores llegan con el acta de cada partido.');
     return html`<div class="dt">
       <header class="titulo-vista"><h1>Datos</h1></header>
-      ${hay.length > 1 && fichas('competicion', [['TODAS', 'Todas'], ...hay], competicion, 'Competición')}
+      ${hay.length > 1 && fichas('competicion', filtros, competicion, 'Competición')}
       ${!b.pj ? vacio('Aún no hay partidos jugados', 'Los datos aparecerán con el primer resultado.')
         : pestana ? (!m.filas.length ? sinActas : html`${titulares(titularesJugadores(estado, ps))}
           ${bloque({ accion: 'datos-jugadores', actual: panel.jugadores, etiqueta: 'Datos de los jugadores', paneles: [

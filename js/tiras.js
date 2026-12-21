@@ -6,7 +6,7 @@
 //   - Si la vista se repinta, js/app.js llama a medirTiras antes y a colocarTiras después.
 //   - Si solo cambia aria-pressed, aria-selected o un radio, se detecta aquí.
 
-const TIRAS = '.fichas, .partidos-vista, .segmentos, .en-guia-tabs, .dt-caras';
+const TIRAS = '.fichas, .partidos-vista, .segmentos, .dt-caras';
 const MUELLE = { duration: 420, easing: 'cubic-bezier(.3, 1.2, .4, 1)' }; // como ::view-transition-group(seccion)
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 

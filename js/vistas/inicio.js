@@ -1,10 +1,11 @@
 import { estado, config, hayColumna } from '../datos.js';
-import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos } from '../calculos.js';
+import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, deLiga, esPropio } from '../calculos.js';
 import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
 import { pideLectura, lecturas } from './lecturas.js';
 import { miJugador } from '../identidad.js';
 import { tipoDe } from '../eventos.js';
+import { tarjetaSemana, accionesDisponibilidad, verTodos, admite, respuestaDe } from '../disponibilidad.js';
 import { proximos, falta, PENDIENTE, personas } from '../eventos/calculos.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
@@ -66,7 +67,7 @@ function planEquipo() {
 /** Último partido. */
 function ultimo(p, b) {
   const [a, z] = equipos(p);
-  return html`<a class="pieza ancha" href="#/partido/${p.id}"><span class="pieza-fila"><span class="pieza-titulo">Último partido</span>${racha(b.racha)}</span>
+  return html`<a class="pieza ancha" href="#/partido/${p.id}"><span class="pieza-fila"><span class="pieza-titulo">Último partido</span>${!esPropio(p) && racha(b.racha)}</span>
     <span class="duelo"><span>${a[0]}</span><strong>${a[1]}<i>-</i>${z[1]}</strong><span>${z[0]}</span></span>
     <span class="pieza-pie prox-fecha">${diaLargo(p.fecha)} · ${etiquetaPartido(p)}</span></a>`;
 }
@@ -96,6 +97,7 @@ function casaFuera(ps) {
 export default {
   seccion: 'inicio',
   titulo: () => 'Inicio',
+  acciones: accionesDisponibilidad,
   pintar() {
     if (!estado.jugadores.length && !estado.partidos.length) {
       return vacio('Todo listo para empezar', estado.esEditor
@@ -106,20 +108,22 @@ export default {
     const ps = partidosTemporada(estado);
     const sig = proximo(ps);
     const ult = jugados(ps).at(-1);
-    const b = balance(ps);
+    const liga = deLiga(ps), b = balance(liga); // puntos y goles, sin amistosos
     const deudas = morosos(estado);
     const bloqueados = deudas.filter(m => m.bloqueado);
     const pendiente = total(estado.sanciones.filter(s => !s.pagada));
     const cobrado = total(multasTemporada(estado).filter(s => s.pagada));
     const puesto = tablaLiga(estado, config()).find(f => f.rffm_equipo === config()?.rffm_equipo);
     const activos = estado.jugadores.filter(j => j.activo);
-    const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length) : [];
+    const conRespuestas = sig && verTodos() && admite(sig);
+    const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length || (conRespuestas && respuestaDe(sig, j.id)?.estado === 'NO')) : [];
     const dif = b.gf - b.gc;
     const puntos5 = b.racha.reduce((t, p) => t + { V: 3, E: 1, D: 0 }[resultado(p)], 0);
     const faltaCita = sig && estado.esEditor && hayColumna('partidos', 'hora_convocatoria') && !sig.hora_convocatoria;
 
     return html`<div class="bento">
       ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}
+      ${tarjetaSemana()}
       ${planEquipo()}
       ${faltaCita && html`<div class="pieza ancha aviso-cita"><span class="pieza-fila"><span><span class="pieza-titulo">Falta la hora de convocatoria</span>
         <span class="pieza-pie">${nombreEquipo(sig.rival)} · ${diaLargo(sig.fecha)}</span></span>
@@ -127,17 +131,17 @@ export default {
       ${bloqueados.length > 0 && html`<a class="pieza ancha roja" href="#/multas"><span class="pieza-fila"><span><span class="pieza-titulo">No convocables hasta que paguen</span>
         <strong class="pieza-nombres">${bloqueados.map(m => alias(m.jugador)).join(', ')}</strong></span><span class="montón">${bloqueados.slice(0, 3).map(m => avatar(m.jugador))}</span></span></a>`}
       ${ult && ultimo(ult, b)}
-      ${b.pj > 0 && casaFuera(ps)}
+      ${b.pj > 0 && casaFuera(liga)}
       <a class="pieza clara" href="#/multas">${caja(pendiente, cobrado, deudas.length ? `${plural(deudas.length, 'jugador', 'jugadores')} por pagar` : 'Nadie debe nada')}</a>
       ${puesto && html`<a class="pieza puesto-liga" href="#/clasificacion"><span class="pieza-titulo">Clasificación</span>
         <strong class="pieza-cifra">${puesto.posicion}<sup>º</sup></strong><span class="pieza-pie">${plural(puesto.puntos, 'punto')}</span></a>`}
-      ${sig && estado.esEditor && activos.length > 0 && html`<a class="pieza" href="#/partido/${sig.id}"><span class="pieza-titulo">Disponibles${sig.jornada ? ` para la J${sig.jornada}` : ''}</span>
+      ${sig && estado.esEditor && activos.length > 0 && html`<a class="pieza" href="#/partido/${sig.id}${conRespuestas && '/disponibilidad'}"><span class="pieza-titulo">Disponibles${sig.jornada ? ` para la J${sig.jornada}` : ''}</span>
         <strong class="pieza-cifra">${activos.length - fuera.length}<small>/${activos.length}</small></strong>
-        <span class="pieza-pie ${fuera.length ? 'texto-mal' : ''}">${fuera.length ? `${plural(fuera.length, 'baja')}: ${fuera.slice(0, 3).map(aliasCorto).join(', ')}${fuera.length > 3 ? '…' : ''}` : 'Toda la plantilla'}</span></a>`}
-      ${!estado.esEditor && b.racha.length > 0 && html`<a class="pieza" href="#/partidos"><span class="pieza-titulo">Últimos ${b.racha.length} partidos</span>
+        <span class="pieza-pie ${fuera.length ? 'texto-mal' : ''}">${fuera.length ? `${fuera.length === 1 ? 'No puede' : 'No pueden'} ${fuera.length}: ${fuera.slice(0, 3).map(aliasCorto).join(', ')}${fuera.length > 3 ? '…' : ''}` : 'Toda la plantilla'}</span></a>`}
+      ${!estado.esEditor && b.racha.length > 0 && html`<a class="pieza" href="#/partidos"><span class="pieza-titulo">Últimos ${b.racha.length} de liga</span>
         <strong class="pieza-cifra">${puntos5}<small>/${b.racha.length * 3}</small></strong>
         <span class="pieza-pie">puntos sumados</span></a>`}
-      ${b.pj > 0 && html`<a class="pieza" href="#/estadisticas"><span class="pieza-titulo">Goles</span>
+      ${b.pj > 0 && html`<a class="pieza" href="#/estadisticas"><span class="pieza-titulo">Goles en liga</span>
         <strong class="pieza-cifra">${dif > 0 ? `+${dif}` : dif}</strong>
         <span class="pieza-pie">${b.gf} a favor · ${b.gc} en contra<br>${plural(b.cero, 'portería a cero', 'porterías a cero')}</span></a>`}
     </div>`;

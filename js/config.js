@@ -2,6 +2,7 @@
 // Aparte, por ser listas largas:
 //   js/campos.js      cómo llegar a cada campo
 //   js/normativa.js   multas: motivos, importes, plazo de pago y recargos
+//   js/cuotas.js      la cuota que se propone
 //   js/novedades.js   lo que cuenta la app al actualizarse
 //   js/ejercicios.js  entrenos: catálogo de ejercicios, categorías, sesiones tipo y duraciones
 // Al publicar (subir a main) la versión sube sola y los móviles se actualizan.
@@ -35,6 +36,8 @@ export const MARCA = {
 export const MES_INICIO_TEMPORADA = 7;
 /** Horas desde el inicio en que un partido sigue siendo el actual en la portada de Inicio. */
 export const HORAS_PARTIDO = 3;
+/** Días antes del partido en que la app empieza a pedir a cada jugador si puede ir. */
+export const DIAS_DISPONIBILIDAD = 7;
 /** Formación con la que se abre el campo en Alineación: 4-4-2, 4-3-3, 4-2-3-1, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-4-2';
 

@@ -3,7 +3,7 @@
 import { linea } from '../escenas.js';
 import {
   movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, fila, aviso, hojita, tapa,
-  BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
+  BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
 } from './piezas.js';
 
 const FUERA = [230, 250];
@@ -32,6 +32,25 @@ export function escenaConvocar() {
   });
 }
 
+// ---- Crear un amistoso ------------------------------------------------------------------------
+export function escenaCrearPartido() {
+  const t = linea(13);
+  const etiqueta = (x, y) => boton(x, y, 48, 'Amistoso', { h: 14, t: 7.5, f: NOCHE, tinta: CIELO });
+  const liga = (y, uno, dos, lado) => fila(y, { ic: 'partidos', uno, dos, h: 38, lado: texto(178, y + 23, lado, { t: 9.5, peso: 600, ancla: 'end' }) });
+  const nuevo = lado => `${fila(70, { ic: 'partidos', uno: 'Rival B', dos: ' ', h: 38, lado: etiqueta(70, 98) })}${lado}`;
+  const lista = `${titulo('Partidos')}${liga(70, 'Rival A', 'Jornada 14', '12:00')}${liga(114, 'Rival C', 'Jornada 15', '11:30')}
+    ${pulsa(t, 146, 200, 1.4, `${caja(108, 184, 78, 32, { r: 16, f: AZUL })}${ico('mas', 125, 200, 13)}${texto(136, 203.5, 'Partido', { peso: 600 })}`)}`;
+  const dato = (y, nombre, valor, s) => `${texto(14, y, nombre, { t: 8, color: SUAVE })}${caja(12, y + 5, 176, 24, { r: 10, f: SUP2 })}${aparece(t, s, texto(22, y + 21, valor, { peso: 600 }), { dy: 6 })}`;
+  const hoja = `${caja(12, 62, 176, 26, { r: 13, f: SUP2 })}${caja(15, 65, 85, 20, { r: 10, f: BLANCO })}${centro(57, 78.5, 'Amistoso', { t: 9.5, peso: 600, color: TINTA })}${centro(144, 78.5, 'Copa', { t: 9.5 })}
+    ${dato(102, 'Rival', 'Rival B', 2.9)}${dato(140, 'Fecha y hora', 'Sábado 9 · 18:00', 3.9)}${pulsa(t, 100, 206, 5.6, boton(100, 206, 172, 'Crear partido', { h: 28, t: 11 }))}`;
+  const creado = `${titulo('Partidos')}${nuevo(`${entre(t, 0, 10.6, texto(178, 93, '18:00', { t: 9.5, peso: 600, ancla: 'end' }))}${nace(t, 10.7, 166, 89, centro(0, 5, '3-1', { t: 14, peso: 700 }))}`)}${liga(114, 'Rival A', 'Jornada 14', '12:00')}
+    ${aparece(t, 8.8, pulsa(t, 100, 186, 10.2, boton(100, 186, 172, 'Poner el resultado', { h: 30, t: 11 })))}`;
+  return movil(t, `${pantalla(t, 0, 6, lista)}${pantalla(t, 6.5, null, creado)}${tapa}${cabecera()}${hojita(t, 1.9, 6, 30, 'Nuevo partido', hoja)}`, {
+    texto: 'Crea un amistoso con su rival y su fecha: sale en el calendario y luego le pones el resultado', foto: 8,
+    mano: [[[0, FUERA], [1, [146, 202]], [1.7, [146, 202]], [2.6, [90, 120]], [3.1, [90, 120]], [3.6, [90, 158]], [4.1, [90, 158]], [5.2, [110, 208]], [5.9, [110, 208]], [6.8, FUERA], [9.6, [110, 188]], [10.4, [110, 188]], [11.4, FUERA]], [1.4, 2.8, 3.8, 5.6, 10.2]],
+  });
+}
+
 // ---- El once -------------------------------------------------------------------------------------
 export function escenaOnce() {
   const t = linea(13);
@@ -44,7 +63,7 @@ export function escenaOnce() {
   }).join('');
   const chip = (x, s, pasos, tintas) => `${caja(x, 48, 54, 22, { r: 11, f: SUP2, dentro: t.anim('fill', pasos, { saltos: true }) })}${centro(x + 27, 62.5, s, { t: 9.5, peso: 600, extra: t.anim('fill', tintas, { saltos: true }) })}`;
   return movil(t, `${chip(12, '4-4-2', [[0, BLANCO], [5.6, SUP2]], [[0, TINTA], [5.6, BLANCO]])}${chip(73, '4-3-3', [[0, SUP2], [5.6, BLANCO]], [[0, BLANCO], [5.6, TINTA]])}${chip(134, '3-5-2', [[0, SUP2]], [[0, BLANCO]])}
-    ${caja(12, 78, 176, 126, { r: 14, f: '#14482f' })}<path d="M12 141H188M100 157a16 16 0 1 0 0-32 16 16 0 0 0 0 32zM64 204v-18h72v18M64 78v18h72V78" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.3"/>${fichas}
+    ${caja(12, 78, 176, 126, { r: 14, f: NOCHE })}<path d="M12 141H188M100 157a16 16 0 1 0 0-32 16 16 0 0 0 0 32zM64 204v-18h72v18M64 78v18h72V78" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.3"/>${fichas}
     ${pulsa(t, 100, 222, 11, boton(100, 222, 172, 'Guardar alineación', { h: 26, t: 10.5 }))}${cabecera()}${nace(t, 11.4, 176, 222, hecho(0, 0, 9))}`, {
     texto: 'Elige a los titulares, cambia la formación y arrastra a cada uno a su sitio', foto: 7.5,
     mano: [[[0, FUERA], [4.8, [100, 61]], [5.9, [100, 61]], [7.8, [100, 93]], [8.3, [100, 93]], [9.1, [122, 107]], [9.7, [122, 107]], [10.7, [110, 223]], [11.3, [110, 223]], [12.2, FUERA]], [5.6, 11], [[8.2, 9.2]]],
@@ -55,7 +74,7 @@ export function escenaOnce() {
 export function escenaPonerMulta() {
   const t = linea(14);
   const campo = (y, nombre, valor, s) => `${texto(14, y, nombre, { t: 8, color: SUAVE })}${caja(12, y + 5, 176, 26, { r: 10, f: SUP2 })}${aparece(t, s, texto(22, y + 22, valor, { t: 10.5, peso: 600 }), { dy: 6 })}`;
-  const hoja = `${campo(66, 'Quién', GENTE[1], 1.6)}${campo(108, 'Motivo', 'Llegar tarde', 2.6)}${texto(14, 162, 'Total', { t: 10, color: SUAVE })}${entre(t, 0, 2.8, texto(186, 164, '0 €', { t: 18, peso: 700, ancla: 'end' }))}${nace(t, 2.85, 172, 158, centro(0, 6, '2 €', { t: 18, peso: 700 }))}
+  const hoja = `${campo(76, 'Quién', GENTE[1], 1.6)}${campo(116, 'Motivo', 'Llegar tarde', 2.6)}${texto(14, 168, 'Total', { t: 10, color: SUAVE })}${entre(t, 0, 2.8, texto(186, 170, '0 €', { t: 18, peso: 700, ancla: 'end' }))}${nace(t, 2.85, 172, 164, centro(0, 6, '2 €', { t: 18, peso: 700 }))}
     ${pulsa(t, 100, 209, 4.4, boton(100, 209, 172, 'Poner multa', { h: 28, t: 11 }))}`;
   const pendiente = `${titulo('Multas')}${fila(70, { i: 1, uno: GENTE[1], dos: 'Llegar tarde', h: 40, lado: `${entre(t, 0, 7.1, pulsa(t, 156, 90, 7, boton(156, 90, 50, 'Cobrar', { h: 22, t: 9 })))}${nace(t, 7.2, 156, 90, boton(0, 0, 52, 'Pagada', { h: 22, t: 9, f: NOCHE, tinta: CIELO }))}` })}`;
   const plazo = `${aparece(t, 8.7, `${caja(12, 118, 176, 52, { r: 16, f: '#d9d0ff' })}${ico('alerta', 32, 144, 17, TINTA)}${texto(48, 141, '2 multas', { peso: 700, color: TINTA })}${texto(48, 153, 'Fuera de plazo', { t: 8.5, peso: 400, color: TINTA })}${pulsa(t, 153, 144, 10.4, boton(153, 144, 56, 'Recargar', { h: 22, t: 9, f: TINTA, tinta: '#fff' }))}`)}

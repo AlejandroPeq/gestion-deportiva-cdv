@@ -48,13 +48,15 @@ function filaBloque(b, inicio, i, quien) {
 
 function asistencia(e, bs) {
   const lista = asistentes(e), n = k => lista.filter(a => a.estado === k).length;
+  const dicen = lista.filter(a => a.aviso && a.aviso.estado !== 'SI');
   const libres = new Set(disponibles(e).map(j => j.id));
   bs.forEach(b => (b.jugadores ?? []).forEach(j => libres.delete(j)));
   const fichasLibres = bs.some(b => b.tablero && tableroDe(b).piezas.some(p => p.t === 'j' && !p.j));
   return html`<section class="panel en-lista-asistencia"><header class="titulo-seccion"><h2>Asistencia</h2><span>${n('VIENE')} de ${lista.length}</span></header>
     <p class="panel-nota"><s></s>Toca para cambiar: viene, al margen o no viene. Las bajas salen marcadas.</p>
     <ul class="en-caras">${lista.map(a => html`<li><button type="button" class="en-cara ${a.estado}" data-accion="asistencia" data-id="${a.jugador.id}" data-valor="${a.estado}" ${!estado.esEditor && 'disabled'} aria-label="${aliasCorto(a.jugador)}: ${ESTADO[a.estado]}${a.baja ? `, de baja por ${a.baja.toLowerCase()}` : ''}">
-      ${avatar(a.jugador, 'mini')}<span>${aliasCorto(a.jugador)}</span><small>${a.baja && a.estado === 'FALTA' ? a.baja : ESTADO[a.estado]}</small></button></li>`)}</ul>
+      ${avatar(a.jugador, 'mini')}<span>${aliasCorto(a.jugador)}</span><small>${a.baja && a.estado === 'FALTA' ? a.baja : !a.marcado && a.aviso && a.aviso.estado !== 'SI' ? { NO: 'No puede', DUDA: 'Duda' }[a.aviso.estado] : ESTADO[a.estado]}</small></button></li>`)}</ul>
+    ${dicen.length > 0 && html`<div class="en-dicen"><h3>Han avisado</h3><ul class="lista compacta">${dicen.map(a => html`<li class="fila">${avatar(a.jugador, 'mini')}<span class="cuerpo"><strong>${aliasCorto(a.jugador)}</strong><small>${a.aviso.nota ?? 'Sin motivo'}</small></span><span class="dsp-mini ${a.aviso.estado}">${icono(a.aviso.estado === 'NO' ? 'cerrar' : 'duda')}${a.aviso.estado === 'NO' ? 'No puede' : 'Duda'}</span></li>`)}</ul></div>`}
     ${libres.size > 0 && bs.length > 0 && html`<div class="en-sin-sitio"><p><strong>${plural(libres.size, 'jugador', 'jugadores')} sin ejercicio asignado</strong><small>${[...libres].map(j => aliasCorto(estado.jugadores.find(x => x.id === j))).join(', ')}</small></p>
       ${estado.esEditor && fichasLibres && html`<button type="button" class="boton mini" data-accion="repartir-todo">${ico('repartir')}Repartir</button>`}</div>`}</section>`;
 }
@@ -152,7 +154,7 @@ export default {
     const bs = bloquesDe(id), quien = rotulos();
     if (!pidiendo && bs.some(b => !b.tablero)) { pidiendo = true; traerTableros(id).catch(err => mensaje(err.message, { error: true })); }
     const lugarTexto = [e.lugar, respectoPartido(e.fecha)].filter(Boolean);
-    const arriba = html`<div class="volver-info">${atras()}<button type="button" class="boton-icono" data-accion="ayuda" aria-label="Cómo funciona Entrenos">${icono('info')}</button></div>`;
+    const arriba = atras();
     // En Asistencia y Resumen basta una cabecera corta: el cartel grande es del plan.
     const corta = html`<header class="en-titulo ${e.cancelado && 'cancelado'}"><small>${diaLargo(e.fecha)} · ${hora(e.fecha)} – ${hhmm(finDe(e))}</small><h1>${e.titulo}</h1></header>`;
     if (pestana === 'asistencia') return html`${arriba}${corta}${asistencia(e, bs)}`;
@@ -204,7 +206,6 @@ export default {
       }
       mensaje(n ? `Jugadores repartidos en ${plural(n, 'ejercicio')}` : 'No quedaban fichas libres');
     },
-    ayuda: () => import('../entrenos/ayuda.js').then(m => m.ayuda(pestana === 'asistencia' ? 'jugadores' : 'planificar')),
     editar: () => formulario('formEntreno', entreno(id)),
     copiar: () => formulario('formCopiar', entreno(id)),
     anadir: () => formulario('elegirEjercicios', id),

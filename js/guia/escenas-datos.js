@@ -1,5 +1,6 @@
 // Escenas de la guía sobre los datos: cuándo se consulta la RFFM y qué manda, el acta o lo apuntado.
-import { escena, linea, rotulo } from '../escenas.js';
+import { linea } from '../escenas.js';
+import { lamina } from './piezas.js';
 
 const BLANCO = '#f5f6f8', TINTA = '#0a0b0e', SUAVE = '#a3a9bf', SUP = '#2a2e39', SUP3 = '#343949';
 const AZUL = 'style="fill:var(--azul, #3d6bff)"', CIELO = 'style="fill:var(--cielo, #8fb4ff)"';
@@ -28,11 +29,8 @@ export function escenaOrigen() {
     <rect x="194" y="84" width="74" height="20" rx="10" ${CIELO}/>${candado(208, 94)}<text x="237" y="98" text-anchor="middle" font-size="10.5" font-weight="600" fill="${TINTA}">Oficial</text></g></g>`;
   // Un destello sobre el sello de la izquierda cuando cambia.
   const destello = `<rect x="34" y="84" width="74" height="20" rx="10" fill="none" stroke="#fff" stroke-width="2" opacity="0">${t.anim('opacity', [[5.15, 0], [5.25, .9], [5.9, 0]])}</rect>`;
-  return escena(ciclo(t, apunte + consulta + acta + destello
-    + rotulo(t, 'Apuntas durante el partido', 160, 150, .5, 2.4)
-    + rotulo(t, 'La app consulta la RFFM', 160, 150, 2.5, 4.6)
-    + rotulo(t, 'Manda el acta', 160, 150, 4.8, 8.5)),
-  { texto: 'Lo apuntado vale hasta que llega el acta de la RFFM', foto: 6 });
+  return lamina(ciclo(t, apunte + consulta + acta + destello),
+  { texto: 'Lo apuntado vale hasta que llega el acta de la RFFM', foto: 6, alto: 140 });
 }
 
 /** La consulta a la RFFM llega a la app y a todos los móviles. */
@@ -49,10 +47,8 @@ export function escenaActualizacion() {
   const aviso = `<g opacity="0">${t.ver(3.6, 7.2)}<g>${t.mover([[3.6, [0, -14]], [4, [0, 0]]])}<rect x="196" y="38" width="104" height="28" rx="10" fill="${BLANCO}"/>
     <circle cx="210" cy="52" r="7" ${AZUL}/><path d="M207.5 52.5l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="222" y="49" font-size="8.5" font-weight="700" fill="${TINTA}">Datos actualizados</text><text x="222" y="60" font-size="8" fill="#5a6070">de la RFFM</text></g></g>`;
-  return escena(ciclo(t, rffm + paquetes + movil + aviso
-    + rotulo(t, 'Domingo y lunes', 100, 150, .5, 3.3)
-    + rotulo(t, 'Aviso para todos', 100, 150, 3.6, 7.3)),
-  { texto: 'Tras cada consulta con novedades, todos los móviles con avisos reciben uno', foto: 4.5 });
+  return lamina(ciclo(t, rffm + paquetes + movil + aviso),
+  { texto: 'Tras cada consulta con novedades, todos los móviles con avisos reciben uno', foto: 4.5, alto: 186 });
 }
 
 /** Qué datos manda la RFFM y cuáles lo que apunta el equipo. */
@@ -72,8 +68,6 @@ export function escenaQuienManda() {
   const lugar = (i, x0) => [x0 + 6 + (i % 2) * 68, 46 + Math.floor(i / 2) * 28];
   const chips = [...RFFM.map((c, i) => { const [x, y] = lugar(i, 12); return chip(c, x, y, .6 + i * .3, 128, true); }),
     ...TUYOS.map((c, i) => { const [x, y] = lugar(i, 164); return chip(c, x, y, 2.6 + i * .3, 128, false); })].join('');
-  return escena(ciclo(t, columna(12, 'Manda la RFFM', [5, 7.2]) + columna(164, 'Manda lo que apuntas', [7.3, 9.5]) + chips
-    + rotulo(t, 'Del acta oficial', 160, 162, .5, 2.4) + rotulo(t, 'La RFFM no los da', 160, 162, 2.5, 4.8)
-    + rotulo(t, 'El acta sustituye lo apuntado', 160, 162, 5, 7.2) + rotulo(t, 'Lo tuyo nunca se borra', 160, 162, 7.3, 9.5)),
-  { texto: 'Lo del acta manda; lo que la RFFM no da lo pones tú y se queda', foto: 8 });
+  return lamina(ciclo(t, columna(12, 'Manda la RFFM', [5, 7.2]) + columna(164, 'Manda lo que apuntas', [7.3, 9.5]) + chips),
+  { texto: 'Lo del acta manda; lo que la RFFM no da lo pones tú y se queda', foto: 8, alto: 156 });
 }

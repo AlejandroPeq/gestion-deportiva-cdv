@@ -1,8 +1,9 @@
 import { estado, partido, jugador } from '../datos.js';
-import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA, colocarOnce } from '../calculos.js';
+import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
+import { tarjetaPartido, accesoTodos, accionesDisponibilidad } from '../disponibilidad.js';
 
 // Hasta la hora de inicio lo importante es la convocatoria y quién la ha leído;
 // desde entonces (y con el partido jugado) se ve el once en el campo.
@@ -41,6 +42,7 @@ export default {
   titulo: ([id]) => nombreEquipo(partido(id)?.rival) || 'Partido',
   acciones: {
     ...accionesLectura,
+    ...accionesDisponibilidad,
     async informe(b) { await (await traer(() => import('../informe.js'))).abrirInforme(b.dataset.id); },
     'partido-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },
   },
@@ -82,10 +84,13 @@ export default {
         ${convocatoria(p)}
         ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
       </header>
+      ${tarjetaPartido(p)}
+      ${accesoTodos(p)}
       ${!jugado && (estado.esEditor || !conLecturas) && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${estado.esEditor ? (p.convocatoria_publicada_at ? 'Publicada · citados, hora y lugar' : 'Citados, hora y lugar, y publicarla') : 'Los jugadores citados para este partido'}</small></span>${icono('siguiente')}</a>`}
       ${estado.esEditor && html`<div class="partido-gestion"><a href="#/partido/${id}/alineacion">${icono('campo')}Alineación</a>
         <button type="button" data-accion="nueva-multa" data-partido="${id}">${icono('multas')}Multa</button>
         <a href="#/partido/${id}/datos">${icono('estadisticas')}Datos</a></div>
+        ${esPropio(p) && html`<button type="button" class="conv-once editar-propio" data-accion="editar-partido-propio" data-id="${id}">${icono('editar')}<span><strong>${jugado || antes ? 'Editar partido' : 'Poner el resultado'}</strong><small>Rival, fecha, campo y resultado</small></span>${icono('siguiente')}</button>`}
         ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}`}
       ${conLecturas && bloqueLecturas(p)}
       ${!lista.length && vacio('Sin convocatoria', estado.esEditor ? 'Prepara la convocatoria y publícala; el once se coloca el día del partido en Alineación.' : 'Todavía no se ha publicado la lista.')}

@@ -1,5 +1,5 @@
 // Formularios de los eventos (solo gestores) y compartir. Se cargan cuando se usan.
-import { estado, guardar, eliminar, refrescar, fijarOpcion, hayTabla, jugador, guardarInvitado, quitarInvitado, guardarRespuesta, guardarAcompanante } from '../datos.js';
+import { estado, guardar, eliminar, refrescar, fijarOpcion, jugador, guardarInvitado, quitarInvitado, guardarRespuesta, guardarAcompanante } from '../datos.js';
 import { html, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, diaLargo, hora, plural, paraCampo, sinTildes, compartirTexto } from '../ui.js';
 import { campoFecha, montarFechas, fijarFecha } from '../fecha.js';
 import { TIPOS, CARGOS, GRUPOS, LIMITE, tipoDe } from '../eventos.js';
