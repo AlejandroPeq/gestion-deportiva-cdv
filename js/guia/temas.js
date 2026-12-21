@@ -121,7 +121,7 @@ export const GRUPOS = [
       pasos: [
         [0, 'Tu taquilla', 'En Club > Ropa ves tu camiseta con tu dorsal, tus tallas y cuántas prendas tienes ya.'],
         [2, 'Elige la talla de cada prenda', 'Con el pedido abierto, toca una prenda y elige. La primera vez se queda en tus tallas para las demás.'],
-        [5.8, 'Ha llegado', 'Te llega un aviso. Recógela en el entreno y toca «Ya la tengo».'],
+        [5.8, 'Ha llegado', 'Te llega un aviso. Recógela en el entreno y toca «Ya la tengo». Si ya la tienes aunque no lo hayan marcado, tócalo igual: quedan hechas todas las fases.'],
         [9.4, 'Valórala', 'Pon de 1 a 5 estrellas a lo que ya tienes. Lo mejor valorado sale en el podio.'],
       ],
       notas: [['Gira tu camiseta', 'Tócala, o usa Delante y Detrás. En «Dorsal» pruebas otro número.'],
@@ -239,13 +239,13 @@ export const GRUPOS = [
     { id: 'llevar-ropa', icono: 'ropa', titulo: 'Llevar la ropa', resumen: 'Pedidos, tallas y entregas', escena: ropa('escenaLlevarRopa'),
       pasos: [
         [0, 'Cuántas pedir', 'Cada prenda dice cuántas hay de cada talla y quién no ha elegido aún. Avisa a los que faltan con «Avisar».'],
-        [4.4, 'Un toque por paso', 'Encargar, Ha llegado y Entregar mueven a todos a la vez. Con «Ha llegado», a cada uno le llega un aviso.'],
+        [4.4, 'Un toque por paso', 'Las fases son Encargado, Recibido y Entregado, cada una con su fecha. Encargar, Recibir y Entregar mueven a todos a la vez; con «Recibir», a cada uno le llega un aviso. Si un jugador confirma que ya la tiene, pasa a Entregado él solo.'],
         [8, 'Uno a uno', 'Toca una cara para cambiar su talla, sus unidades o cómo va.'],
       ],
       notas: [['El pedido de la temporada', 'Crea un pedido con «Pedido». Puedes copiar las prendas del anterior y se apuntan solas a toda la plantilla.'],
         ['Altas a mitad de temporada', 'Si alguien entra nuevo, toca «Repartir» en el pedido y se le apuntan las prendas para todos.'],
         ['Cerrar el plazo', 'Con un último día, o quitando «Abierto». Desde ahí la plantilla ya no cambia tallas.'],
-        ['Pedidos personales', 'Los que hace cada jugador por su cuenta salen en su propia lista, con su PDF. No hace falta tocarlos; si quieres, marca Encargado o Entregado. Al anularlo se quita su cargo sin pagar.'],
+        ['Pedidos personales', 'Los que hace cada jugador por su cuenta salen en su propia lista, con su PDF. No hace falta tocarlos; si quieres, marca Encargado, Recibido o Entregado (el jugador también puede confirmar que ya lo tiene). Al anularlo se quita su cargo sin pagar.'],
         ['Lista de precios', 'Con el botón del monedero, junto a «Pedidos personales». Lo que tenga precio se apunta solo como cargo en Cuotas al pedir.']] },
     { id: 'organizar', icono: 'eventos', titulo: 'Organizar un evento', resumen: 'Menús, votos, pedido y pagos', escena: gestores('escenaOrganizar'),
       pasos: [

@@ -18,7 +18,8 @@ export const TIPO_CAMISETA = Object.keys(TIPOS).find(k => TIPOS[k].dibujo === 'P
 export const parteDe = pr => pr?.parte ?? TIPOS[pr?.tipo]?.parte ?? 'unica';
 export const PARTES = { superior: 'Arriba', inferior: 'Abajo', calzado: 'Pie' };
 /** Por dónde va cada prenda, en orden. */
-export const ESTADOS = { PEDIDA: 'Pedida', ENCARGADA: 'Encargada', LISTA: 'Para recoger', ENTREGADA: 'Entregada' };
+// Fases de cada prenda: Pedida y luego Encargado, Recibido y Entregado (las tres de los gestores).
+export const ESTADOS = { PEDIDA: 'Pedida', ENCARGADA: 'Encargado', LISTA: 'Recibido', ENTREGADA: 'Entregado' };
 export const PASOS = Object.keys(ESTADOS);
 export const siguiente = e => PASOS[PASOS.indexOf(e) + 1];
 
@@ -120,7 +121,9 @@ export function pendientesRopa(jugadorId) {
 
 // ---- Pedido personal: lo que un jugador pide por su cuenta (apartado 8 de 40_ropa.sql) --------
 export const hayPersonal = () => hayRopa() && ['ropa_precios', 'ropa_personales', 'ropa_personal_lineas'].every(hayTabla);
-export const ESTADOS_PERSONAL = { PEDIDO: 'Pedido', ENCARGADO: 'Encargado', ENTREGADO: 'Entregado', ANULADO: 'Anulado' };
+export const ESTADOS_PERSONAL = { PEDIDO: 'Pedido', ENCARGADO: 'Encargado', RECIBIDO: 'Recibido', ENTREGADO: 'Entregado', ANULADO: 'Anulado' };
+/** Fecha en que se hizo cada fase (las pone la base de datos, también si el jugador se salta alguna). */
+export const FECHAS = { ENCARGADA: 'encargada_el', LISTA: 'recibida_el', ENTREGADA: 'entregada_el' };
 export const MAX_LINEAS = 12;
 /** Lo que se puede pedir: todo el catálogo menos «Otra», que no dice qué es. */
 export const catalogo = () => Object.keys(TIPOS).filter(k => k !== 'OTRA');

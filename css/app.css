@@ -1607,3 +1607,11 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .cuenta-gestion .atajos button:nth-child(2) { animation-delay: .05s; } .cuenta-gestion .atajos button:nth-child(3) { animation-delay: .1s; }
 .cuenta-nota { color: var(--suave); }
 @media (prefers-reduced-motion: reduce) { .cuenta-gestion .atajos button { animation: none; } }
+/* «Preferencias» (los avisos) al final de la ventana de Notificaciones. */
+.atajo-preferencias { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: var(--sup-2); text-align: left; transition: background .2s; animation: asoma .45s .25s var(--muelle) both; }
+.atajo-preferencias:active { background: var(--sup-3); }
+.atajo-preferencias span { flex: 1; display: grid; min-width: 0; } .atajo-preferencias b { font-weight: 500; } .atajo-preferencias small { font-size: .8rem; }
+.atajo-preferencias .icono:first-child { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: rgb(61 107 255 / .18); color: var(--cielo); transition: rotate .6s var(--muelle); }
+.atajo-preferencias:hover .icono:first-child, .atajo-preferencias:active .icono:first-child { rotate: 60deg; }
+.atajo-preferencias .icono:last-child { width: 20px; height: 20px; color: var(--suave); }
+@media (prefers-reduced-motion: reduce) { .atajo-preferencias { animation: none; } }

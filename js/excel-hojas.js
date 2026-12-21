@@ -90,7 +90,7 @@ export function hojas() {
     ['Por tallas', p => p.cuenta.tallas.map(([t, n]) => `${n} ${t}`).join(' · ')], ['Sin talla', p => p.cuenta.sinTalla]], { tabla: 'ropa_prendas' });
   hoja('Ropa por jugador', 'Qué le toca a cada uno, su talla y cómo va', e.ropa_entregas.map(x => ({ ...x, jugador: jugadores.get(x.jugador_id), prenda: prendaRopa(x.prenda_id) })).filter(x => x.prenda)
     .map(x => ({ ...x, pedido: pedidoRopa(x.prenda.pedido_id) })).sort((a, b) => porNombre(a, b) || a.prenda.orden - b.prenda.orden), [...elJugador, ['Pedido', x => x.pedido?.nombre], ['Prenda', x => x.prenda.nombre],
-    ['Talla', x => tallaDe(x)], ['Unidades', x => x.cantidad], ['Cómo va', x => ESTADOS_ROPA[x.estado]], ['Entregada el', x => x.entregada_el, 'dia'], ['Su nota (1 a 5)', x => x.nota]], { tabla: 'ropa_entregas' });
+    ['Talla', x => tallaDe(x)], ['Unidades', x => x.cantidad], ['Cómo va', x => ESTADOS_ROPA[x.estado]], ['Encargado el', x => x.encargada_el, 'dia'], ['Recibido el', x => x.recibida_el, 'dia'], ['Entregado el', x => x.entregada_el, 'dia'], ['Su nota (1 a 5)', x => x.nota]], { tabla: 'ropa_entregas' });
   const tallas = new Map(e.ropa_tallas.map(t => [t.jugador_id, t]));
   hoja('Tallas', 'Las tallas de cada jugador', e.jugadores.filter(j => j.activo || tallas.has(j.id)).sort(porPlantilla).map(j => ({ jugador: j, t: tallas.get(j.id) })), [...elJugador, ['Dorsal', x => x.jugador.dorsal],
     ['Arriba', x => x.t?.superior], ['Abajo', x => x.t?.inferior]], { tabla: 'ropa_tallas' });
@@ -98,7 +98,7 @@ export function hojas() {
   hoja('Pedidos personales', 'Lo que pide cada jugador por su cuenta, prenda a prenda', (e.ropa_personal_lineas ?? []).map(l => ({ ...l, p: personales.get(l.personal_id) })).filter(l => l.p)
     .map(l => ({ ...l, jugador: jugadores.get(l.p.jugador_id) })).sort((a, b) => (b.p.created_at ?? '').localeCompare(a.p.created_at ?? '') || porNombre(a, b)),
   [...elJugador, ['Fecha', l => l.p.created_at, 'hora'], ['Prenda', l => l.nombre], ['Tipo', l => TIPOS[l.tipo]?.texto], ['Talla', l => l.talla], ['Dorsal', l => l.dorsal], ['Unidades', l => l.cantidad],
-    ['Precio', l => (l.precio == null ? null : Number(l.precio)), 'euros'], ['Cómo va', l => ESTADOS_PERSONAL[l.p.estado]], ['Total del pedido', l => (l.p.importe == null ? null : Number(l.p.importe)), 'euros'], ['Nota', l => l.p.nota]], { tabla: 'ropa_personales' });
+    ['Precio', l => (l.precio == null ? null : Number(l.precio)), 'euros'], ['Cómo va', l => ESTADOS_PERSONAL[l.p.estado]], ['Encargado el', l => l.p.encargado_el, 'dia'], ['Recibido el', l => l.p.recibido_el, 'dia'], ['Entregado el', l => l.p.entregado_el, 'dia'], ['Total del pedido', l => (l.p.importe == null ? null : Number(l.p.importe)), 'euros'], ['Nota', l => l.p.nota]], { tabla: 'ropa_personales' });
   hoja('Ideas', 'Ideas para mejorar el club y sus votos', [...e.club_ideas].sort((a, b) => votosDe(b.id).length - votosDe(a.id).length), [['Idea', i => i.titulo], ['Por qué', i => i.detalle], ['Tema', i => TEMAS[i.tema]?.[0]],
     ['Propuesta por', i => (i.jugador_id ? nombre(jugadores.get(i.jugador_id)) : 'Gestores')], ['Situación', i => ESTADOS_IDEA[i.estado]], ['Votos', i => votosDe(i.id).length], ['Fecha', i => i.created_at, 'hora']], { tabla: 'club_ideas' });
 

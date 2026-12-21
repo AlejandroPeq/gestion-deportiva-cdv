@@ -87,6 +87,7 @@
       "texto": "{concepto}. Puedes pagarla hasta el {dia}.",
       "huecos": { "importe": "30 €", "concepto": "Nombre de la cuota", "dia": "Último día para pagarla" },
       "variantes": {
+        "nueva": { "titulo": "Nueva cuota: {importe}" },
         "tarde": { "texto": "{concepto}. El plazo acabó el {dia}." }
       }
     },
@@ -185,6 +186,57 @@
       "huecos": { "nombre": "Apodo o nombre del que cumple", "edad": "Años que cumple (vacío si no se sabe)" },
       "variantes": {
         "tuyo": { "titulo": "¡Feliz cumpleaños, {nombre}!", "texto": "Todo el equipo te desea un gran día. Entra y mira quién te ha felicitado." }
+      }
+    },
+    "entreno": {
+      "activo": true,
+      "titulo": "Nuevo entreno: {dia}",
+      "texto": "[A las {hora}.][ En {lugar}.] Di si puedes ir.",
+      "huecos": { "dia": "martes, 5 de enero", "hora": "Hora (vacía si aún no se sabe)", "lugar": "Lugar", "n": "Cuántos entrenos" },
+      "variantes": {
+        "varios": { "titulo": "{n} entrenos nuevos", "texto": "El primero, el {dia}[ a las {hora}]. Di a cuáles puedes ir." }
+      }
+    },
+    "estrategia": {
+      "activo": true,
+      "titulo": "Nueva jugada: {nombre}",
+      "texto": "Ábrela, repásala y márcala cuando te la sepas.",
+      "huecos": { "nombre": "Nombre de la jugada", "n": "Cuántas jugadas" },
+      "variantes": {
+        "varios": { "titulo": "{n} jugadas nuevas", "texto": "Entra en Estrategia y repásalas." }
+      }
+    },
+    "idea": {
+      "activo": true,
+      "titulo": "Nueva idea: {idea}",
+      "texto": "[La propone {nombre}. ]Entra y apóyala con tu voto.",
+      "huecos": { "idea": "Título de la idea", "nombre": "Quién la propone (vacío si es de los gestores)", "n": "Cuántas ideas" },
+      "variantes": {
+        "varios": { "titulo": "{n} ideas nuevas para el club", "texto": "Entra y apoya las que más te gusten." }
+      }
+    },
+    "pedido": {
+      "activo": true,
+      "titulo": "Pedido de ropa abierto: {nombre}",
+      "texto": "Entra y elige tus tallas.[ Tienes hasta el {dia}.]",
+      "huecos": { "nombre": "Nombre del pedido", "dia": "Último día para elegir" }
+    },
+    "pedido_personal": {
+      "activo": true,
+      "titulo": "{nombre} ha pedido ropa",
+      "texto": "[Son {prendas:una prenda|# prendas}. ]Entra para tramitarlo.",
+      "huecos": { "nombre": "Jugador que lo hace", "prendas": "Cuántas prendas", "n": "Cuántos pedidos" },
+      "variantes": {
+        "varios": { "titulo": "{n} pedidos personales nuevos", "texto": "El último es de {nombre}. Entra para tramitarlos." }
+      }
+    },
+    "partido": {
+      "activo": true,
+      "titulo": "Nuevo partido: {rival}",
+      "texto": "{tipo}, {dia}[ a las {hora}]. Di si puedes ir.",
+      "huecos": { "rival": "Rival", "tipo": "Amistoso, Copa...", "dia": "sábado, 3 de enero", "hora": "Hora (vacía si aún no se sabe)", "n": "Cuántos partidos" },
+      "variantes": {
+        "varios": { "titulo": "{n} partidos nuevos", "texto": "El primero, contra {rival}, {dia}. Di si puedes ir." }
       }
     },
     "prueba": {

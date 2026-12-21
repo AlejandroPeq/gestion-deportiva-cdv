@@ -459,22 +459,29 @@ function notificaciones() {
 function verNotificaciones() {
   hoja({
     titulo: 'Notificaciones', boton: 'Listo',
-    cuerpo: html`<div class="atajos notis-lista">${cosas()}</div>`,
+    cuerpo: html`<div class="atajos notis-lista">${cosas()}</div>
+      <button type="button" class="atajo-preferencias" data-preferencias>${icono('ajustes')}<span><b>Preferencias</b><small>${avisosActivos() ? 'Avisos activados en este móvil' : 'Elige qué avisos te llegan'}</small></span>${icono('siguiente')}</button>`,
     alMontar(form, { cerrar }) {
       form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
       form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
+      // Los avisos, dentro: su «Atrás» vuelve aquí y el de aquí, a la ventana del avatar.
+      form.querySelector('[data-preferencias]').addEventListener('click', () => {
+        cerrar();
+        conVolver(() => { volverCuenta(); verNotificaciones(); });
+        abrirAvisos({ titulo: 'Preferencias' });
+      });
     },
     alEnviar: () => {},
   });
 }
-// Los accesos de la ventana de la cuenta, con sesión o sin ella. `agrupar`: el jugador con PIN ve sus cosas en «Notificaciones».
+// Los accesos de la ventana de la cuenta, con sesión o sin ella. `agrupar` (jugador con PIN o gestor): sus cosas y los avisos van dentro de «Notificaciones».
 function atajos(agrupar = false) {
   const leida = config()?.sincronizado_at;
   return html`<div class="atajos">${agrupar ? notificaciones() : cosas()}
     <button type="button" class="atajo-guia" data-guia>${icono('pizarra')}<span><b>Guía de la app</b><small>Aprende a usarla con animaciones</small></span>${icono('siguiente')}</button>
     ${!estado.usuario && !(jugadorDeAqui() && unido() && hayTabla('jugador_moviles')) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
-    <button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>
-    <button type="button" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
+    ${!agrupar && html`<button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>`}
+    <button type="button" class="${agrupar && 'entera'}" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
   </div>`;
 }
 function montarAtajos(form, cerrar) {
@@ -485,7 +492,7 @@ function montarAtajos(form, cerrar) {
   });
   form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
   form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
-  form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); volverCuenta(); abrirAvisos(); });
+  form.querySelector('[data-avisos]')?.addEventListener('click', () => { cerrar(); volverCuenta(); abrirAvisos(); });
   form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); volverCuenta(); infoDatos(); });
   form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); volverCuenta(); elegirJugador(); });
   form.querySelector('[data-notis]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verNotificaciones(); });

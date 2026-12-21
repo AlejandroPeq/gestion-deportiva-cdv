@@ -2,7 +2,7 @@
 // talla en los pedidos abiertos, confirma lo que recoge y valora lo que ya tiene. Los gestores
 // preparan los pedidos, ven cuántas de cada talla pedir y marcan por dónde va cada prenda.
 import { listos } from '../ropa/estilos.js';
-import { estado, jugador, recogerRopa, valorarRopa, cambiarEstadoRopa, avisarTallas, repartirRopa, anularRopaPersonal } from '../datos.js';
+import { estado, jugador, recogerRopa, valorarRopa, cambiarEstadoRopa, avisarTallas, repartirRopa, anularRopaPersonal, recogerRopaPersonal } from '../datos.js';
 import { html, icono, avatar, aliasCorto, alias, dia, vacio, plural, mensaje, confirmar, euros } from '../ui.js';
 import { listaPlegable, avisados } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
@@ -73,7 +73,8 @@ function pedidoCaja(p, yo) {
         ${vivo && html`<button type="button" class="boton-icono" data-accion="avisar-tallas" data-id="${p.id}" aria-label="Avisar a quien no ha elegido talla" title="Avisar a quien no ha elegido talla">${icono('campana')}</button>`}
         ${faltanDeRepartir(p) > 0 && html`<button type="button" class="boton-icono" data-accion="repartir" data-id="${p.id}" aria-label="Apuntar a los que faltan" title="Apuntar a los que faltan">${icono('plantilla')}</button>`}
         ${prendas.length > 0 && html`<button type="button" class="boton ro-principal" data-accion="pdf-pedido" data-id="${p.id}">${icono('informe')}PDF</button>`}</div>`}</header>
-    ${prendas.length ? html`<ul class="ro-prendas">${prendas.map(pr => tarjeta(pr, yo))}</ul>` : html`<p class="nota">Añade las prendas que entran en este pedido.</p>`}
+    ${!prendas.length ? html`<p class="nota">Añade las prendas que entran en este pedido.</p>`
+      : estado.esEditor ? vestidorGestor(prendas) : html`<ul class="ro-prendas">${prendas.map(pr => tarjeta(pr, yo))}</ul>`}
     ${!estado.esEditor && vivo && html`<p class="ro-pista">${icono('plantilla')}<span>Toca una prenda para elegir la talla. Las que tienen el <b>+</b> son opcionales: pídelas si las quieres.</span></p>`}
   </section>`;
 }
@@ -83,20 +84,81 @@ function faltanDeRepartir(p) {
   return estado.jugadores.filter(j => j.activo && incluidas.some(pr => !estado.ropa_entregas.some(e => e.prenda_id === pr.id && e.jugador_id === j.id))).length;
 }
 
-/** Lo suyo que ya no se elige: encargado, por recoger o entregado. */
-function miRopa(yo) {
-  const lista = yo ? R.misEntregas(yo.id).filter(e => !(e.estado === 'PEDIDA' && R.abierto(R.pedido(e.prenda.pedido_id)))) : [];
-  return lista.length > 0 && html`<section><header class="titulo-seccion"><h2>Mi ropa</h2><span>${plural(lista.filter(e => e.estado === 'ENTREGADA').length, 'entregada', 'entregadas')}</span></header>
-    <ul class="ro-mia">${lista.map(e => { const k = R.PASOS.indexOf(e.estado);
-      return html`<li class="${e.estado.toLowerCase()}">${dibujo(e.prenda.tipo, { clase: 'mini' })}
-        <span class="cuerpo"><strong>${e.prenda.nombre}</strong><small>Talla ${R.tallaDe(e) ?? 'por elegir'}${e.cantidad > 1 ? ` · ${e.cantidad} unidades` : ''}</small>
-          <span class="ro-pasos" role="img" aria-label="${R.ESTADOS[e.estado]}">${R.PASOS.map((_, i) => html`<i class="${i <= k && 'hecho'}"></i>`)}</span></span>
-        <span class="ro-lado">${e.estado === 'ENTREGADA' ? estrellas(e.nota, { accion: 'valorar', id: e.id }) : html`<b class="ro-chapa ${e.estado.toLowerCase()}">${R.ESTADOS[e.estado]}</b>`}</span></li>`; })}</ul>
-    ${lista.some(e => e.estado === 'ENTREGADA' && !e.nota) && html`<p class="nota">Valora lo que ya tienes: las estrellas ayudan a elegir mejor la ropa del año que viene.</p>`}</section>`;
+/** «Mi ropa», como un vestidor: una tarjeta grande por prenda que se pasa con el dedo, con su talla, por dónde
+ *  va y lo que toca hacer (recogerla, valorarla, elegir talla), y debajo una tira para saltar a cualquiera. */
+const PASO_CORTO = { PEDIDA: 'Pedida', ENCARGADA: 'Encargado', LISTA: 'Recibido', ENTREGADA: 'Entregado' };
+const ORDEN_VESTIDOR = e => (e.estado === 'LISTA' ? 0 : e.estado === 'ENTREGADA' && !e.nota ? 1 : e.estado === 'ENCARGADA' ? 2 : e.estado === 'PEDIDA' ? 3 : 4);
+function cartaVestidor(e, i) {
+  const k = R.PASOS.indexOf(e.estado), talla = R.tallaDe(e), vivo = e.estado === 'PEDIDA' && R.abierto(R.pedido(e.prenda.pedido_id));
+  const pie = {
+    LISTA: html`<button type="button" class="boton principal ro-vs-accion" data-accion="recoger" data-ids="${e.id}">${icono('hecho')}Ya la tengo</button>`,
+    ENTREGADA: html`<div class="ro-vs-valora">${estrellas(e.nota, { accion: 'valorar', id: e.id })}<small>${e.nota ? 'Tu valoración' : 'Valórala'}</small></div>`,
+    // Si ya la tiene aunque nadie lo haya marcado, lo confirma él y quedan hechas todas las fases.
+    ENCARGADA: html`<button type="button" class="boton ro-vs-accion" data-accion="recoger" data-ids="${e.id}">${icono('hecho')}Ya la tengo</button>`,
+    PEDIDA: vivo ? html`<button type="button" class="boton ro-vs-accion" data-accion="elegir-prenda" data-id="${e.prenda_id}">${icono('editar')}${talla ? 'Cambiar talla' : 'Elige tu talla'}</button>`
+      : html`<button type="button" class="boton ro-vs-accion" data-accion="recoger" data-ids="${e.id}">${icono('hecho')}Ya la tengo</button>`,
+  }[e.estado];
+  return html`<li class="ro-vs-carta ${e.estado.toLowerCase()}" data-vs="${i}" aria-label="${e.prenda.nombre}: ${R.ESTADOS[e.estado]}">
+    <div class="ro-vs-dibujo">${dibujo(e.prenda.tipo)}</div>
+    <div class="ro-vs-fila"><strong>${e.prenda.nombre}</strong><b class="ro-vs-talla ${!talla && 'falta'}">${talla ?? '¿?'}</b></div>
+    ${e.cantidad > 1 && html`<small class="ro-vs-uds">${e.cantidad} unidades</small>`}
+    <div class="ro-vs-pasos" role="img" aria-label="${R.ESTADOS[e.estado]}">${R.PASOS.map((p, n) => html`<span class="${n <= k && 'hecho'} ${n === k && 'ahora'}"><i></i><small>${PASO_CORTO[p]}</small>${e[R.FECHAS[p]] && html`<em>${dia(e[R.FECHAS[p]])}</em>`}</span>`)}</div>
+    ${pie}</li>`;
 }
+function miRopa(yo) {
+  const lista = yo ? R.misEntregas(yo.id).sort((a, b) => ORDEN_VESTIDOR(a) - ORDEN_VESTIDOR(b)) : [];
+  if (!lista.length) return '';
+  const tuyas = lista.filter(e => e.estado === 'ENTREGADA').length;
+  const punto = e => ({ ENTREGADA: 'tuya', LISTA: 'lista' }[e.estado] ?? '');
+  return html`<section class="ro-vestidor"><header class="titulo-seccion"><h2>Mi ropa</h2><span><b>${tuyas}</b> de ${plural(lista.length, 'prenda')}</span></header>
+    <ul class="ro-vs-carril" data-vestidor>${lista.map(cartaVestidor)}</ul>
+    ${lista.length > 1 && html`<div class="ro-vs-puntos" aria-hidden="true">${lista.map((_, i) => html`<i class="${i === 0 && 'activo'}"></i>`)}</div>
+    <div class="ro-vs-tira" role="tablist" aria-label="Tus prendas">${lista.map((e, i) => html`<button type="button" role="tab" class="${i === 0 && 'activo'}" data-vs-ir="${i}" aria-label="${e.prenda.nombre}" aria-selected="${String(i === 0)}">${dibujo(e.prenda.tipo)}<b class="${punto(e)}"></b></button>`)}</div>`}
+  </section>`;
+}
+/** Gestores: las prendas del pedido en el mismo carrusel, cada una con su recuento de tallas, por dónde
+ *  va la entrega (cuántas en cada paso) y el siguiente paso a un toque. */
+function cartaGestor(pr, i) {
+  const r = R.recuento(pr.id), es = R.entregasDe(pr.id), cuantas = s => es.filter(e => e.estado === s).reduce((t, e) => t + e.cantidad, 0);
+  const siguiente = ['PEDIDA', 'ENCARGADA', 'LISTA'].find(s => cuantas(s) > 0), hechas = cuantas('ENTREGADA');
+  const pie = siguiente ? html`<button type="button" class="boton principal ro-vs-accion" data-accion="avanzar" data-id="${pr.id}" data-desde="${siguiente}">${BOTON[siguiente]} <b>${cuantas(siguiente)}</b></button>`
+    : html`<p class="ro-vs-nota">${r.total ? 'Todo entregado' : 'Nadie la ha pedido todavía'}</p>`;
+  return html`<li class="ro-vs-carta gestor ${!siguiente && r.total > 0 && 'entregada'}" data-vs="${i}" aria-label="${pr.nombre}: ${plural(r.total, 'unidad', 'unidades')}">
+    <button type="button" class="ro-vs-icono" data-accion="editar-prenda" data-id="${pr.id}" aria-label="Editar ${pr.nombre}" title="Editar">${icono('editar')}</button>
+    <div class="ro-vs-dibujo">${dibujo(pr.tipo)}</div>
+    <div class="ro-vs-fila"><strong>${pr.nombre}</strong><b class="ro-vs-talla">${r.total}</b></div>
+    <small class="ro-vs-uds">${[pr.incluida ? 'Para todos' : 'Opcional', pr.precio && euros(pr.precio), r.sinTalla > 0 && `${r.sinTalla} sin talla`].filter(Boolean).join(' · ')}</small>
+    ${r.tallas.length > 0 && html`<p class="ro-vs-tallas" aria-label="Unidades por talla">${r.tallas.map(([t, n]) => html`<span><b>${n}</b>${t}</span>`)}</p>`}
+    <div class="ro-vs-pasos cuenta" role="img" aria-label="${R.PASOS.map(s => `${R.ESTADOS[s]}: ${cuantas(s)}`).join(', ')}">${R.PASOS.map(s => html`<span class="${cuantas(s) > 0 && 'hecho'} ${s === siguiente && 'ahora'}"><i></i><small><b>${cuantas(s)}</b>${PASO_CORTO[s]}</small></span>`)}</div>
+    ${pie}<small class="ro-vs-uds ro-vs-hechas">${hechas} de ${r.total} entregadas</small></li>`;
+}
+function vestidorGestor(prendas) {
+  return html`<div class="ro-vestidor gestor"><ul class="ro-vs-carril" data-vestidor>${prendas.map(cartaGestor)}</ul>
+    ${prendas.length > 1 && html`<div class="ro-vs-puntos" aria-hidden="true">${prendas.map((_, i) => html`<i class="${i === 0 && 'activo'}"></i>`)}</div>
+    <div class="ro-vs-tira" role="tablist" aria-label="Prendas del pedido">${prendas.map((pr, i) => html`<button type="button" role="tab" class="${i === 0 && 'activo'}" data-vs-ir="${i}" aria-label="${pr.nombre}" aria-selected="${String(i === 0)}">${dibujo(pr.tipo)}</button>`)}</div>`}</div>`;
+}
+// El vestidor se mueve con el dedo; la tira y los puntos siguen a la tarjeta que está a la vista.
+function marcarVestidor(carril, n) {
+  const caja = carril.closest('.ro-vestidor');
+  caja.querySelectorAll('.ro-vs-puntos i').forEach((p, i) => p.classList.toggle('activo', i === n));
+  caja.querySelectorAll('[data-vs-ir]').forEach((b, i) => { b.classList.toggle('activo', i === n); b.setAttribute('aria-selected', String(i === n)); if (i === n) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vs-ir]'), carril = b?.closest('.ro-vestidor')?.querySelector('[data-vestidor]');
+  if (!carril) return;
+  const carta = carril.children[Number(b.dataset.vsIr)];
+  carril.scrollTo({ left: carta.offsetLeft - carril.offsetLeft - (carril.clientWidth - carta.clientWidth) / 2, behavior: 'smooth' });
+});
+document.addEventListener('scroll', e => {
+  const carril = e.target.closest?.('[data-vestidor]');
+  if (!carril) return;
+  const centro = carril.scrollLeft + carril.clientWidth / 2;
+  const n = [...carril.children].reduce((m, c, i, l) => (Math.abs(c.offsetLeft - carril.offsetLeft + c.clientWidth / 2 - centro) < Math.abs(l[m].offsetLeft - carril.offsetLeft + l[m].clientWidth / 2 - centro) ? i : m), 0);
+  if (carril.dataset.actual !== String(n)) { carril.dataset.actual = n; marcarVestidor(carril, n); }
+}, true);
 
 // ---- Pedido personal: lo que pide cada uno por su cuenta ----------------------------------------
-const CHAPA = { PEDIDO: 'pedida', ENCARGADO: 'encargada', ENTREGADO: 'entregada', ANULADO: 'anulada' };
+const CHAPA = { PEDIDO: 'pedida', ENCARGADO: 'encargada', RECIBIDO: 'lista', ENTREGADO: 'entregada', ANULADO: 'anulada' };
 const resumen = p => { const ls = R.lineasDe(p.id);
   return ls.length === 1 ? `${ls[0].nombre}${ls[0].talla && ls[0].talla !== 'Única' ? ` · ${ls[0].talla}` : ''}` : `${ls.length} prendas · ${R.unidadesDe(p.id)} uds.`; };
 const importe = p => (p.importe ? html`<b class="ro-importe ${R.pagado(p) && 'pagado'}">${euros(p.importe)}</b>` : html`<b class="ro-importe sin">Sin precio</b>`);
@@ -111,14 +173,15 @@ function pedidoPersonalCaja(yo) {
       <span class="ro-personal-mini">${R.lineasDe(p.id).slice(0, 2).map(l => dibujo(l.tipo, { clase: 'chico' }))}</span>
       <span class="cuerpo"><strong>${resumen(p)}</strong><small>${dia(p.created_at.slice(0, 10))} · <b class="ro-chapa ${CHAPA[p.estado]}">${R.ESTADOS_PERSONAL[p.estado]}</b></small></span>
       ${importe(p)}
-      <span class="ro-personal-botones">${p.estado === 'PEDIDO' && !R.pagado(p) && html`<button type="button" class="boton-icono" data-accion="anular-personal" data-id="${p.id}" aria-label="Anular el pedido" title="Anular">${icono('cerrar')}</button>`}
+      <span class="ro-personal-botones">${['ENCARGADO', 'RECIBIDO'].includes(p.estado) && html`<button type="button" class="boton-icono ro-ya" data-accion="recoger-personal" data-id="${p.id}" aria-label="Ya lo tengo" title="Ya lo tengo">${icono('hecho')}</button>`}
+        ${p.estado === 'PEDIDO' && !R.pagado(p) && html`<button type="button" class="boton-icono" data-accion="anular-personal" data-id="${p.id}" aria-label="Anular el pedido" title="Anular">${icono('cerrar')}</button>`}
         ${p.estado !== 'ANULADO' && html`<button type="button" class="boton-icono" data-accion="pdf-personal" data-id="${p.id}" aria-label="PDF del pedido" title="PDF">${icono('informe')}</button>`}</span></li>`)}</ul>`}
   </section>`;
 }
 /** Gestores: los pedidos personales, aparte. Se ven sin tener que hacer nada; tocarlos deja marcar por dónde van. */
 function personalesEquipo() {
   if (!estado.esEditor || !R.hayPersonal()) return '';
-  const todos = R.personales(), vivos = todos.filter(p => ['PEDIDO', 'ENCARGADO'].includes(p.estado));
+  const todos = R.personales(), vivos = todos.filter(p => ['PEDIDO', 'ENCARGADO', 'RECIBIDO'].includes(p.estado));
   const total = vivos.reduce((s, p) => s + Number(p.importe ?? 0), 0);
   return html`<section class="ro-personal gestor"><header class="titulo-seccion"><h2>Pedidos personales</h2>
       <button type="button" class="boton-icono" data-accion="precios" aria-label="Lista de precios" title="Lista de precios">${icono('cuotas')}</button></header>
@@ -142,7 +205,7 @@ function podio() {
 }
 
 const CARA = { PEDIDA: 'pedida', ENCARGADA: 'encargada', LISTA: 'lista', ENTREGADA: 'entregada' };
-const BOTON = { PEDIDA: 'Encargar', ENCARGADA: 'Ha llegado', LISTA: 'Entregar' };
+const BOTON = { PEDIDA: 'Encargar', ENCARGADA: 'Recibir', LISTA: 'Entregar' };
 function prendaEquipo(pr) {
   const es = R.entregasDe(pr.id).filter(e => e.jugador), dadas = es.filter(e => e.estado === 'ENTREGADA').length;
   if (!es.length) return '';
@@ -196,6 +259,11 @@ export default {
       await recogerRopa(id, b.dataset.ids.split(','));
       mensaje('¡A estrenarla! Cuando la uses, valórala con estrellas.');
     },
+    async 'recoger-personal'(b) {
+      const id = await soy(); if (!id) return;
+      await recogerRopaPersonal(id, b.dataset.id);
+      mensaje('Pedido entregado. ¡A estrenarlo!');
+    },
     async valorar(b) {
       const id = await soy(); if (!id) return;
       const e = R.entrega(b.dataset.id), nota = Number(b.dataset.nota);
@@ -225,7 +293,7 @@ export default {
     async avanzar(b) {
       const pr = R.prenda(b.dataset.id), desde = b.dataset.desde, hacia = R.siguiente(desde);
       const es = R.entregasDe(pr.id).filter(e => e.estado === desde);
-      const que = { ENCARGADA: `Las ${es.length} pasan a encargadas y su talla queda fijada.`, LISTA: `Las ${es.length} pasan a «para recoger» y a cada uno le llega un aviso.`, ENTREGADA: `Las ${es.length} pasan a entregadas.` }[hacia];
+      const que = { ENCARGADA: `Las ${es.length} pasan a «Encargado» y su talla queda fijada.`, LISTA: `Las ${es.length} pasan a «Recibido» y a cada uno le llega un aviso para recogerla.`, ENTREGADA: `Las ${es.length} pasan a «Entregado».` }[hacia];
       if (!await confirmar({ titulo: `${pr.nombre}: ${BOTON[desde].toLowerCase()}`, texto: que, boton: BOTON[desde], peligro: false })) return;
       const r = await cambiarEstadoRopa(es.map(e => e.id), hacia);
       mensaje(hacia === 'LISTA' && r.avisados ? `Hecho. Aviso enviado a ${plural(r.avisados, 'jugador', 'jugadores')}.` : `${plural(r.cambiadas, 'prenda actualizada', 'prendas actualizadas')}`);
@@ -244,12 +312,13 @@ export default {
   pintar() {
     const cabeza = html`<header class="titulo-vista"><h1>Ropa</h1></header>`;
     if (!R.hayRopa()) return html`${cabeza}${vacio('Todavía no', estado.esEditor ? 'Falta activar la ropa en la base de datos.' : 'Los gestores aún no la han activado.')}`;
-    const yo = !estado.usuario ? jugador(miJugador()) : null, ps = R.vigentes();
+    // El gestor que también juega ve su vestidor arriba y la gestión debajo.
+    const yo = jugador(miJugador()) ?? null, ps = R.vigentes();
     const abiertos = ps.filter(p => estado.esEditor || R.abierto(p));
-    return html`${cabeza}${paraRecoger(yo)}${!estado.esEditor && taquilla(yo)}
+    return html`${cabeza}${paraRecoger(yo)}${estado.esEditor ? miRopa(yo) : taquilla(yo)}
       ${abiertos.map(p => pedidoCaja(p, yo))}
       ${!ps.length && vacio('Sin pedidos', estado.esEditor ? 'Crea el pedido de la temporada: eliges las prendas y cada uno pone su talla desde el móvil.' : 'Cuando los gestores abran el pedido de la temporada, aquí eliges tus tallas.')}
-      ${pedidoPersonalCaja(yo)}${miRopa(yo)}${podio()}${plantillaEquipada()}${personalesEquipo()}${tallasPlantilla()}
+      ${pedidoPersonalCaja(yo)}${!estado.esEditor && miRopa(yo)}${podio()}${plantillaEquipada()}${personalesEquipo()}${tallasPlantilla()}
       ${estado.esEditor && html`<button type="button" class="flotante" data-accion="nuevo-pedido">${icono('mas')}<span>Pedido</span></button>`}`;
   },
 };

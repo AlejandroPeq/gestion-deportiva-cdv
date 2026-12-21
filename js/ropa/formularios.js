@@ -6,7 +6,7 @@ import { html, hoja, confirmar, mensaje, alias, aliasCorto, avatar, euros, dia, 
 import { campoFecha, montarFechas } from '../fecha.js';
 import { temporadas } from '../calculos.js';
 import * as R from './calculos.js';
-import { dibujo, probador, tieneEspalda } from './dibujos.js';
+import { dibujo, probador, tieneEspalda, llevaDorsal } from './dibujos.js';
 
 const campo = (texto, control) => html`<label class="campo"><span>${texto}</span>${control}</label>`;
 const interruptor = (nombre, texto, activo, nota = '') => html`<label class="interruptor"><span>${texto}${nota && html`<small>${nota}</small>`}</span><input type="checkbox" role="switch" name="${nombre}" ${activo && 'checked'}></label>`;
@@ -66,7 +66,7 @@ function montarCantidad(form, max = 5) {
 }
 export function formElegir(pr, jugadorId) {
   const p = R.pedido(pr.pedido_id), e = estado.ropa_entregas.find(x => x.prenda_id === pr.id && x.jugador_id === jugadorId);
-  const vista = tieneEspalda(pr.tipo) ? probador(pr.tipo, { dorsal: pr.dorsal ? jugador(jugadorId)?.dorsal ?? '' : '', clase: 'ro-hoja-dibujo', probar: !!pr.dorsal }) : dibujo(pr.tipo, { clase: 'ro-hoja-dibujo' });
+  const vista = tieneEspalda(pr.tipo) ? probador(pr.tipo, { dorsal: pr.dorsal ? jugador(jugadorId)?.dorsal ?? '' : '', clase: 'ro-hoja-dibujo', probar: !!pr.dorsal && llevaDorsal(pr.tipo) }) : dibujo(pr.tipo, { clase: 'ro-hoja-dibujo' });
   const cabeza = html`<div class="ro-hoja-cabeza">${vista}<p>${pr.incluida ? 'Para toda la plantilla' : 'Opcional'}${pr.precio ? ` · ${euros(pr.precio)}` : pr.incluida ? '' : ' · gratis'}${pr.dorsal ? ' · con tu dorsal' : ''}</p></div>`;
   if ((e && e.estado !== 'PEDIDA') || !R.abierto(p)) {
     const t = e && R.tallaDe(e);
@@ -161,6 +161,9 @@ export function formPrenda(pr, pedidoId = pr?.pedido_id) {
   });
 }
 
+/** Las fechas de las fases ya hechas, en una línea: «Encargado 12 dic · Recibido 20 dic». */
+const fases = lista => { const hechas = lista.filter(([, f]) => f);
+  return hechas.length > 0 && html`<p class="nota ro-fases">${hechas.map(([t, f]) => `${t} el ${dia(f)}`).join(' · ')}.</p>`; };
 export function formEntrega(e) {
   const pr = R.prenda(e.prenda_id), j = jugador(e.jugador_id), parte = R.parteDe(pr);
   hoja({
@@ -169,7 +172,7 @@ export function formEntrega(e) {
       ${parte !== 'unica' && html`<fieldset class="campo"><legend>Talla</legend>${elegirTalla('talla', parte, e.talla ?? R.tallaPara(j.id, parte))}</fieldset>`}
       ${cantidadCampo(e.cantidad)}
       ${radios('estado', 'Cómo va', Object.entries(R.ESTADOS), e.estado, 'ro-estados')}
-      ${e.entregada_el && html`<p class="nota">Entregada el ${dia(e.entregada_el)}.</p>`}`,
+      ${fases([['Encargado', e.encargada_el], ['Recibido', e.recibida_el], ['Entregado', e.entregada_el]])}`,
     alMontar(form, ctx) {
       montarCantidad(form);
       form.querySelectorAll('.ro-elegir-talla.calzado :checked').forEach(x => x.closest('label').scrollIntoView({ inline: 'center', block: 'nearest' }));
@@ -198,7 +201,7 @@ function lineaPersonal(n, tipo, jugadorId) {
         <input name="cantidad-${n}" inputmode="numeric" readonly value="1" aria-label="Unidades"><button type="button" data-mas aria-label="Una más">${icono('mas')}</button></div>
       <button type="button" class="boton-icono ro-quitar" data-quitar aria-label="Quitar ${t.texto.toLowerCase()}">${icono('cerrar')}</button></div>
     ${parte === 'unica' ? '' : elegirTalla(`talla-${n}`, parte, R.tallaPara(jugadorId, parte))}
-    ${tieneEspalda(tipo) && html`<div class="ro-linea-probador">${probador(tipo, { dorsal: jugador(jugadorId)?.dorsal ?? '', clase: 'ro-linea-dibujo', probar: true, nombre: `dorsal-${n}`, detras: true })}</div>`}</li>`;
+    ${llevaDorsal(tipo) && html`<div class="ro-linea-probador">${probador(tipo, { dorsal: jugador(jugadorId)?.dorsal ?? '', clase: 'ro-linea-dibujo', probar: true, nombre: `dorsal-${n}`, detras: true })}</div>`}</li>`;
 }
 export function formPedidoPersonal(jugadorId, { alTerminar } = {}) {
   const j = jugador(jugadorId);
@@ -289,6 +292,7 @@ export function formPersonal(p) {
       <ul class="ro-lineas leer">${ls.map(l => html`<li class="ro-linea"><div class="ro-linea-cabeza">${dibujo(l.tipo, { clase: 'mini' })}<span><strong>${l.nombre}</strong><small>Talla ${l.talla ?? 'única'}${l.dorsal != null ? ` · dorsal ${l.dorsal}` : ''}${l.precio ? ` · ${euros(l.precio)}` : ''}</small></span><b class="ro-talla">×${l.cantidad}</b></div></li>`)}</ul>
       ${p.nota && html`<p class="ro-nota-pedido">«${p.nota}»</p>`}
       ${radios('estado', 'Cómo va', Object.entries(R.ESTADOS_PERSONAL), p.estado, 'ro-estados')}
+      ${fases([['Encargado', p.encargado_el], ['Recibido', p.recibido_el], ['Entregado', p.entregado_el]])}
       ${p.importe && !R.pagado(p) && html`<p class="nota">Si lo anulas, se le quita el cargo de Cuotas.</p>`}`,
     alMontar(form) {
       form.closest('dialog').querySelector('[data-pdf]').addEventListener('click', async () => (await import('./informe.js')).abrirInformePersonal(p));

@@ -57,3 +57,20 @@ button.cu-cara:active { scale: .93; }
 .cu-elegir .avatar { width: 38px; height: 38px; }
 .cu-elegir span:not(.avatar) { max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto); font-size: .85rem; }
 .cu-elegir small { color: var(--cielo); font-size: .72rem; }
+/* Pestañas «Cuotas · Quién debe»: la cápsula manda y cada tarjeta conserva su fondo */
+.cu-bloque > .bloque { padding: 0; background: none; border: 0; box-shadow: none; }
+.cu-bloque > .bloque .segmentos { margin: 0 0 14px; background: var(--sup); }
+.cu-bloque [data-panel]:not([hidden]) { animation: cu-entra .3s ease both; }
+@keyframes cu-entra { from { opacity: 0; transform: translateY(6px); } }
+.cu-deben-caja { padding: 14px 18px 10px; border-radius: var(--r); background: var(--sup); }
+.cu-deben-cuenta { margin: 0 0 6px; color: var(--suave); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .cu-bloque [data-panel] { animation: none !important; } }
+/* Avisar y editar: iconos discretos en la esquina de cada cuota */
+.cu-cuota { position: relative; }
+.cu-cuota.con-iconos summary { align-items: flex-start; }
+.cu-cuota.con-iconos summary > :not(.plegable-texto) { margin-top: 44px; } /* caras y flecha, bajo los iconos, como el voto en Ideas */
+.cu-iconos { position: absolute; top: 10px; right: 10px; z-index: 1; display: flex; gap: 6px; }
+.cu-icono { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--linea); background: rgb(255 255 255 / .05); color: var(--texto); cursor: pointer; transition: color .2s, background .2s, scale .2s var(--muelle); }
+.cu-icono .icono { width: 16px; height: 16px; }
+.cu-icono:hover { color: var(--texto); background: var(--sup-3); }
+.cu-icono:active { scale: .85; }

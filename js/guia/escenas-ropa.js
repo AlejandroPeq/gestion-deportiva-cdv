@@ -66,7 +66,7 @@ export function escenaLlevarRopa() {
       return `${caja(x - 28, y - 14, 56, 30, { r: 10, f: SUP2 })}${cara(x - 14, y, 9, i)}${texto(x - 2, y + 3, GENTE[i], { t: 7.5 })}${entre(t, 6.4 + i * .06, null, caja(x - 28, y - 14, 56, 30, { r: 10, f: 'none', extra: `stroke="${CIELO}" stroke-width="1.5"` }))}`; }).join('')}`;
   const botones = `${pulsa(t, 100, 82, 5.6, boton(100, 82, 172, 'Ha llegado · 23', { h: 26, t: 10 }))}`;
   return movil(t, `${pantalla(t, 0, null, recuento)}${tapa}${cabecera()}${menu(t, [[0, 'cuotas']])}
-    ${hojita(t, 4.4, 6.2, 54, 'Camiseta', `${texto(100, 72, 'Pasan a «para recoger»', { t: 9, ancla: 'middle', color: SUAVE })}${botones}`)}
+    ${hojita(t, 4.4, 6.2, 54, 'Camiseta', `${texto(100, 72, 'Pasan a «Recibido»', { t: 9, ancla: 'middle', color: SUAVE })}${botones}`)}
     ${aviso(t, 8, 10.5, 'Tu ropa ya ha llegado', 'Tu camiseta está lista', 112)}`, {
     texto: 'Cuántas de cada talla pedir y un toque para avisar de que ha llegado', foto: 3,
     mano: [[[0, FUERA], [1.2, [100, 106]], [2.6, [100, 106]], [3.6, FUERA], [5, [110, 84]], [5.8, [110, 84]], [6.8, FUERA]], [5.6]],

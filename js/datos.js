@@ -13,7 +13,7 @@ const COLUMNAS = {
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
   // Datos de la RFFM (los escribe la sincronización semanal, ver supabase/03_sincronizacion_rffm.sql)
-  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at',
+  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades',
   clasificacion: 'id,temporada,rffm_grupo,jornada,posicion,rffm_equipo,equipo,escudo_url,pj,pg,pe,pp,gf,gc,puntos,puntos_sancion,racha,actualizado_at',
   goleadores: 'id,temporada,rffm_equipo,rffm_jugador,jugador_id,nombre,partidos,goles,goles_penalti',
   cuerpo_tecnico: 'id,rffm_equipo,rffm_codigo,cargo,funcion,nombre,orden,apodo,foto_url,funcion_manual,activo',
@@ -46,11 +46,11 @@ const COLUMNAS = {
   ropa_pedidos: 'id,nombre,temporada,abierto,cierra,created_at',
   ropa_prendas: 'id,pedido_id,nombre,tipo,parte,incluida,precio,dorsal,orden',
   ropa_tallas: 'jugador_id,superior,inferior,calzado,nombre_espalda,updated_at',
-  ropa_entregas: 'id,prenda_id,jugador_id,talla,cantidad,estado,entregada_el,nota',
+  ropa_entregas: 'id,prenda_id,jugador_id,talla,cantidad,estado,encargada_el,recibida_el,entregada_el,nota',
   club_ideas: 'id,titulo,detalle,tema,jugador_id,estado,created_at',
   club_votos: 'idea_id,jugador_id,created_at',
   ropa_precios: 'tipo,precio',
-  ropa_personales: 'id,jugador_id,estado,nota,importe,cuota_id,created_at',
+  ropa_personales: 'id,jugador_id,estado,nota,importe,cuota_id,created_at,encargado_el,recibido_el,entregado_el',
   ropa_personal_lineas: 'id,personal_id,tipo,nombre,talla,cantidad,dorsal,precio',
 };
 // Clave de cada tabla (las de la RFFM sin id usan el código de la RFFM).
@@ -76,6 +76,7 @@ const RESERVA = {
   cuerpo_tecnico: [COLUMNAS.cuerpo_tecnico.replace(/,apodo.*$/, '')], // sin 11
   tecnicos_partido: [COLUMNAS.tecnicos_partido.replace(/,amarillas,roja$/, '')], // sin 24
   jugador_moviles: ['jugador_id,reclamado_at'], // sin 34
+  configuracion: [COLUMNAS.configuracion.replace(/,avisos_novedades$/, '')], // sin 41
 };
 // Si aún no se ha ejecutado el SQL de la RFFM, la app funciona igual sin ellas.
 const OPCIONALES = new Set(['configuracion', 'clasificacion', 'goleadores', 'cuerpo_tecnico', 'tecnicos_partido', 'partidos_liga', 'campos', 'bajas', 'convocatoria_lecturas', 'eventos', 'evento_opciones', 'evento_votos', 'evento_asistencia', 'evento_invitados', 'jugador_moviles', 'disponibilidad', 'cuotas', 'cuota_pagos', 'felicitaciones', 'ropa_pedidos', 'ropa_prendas', 'ropa_tallas', 'ropa_entregas', 'club_ideas', 'club_votos', 'ropa_precios', 'ropa_personales', 'ropa_personal_lineas']);
@@ -243,6 +244,8 @@ export async function rpcLlave(nombre, args) {
   }
 }
 const movil = id => estado.jugador_moviles.find(m => m.jugador_id === id);
+/** Gestores: qué jugadores tienen los avisos activados (41_avisos_novedades.sql). Map de id a si también recibe los personales. */
+export const movilesConAvisos = async () => new Map((await rpc('moviles_con_avisos')).map(f => [f.jugador_id, f.personales]));
 /**
  * Une este móvil a un jugador, para siempre salvo que un gestor lo desbloquee, y guarda su PIN
  * (34_pin_jugador.sql). Sin PIN, o sin ese SQL, lo une como antes. Devuelve desde cuándo.
@@ -699,10 +702,10 @@ export function pedirRopa(prendaId, jugadorId, talla, cantidad) {
   return alMomento([['ropa_entregas', mia, cantidad ? [{ id: provisional(), estado: 'PEDIDA', entregada_el: null, nota: null, ...antes, prenda_id: prendaId, jugador_id: jugadorId, talla: talla || null, cantidad }] : []]],
     async () => filasDe('ropa_entregas', await rpcLlave('pedir_ropa', { p_jugador: jugadorId, p_prenda: prendaId, p_talla: talla || null, p_cantidad: cantidad })));
 }
-/** «Ya la tengo»: lo que estaba para recoger pasa a entregado. */
+/** «Ya la tengo»: en cualquier fase pasa a entregada, y las fases que faltaban quedan hechas hoy. */
 export function recogerRopa(jugadorId, ids) {
-  const mia = f => ids.includes(f.id);
-  return alMomento([['ropa_entregas', mia, estado.ropa_entregas.filter(mia).map(f => ({ ...f, estado: 'ENTREGADA', entregada_el: diaISO() }))]],
+  const mia = f => ids.includes(f.id), hoy = diaISO();
+  return alMomento([['ropa_entregas', mia, estado.ropa_entregas.filter(mia).map(f => ({ ...f, estado: 'ENTREGADA', encargada_el: f.encargada_el ?? hoy, recibida_el: f.recibida_el ?? hoy, entregada_el: hoy }))]],
     async () => filasDe('ropa_entregas', await rpcLlave('recoger_ropa', { p_jugador: jugadorId, p_entregas: ids })));
 }
 export function valorarRopa(jugadorId, entregaId, nota) {
@@ -778,6 +781,12 @@ export async function anularRopaPersonal(jugadorId, id) {
   await rpcLlave('anular_ropa_personal', { p_jugador: jugadorId, p_id: id });
   await leerPersonal(id);
   await leerCargo(cuota);
+}
+/** «Ya lo tengo» del pedido personal: queda entregado, con todas sus fases hechas. */
+export function recogerRopaPersonal(jugadorId, id) {
+  const mio = f => f.id === id, hoy = diaISO();
+  return alMomento([['ropa_personales', mio, estado.ropa_personales.filter(mio).map(f => ({ ...f, estado: 'ENTREGADO', encargado_el: f.encargado_el ?? hoy, recibido_el: f.recibido_el ?? hoy, entregado_el: hoy }))]],
+    async () => filasDe('ropa_personales', [await rpcLlave('recoger_ropa_personal', { p_jugador: jugadorId, p_id: id })]));
 }
 /** Gestores: por dónde va un pedido personal. Al anularlo, su cargo sin pagar se quita. */
 export async function estadoRopaPersonal(id, situacion) {

@@ -286,11 +286,14 @@ button.id-voto:active { scale: .9; }
 /* ---- Probador: la prenda gira al tocarla y deja probar el dorsal ---- */
 .ro-probador { display: grid; justify-items: center; gap: 12px; }
 .ro-giro { position: relative; display: grid; padding: 0; border: 0; background: none; cursor: pointer; perspective: 900px; -webkit-tap-highlight-color: transparent; }
+/* El giro no se fía solo de backface-visibility (Safari y algunos Chrome la ignoran si la prenda flota o lleva
+   sombra): cada cara se apaga justo a mitad de vuelta, cuando está de canto. */
 .ro-cara-giro { grid-area: 1 / 1; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  transition: transform .8s var(--muelle, cubic-bezier(.2, .9, .25, 1.15)); transform-style: preserve-3d; }
-.ro-cara-giro.detras { transform: rotateY(180deg); }
-.girada .ro-cara-giro.delante { transform: rotateY(-180deg); }
-.girada .ro-cara-giro.detras { transform: rotateY(0); }
+  transition: transform .7s cubic-bezier(.45, .05, .25, 1), opacity 0s linear .35s, visibility 0s linear .35s; }
+.ro-cara-giro.delante { transform: rotateY(0); }
+.ro-cara-giro.detras { transform: rotateY(180deg); opacity: 0; visibility: hidden; }
+.girada .ro-cara-giro.delante { transform: rotateY(-180deg); opacity: 0; visibility: hidden; }
+.girada .ro-cara-giro.detras { transform: rotateY(0); opacity: 1; visibility: visible; }
 .ro-mandos { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .ro-lados { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .07); }
 .ro-lados button { position: relative; z-index: 1; min-width: 76px; padding: 7px 12px; border: 0; border-radius: 999px; background: none; color: var(--suave); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: color .3s; }
@@ -384,3 +387,82 @@ button.id-voto:active { scale: .9; }
 @media (prefers-reduced-motion: reduce) { .ro-linea { animation: none; } }
 .ro-linea .ro-paso-a-paso { background: var(--sup-3); } .ro-linea .ro-paso-a-paso button { width: 32px; height: 32px; font-size: 1.1rem; background: var(--sup-2); } .ro-linea .ro-paso-a-paso input { width: 26px; }
 .ro-linea .ro-paso-a-paso input { width: 28px; padding: 0; border: 0; background: none; color: var(--texto); font: inherit; font-weight: 600; text-align: center; outline: none; }
+
+/* Compartir una idea: botón pequeño junto a su autor, y la idea del enlace, resaltada al llegar */
+.id-compartir { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--sup-2); color: var(--suave);
+  transition: background .2s, color .2s, scale .4s var(--muelle); }
+.id-compartir .icono { width: 15px; height: 15px; }
+.id-compartir:hover { color: var(--texto); background: var(--sup-3); }
+.id-compartir:active { scale: .85; }
+/* En la tarjeta, en su esquina de arriba, sobre la columna del voto */
+.id-idea > .id-compartir { position: absolute; top: 10px; right: 10px; z-index: 1; width: 32px; height: 32px; background: rgb(255 255 255 / .05); border: 1px solid var(--linea); }
+.id-idea > .id-voto { margin-top: 28px; }
+.id-idea.lider > .id-compartir { top: 9px; right: 9px; }
+/* El lápiz de los gestores, al lado, con el mismo aire */
+.id-idea > .id-editar { top: 10px; right: 48px; width: 32px; height: 32px; background: rgb(255 255 255 / .05); border: 1px solid var(--linea); }
+.id-idea.lider > .id-editar { top: 9px; right: 47px; }
+.id-resaltada { animation: id-resalta 2.4s ease-out 1; }
+@keyframes id-resalta { 0%, 30% { box-shadow: 0 0 0 2px var(--azul), 0 0 28px rgb(61 107 255 / .45); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .id-resaltada { animation: none; box-shadow: 0 0 0 2px var(--azul); } }
+
+/* ---- Mi ropa: el vestidor ---- */
+.ro-vestidor { margin: 22px 0; }
+.ro-vs-carril { display: flex; gap: 12px; margin: 0 calc(-1 * var(--margen)); padding: 4px var(--margen) 8px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--margen); scrollbar-width: none; overscroll-behavior-x: contain; }
+.ro-vs-carril::-webkit-scrollbar { display: none; }
+.ro-vs-carta { flex: none; display: grid; align-content: start; gap: 12px; width: min(78vw, 290px); padding: 16px; border-radius: 30px; scroll-snap-align: center; border: 1px solid var(--linea);
+  background: radial-gradient(120% 80% at 50% 0%, rgb(61 107 255 / .42), transparent 68%), var(--sup); }
+.ro-vs-carta.lista { border-color: var(--aviso); background: radial-gradient(120% 80% at 50% 0%, rgb(217 208 255 / .4), transparent 68%), var(--sup); box-shadow: 0 0 26px rgb(217 208 255 / .18); }
+.ro-vs-carta.entregada { background: radial-gradient(120% 80% at 50% 0%, rgb(143 180 255 / .3), transparent 68%), var(--sup); }
+.ro-vs-dibujo { display: grid; place-items: center; height: 180px; }
+.ro-vs-dibujo .ro-dibujo { width: auto; height: 100%; max-width: 76%; transition: transform .6s var(--muelle); }
+.ro-vs-carta:active .ro-vs-dibujo .ro-dibujo { transform: scale(.96) rotate(-2deg); }
+.ro-vs-carta.pedida .ro-vs-dibujo .ro-dibujo, .ro-vs-carta.encargada .ro-vs-dibujo .ro-dibujo { opacity: .78; }
+.ro-vs-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ro-vs-fila strong { font-size: 1.15rem; line-height: 1.2; }
+.ro-vs-talla { flex: none; min-width: 40px; padding: 5px 12px; border-radius: 12px; background: #fff; color: var(--tinta); font-weight: 700; text-align: center; }
+.ro-vs-talla.falta { background: var(--aviso); }
+.ro-vs-uds { margin-top: -8px; color: var(--suave); }
+.ro-vs-pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.ro-vs-pasos span { display: grid; gap: 6px; }
+.ro-vs-pasos i { height: 5px; border-radius: 9px; background: var(--sup-3); transition: background .4s; }
+.ro-vs-pasos .hecho i { background: var(--cielo); }
+.ro-vs-pasos .ahora i { box-shadow: 0 0 10px rgb(143 180 255 / .7); }
+.ro-vs-pasos small { font-size: .7rem; color: var(--suave); }
+.ro-vs-pasos .ahora small { color: var(--texto); font-weight: 600; }
+.ro-vs-accion { justify-self: stretch; justify-content: center; }
+.ro-vs-nota { min-height: 44px; display: grid; place-items: center; color: var(--suave); font-size: .85rem; text-align: center; }
+.ro-vs-valora { display: grid; justify-items: center; gap: 2px; }
+.ro-vs-valora small { color: var(--suave); font-size: .75rem; }
+.ro-vs-puntos { display: flex; justify-content: center; gap: 6px; margin: 6px 0 12px; }
+.ro-vs-puntos i { width: 7px; height: 7px; border-radius: 9px; background: var(--sup-3); transition: width .35s var(--muelle), background .3s; }
+.ro-vs-puntos i.activo { width: 22px; background: var(--azul); }
+.ro-vs-tira { display: flex; gap: 8px; margin: 0 calc(-1 * var(--margen)); padding: 4px var(--margen); overflow-x: auto; scrollbar-width: none; }
+.ro-vs-tira::-webkit-scrollbar { display: none; }
+.ro-vs-tira button { position: relative; flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: var(--sup); border: 1.5px solid transparent; transition: border-color .25s, transform .4s var(--muelle); }
+.ro-vs-tira button.activo { border-color: var(--azul); transform: translateY(-2px); }
+.ro-vs-tira .ro-dibujo { width: 40px; filter: none; }
+.ro-vs-tira b { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--sup-3); border: 2px solid var(--fondo); }
+.ro-vs-tira b.tuya { background: var(--cielo); }
+.ro-vs-tira b.lista { background: var(--aviso); }
+@media (min-width: 700px) { .ro-vs-carta { width: 290px; } }
+@media (prefers-reduced-motion: reduce) { .ro-vs-dibujo .ro-dibujo, .ro-vs-puntos i, .ro-vs-tira button { transition: none; } }
+/* Vestidor de los gestores: las prendas del pedido en carrusel, con recuento y entregas */
+.ro-pedido .ro-vestidor.gestor { margin-top: 16px; }
+.ro-pedido .ro-vs-carril, .ro-pedido .ro-vs-tira { margin-inline: -16px; padding-inline: 16px; scroll-padding: 0 16px; }
+.ro-pedido .ro-vs-tira button { background: var(--sup-2); }
+.ro-pedido .ro-vs-tira b { border-color: var(--sup); }
+.ro-vs-carta.gestor { position: relative; background: radial-gradient(120% 80% at 50% 0%, rgb(61 107 255 / .32), transparent 68%), var(--sup-2); }
+.ro-vs-carta.gestor.entregada { background: radial-gradient(120% 80% at 50% 0%, rgb(143 180 255 / .26), transparent 68%), var(--sup-2); }
+.ro-vs-icono { position: absolute; top: 12px; right: 12px; z-index: 1; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--linea);
+  background: rgb(255 255 255 / .05); color: var(--texto); transition: background .2s, scale .2s var(--muelle); }
+.ro-vs-icono .icono { width: 16px; height: 16px; }
+.ro-vs-icono:hover { background: var(--sup-3); }
+.ro-vs-icono:active { scale: .85; }
+.ro-vs-tallas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.ro-vs-tallas span { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 10px; border-radius: 10px; background: var(--sup-3); font-size: .8rem; color: var(--suave); }
+.ro-vs-tallas b { color: var(--texto); font-size: .9rem; }
+.ro-vs-pasos.cuenta small b { color: var(--texto); font-weight: 700; }
+.ro-vs-hechas { margin-top: -6px; text-align: center; }
+.ro-vs-pasos.cuenta small { display: grid; gap: 1px; line-height: 1.15; } .ro-vs-pasos.cuenta small b { font-size: .95rem; }
+.ro-vs-pasos em { font-style: normal; font-size: .65rem; color: var(--suave); margin-top: -4px; }
+.ro-personal-botones .ro-ya { background: var(--cielo); color: var(--tinta); }

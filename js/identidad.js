@@ -6,7 +6,7 @@
 // móvil pierde sus datos o cambia de móvil, elige su nombre, mete el PIN y lo recupera él solo.
 // Si olvida el PIN, un gestor lo desbloquea, desde la ficha o desde su cuenta, y pone otro.
 // Sin el 27 se puede cambiar libremente, como antes; sin el 34, todo funciona sin PIN.
-import { estado, jugador, hayTabla, hayColumna, tablaLeida, alCambiar, reclamarJugador, recuperarJugador, ponerPin, desbloquearJugador } from './datos.js';
+import { estado, jugador, hayTabla, hayColumna, tablaLeida, alCambiar, reclamarJugador, recuperarJugador, ponerPin, desbloquearJugador, movilesConAvisos } from './datos.js';
 import { porPlantilla } from './calculos.js';
 import { html, icono, hoja, avatar, alias, dia, mensaje, confirmar } from './ui.js';
 
@@ -244,13 +244,16 @@ export const filaMovil = id => estado.esEditor && cogido(id) && html`<section><h
 /** Todos los jugadores y si ya están en un móvil. */
 export function verMoviles() {
   const activos = estado.jugadores.filter(j => j.activo || cogido(j.id)).sort(porPlantilla);
-  const detalle = j => (!cogido(j.id) ? 'Sin elegir' : `Desde el ${dia(cogido(j.id).reclamado_at)}${conPin() ? (cogido(j.id).pin_at ? ' · Con PIN' : ' · Sin PIN') : ''}`);
+  let conAvisos = null; // hasta que se lee, o sin el SQL 41, no se dice nada de los avisos
+  const avisos = id => (!conAvisos ? '' : !conAvisos.has(id) ? ' · Sin avisos' : conAvisos.get(id) ? ' · Con avisos' : ' · Con avisos, sin los suyos');
+  const detalle = j => (!cogido(j.id) ? 'Sin elegir' : `Desde el ${dia(cogido(j.id).reclamado_at)}${conPin() ? (cogido(j.id).pin_at ? ' · Con PIN' : ' · Sin PIN') : ''}${avisos(j.id)}`);
   const fila = j => html`<li class="fila">${avatar(j)}<span class="cuerpo"><strong>${alias(j)}</strong><small>${detalle(j)}</small></span>
     ${cogido(j.id) && html`<button type="button" class="boton mini" data-soltar="${j.id}" aria-label="Desbloquear a ${alias(j)}">Desbloquear</button>`}</li>`;
-  const cuerpo = () => html`<p>${activos.filter(j => cogido(j.id)).length} de ${activos.length} ya han elegido quién son. ${conPin() ? 'Quien cambia de móvil lo recupera con su PIN. Desbloquea a quien lo haya olvidado o se haya equivocado.' : 'Desbloquea a quien cambie de móvil o se haya equivocado.'}</p><ul class="lista compacta">${activos.map(fila)}</ul>`;
+  const cuerpo = () => html`<p>${activos.filter(j => cogido(j.id)).length} de ${activos.length} ya han elegido quién son. ${conPin() ? 'Quien cambia de móvil lo recupera con su PIN. Desbloquea a quien lo haya olvidado o se haya equivocado.' : 'Desbloquea a quien cambie de móvil o se haya equivocado.'}${conAvisos && ' «Sin avisos»: ha dicho quién es, pero le falta activarlos en su móvil.'}</p><ul class="lista compacta">${activos.map(fila)}</ul>`;
   hoja({
     titulo: 'Móviles de los jugadores', boton: 'Hecho', alEnviar() {}, cuerpo: html`<div data-moviles>${cuerpo()}</div>`,
     alMontar(form, { fallo }) {
+      movilesConAvisos().then(m => { conAvisos = m; form.querySelector('[data-moviles]').innerHTML = cuerpo().toString(); }).catch(() => {});
       form.addEventListener('click', async e => {
         const b = e.target.closest('[data-soltar]');
         if (!b) return;

@@ -43,7 +43,7 @@ const RUTAS = [
   [/^cuotas$/, () => import('./vistas/cuotas.js')],
   // Club: cuotas, ropa e ideas, con las pestañas unidas (js/ropa/calculos.js, PESTANAS_CLUB).
   [/^ropa$/, () => import('./vistas/ropa.js')],
-  [/^ideas$/, () => import('./vistas/ideas.js')],
+  [/^ideas(?:\/([\w-]+))?$/, () => import('./vistas/ideas.js')],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
   [/^eventos$/, () => import('./vistas/eventos.js')],
   [/^evento\/([\w-]+)$/, () => import('./vistas/evento.js')],

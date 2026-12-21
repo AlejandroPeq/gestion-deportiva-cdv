@@ -36,7 +36,8 @@ export const MARCA = {
 // lista: el código (la clave) va en la base de datos, así que no lo cambies si ya hay pedidos con él.
 //   texto    el nombre que se propone al crear la prenda
 //   parte    qué talla lleva: 'superior', 'inferior' o 'unica'
-//   dibujo   la silueta que se dibuja si no hay foto: PARTIDO (la equipación de abajo), CAMISETA, POLO,
+//   dibujo   la silueta que se dibuja si no hay foto: PARTIDO (la equipación de abajo), PANTALON_AZUL y
+//            PANTALON_BLANCO (los de partido), MEDIAS_AZUL, MEDIAS_ROJAS, CAMISETA, POLO,
 //            PANTALON, MEDIAS, CHANDAL, SUDADERA, CHAQUETA, ABRIGO, MOCHILA, BOLSA u OTRA
 //   imagen   opcional: foto de la prenda por delante, PNG sin fondo, en resources/ropa/ (por ejemplo
 //            'resources/ropa/camiseta-partido.png'). Si está, se usa la foto en lugar del dibujo.
@@ -44,20 +45,21 @@ export const MARCA = {
 //            posición y su color en `dorsal` (en % de la foto): { x: 50, y: 52, alto: 38, color: '#ff3d45' }
 export const ROPA = {
   prendas: {
-    PARTIDO: { texto: 'Camiseta partido', parte: 'superior', dibujo: 'PARTIDO' },
+    PARTIDO: { texto: 'Camiseta Partido Azul', parte: 'superior', dibujo: 'PARTIDO' },
+    PANTALON_AZUL: { texto: 'Pantalón Azul Partido', parte: 'inferior', dibujo: 'PANTALON_AZUL' },
+    PANTALON_BLANCO: { texto: 'Pantalón Blanco Partido', parte: 'inferior', dibujo: 'PANTALON_BLANCO' },
     CAMISETA: { texto: 'Camiseta', parte: 'superior', dibujo: 'CAMISETA' },
-    PANTALON: { texto: 'Pantalón', parte: 'inferior', dibujo: 'PANTALON' },
-    MEDIAS: { texto: 'Medias', parte: 'inferior', dibujo: 'MEDIAS' },
+    MEDIAS_AZUL: { texto: 'Medias Azul', parte: 'inferior', dibujo: 'MEDIAS_AZUL' },
+    MEDIAS_ROJAS: { texto: 'Medias Rojas', parte: 'inferior', dibujo: 'MEDIAS_ROJAS' },
     CHANDAL: { texto: 'Chándal', parte: 'superior', dibujo: 'CHANDAL' },
     SUDADERA: { texto: 'Sudadera', parte: 'superior', dibujo: 'SUDADERA' },
     CHAQUETA: { texto: 'Chaqueta', parte: 'superior', dibujo: 'CHAQUETA' },
-    POLO: { texto: 'Polo', parte: 'superior', dibujo: 'POLO' },
     ABRIGO: { texto: 'Abrigo', parte: 'superior', dibujo: 'ABRIGO' },
     MOCHILA: { texto: 'Mochila', parte: 'unica', dibujo: 'MOCHILA' },
     BOLSA: { texto: 'Bolsa', parte: 'unica', dibujo: 'BOLSA' },
     OTRA: { texto: 'Otra', parte: 'unica', dibujo: 'OTRA' },
   },
-  // La camiseta de partido dibujada (dibujo PARTIDO), copiada de la equipación: colores, el nombre del
+  // La camiseta de partido azul dibujada (dibujo PARTIDO), copiada de la equipación: colores, el nombre del
   // pecho, la marca y las líneas del patrocinador. Deja marca o patrocinador vacíos si no llevan.
   equipacion: {
     azul: ['#2d5be0', '#1d3c9f'], rojo: '#ff3d45',
