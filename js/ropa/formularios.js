@@ -77,7 +77,7 @@ export function formElegir(pr, jugadorId) {
     titulo: pr.nombre, boton: e || pr.incluida ? 'Guardar' : `Pedir${pr.precio ? ` · ${euros(pr.precio)}` : ''}`, extra: e && !pr.incluida && botonEliminar('No la quiero'),
     cuerpo: html`${cabeza}
       ${parte === 'unica' ? html`<p class="nota">Talla única.</p>` : html`<fieldset class="campo"><legend>Tu talla</legend>${elegirTalla('talla', parte, actual)}</fieldset>
-        ${propia && html`<p class="nota">En tu ficha tienes la ${R.verCalzado(propia) ?? propia}. Si eliges otra, solo cambia para esta prenda.</p>`}`}
+        ${propia && html`<p class="nota">En tu ficha tienes la ${propia}. Si eliges otra, solo cambia para esta prenda.</p>`}`}
       ${!pr.incluida && cantidadCampo(e?.cantidad ?? 1)}`,
     alMontar(form, { cerrar, fallo }) {
       montarCantidad(form);
@@ -97,7 +97,7 @@ export function formElegir(pr, jugadorId) {
         const t = R.tallasDe(jugadorId) ?? {};
         await guardarMisTallas(jugadorId, { superior: t.superior, inferior: t.inferior, calzado: t.calzado, nombre_espalda: t.nombre_espalda, [parte]: parte === 'calzado' ? Number(talla) : talla }).catch(() => {});
       }
-      mensaje(e || pr.incluida ? `${pr.nombre}: talla ${R.verCalzado(talla) ?? talla}` : `${pr.nombre} añadida a tu pedido`);
+      mensaje(e || pr.incluida ? `${pr.nombre}: talla ${parte === 'calzado' ? R.verCalzado(talla) : talla}` : `${pr.nombre} añadida a tu pedido`);
     },
   });
 }

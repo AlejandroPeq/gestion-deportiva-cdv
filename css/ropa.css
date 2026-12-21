@@ -1,19 +1,13 @@
 /* Ropa del club (js/vistas/ropa.js) e ideas (js/vistas/ideas.js), en la sección Club.
    Prefijos: ro- para la ropa, id- para las ideas. Solo lo carga quien entra (js/ropa/estilos.js). */
 
-/* Letras de la camiseta de partido, como las de la equipación real (licencias en resources/fonts). */
-@font-face { font-family: 'Rotulo CDV'; font-display: block; src: url(../resources/fonts/rotulo-cdv.woff2) format('woff2'); }
+/* Letra del dorsal para escribirlo (licencia en resources/fonts). */
 @font-face { font-family: 'Dorsal CDV'; font-display: block; src: url(../resources/fonts/dorsal-cdv.woff2) format('woff2'); }
 
-/* ---- Dibujos de las prendas (js/ropa/dibujos.js) ---- */
-.ro-dibujo { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .35)); }
+/* ---- Imágenes de las prendas (resources/ropa/, con su ruta en js/config.js) ---- */
+.ro-dibujo { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; overflow: visible; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .35)); }
 .ro-dibujo.mini { flex: none; width: 52px; height: 52px; filter: drop-shadow(0 4px 8px rgb(0 0 0 / .3)); }
 .ro-dibujo.chico { flex: none; width: 30px; height: 30px; filter: none; }
-.ro-dibujo text { font-family: 'Google Sans', system-ui, sans-serif; }
-.ro-foto { filter: drop-shadow(0 10px 18px rgb(0 0 0 / .35)); }
-.ro-dibujo .ro-rotulo { font-family: 'Rotulo CDV', cursive; }
-.ro-dibujo .ro-cifra { font-family: 'Dorsal CDV', 'Google Sans', sans-serif; }
-.ro-dibujo .ro-serif text { font-family: Georgia, 'Times New Roman', serif; }
 
 /* ---- Taquilla: lo del jugador de este móvil ---- */
 .ro-taquilla { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'texto anillo' 'escena escena' 'tallas tallas' 'boton boton';

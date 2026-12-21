@@ -1,13 +1,18 @@
-Fotos de la ropa del club (opcional)
+Imágenes de la ropa del club
 
-Si dejas aquí las fotos de vuestras prendas, la app las usa en lugar de los dibujos.
-Cómo hacerlo:
-1. Foto de frente, recortada y SIN FONDO (PNG transparente), cuadrada, unos 800 × 800 px.
-   Ejemplo: camiseta-partido.png
-2. Para la camiseta con dorsal, una foto de la espalda SIN número: camiseta-partido-espalda.png.
-   La app pone encima el dorsal de cada jugador.
-3. En js/config.js, dentro de ROPA.prendas, añade a la prenda:
-     imagen: 'resources/ropa/camiseta-partido.png',
-     espalda: 'resources/ropa/camiseta-partido-espalda.png',
-     dorsal: { x: 50, y: 52, alto: 38, color: '#ff3d45' },   // dónde va el número, en % de la foto
-Si una prenda no tiene foto, se dibuja con el estilo de la app.
+Cada prenda que se puede pedir es una imagen de esta carpeta, con su ruta en js/config.js (ROPA.prendas).
+La app las carga tal cual; solo pone encima, en la espalda, el dorsal de cada jugador.
+
+Para cambiar una prenda o poner las de otro equipo:
+1. Guarda aquí la imagen de frente: SVG, o PNG SIN FONDO, cuadrada (unos 800 × 800 px).
+   Ejemplo: camiseta-partido-azul.svg
+2. Si se puede ver por detrás, guarda también la espalda, SIN número: camiseta-partido-azul-espalda.svg
+3. En js/config.js, en la prenda, pon las rutas y, si lleva número, dónde va (en % de la imagen):
+     imagen: 'resources/ropa/camiseta-partido-azul.svg',
+     espalda: 'resources/ropa/camiseta-partido-azul-espalda.svg',
+     dorsal: { x: 50, y: 38.5, alto: 40.5, color: '#ff3d45', escudo: true },
+   x es el centro del número, y dónde empieza por arriba y alto lo que mide.
+4. Añade el fichero nuevo a la lista ARCHIVOS de sw.js, para que se vea sin conexión.
+
+Las imágenes de este club se dibujan con: node herramientas/dibujar-ropa.mjs
+(vuelve a crear todos los .svg de esta carpeta; no toca las fotos).

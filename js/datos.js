@@ -161,7 +161,8 @@ async function comprobarEditor() {
   if (estado.esEditor && !antes) (enCurso ?? Promise.resolve()).then(refrescar);
 }
 
-const esDeRed = t => /fetch|network|load failed|import/i.test(t);
+// Solo los fallos de la red; un error de la base de datos puede llevar «importe» y no es falta de conexión.
+const esDeRed = t => /failed to fetch|fetch failed|networkerror|network request failed|load failed|imported module|importing a module/i.test(t);
 function traducir(e, tabla) {
   const t = `${e.message ?? ''} ${e.details ?? ''}`;
   if (esDeRed(t)) return 'No hay conexión. Inténtalo de nuevo cuando la recuperes.';

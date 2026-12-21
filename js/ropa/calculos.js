@@ -9,11 +9,11 @@ export const PESTANAS_CLUB = [['cuotas', 'Cuotas'], ['ropa', 'Ropa'], ['ideas', 
 
 export const TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 export const CALZADO = Array.from({ length: 27 }, (_, i) => 35 + i / 2).filter(n => n >= 36 && n <= 48);
-/** Cada tipo de prenda: su nombre, qué talla lleva (superior, inferior o única), su dibujo y sus fotos.
+/** Cada tipo de prenda: su nombre, qué talla lleva (superior, inferior o única) y sus imágenes.
  *  Vienen de js/config.js (ROPA.prendas), para que cada equipo ponga las suyas. */
 export const TIPOS = ROPA.prendas;
-/** La camiseta del club, la de la taquilla: la de la equipación dibujada o con foto de la espalda. */
-export const TIPO_CAMISETA = Object.keys(TIPOS).find(k => TIPOS[k].dibujo === 'PARTIDO' || TIPOS[k].espalda) ?? 'CAMISETA';
+/** La camiseta del club, la de la taquilla: la primera que lleva dorsal. */
+export const TIPO_CAMISETA = Object.keys(TIPOS).find(k => TIPOS[k].dorsal) ?? 'CAMISETA';
 /** Qué talla lleva una prenda: la que se guardó con ella; si no, la de su tipo. */
 export const parteDe = pr => pr?.parte ?? TIPOS[pr?.tipo]?.parte ?? 'unica';
 export const PARTES = { superior: 'Arriba', inferior: 'Abajo', calzado: 'Pie' };
