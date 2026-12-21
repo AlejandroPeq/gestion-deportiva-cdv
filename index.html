@@ -48,7 +48,7 @@
     <a href="#/cuotas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500A2.500 2.500 0 0 1 6.500 5H18v3M4 7.500V18a2 2 0 0 0 2 2h14V8H6M16 14v.1"/></svg><span>Cuotas</span></a>
     <a href="#/partidos"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Partidos</span></a>
     <a href="#/entrenos" hidden data-gestores><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5h4.8L19 19H5zM3 19h18M7.9 11.5h8.2"/></svg><span>Entrenos</span></a>
-    <a href="#/eventos"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.5l4 1.100-1.800 6.400a3 3 0 0 1-5.800-1.500zM15.400 3.500l-4 1.100 1.800 6.400a3 3 0 0 0 5.800-1.500zM7.200 12l-2 7.300M2.800 18.600l4.800 1.300M16.800 12l2 7.300M21.200 18.600l-4.800 1.300"/></svg><span>Eventos</span><b class="oculto" hidden>Tienes algo pendiente</b></a>
+    <a href="#/eventos"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.5l4 1.100-1.800 6.400a3 3 0 0 1-5.800-1.500zM15.400 3.500l-4 1.100 1.800 6.400a3 3 0 0 0 5.800-1.500zM7.200 12l-2 7.300M2.800 18.600l4.800 1.300M16.800 12l2 7.300M21.200 18.600l-4.800 1.300"/></svg><span>Eventos</span></a>
     <a href="#/estadisticas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-8M12 21V4M19 21v-12"/></svg><span>Datos</span></a>
   </nav></div>
   <button class="subir" id="subir" type="button" aria-label="Volver arriba" inert><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
@@ -59,15 +59,15 @@
   <!-- Mientras llegan los datos. -->
   <template id="cargando"><div class="cargando"><i></i><i></i><i></i></div></template>
 
-  <!-- Portada. Se ve antes de que cargue la app; el nombre y el equipo mandan los de js/config.js. -->
+  <!-- Portada. Se ve antes de que cargue la app; el nombre que manda es el de js/config.js. -->
   <template id="portada">
     <section class="cubierta">
       <div class="luz" data-fluido></div>
       <canvas class="cubierta-particulas" aria-hidden="true"></canvas>
-      <p class="oculto" data-club>Centro Deportivo Vallecas</p>
+      <h1 class="oculto" data-club>Centro Deportivo Vallecas</h1>
       <p class="cubierta-club" aria-hidden="true"><span><b>C</b><i>entro</i></span><span><b>D</b><i>eportivo</i></span><span><b>V</b><i>allecas</i></span></p>
       <div class="cubierta-pie">
-        <h1>Aficionado A</h1>
+        <div data-hola></div>
         <div data-cita></div>
         <a class="boton principal cubierta-entrar" href="#/inicio" data-entrar>Entrar</a>
       </div>

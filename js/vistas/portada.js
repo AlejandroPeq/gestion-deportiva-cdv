@@ -1,21 +1,28 @@
 // Portada a pantalla completa. Se pinta una vez; los datos se actualizan aparte
 // para no reiniciar la animación.
-import { estado } from '../datos.js';
+import { estado, jugador } from '../datos.js';
 import { CLUB, MARCA } from '../config.js';
 import { enjambre } from '../particulas.js';
-import { partidosTemporada, proximo, jugados } from '../calculos.js';
-import { html, plantilla, dia, hora } from '../ui.js';
+import { partidosTemporada, proximo, jugados, sinHora } from '../calculos.js';
+import { html, icono, plantilla, dia, hora, aliasCorto } from '../ui.js';
 import { equipos, cuentaAtras, nombreEquipo } from './comunes.js';
+import { miJugador } from '../identidad.js';
 
 let motor = null;
 let turno = 0;
+
+/** Saludo al jugador de este móvil. Lo que tiene pendiente lo cuenta su avatar, arriba a la derecha (js/app.js). */
+function saludo() {
+  const yo = estado.cargado && jugador(miJugador());
+  return yo ? html`<h2>Hola, ${aliasCorto(yo)}</h2>` : '';
+}
 
 function cita() {
   if (!estado.cargado) return '';
   const ps = partidosTemporada(estado);
   const sig = proximo(ps);
   if (sig) {
-    return html`<a class="cubierta-partido" href="#/partido/${sig.id}"><span><small>${dia(sig.fecha)}, ${hora(sig.fecha)}</small><strong>${nombreEquipo(sig.rival)}</strong></span>${cuentaAtras(sig.fecha)}</a>`;
+    return html`<a class="cubierta-partido" href="#/partido/${sig.id}"><span><small>${dia(sig.fecha)}${!sinHora(sig) && `, ${hora(sig.fecha)}`} · ${sig.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}</small><strong>${nombreEquipo(sig.rival)}</strong>${sinHora(sig) && html`<small>Hora por confirmar</small>`}</span>${cuentaAtras(sig.fecha)}</a>`;
   }
   const ult = jugados(ps).at(-1);
   if (!ult) return '';
@@ -25,11 +32,14 @@ function cita() {
 
 export default {
   completa: true, // ocupa toda la pantalla, sin cabecera ni menú
-  titulo: () => CLUB.equipo,
+  titulo: () => CLUB.nombre,
   /** Su HTML está en index.html: <template id="portada">. Al abrir la app ya está puesto. */
   pintar: () => plantilla('portada'),
 
-  actualizar(el) { el.querySelector('[data-cita]').innerHTML = cita(); },
+  actualizar(el) {
+    el.querySelector('[data-hola]').innerHTML = saludo();
+    el.querySelector('[data-cita]').innerHTML = cita();
+  },
 
   async montar(el) {
     const mio = ++turno;
@@ -38,7 +48,6 @@ export default {
       club.textContent = CLUB.nombre;
       el.querySelector('.cubierta-club').innerHTML = html`${CLUB.nombre.split(' ').map(p => html`<span><b>${p[0]}</b><i>${p.slice(1)}</i></span>`)}`;
     }
-    el.querySelector('h1').textContent = CLUB.equipo;
     this.actualizar(el);
     el.querySelector('[data-entrar]').addEventListener('click', e => {
       if (!motor || e.ctrlKey || e.metaKey) return;

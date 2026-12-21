@@ -10,17 +10,17 @@
 //   sucio()              opcional, true si hay cambios sin guardar
 //   completa             opcional: pantalla completa; se pinta una vez y luego actualizar(el)
 //   desmontar()          opcional, al salir de la vista
-import { estado, jugador, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
+import { estado, config, jugador, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
 import { temporadas } from './calculos.js';
 import { CLUB } from './config.js';
 import { aplicarMarca } from './marca.js';
-import { latir, verMas } from './vistas/comunes.js';
+import { latir, verMas, nombreEquipo } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
 import { medirTiras, colocarTiras } from './tiras.js';
-import { cerrarMenu, pintarBoton } from './menu.js';
+import { cerrarMenu, pintarBoton, ponerNumero } from './menu.js';
 import { miJugador } from './identidad.js';
-import { hayPendientes } from './eventos/calculos.js';
-import { cargarMia, meFalta } from './disponibilidad.js';
+import { pendientes } from './pendientes.js';
+import { cargarMia } from './disponibilidad.js';
 import { vigilarVersion } from './actualizar.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, plantilla, icono, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
@@ -105,6 +105,9 @@ function pintarMarco() {
   const sel = $('temporada');
   sel.innerHTML = html`${lista.map(t => html`<option ${t === estado.temporada && 'selected'}>${t}</option>`)}`;
   sel.parentElement.hidden = lista.length < 2;
+  // El grupo sale de la tabla `configuracion`; en otra temporada no se sabe cuál era.
+  const c = config(), grupo = c?.grupo && (!c.temporada || c.temporada === estado.temporada) && nombreEquipo(c.grupo);
+  document.querySelector('.marca small').textContent = [CLUB.equipo, grupo].filter(Boolean).join(' · ');
   const cuenta = $('cuenta');
   // Sin sesión, la foto del jugador de este móvil, si la tiene.
   const yo = !estado.usuario && jugador(miJugador());
@@ -116,9 +119,9 @@ function pintarMarco() {
   }
   cuenta.classList.toggle('activo', estado.esEditor);
   cargarMia();
-  const falta = meFalta(); // no ha dicho si puede ir al próximo partido
-  cuenta.classList.toggle('con-punto', falta);
-  cuenta.setAttribute('aria-label', estado.usuario ? 'Tu cuenta' : `${yo ? `Tu app, ${alias(yo)}` : 'Gestión del equipo'}${falta ? '. Te falta decir si puedes ir al próximo partido' : ''}`);
+  const n = pendientes().length; // el mismo número que el menú; también se ve en la portada
+  ponerNumero(cuenta, n);
+  cuenta.setAttribute('aria-label', `${estado.usuario ? 'Tu cuenta' : `${yo ? `Tu app, ${alias(yo)}` : 'Gestión del equipo'}`}${n ? `. Tienes ${n} ${n === 1 ? 'pendiente' : 'pendientes'}` : ''}`);
   const aviso = $('aviso');
   aviso.hidden = !(estado.sinConexion && estado.cargado);
   if (!aviso.hidden) {
@@ -132,18 +135,14 @@ function pintarMenu() {
   caja.hidden = !pestanas;
   caja.innerHTML = html`${pestanas?.map(([ruta, texto]) => html`<a href="#/${ruta}" ${ruta === rutaActual && html`aria-current="page"`}>${texto}</a>`)}`;
   const nav = document.querySelector('.navegacion');
-  const enlaces = [...nav.children];
+  const enlaces = [...nav.children], faltan = pendientes();
   for (const a of enlaces) {
     const seccion = a.hash.slice(2);
     if ('gestores' in a.dataset) a.hidden = !gestor();
     if (vista?.seccion === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    if (seccion === 'eventos') { // le falta responder, votar o elegir platos
-      const punto = hayPendientes(miJugador());
-      a.classList.toggle('con-punto', punto);
-      a.querySelector('b').hidden = !punto;
-    }
+    ponerNumero(a, faltan.filter(x => x.seccion === seccion).length); // lo que le queda por hacer ahí
   }
-  pintarBoton(nav.querySelector('.con-punto') !== null);
+  pintarBoton(faltan.length);
   const total = enlaces.filter(a => !a.hidden).length;
   nav.classList.toggle('seis', total === 6);
   nav.classList.toggle('siete', total === 7);
@@ -309,7 +308,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 addEventListener('beforeunload', e => { if (vista?.sucio?.()) e.preventDefault(); });
 
 aplicarMarca();
-for (const [k, t] of [['.marca-larga', CLUB.nombre], ['.marca-corta', CLUB.corto], ['.marca small', CLUB.equipo]]) document.querySelector(k).textContent = t;
+for (const [k, t] of [['.marca-larga', CLUB.nombre], ['.marca-corta', CLUB.corto]]) document.querySelector(k).textContent = t;
 leerCache();
 pintarMenu();
 pintarMarco();

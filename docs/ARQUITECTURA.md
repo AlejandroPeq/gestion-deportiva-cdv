@@ -67,6 +67,7 @@ js/
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
+  excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
   vistas/               Una pantalla por fichero
   entrenos/, eventos/, cuotas/   Piezas de esas secciones
@@ -91,6 +92,8 @@ El menú tiene dos diseños para el móvil, y se elige en el `<body>` de `index.
 - **`<body>`**, sin la clase: todas las secciones a la vista y las pestañas encima.
 
 La guía se adapta sola. Si se cambia, hay que revisar también la novedad «El menú, en una sola fila». En ordenador salen siempre todas las secciones.
+
+Los números azules del menú, del avatar y de las cajitas de la cuenta son lo que le queda por hacer al jugador de ese móvil. Salen todos de `js/pendientes.js`: para avisar de algo nuevo, se añade ahí con su sección.
 
 ### La guía de la app
 
@@ -179,7 +182,7 @@ Dos avisos:
 
 | Dónde | Qué se cambia |
 | --- | --- |
-| Tabla `configuracion` | Temporada, competición, grupo y equipo de la RFFM |
+| Tabla `configuracion` | Temporada, competición, grupo y equipo de la RFFM. El nombre del grupo, que sale en la cabecera, lo pone la sincronización |
 | Tabla `editores` | Quién puede editar |
 | **Edge Functions > Secrets** | Claves de los avisos: `VAPID_PUBLICA`, `VAPID_PRIVADA` y, opcional, `VAPID_CONTACTO` |
 

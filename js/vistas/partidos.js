@@ -7,6 +7,7 @@ import { estado } from '../datos.js';
 import { partidosTemporada, balance, jugados, deLiga } from '../calculos.js';
 import { html, vacio, plural } from '../ui.js';
 import { filaPartido, racha, flotante, PESTANAS_LIGA } from './comunes.js';
+import { faltaEn } from '../pendientes.js';
 import { jornadas, accionesJornadas, centrarJornada } from './jornadas.js';
 import { lineaTiempo, centrarLinea, mes, mesInicial, otroMes, evolucion, marcadores } from './temporada.js';
 
@@ -58,9 +59,9 @@ export default {
     else if (vista === 'mes') cuerpo = mes(ps, mesVisto);
     else if (vista === 'evolucion') cuerpo = evolucion(deLiga(ps));
     else if (vista === 'marcadores') cuerpo = marcadores(ps);
-    else if (resultados) cuerpo = html`<section>${titulo('Jugados', hechos.length)}<ul class="lista">${[...hechos].reverse().map(filaPartido)}</ul></section>`;
+    else if (resultados) cuerpo = html`<section>${titulo('Jugados', hechos.length)}<ul class="lista">${[...hechos].reverse().map(p => filaPartido(p))}</ul></section>`;
     else cuerpo = porJugar.length
-      ? html`<section>${titulo('Por jugar', porJugar.length)}<ul class="lista">${porJugar.map(filaPartido)}</ul></section>`
+      ? html`<section>${titulo('Por jugar', porJugar.length)}<ul class="lista">${porJugar.map(p => filaPartido(p, faltaEn(p.id)))}</ul></section>`
       : vacio('Temporada terminada', `Ya se han jugado los ${plural(ps.length, 'partido')} de la temporada ${estado.temporada}.`);
 
     return html`

@@ -1,7 +1,7 @@
 // Cálculos puros a partir de las tablas en caché (sin red ni DOM).
 import { MES_INICIO_TEMPORADA, HORAS_PARTIDO } from './config.js';
 import { DIAS_PARA_PAGAR, MAX_RECARGOS } from './normativa.js';
-import { aFecha, diaISO, alias } from './ui.js';
+import { aFecha, diaISO, hora, alias } from './ui.js';
 
 export const POSICIONES = { POR: 'Porteros', DEF: 'Defensas', MED: 'Centrocampistas', DEL: 'Delanteros' };
 export const POSICION = { POR: 'Portero', DEF: 'Defensa', MED: 'Centrocampista', DEL: 'Delantero' };
@@ -123,8 +123,10 @@ export const partidosTemporada = e => e.partidos.filter(p => p.temporada === e.t
 // Un resultado con fecha futura (p. ej. un rival retirado) no cuenta hasta que llegue su fecha.
 export const jugados = ps => ps.filter(p => p.estado === 'JUGADO' && aFecha(p.fecha) <= Date.now());
 export const resultado = p => (p.goles_favor > p.goles_contra ? 'V' : p.goles_favor < p.goles_contra ? 'D' : 'E');
-/** Próximo partido: sigue siéndolo hasta HORAS_PARTIDO después de empezar. */
-export const proximo = ps => ps.find(p => p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() - HORAS_PARTIDO * 36e5);
+/** A las 00:00 figuran los partidos que aún no tienen hora. */
+export const sinHora = p => hora(p.fecha) === '00:00';
+/** Próximo partido: sigue siéndolo hasta HORAS_PARTIDO después de empezar o, si no tiene hora, todo su día. */
+export const proximo = ps => ps.find(p => p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() - (sinHora(p) ? 24 : HORAS_PARTIDO) * 36e5);
 
 export function balance(ps) {
   const r = jugados(ps);

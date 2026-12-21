@@ -10,7 +10,9 @@ import { miJugador, unido, elegirJugador, verMoviles } from './identidad.js';
 import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
 import { nombreEquipo, destino, capitalizar } from './vistas/comunes.js';
 import { CAMPOS } from './campos.js';
-import { resumenCuenta, meFalta } from './disponibilidad.js';
+import { resumenCuenta } from './disponibilidad.js';
+import { pendientes } from './pendientes.js';
+import { ponerNumero } from './menu.js';
 import { hayCuotas, resumenCuotas } from './cuotas/calculos.js';
 
 const opciones = (lista, actual) => lista.map(([v, t]) => html`<option value="${v}" ${v === actual && 'selected'}>${t}</option>`);
@@ -427,14 +429,29 @@ function perfil(foto, nombre, nota, editable) {
     ? html`<button type="button" class="perfil-boton" data-perfil aria-label="${foto ? 'Cambiar o quitar tu foto' : 'Poner tu foto'}">${dentro}<span class="perfil-camara">${icono('camara')}</span></button>` : dentro}
     <span><strong>${nombre}</strong>${nota && html`<small>${nota}</small>`}</span></div>`;
 }
+/** Lo del jugador, una cajita por tema. `data-n`: cuántas cosas tiene pendientes en ella, que salen en su esquina. */
+function cosas() {
+  const yo = miJugador(), faltan = pendientes();
+  const lista = [
+    yo && ['convocatoria', 'partidos', 'Convocatoria', 'Nada por confirmar', 'partidos'],
+    (yo || estado.esEditor) && ['disponibilidad', 'disponible', 'Disponibilidad', resumenCuenta(), 'disponibilidad'],
+    yo && hayTabla('eventos') && ['eventos', 'eventos', 'Eventos', 'Nada pendiente', 'eventos'],
+    yo && ['multas', 'multas', 'Multas', 'Nada por pagar', 'multas'],
+    hayCuotas() && ['cuotas', 'cuotas', 'Cuotas', resumenCuotas(), 'cuotas'],
+  ].filter(Boolean);
+  return lista.map(([clave, dibujo, titulo, resumen, ruta], i) => {
+    const suyos = faltan.filter(x => (x.atajo ?? x.seccion) === clave), n = suyos.length;
+    const nota = !n || clave === 'disponibilidad' || clave === 'cuotas' ? resumen : clave === 'convocatoria' && n === 1 ? 'Por confirmar' : n === 1 ? suyos[0].texto : `${n} por ${clave === 'multas' ? 'pagar' : 'contestar'}`;
+    // Con una sola cosa se va directo a ella.
+    return html`<button type="button" class="${lista.length % 2 && i === lista.length - 1 && 'entera'}" data-ir="${n === 1 ? suyos[0].ruta : ruta}" data-n="${n}">${icono(dibujo)}<span><b>${titulo}</b><small>${nota}</small></span></button>`;
+  });
+}
 // Los accesos de la ventana de la cuenta, con sesión o sin ella.
 function atajos() {
   const leida = config()?.sincronizado_at;
-  return html`<div class="atajos">
+  return html`<div class="atajos">${cosas()}
     <button type="button" class="atajo-guia" data-guia>${icono('pizarra')}<span><b>Guía de la app</b><small>Aprende a usarla con animaciones</small></span>${icono('siguiente')}</button>
     ${!estado.usuario && !(jugadorDeAqui() && unido() && hayTabla('jugador_moviles')) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
-    ${(jugadorDeAqui() || miJugador() || estado.esEditor) && html`<button type="button" class="${meFalta() && 'atajo-falta'}" data-ir="disponibilidad">${icono('disponible')}<span><b>Disponibilidad</b><small>${resumenCuenta()}</small></span></button>`}
-    ${hayCuotas() && html`<button type="button" data-ir="cuotas">${icono('cuotas')}<span><b>Cuotas</b><small>${resumenCuotas()}</small></span></button>`}
     <button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>
     <button type="button" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
   </div>`;
@@ -444,6 +461,7 @@ function montarAtajos(form, cerrar) {
     cerrar();
     try { (await traer(() => import('./guia.js'))).abrirGuia(); } catch (e) { mensaje(e.message, { error: true }); }
   });
+  form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
   form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
   form.querySelector('[data-avisos]').addEventListener('click', () => { cerrar(); abrirAvisos(); });
   form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); infoDatos(); });
@@ -488,12 +506,13 @@ export async function formCuenta() {
         const excel = form.querySelector('[data-excel]');
         // Se pide ya: en el móvil, compartir solo funciona justo después de tocar el botón.
         const modulo = excel && import('./excel.js');
-        modulo?.catch(() => {});
+        modulo?.then(m => m.preparar()).catch(() => {});
         excel?.addEventListener('click', async () => {
           excel.disabled = true;
           try {
             const { exportarExcel } = await modulo;
-            if (await exportarExcel()) { cerrar(); mensaje('Excel preparado'); }
+            const hecho = await exportarExcel();
+            if (hecho) { cerrar(); mensaje(hecho); }
           } catch (err) { console.error(err); fallo('No se ha podido crear el Excel. Recarga la página y prueba otra vez.'); }
           excel.disabled = false;
         });

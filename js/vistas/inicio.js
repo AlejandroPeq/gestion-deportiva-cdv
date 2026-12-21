@@ -1,5 +1,5 @@
 import { estado, config, hayColumna } from '../datos.js';
-import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, deLiga, esPropio } from '../calculos.js';
+import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, deLiga, esPropio, sinHora } from '../calculos.js';
 import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
 import { pideLectura, lecturas } from './lecturas.js';
@@ -41,7 +41,7 @@ function cartel(p) {
     <div class="prox-hora prox-cita"><span class="prox-etiqueta">Convocatoria</span>
       ${cita ? html`<strong>${cita}</strong>` : html`<strong class="prox-pendiente">Por confirmar</strong>`}
       ${otroSitio && html`<small>En ${capitalizar(p.lugar_convocatoria)}</small>`}</div>
-    <div class="prox-hora"><span class="prox-etiqueta">Partido</span><strong>${hora(p.fecha)}</strong></div>
+    <div class="prox-hora"><span class="prox-etiqueta">Partido</span>${sinHora(p) ? html`<strong class="prox-pendiente">Hora por confirmar</strong>` : html`<strong>${hora(p.fecha)}</strong>`}</div>
   </div>
   <ul class="prox-lugar">
     <li>${d.ruta

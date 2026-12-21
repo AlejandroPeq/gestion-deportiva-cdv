@@ -131,6 +131,12 @@ export function falta(e, yo) {
   if (a.estado === 'VOY' && !e.platos_cerrados && !pedidoCompleto(decidida(e.id, 'PLAN'), a.platos)) return 'platos';
   return null;
 }
+/** Todo lo que le queda en un evento, para la ventana de pendientes: se puede votar sin haber dicho aún si se va. */
+export function faltas(e, yo) {
+  const f = falta(e, yo);
+  if (!f) return [];
+  if (f === 'platos') return ['Elige tus platos'];
+  const vota = c => enVotacion(e.id, c) && !misVotos(e.id, c, yo).length;
+  return [f === 'responder' && 'Di si vas', vota('FECHA') && 'Vota el día', vota('PLAN') && 'Vota el menú o plan'].filter(Boolean);
+}
 export const PENDIENTE = { responder: 'Di si vas', votar: 'Te falta votar', platos: 'Elige tus platos' };
-/** true si al jugador de este móvil le queda algo por hacer en algún evento. */
-export const hayPendientes = yo => !!yo && hayTabla('eventos') && estado.eventos.some(e => falta(e, yo));

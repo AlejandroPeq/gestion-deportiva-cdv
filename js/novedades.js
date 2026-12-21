@@ -23,6 +23,9 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-21', puntos: [
+    { seccion: 'app', titulo: 'La portada te saluda', texto: 'Si has dicho quién eres, verás tu nombre y, arriba a la derecha, tu foto con lo que tienes pendiente. Tócala: cada cajita lleva su número y te lleva a su sitio.' },
+    { seccion: 'app', titulo: 'El grupo, en la cabecera', texto: 'Arriba, junto al nombre del equipo, sale el grupo en el que jugamos.' },
+    { seccion: 'partidos', titulo: 'El próximo partido, más claro', texto: 'La portada dice si jugamos en casa o fuera. Si aún no hay hora, pone «Hora por confirmar», también en Inicio y en el partido.' },
     { seccion: 'plantilla', titulo: 'Los juveniles, aparte', texto: 'Quien ayuda en un partido sin tener ficha ya no sale como uno más de la plantilla. Sus partidos y sus goles se conservan.' },
     { seccion: 'plantilla', titulo: 'Marca a un juvenil', texto: 'En su ficha, con el lápiz, elige «Juvenil»: no le tocan cuotas, multas ni avisos, y puedes seguir convocándolo.', gestores: true },
     { seccion: 'partidos', titulo: 'Los amistosos, en el calendario', texto: 'Salen con su etiqueta y su convocatoria, como cualquier partido. No cuentan para la liga: sus datos se ven aparte, en Datos.' },
@@ -32,8 +35,10 @@ export const NOVEDADES = [
     { seccion: 'entrenos', titulo: 'Quién ha avisado de que no viene', texto: 'En Asistencia sale ya marcado, con su motivo.', gestores: true },
     { seccion: 'cuotas', titulo: 'Las cuotas del equipo', texto: 'Mira si estás al día, cuánto falta por cobrar y hasta cuándo se paga. Tienen su sitio en el menú de abajo.' },
     { seccion: 'cuotas', titulo: 'Lleva las cuotas', texto: 'Crea una, elige a quién le toca y marca con un toque a quien la paga. Con «Avisar» le llega una notificación a quien falta.', gestores: true },
+    { seccion: 'app', titulo: 'Lo pendiente, a la vista', texto: 'Un número en el menú y en tu foto te dice cuántas cosas te quedan: convocatorias, disponibilidad, eventos, multas y cuotas.' },
     { seccion: 'app', titulo: 'El menú, en una sola fila', texto: 'Toca el botón blanco de abajo y salen todas las secciones. A su lado tienes las pestañas de la sección en la que estás.' },
     { seccion: 'app', titulo: 'Guía de la app, con animaciones', texto: 'Toca el botón de arriba a la derecha y ábrela: te enseña a usar cada sección, paso a paso o por el índice.' },
+    { seccion: 'app', titulo: 'El Excel, con todos los datos', texto: 'Ahora incluye también cuotas, eventos, entrenos, convocatorias, disponibilidad, bajas y amistosos. La primera hoja te lleva a las demás. Está en tu cuenta.', gestores: true },
     { seccion: 'app', titulo: 'La guía también es para gestores', texto: 'Convocar, multas, eventos, entrenos… Toda la ayuda está ahora junta en la guía.', gestores: true },
     { seccion: 'app', titulo: 'Sube de un toque', texto: 'También en la guía y en las ventanas largas: al bajar mucho aparece una flecha que te lleva arriba.' },
     { seccion: 'plantilla', titulo: 'Busca en el cuerpo técnico', texto: 'Por nombre o por rol, y con los demás técnicos aparte, en «Otros».' },

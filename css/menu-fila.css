@@ -5,18 +5,18 @@
 
 @media (max-width: 899px) {
   body.menu-fila.con-pestanas { --nav: 80px; }
-  body.menu-fila .muelle { left: max(12px, 50% - 200px); translate: none; display: flex; align-items: center; gap: 4px; width: max-content; max-width: min(100% - 24px, 400px); box-shadow: 0 -8px 44px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .07); }
-  body.menu-fila.con-pestanas .muelle { width: 100%; }
+  body.menu-fila .muelle { left: max(12px, 50% - 200px); translate: none; display: flex; align-items: center; gap: 4px; width: max-content; max-width: min(100% - 24px, 400px); background: none; box-shadow: none; } /* sin pestañas queda solo el botón, sin fondo detrás */
+  body.menu-fila.con-pestanas .muelle { width: 100%; background: #1d2028; box-shadow: 0 -8px 44px rgb(0 0 0 / .6); }
 
   /* El botón de la sección */
-  .menu-fila .secciones { position: relative; display: flex; align-items: center; gap: 8px; flex: none; height: 52px; padding: 0 14px 0 16px; border-radius: 26px; background: #fff; color: var(--tinta); font-weight: 500; font-size: .95rem; white-space: nowrap; view-transition-name: seccion; }
-  .menu-fila.con-pestanas .secciones { gap: 5px; padding: 0 11px 0 14px; }
+  .menu-fila .secciones { position: relative; display: flex; align-items: center; gap: 8px; flex: none; height: 52px; padding: 0 14px 0 16px; border-radius: 26px; background: #fff; color: var(--tinta); font-weight: 500; font-size: .95rem; white-space: nowrap; box-shadow: 0 8px 28px rgb(0 0 0 / .55); view-transition-name: seccion; }
+  .menu-fila.con-pestanas .secciones { gap: 5px; padding: 0 11px 0 14px; box-shadow: none; }
   .menu-fila.con-pestanas .secciones span { display: none; }
   .secciones .icono { flex: none; }
   .secciones .flecha { width: 14px; height: 14px; stroke-width: 3; transition: rotate .42s cubic-bezier(.3, 1.2, .4, 1); }
   .secciones[aria-expanded=true] .flecha { rotate: 180deg; }
-  .secciones.con-punto::after { content: ''; position: absolute; top: 9px; left: 32px; width: 10px; height: 10px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 2.5px #fff; }
-  .con-pestanas .secciones.con-punto::after { left: 30px; }
+  .secciones .por-hacer { top: 4px; left: 30px; }
+  .con-pestanas .secciones .por-hacer { left: 28px; }
 
   /* Las pestañas */
   body.menu-fila .muelle .pestanas { flex: 1; min-width: 0; gap: 0; padding: 0; border-radius: 26px; background: none; }
@@ -25,21 +25,24 @@
   .menu-fila .pestanas a:hover, .menu-fila .pestanas a[aria-current] { color: #fff; }
 
   /* El panel con todas las secciones nace del botón */
-  body.menu-fila .navegacion { position: absolute; left: 0; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100vw - 24px, 400px); padding: 10px; border-radius: 32px; background: #1d2028; box-shadow: 0 -8px 60px rgb(0 0 0 / .8), inset 0 0 0 1px rgb(255 255 255 / .07); transform-origin: 38px calc(100% + 40px); transform: scale(.3); opacity: 0; visibility: hidden; transition: transform .42s cubic-bezier(.3, 1.2, .4, 1), opacity .18s, visibility 0s .3s; }
+  body.menu-fila .navegacion { position: absolute; left: 0; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100vw - 24px, 400px); padding: 10px; border-radius: 32px; background: #1d2028; transform-origin: 38px calc(100% + 40px); transform: scale(.3); opacity: 0; visibility: hidden; transition: transform .42s cubic-bezier(.3, 1.2, .4, 1), opacity .18s, visibility 0s .3s; }
   body.menu-abierto .navegacion { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; view-transition-name: secciones; }
   body.menu-fila .muelle .navegacion a[href] { flex-direction: column; gap: 6px; min-width: 0; height: 76px; padding: 0; border-radius: 24px; color: #c3c9de; font-size: .82rem; view-transition-name: none; }
   body.menu-fila .muelle .navegacion a[hidden] { display: none; }
   body.menu-fila .muelle .navegacion a[aria-current] { background: #fff; color: var(--tinta); }
   body.menu-fila .muelle .navegacion a[href] > span { display: inline; }
   body.menu-fila .muelle .navegacion > a[aria-current]::before { content: none; }
-  body.menu-fila .muelle .navegacion > a.con-punto::after { top: 13px; left: calc(50% + 6px); }
+  body.menu-fila .muelle .navegacion a .por-hacer { top: 6px; left: calc(50% + 5px); }
 
   .menu-fila .velo-menu { display: block; position: fixed; inset: 0; z-index: 10; background: #000; opacity: 0; visibility: hidden; touch-action: none; transition: opacity .25s, visibility 0s .25s; }
   .menu-abierto .velo-menu { opacity: .6; visibility: visible; transition-delay: 0s; }
-  body:is(.en-portada, .en-pizarra, .en-directo) .velo-menu { display: none; }
+  /* La portada, la pizarra y el directo no llevan menú. */
+  body.menu-fila:is(.en-portada, .en-pizarra, .en-directo) :is(.muelle, .velo-menu) { display: none; }
 
   /* Al cambiar de sección, la fila y el botón se estiran y el panel vuelve al botón. */
-  :root:has(.menu-fila)::view-transition-group(menu) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 1.2, .4, 1); animation-name: revert; border-radius: 32px; background: #1d2028; box-shadow: 0 -8px 44px rgb(0 0 0 / .6); }
+  :root:has(.menu-fila)::view-transition-group(menu) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 1.2, .4, 1); animation-name: revert; border-radius: 32px; }
+  :root:has(.menu-fila.con-pestanas)::view-transition-group(menu) { background: #1d2028; box-shadow: 0 -8px 44px rgb(0 0 0 / .6); }
+  :root:has(.menu-fila:not(.con-pestanas))::view-transition-group(seccion) { border-radius: 26px; box-shadow: 0 8px 28px rgb(0 0 0 / .55); }
   :root:has(.menu-fila)::view-transition-new(menu) { width: 100%; height: 100%; object-fit: none; object-position: left; overflow: clip; border-radius: 32px; }
   :root:has(.menu-fila)::view-transition-new(seccion) { object-position: left; overflow: clip; border-radius: 26px; }
   ::view-transition-old(secciones):only-child { transform-origin: 38px calc(100% + 40px); animation: recoge .26s cubic-bezier(.4, 0, .8, .6) both; }

@@ -23,11 +23,12 @@ export const lugar = p => p.campo || (p.local_visitante === 'LOCAL' ? 'En casa' 
 
 /** Resultado publicado antes de la fecha del partido: la RFFM lo ha adjudicado (rival retirado...). */
 export const adjudicado = p => p.estado === 'JUGADO' && aFecha(p.fecha) > Date.now();
-export const filaPartido = p => {
+/** `aviso`: lo que le falta por hacer en él al jugador de este móvil. */
+export const filaPartido = (p, aviso = '') => {
   const [numero, mes] = dia(p.fecha).split(' ');
   return html`<li><a class="fila partido" href="#/partido/${p.id}">
     <span class="cuando"><strong>${numero}</strong><small>${mes}</small></span>
-    <span class="cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${tipoPartido(p) || `${etiquetaPartido(p)} · `}${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}${adjudicado(p) && ' · Adjudicado'}</small></span>
+    <span class="cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${tipoPartido(p) || `${etiquetaPartido(p)} · `}${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}${adjudicado(p) && ' · Adjudicado'}</small>${aviso && html`<small class="falta-hacer">${aviso}</small>`}</span>
     ${p.estado === 'JUGADO' ? html`<span class="marcador">${equipos(p)[0][1]}-${equipos(p)[1][1]}</span>${marcaResultado(p)}`
       : html`<span class="etiqueta">${p.estado === 'APLAZADO' ? 'Aplazado' : hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha)}</span>`}
   </a></li>`;

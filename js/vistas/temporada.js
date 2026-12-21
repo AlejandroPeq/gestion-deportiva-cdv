@@ -5,6 +5,7 @@ import { CLUB } from '../config.js';
 import { resultado, jugados } from '../calculos.js';
 import { html, icono, dia, hora, diaISO, aFecha, plural } from '../ui.js';
 import { nombreEquipo, equipos, adjudicado, filaPartido, etiquetaPartido, tipoPartido } from './comunes.js';
+import { faltaEn } from '../pendientes.js';
 
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -91,7 +92,7 @@ export function mes(ps, actual) {
     })}</ol>
     <p class="mes-leyenda"><span><i class="casa"></i>En casa</span><span><i class="fuera"></i>Fuera</span><span><i class="es-V"></i>V</span><span><i class="es-E"></i>E</span><span><i class="es-D"></i>D</span>${delMes.some(p => p.competicion !== 'LIGA') && html`<span><i class="propio"></i>Amistoso o copa</span>`}</p>
   </section>
-  ${delMes.length > 0 ? html`<ul class="lista">${delMes.map(filaPartido)}</ul>` : html`<p class="nota">No hay partidos este mes.</p>`}`;
+  ${delMes.length > 0 ? html`<ul class="lista">${delMes.map(p => filaPartido(p, faltaEn(p.id)))}</ul>` : html`<p class="nota">No hay partidos este mes.</p>`}`;
 }
 export const otroMes = (actual, n) => sumarMes(actual, n);
 

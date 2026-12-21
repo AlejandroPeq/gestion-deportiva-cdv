@@ -78,7 +78,8 @@ function menuFila(t, pasos) {
   const icono = (k, x, y, color, lado = 14) => `<path d="${trazo(k)}" transform="translate(${x - lado / 2} ${y - lado / 2}) scale(${lado / 24})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   const crece = (x, h, r, f, pasosAncho) => `<rect x="${x}" y="${Y_MENU - h / 2}" width="${pasosAncho[0][1]}" height="${h}" rx="${r}" fill="${f}">${t.anim('width', pasosAncho)}</rect>`;
   const flecha = x => `<path d="M${x} ${Y_MENU + 1.5}l3-3 3 3" fill="none" stroke="${TINTA}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return `${crece(8, 34, 17, '#1d2028', ancho(79, 184))}${crece(11, 28, 14, BLANCO, ancho(73, 34))}
+  const fondo = pasos.flatMap((p, i) => [[i ? p[0] : 0, solo(p) ? 0 : 1]]); // sin pestañas queda solo el botón
+  return `<g opacity="${fondo[0][1]}">${t.anim('opacity', fondo, { saltos: true })}${crece(8, 34, 17, '#1d2028', ancho(79, 184))}</g>${crece(11, 28, 14, BLANCO, ancho(73, 34))}
     ${pasos.map((p, i) => entre(t, i ? p[0] + .1 : 0, i + 1 < pasos.length ? pasos[i + 1][0] + .1 : null, `${icono(p[1], 23, Y_MENU, TINTA)}${solo(p) ? `${texto(33, Y_MENU + 3.2, NOMBRES[p[1]], { t: 9, peso: 600, color: TINTA })}${flecha(74)}` : flecha(34)}`)).join('')}`;
 }
 /** El panel con todas las secciones: se abre en `s` desde el botón y se cierra en `hasta`. `actual`: la sección en la que se está. */

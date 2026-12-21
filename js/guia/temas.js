@@ -20,9 +20,9 @@ export const GRUPOS = [
         FILA ? [0, 'El menú, siempre abajo', 'El botón blanco es la sección en la que estás. Tócalo y salen todas.'] : [0, 'El menú, siempre abajo', 'Cada icono es una sección. La que está en blanco es en la que estás.'],
         [5.6, 'Las pestañas de la sección', FILA ? 'Están al lado del botón, y la azul es la que estás viendo.' : 'Salen unidas a su icono, y la azul es la que estás viendo.'],
         [9.2, 'Volver arriba', 'Al bajar aparece una flecha: un toque y vuelves al principio.'],
-        [11.8, 'Tu cuenta', 'El círculo de arriba a la derecha: quién eres, tus avisos y esta guía.'],
+        [11.8, 'Tu cuenta', 'El círculo de arriba a la derecha: quién eres, lo que tienes pendiente, tus avisos y esta guía.'],
       ],
-      notas: [['Sin conexión', 'La app se abre igual y enseña los últimos datos guardados. Arriba te avisa de que no hay red.']] },
+      notas: [['Un número azul en el menú', 'Es lo que tienes pendiente: confirmar una convocatoria, decir si puedes ir, un evento, una multa o una cuota. Al abrir el menú ves en qué sección está.'], ['Sin conexión', 'La app se abre igual y enseña los últimos datos guardados. Arriba te avisa de que no hay red.']] },
     { id: 'quien', icono: 'usuario', titulo: 'Di quién eres', resumen: 'Tu jugador y tu foto', escena: equipo('escenaQuien'),
       pasos: [
         [0, 'Busca tu nombre', 'En tu cuenta, toca «¿Quién eres?» y elígete en la lista.'],
@@ -104,7 +104,7 @@ export const GRUPOS = [
         [3.6, 'La mesa se llena', 'En la pestaña Mesa ves quién se apunta. Si se puede llevar a alguien, dilo ahí mismo.'],
         [8, 'La cuenta sale sola', 'En Cuenta: cuánto toca por persona, con lo que pone el bote de multas ya descontado.'],
       ],
-      notas: [['Un punto azul', 'En el menú o en una pestaña del evento, señala lo que te falta por hacer.'], ['Solo lo que toca', 'Cada evento enseña las pestañas que necesita: Día solo sale mientras se vota.']] },
+      notas: [['Un punto azul', 'En una pestaña del evento, señala lo que te falta por hacer.'], ['Solo lo que toca', 'Cada evento enseña las pestañas que necesita: Día solo sale mientras se vota.']] },
     { id: 'votar', icono: 'cubiertos', titulo: 'Eventos: vota y elige', resumen: 'El día, el menú y tus platos', escena: equipo('escenaVotar'),
       pasos: [
         [0, 'El día', 'En la pestaña Día, marca todos los que puedas, no solo uno.'],
@@ -130,7 +130,7 @@ export const GRUPOS = [
       pasos: [
         [0, 'Entra con tu usuario', 'El botón de arriba se pone blanco: ya puedes editar.'],
         [5.3, 'Móviles de los jugadores', 'Desbloquea a quien cambie de móvil o se haya equivocado al elegirse.'],
-        [7.1, 'Exportar a Excel', 'Descarga los datos del equipo en una hoja de cálculo.'],
+        [7.1, 'Exportar a Excel', 'Todo lo del equipo, con una hoja por apartado: plantilla, partidos, multas, cuotas, eventos, entrenos… La primera dice qué hay en cada una y qué ven solo los gestores.'],
         [8.7, 'Contraseña', 'Cámbiala cuando quieras.'],
       ] },
     { id: 'gestion-plantilla', icono: 'plantilla', titulo: 'Fichas y bajas', resumen: 'Dorsal, posición, foto y lesiones', escena: gestores('escenaGestionPlantilla'),

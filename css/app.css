@@ -65,6 +65,7 @@ main:focus { outline: none; }
 @media (max-width: 559px) {
   .cabecera:has(.temporada:not([hidden])) .marca-larga { display: none; }
   .cabecera:has(.temporada:not([hidden])) .marca-corta { display: inline; }
+  .cabecera:has(.temporada:not([hidden])) .marca small { font-size: .78rem; white-space: nowrap; }
 }
 .cabecera-acciones { display: flex; gap: 8px; align-items: center; }
 .temporada select { appearance: none; background: var(--sup); border: 0; border-radius: 99px; padding: 0 16px; height: 44px; font-size: .9rem; text-align: center; }
@@ -713,7 +714,11 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* ---- Portada ---- */
 .en-portada { overflow: hidden; padding: 0; }
-.en-portada :is(.cabecera, .muelle, .aviso-red, .subir) { display: none; }
+.en-portada :is(.muelle, .aviso-red, .subir) { display: none; }
+/* De la cabecera solo queda el avatar, que abre la cuenta como en el resto de la app. */
+.en-portada .cabecera { position: fixed; inset: 0 0 auto; justify-content: flex-end; min-height: 0; padding: calc(20px + env(safe-area-inset-top, 0px)) 22px 0; background: none; pointer-events: none; }
+.en-portada .cabecera::after, .en-portada :is(.marca, .temporada) { display: none; }
+.en-portada #cuenta, .en-portada #cuenta img { width: 52px; height: 52px; } .en-portada #cuenta { pointer-events: auto; background: rgb(6 7 9 / .45); } .en-portada #cuenta .por-hacer i { box-shadow: 0 0 0 2px #fff; }
 .en-portada main { max-width: none; padding: 0; }
 .cubierta { position: fixed; inset: 0; isolation: isolate; overflow: hidden; background: var(--fondo); }
 .cubierta::after { content: ''; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgb(4 6 16 / .9) 75%); pointer-events: none; }
@@ -730,13 +735,14 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   0%, 10%, 100% { clip-path: inset(-20% 100% -20% 0); opacity: 0; transform: translateX(-.4em); }
   22%, 88% { clip-path: inset(-20% -5% -20% 0); opacity: .85; transform: none; }
 }
-.cubierta-pie { position: absolute; z-index: 1; inset: auto 0 0; display: grid; gap: 18px; padding: 0 22px calc(26px + var(--abajo)); pointer-events: none; transition: opacity .35s, transform .5s; }
+.cubierta-pie { position: absolute; z-index: 1; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 0 22px calc(26px + var(--abajo)); pointer-events: none; transition: opacity .35s, transform .5s; }
 .cubierta-pie a { pointer-events: auto; }
-.cubierta-pie h1 { font-size: 2.1rem; line-height: 1; letter-spacing: -.045em; }
+.cubierta-pie > :empty { display: none; }
+.cubierta-pie h2 { font-size: 2.1rem; line-height: 1; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .cubierta-partido { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .cubierta-partido > span:first-child small { display: block; color: #dfe6ff; }
-.cubierta-partido strong { font-size: 1.35rem; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.cubierta-partido .cuenta-atras { gap: 16px; margin: 0; }
+.cubierta-partido strong { display: block; font-size: 1.25rem; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; }
+.cubierta-partido .cuenta-atras { gap: 12px; margin: 0; }
 .cubierta-partido .cuenta-atras b { font-size: 1.8rem; }
 .cubierta-partido > .cuenta-atras { flex: none; }
 @media (max-width: 379px) { .cubierta-partido .cuenta-atras { gap: 11px; } .cubierta-partido .cuenta-atras b { font-size: 1.55rem; } }
@@ -795,7 +801,8 @@ main.entra .caja-barra i { animation: llena .9s .15s cubic-bezier(.2, .8, .2, 1)
   .barra-guardar { max-width: 420px; margin-inline: auto; }
   .cubierta-club { top: 36px; left: 48px; font-size: min(5rem, 10vh); }
   .cubierta-pie { padding: 0 48px 48px; max-width: 1000px; }
-  .cubierta-pie h1 { font-size: 3.2rem; }
+  .en-portada .cabecera { padding: 36px 48px 0; }
+  .cubierta-pie h2 { font-size: 3.2rem; }
   .cubierta-partido { justify-content: flex-start; gap: 14px 56px; }
   .cubierta-entrar { justify-self: start; width: 346px; }
 }
@@ -845,7 +852,8 @@ main.entra .caja-barra i { animation: llena .9s .15s cubic-bezier(.2, .8, .2, 1)
 .prox-cita .prox-etiqueta { color: #fff; }
 .prox-cita .prox-etiqueta::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--bien); vertical-align: .1em; }
 .prox-cita strong { color: #fff; }
-.prox-cita strong.prox-pendiente { font-size: 1.35rem; line-height: 1.6; letter-spacing: -.01em; font-weight: 500; color: rgb(255 255 255 / .62); }
+.prox-etiqueta { white-space: nowrap; }
+.prox-hora strong.prox-pendiente { font-size: 1.2rem; line-height: 1.25; padding-top: 4px; letter-spacing: -.01em; font-weight: 500; color: rgb(255 255 255 / .62); }
 .prox-hora small { color: #dfe6ff; font-size: .85rem; overflow-wrap: anywhere; }
 .prox-lugar { display: grid; margin: 26px 0 22px; border-top: 1px solid rgb(255 255 255 / .16); }
 .prox-lugar li { border-bottom: 1px solid rgb(255 255 255 / .16); }
@@ -1407,8 +1415,12 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 
 /* ---- Eventos: aviso en el menú y en Inicio (el resto, en css/eventos.css) ---- */
 .navegacion a { position: relative; }
-.navegacion .con-punto::after { content: ''; position: absolute; top: 11px; left: calc(50% + 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 2.5px #1d2028; }
-.navegacion .con-punto[aria-current]::after { left: 31px; box-shadow: 0 0 0 2.5px #fff; }
+/* Cuántas cosas le quedan por hacer al jugador en cada sección (js/pendientes.js). */
+.por-hacer { position: absolute; top: 4px; left: calc(50% + 4px); pointer-events: none; }
+.por-hacer i { display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--azul); box-shadow: 0 0 0 2px #1d2028; color: #fff; font-style: normal; font-size: .66rem; font-weight: 700; line-height: 1; letter-spacing: 0; }
+.navegacion [aria-current] .por-hacer { left: 29px; } [aria-current] > .por-hacer i, .secciones .por-hacer i { box-shadow: 0 0 0 2px #fff; }
+@media (min-width: 900px) { .navegacion a .por-hacer { left: 29px; } }
+.falta-hacer { display: block; margin-top: 3px; color: var(--cielo) !important; font-weight: 500; }
 /* Siete apartados, y ocho para los gestores, que tienen además Entrenos. */
 .navegacion.siete { gap: 0; }
 .navegacion.siete a { min-width: 34px; }
@@ -1511,9 +1523,8 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .atajos button[data-ir] { gap: 9px; padding-inline: 11px 8px; }
 .atajos button[data-ir] .icono { flex: none; width: 36px; height: 36px; padding: 8px; }
 .atajos button[data-ir] b { font-size: .95rem; letter-spacing: -.02em; }
-.atajos .atajo-falta { background: linear-gradient(135deg, #2f5bf0, #1b2a6b); }
-.atajos .atajo-falta small { color: #dfe6ff; }
-.atajos .atajo-falta .icono { background: rgb(255 255 255 / .16); color: #fff; }
+.atajos button[data-n] { position: relative; } .atajos .entera { grid-column: 1 / -1; }
+.atajos .por-hacer { top: -6px; left: auto; right: -4px; } .atajos .por-hacer i { min-width: 22px; height: 22px; font-size: .78rem; box-shadow: 0 0 0 3px var(--sup); }
 .dsp-equipo { margin-top: 24px; }
 .dsp-mini { display: inline-flex; align-items: center; gap: 4px; }
 .dsp-mini .icono { width: 13px; height: 13px; }
@@ -1521,7 +1532,8 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .dsp-mini.DUDA { color: var(--empata); }
 .dsp-mini.NO { color: var(--mal); }
 .dsp-marcar { margin: 0 0 14px; }
-#cuenta.con-punto::after { content: ''; position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 3px var(--fondo); }
+#cuenta .por-hacer { top: -3px; left: auto; right: -3px; } #cuenta .por-hacer i { min-width: 20px; height: 20px; font-size: .74rem; box-shadow: 0 0 0 3px var(--fondo); }
+#cuenta:has(.por-hacer)::after { display: none; }
 @media (max-width: 379px) {
   .dsp-fila { gap: 8px; }
   .dsp-tres:not(.grande) { gap: 4px; }

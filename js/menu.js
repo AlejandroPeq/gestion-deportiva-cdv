@@ -20,15 +20,23 @@ export function cerrarMenu(ya = false) {
   for (const x of partes) { getComputedStyle(x).opacity; x.style.transition = ''; }
 }
 
-/** El botón enseña la sección en la que se está. `punto`: hay algo pendiente en Eventos. */
-export function pintarBoton(punto) {
+/** Número de cosas pendientes en la esquina de un icono del menú. Con 0 no se ve. */
+export function ponerNumero(a, n) {
+  let b = a.querySelector('.por-hacer');
+  if (!n) return b?.remove();
+  if (!b) { b = document.createElement('b'); b.className = 'por-hacer'; a.append(b); }
+  b.innerHTML = `<i aria-hidden="true">${n > 9 ? '9+' : n}</i><em class="oculto">, ${n} ${n === 1 ? 'pendiente' : 'pendientes'}</em>`;
+}
+
+/** El botón enseña la sección en la que se está. `n`: cosas pendientes en toda la app. */
+export function pintarBoton(n) {
   if (!FILA) return;
   const a = nav.querySelector('[aria-current]');
   const nombre = a?.querySelector('span').textContent ?? 'Menú';
   if (a) boton.querySelector('.icono').replaceWith(a.querySelector('.icono').cloneNode(true));
   boton.querySelector('span').textContent = nombre;
-  boton.setAttribute('aria-label', `${nombre}, cambiar de sección${punto ? '. Tienes algo pendiente en Eventos' : ''}`);
-  boton.classList.toggle('con-punto', punto);
+  boton.setAttribute('aria-label', `${nombre}, cambiar de sección${n ? `. Tienes ${n} ${n === 1 ? 'pendiente' : 'pendientes'}` : ''}`);
+  ponerNumero(boton, n);
 }
 
 if (FILA) {

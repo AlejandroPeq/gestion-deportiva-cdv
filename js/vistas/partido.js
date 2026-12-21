@@ -1,5 +1,5 @@
 import { estado, partido, jugador } from '../datos.js';
-import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio } from '../calculos.js';
+import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio, sinHora } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
@@ -79,7 +79,7 @@ export default {
         <span class="luz" data-fluido></span>
         <span class="cartel-arriba"><span>${etiquetaPartido(p)}</span><span>${ESTADO[p.estado]}</span></span>
         <h1><span>${local[0]}</span><b>${jugado ? `${local[1]}-${visitante[1]}` : 'vs'}</b><span>${visitante[0]}</span></h1>
-        <p>${diaLargo(p.fecha)}, ${hora(p.fecha)}<br>${destino(p).nombre || capitalizar(lugar(p))}</p>
+        <p>${diaLargo(p.fecha)}${sinHora(p) ? ' · Hora por confirmar' : `, ${hora(p.fecha)}`}<br>${destino(p).nombre || capitalizar(lugar(p))}</p>
         ${!jugado && destino(p).ruta && html`<a class="ir" href="${destino(p).ruta}" target="_blank" rel="noopener" aria-label="Cómo llegar con Google Maps">${icono('ruta')}Cómo llegar</a>`}
         ${convocatoria(p)}
         ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
