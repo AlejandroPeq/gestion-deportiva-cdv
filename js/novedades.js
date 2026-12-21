@@ -22,6 +22,7 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-21', puntos: [
+    { seccion: 'plantilla', titulo: 'Jugadores y cuerpo técnico, por separado', texto: 'En Plantilla, cambia de unos a otros con las pestañas de encima del menú.' },
     { seccion: 'partidos', titulo: 'Avisa a quien no ha leído la convocatoria', texto: 'Con la convocatoria publicada, toca «Avisar» y les llega una notificación al móvil.', gestores: true },
     { seccion: 'partidos', titulo: 'Comparte la convocatoria', texto: 'Manda al grupo la cita, los convocados y el enlace para confirmarla.', gestores: true },
     { seccion: 'partidos', titulo: 'Goles y tarjetas, sobre el campo', texto: 'En el once de cada partido, cada jugador lleva sus goles, asistencias y tarjetas junto al dorsal.' },

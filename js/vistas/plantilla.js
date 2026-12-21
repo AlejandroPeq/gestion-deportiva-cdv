@@ -1,3 +1,4 @@
+// La plantilla en dos pestañas: los jugadores y el cuerpo técnico (#/plantilla/tecnicos).
 import { estado, config } from '../datos.js';
 import { POSICIONES, demarcacion, porPlantilla, bloquea, estadisticas, partidosTemporada, dorsalesActas, funcionTecnico, pesoTecnico, estadisticasTecnico } from '../calculos.js';
 import { html, icono, alias, vacio, fichas, avatar } from '../ui.js';
@@ -25,46 +26,53 @@ function resultados() {
     && coincide([j.nombre, j.apodo, dorsal(j)], busqueda)).sort(porPlantilla);
   const activos = lista(true);
   const bajas = filtro === 'TODOS' ? lista(false) : [];
-  const tecnicos = !['TODOS', 'TECNICO'].includes(filtro) ? [] : estado.cuerpo_tecnico
-    .filter(m => m.rffm_equipo === config()?.rffm_equipo && coincide([m.nombre, m.apodo, funcionTecnico(m)], busqueda))
-    .sort((a, b) => pesoTecnico(a) - pesoTecnico(b) || a.orden - b.orden);
-  const cuerpo = tecnicos.filter(m => m.activo !== false), exTecnicos = tecnicos.filter(m => m.activo === false);
   const bloqueados = new Set(estado.sanciones.filter(bloquea).map(s => s.jugador_id));
   const datos = new Map(estadisticas(estado, partidosTemporada(estado)).map(s => [s.jugador?.id, s]));
   const buscando = busqueda.trim() !== '';
 
-  if (!activos.length && !cuerpo.length && !bajas.length && !exTecnicos.length) {
-    if (buscando) return vacio('Sin resultados', `No hay nadie que coincida con «${busqueda.trim()}»${filtro === 'TODOS' ? '' : ' en este apartado'}.`);
-    if (filtro === 'TECNICO') return vacio('Sin cuerpo técnico', 'Aparecerá con la próxima actualización desde la RFFM.');
+  if (!activos.length && !bajas.length) {
+    if (buscando) return vacio('Sin resultados', `No hay ningún jugador que coincida con «${busqueda.trim()}»${filtro === 'TODOS' ? '' : ' en esta posición'}.`);
     if (filtro !== 'TODOS') return vacio('Nadie en esta posición', 'Prueba con otro filtro.');
     return vacio('La plantilla está vacía', estado.esEditor ? 'Añade al primer jugador con el botón de abajo.' : 'Los gestores aún no han añadido jugadores.');
   }
   return html`
     ${activos.length > 0 && html`<ul class="mazo ${buscando && 'solo-ancho'}" aria-label="Cromos de los jugadores">${activos.map(j => carta(j, datos.get(j.id), dorsal(j)))}</ul>
       <ul class="lista solo-movil">${activos.map(j => fila(j, bloqueados.has(j.id), dorsal(j)))}</ul>`}
-    ${cuerpo.length > 0 && html`<section>${filtro === 'TODOS' && html`<header class="titulo-seccion"><h2>Cuerpo técnico</h2><span>${cuerpo.length}</span></header>`}
-      <ul class="mazo" aria-label="Cromos del cuerpo técnico">${cuerpo.map(m => cartaTecnico(m, partidosTemporada(estado)))}</ul></section>`}
-    ${bajas.length + exTecnicos.length > 0 && html`<details class="plegable" ${buscando && 'open'}><summary>Ya no están en el equipo (${bajas.length + exTecnicos.length})${icono('abajo')}</summary>
-      <ul class="lista">${bajas.map(j => fila(j, false, j.dorsal))}${exTecnicos.map(filaTecnico)}</ul></details>`}`;
+    ${yaNoEstan(bajas.map(j => fila(j, false, j.dorsal)), buscando)}`;
+}
+const yaNoEstan = (filas, abierta) => filas.length > 0 && html`<details class="plegable" ${abierta && 'open'}><summary>Ya no están en el equipo (${filas.length})${icono('abajo')}</summary>
+      <ul class="lista">${filas}</ul></details>`;
+
+const cabecera = (n, que) => html`<header class="titulo-vista"><h1 class="con-contador">Plantilla${n > 0 && html`<span class="contador"><b>${n}</b><span class="oculto"> ${que}</span></span>`}</h1></header>`;
+
+function jugadores() {
+  return html`${cabecera(estado.jugadores.filter(j => j.activo).length, 'jugadores')}
+    ${estado.jugadores.length > 0 && html`${buscador(busqueda)}
+      ${fichas('filtrar', [['TODOS', 'Todos'], ...Object.entries(POSICIONES)], filtro, 'Posición')}`}
+    <div class="resultados" data-resultados>${resultados()}</div>
+    ${flotante('nuevo-jugador', 'Jugador')}`;
+}
+function tecnicos() {
+  const todos = estado.cuerpo_tecnico.filter(m => m.rffm_equipo === config()?.rffm_equipo)
+    .sort((a, b) => pesoTecnico(a) - pesoTecnico(b) || a.orden - b.orden);
+  const siguen = todos.filter(m => m.activo !== false), ps = partidosTemporada(estado);
+  return html`${cabecera(siguen.length, 'del cuerpo técnico')}
+    ${!todos.length ? vacio('Sin cuerpo técnico', 'Aparecerá con la próxima actualización desde la RFFM.') : html`<div class="resultados">
+      ${siguen.length > 0 && html`<ul class="mazo" aria-label="Cromos del cuerpo técnico">${siguen.map(m => cartaTecnico(m, ps))}</ul>
+        <ul class="lista solo-movil">${siguen.map(filaTecnico)}</ul>`}
+      ${yaNoEstan(todos.filter(m => m.activo === false).map(filaTecnico))}</div>`}`;
 }
 
 export default {
   seccion: 'plantilla',
-  titulo: () => 'Plantilla',
+  pestanas: [['plantilla', 'Jugadores'], ['plantilla/tecnicos', 'Cuerpo técnico']],
+  titulo: ([pestana]) => (pestana ? 'Cuerpo técnico' : 'Plantilla'),
   acciones: {
     filtrar: b => { filtro = b.dataset.valor; return 'repintar'; },
     'borrar-busqueda': borrarBusqueda,
   },
   alEntrar() { busqueda = ''; },
-  pintar() {
-    const activos = estado.jugadores.filter(j => j.activo);
-    return html`
-      <header class="titulo-vista"><h1 class="con-contador">Plantilla${activos.length > 0 && html`<span class="contador"><b>${activos.length}</b><span class="oculto"> jugadores</span></span>`}</h1></header>
-      ${estado.jugadores.length > 0 && html`${buscador(busqueda)}
-        ${fichas('filtrar', [['TODOS', 'Todos'], ...Object.entries(POSICIONES), ['TECNICO', 'Cuerpo técnico']], filtro, 'Apartado')}`}
-      <div class="resultados" data-resultados>${resultados()}</div>
-      ${flotante('nuevo-jugador', 'Jugador')}`;
-  },
+  pintar: ([pestana]) => (pestana ? tecnicos() : jugadores()),
   montar(el) {
     if (!el.querySelector('.buscador')) return;
     montarBuscador(el, texto => { busqueda = texto; el.querySelector('[data-resultados]').innerHTML = resultados(); });

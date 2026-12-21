@@ -48,7 +48,7 @@ export default {
   },
   pintar([id]) {
     const m = tecnico(id);
-    if (!m) return html`${volver('plantilla', 'Plantilla')}${vacio('No encontrado', 'Puede que ya no esté en la ficha del equipo en la RFFM.')}`;
+    if (!m) return html`${volver('plantilla/tecnicos', 'Cuerpo técnico')}${vacio('No encontrado', 'Puede que ya no esté en la ficha del equipo en la RFFM.')}`;
     const s = estadisticasTecnico(estado, m, partidosTemporada(estado));
     const chips = [funcionTecnico(m), m.activo === false && 'Ya no está en el equipo',
       s.totales > 0 && `En el acta de ${s.pj} de ${plural(s.totales, 'partido')}`,
@@ -64,7 +64,7 @@ export default {
       : !s.pj && `No figura en ninguna acta de la temporada ${estado.temporada}.`;
 
     return html`
-      ${volver('plantilla', 'Plantilla')}
+      ${volver('plantilla/tecnicos', 'Cuerpo técnico')}
       <div class="ficha-completa">
         <header class="escenario"><div class="luz" data-fluido></div>
           <h1 class="oculto">${alias(m)}</h1>

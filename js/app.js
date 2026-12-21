@@ -26,7 +26,7 @@ import { html, plantilla, icono, alias, mensaje, traer, vacio, confirmar, diaISO
 const RUTAS = [
   [/^$/, () => import('./vistas/portada.js')],
   [/^inicio$/, () => import('./vistas/inicio.js')],
-  [/^plantilla$/, () => import('./vistas/plantilla.js')],
+  [/^plantilla(?:\/(tecnicos))?$/, () => import('./vistas/plantilla.js')],
   [/^jugador\/([\w-]+)$/, () => import('./vistas/jugador.js')],
   [/^tecnico\/([\w-]+)$/, () => import('./vistas/tecnico.js')],
   [/^multas(?:\/(historial|podio))?$/, () => import('./vistas/multas.js')],

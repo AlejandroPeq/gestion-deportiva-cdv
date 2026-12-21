@@ -1,19 +1,20 @@
-// Escenas: animaciones cortas en bucle que explican una pantalla, para las ventanas de
-// información (guías, «cómo funciona», ayudas). Son SVG con animación SMIL: no cargan nada,
-// no gastan JavaScript mientras se mueven y se ven igual en todos los navegadores.
+// Escenas: animaciones cortas en bucle que explican una pantalla. Las usa la guía (js/guia.js).
+// Son SVG con animación SMIL: no cargan nada, no gastan JavaScript mientras se mueven y se ven
+// igual en todos los navegadores.
 //
 // Uso:
 //   import { escena, linea, dedo, montarEscenas } from './escenas.js';
 //   const t = linea(6);                         // bucle de 6 segundos
 //   const svg = `<circle r="6" fill="#fff">${t.mover([[0, [20, 50]], [3, [200, 50]]])}</circle>`;
-//   hoja({ cuerpo: html`${escena(svg, { texto: 'Arrastra para mover' })}…`, alMontar: f => montarEscenas(f) });
+//   caja.innerHTML = escena(svg, { texto: 'Arrastra para mover' }); // `texto`: lo que se cuenta a quien no la ve
+//   montarEscenas(caja);
 //
 // Todo lo de una escena usa el mismo bucle (`linea`), así que nunca se desincroniza. Las
-// coordenadas van en un lienzo de 320 × 180. Con «reducir movimiento» la escena se queda
+// coordenadas van en un lienzo de 320 de ancho por 180 de alto, o el `alto` que se pida. Con «reducir movimiento» la escena se queda
 // quieta en el fotograma más explicativo (`foto`, en segundos), y fuera de la vista se pausa.
 import { html } from './ui.js';
 
-export const ANCHO = 320, ALTO = 180;
+const ANCHO = 320;
 const n = v => (typeof v === 'number' ? Math.round(v * 100) / 100 : v);
 const val = v => (Array.isArray(v) ? v.map(n).join(' ') : n(v));
 
@@ -82,9 +83,8 @@ export const rotulo = (t, texto, x, y, desde, hasta, { color = '#fff', tinta = '
 };
 
 /** La escena lista para meter en `html`. `foto`: segundo que se muestra quieto con «reducir movimiento». */
-export function escena(contenido, { texto = '', foto = 0, fondo = 'var(--sup-2, #1f222a)' } = {}) {
-  estilos();
-  return html([`<figure class="escena"><svg class="escena-svg" viewBox="0 0 ${ANCHO} ${ALTO}" data-foto="${foto}" role="img" aria-label="${texto.replace(/"/g, '&quot;')}" font-family="'Google Sans', system-ui, sans-serif"><rect width="${ANCHO}" height="${ALTO}" rx="20" fill="${fondo}"/>${contenido}</svg>${texto ? `<figcaption>${texto}</figcaption>` : ''}</figure>`]);
+export function escena(contenido, { texto = '', foto = 0, alto = 180, fondo = 'var(--sup-2, #1f222a)' } = {}) {
+  return html([`<figure class="escena"><svg class="escena-svg" viewBox="0 0 ${ANCHO} ${alto}" data-foto="${foto}" role="img" aria-label="${texto.replace(/"/g, '&quot;')}" font-family="'Google Sans', system-ui, sans-serif"><rect width="${ANCHO}" height="${alto}" fill="${fondo}"/>${contenido}</svg></figure>`]);
 }
 
 let observador = null;
@@ -101,18 +101,4 @@ export function montarEscenas(raiz = document) {
       if (quieto) svg.pauseAnimations(); else observador?.observe(svg);
     } catch { /* navegador sin SMIL: se ve el primer fotograma */ }
   });
-}
-
-let puestos = false;
-function estilos() {
-  if (puestos || typeof document === 'undefined') return;
-  puestos = true;
-  const s = document.createElement('style');
-  s.dataset.escenas = '';
-  s.textContent = `
-.escena { margin: 0; display: grid; gap: 8px; }
-.escena-svg { display: block; width: 100%; height: auto; border-radius: 20px; overflow: hidden; user-select: none; }
-.escena figcaption { color: var(--suave, #a3a9bf); font-size: .85rem; line-height: 1.35; text-align: center; }
-.escena-dedo { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .45)); }`;
-  document.head.append(s);
 }
