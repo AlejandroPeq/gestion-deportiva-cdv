@@ -2,7 +2,7 @@
 // Las de los datos del acta están en escenas-datos.js y las de Entrenos, en escenas-entrenos.js.
 import { linea } from '../escenas.js';
 import {
-  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, fila, aviso, hojita, tapa,
+  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, selector, fila, aviso, hojita, tapa,
   BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
 } from './piezas.js';
 
@@ -19,7 +19,7 @@ export function escenaConvocar() {
       <circle cx="172" cy="${y + 15.5}" r="8" fill="none" stroke="${SUP3}" stroke-width="2"/>${s ? nace(t, s, 172, y + 15.5, hecho(0, 0, 9)) : ''}`;
   }).join('');
   const veces = [0, 1.6, 2.4, 3.2];
-  const publicar = pulsa(t, 100, 219, 5, `${caja(14, 205, 172, 28, { r: 14, f: BLANCO })}${veces.map((s, n) => entre(t, s, veces[n + 1] ?? null, centro(100, 223, n ? `Publicar · ${n}` : 'Publicar', { t: 11, peso: 600, color: TINTA }))).join('')}`);
+  const publicar = `${boton(42, 219, 56, 'Borrador', { h: 28, t: 9.5, f: SUP2, tinta: BLANCO })}${pulsa(t, 130, 219, 5, `${caja(74, 205, 112, 28, { r: 14, f: BLANCO })}${veces.map((s, n) => entre(t, s, veces[n + 1] ?? null, centro(130, 223, `Publicar · ${n}`, { t: 11, peso: 600, color: TINTA }))).join('')}`)}`;
   // Publicada: sale un aviso a cada móvil y van llegando las lecturas.
   const movilillo = (x, i) => `<g>${caja(x, 74, 34, 58, { r: 9, f: SUP2 })}${caja(x + 3, 78, 28, 50, { r: 6, f: '#0b0d12' })}${nace(t, 6.6 + i * .25, x + 17, 90, `${caja(-12, -6, 24, 12, { r: 4, f: BLANCO })}<circle cx="-6" r="2.5" fill="${AZUL}"/>`)}${nace(t, [8, 9, 99, 8.6][i], x + 17, 114, hecho(0, 0, 8))}</g>`;
   const llegada = `${titulo('Publicada')}${[0, 1, 2, 3].map(i => movilillo(14 + i * 46, i)).join('')}
@@ -61,8 +61,7 @@ export function escenaOnce() {
     const dx = B[i][0] - x, dy = B[i][1] - y, ultimo = i === 10;
     return `<g>${t.mover([[5.6, [0, 0]], [6.4, [dx, dy]], ...(ultimo ? [[8.3, [dx, dy]], [9.1, [dx + 22, dy + 14]]] : [])])}${nace(t, 1 + i * .22, x, y, `<circle r="9" fill="${i ? BLANCO : CIELO}"/>${centro(0, 3.5, i + 1, { t: 9, peso: 700, color: TINTA })}`)}</g>`;
   }).join('');
-  const chip = (x, s, pasos, tintas) => `${caja(x, 48, 54, 22, { r: 11, f: SUP2, dentro: t.anim('fill', pasos, { saltos: true }) })}${centro(x + 27, 62.5, s, { t: 9.5, peso: 600, extra: t.anim('fill', tintas, { saltos: true }) })}`;
-  return movil(t, `${chip(12, '4-4-2', [[0, BLANCO], [5.6, SUP2]], [[0, TINTA], [5.6, BLANCO]])}${chip(73, '4-3-3', [[0, SUP2], [5.6, BLANCO]], [[0, BLANCO], [5.6, TINTA]])}${chip(134, '3-5-2', [[0, SUP2]], [[0, BLANCO]])}
+  return movil(t, `${selector(t, ['4-4-2', '4-3-3', '3-5-2'], [[0, 0], [5.6, 1]], 50, { suelto: true })}
     ${caja(12, 78, 176, 126, { r: 14, f: NOCHE })}<path d="M12 141H188M100 157a16 16 0 1 0 0-32 16 16 0 0 0 0 32zM64 204v-18h72v18M64 78v18h72V78" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.3"/>${fichas}
     ${pulsa(t, 100, 222, 11, boton(100, 222, 172, 'Guardar alineación', { h: 26, t: 10.5 }))}${cabecera()}${nace(t, 11.4, 176, 222, hecho(0, 0, 9))}`, {
     texto: 'Elige a los titulares, cambia la formación y arrastra a cada uno a su sitio', foto: 7.5,
@@ -109,13 +108,14 @@ export function escenaOrganizar() {
   const pegado = `${titulo('Menús')}${caja(12, 68, 176, 74, { r: 14, f: SUP2 })}${lineas.map((w, i) => `<rect x="24" y="${80 + i * 11}" height="5" rx="2.5" width="0" fill="${SUAVE}">${t.anim('width', [[1.2 + i * .12, 0], [1.6 + i * .12, w]])}</rect>`).join('')}${boton(158, 128, 44, 'Pegar', { h: 18, t: 8.5 })}
     ${nace(t, 2.8, 100, 178, `${caja(-88, -26, 176, 52, { r: 14, f: BLANCO })}${texto(-74, -6, 'Menú asador', { t: 12, peso: 700, color: TINTA })}${texto(-74, 10, '3 primeros · 3 segundos', { t: 8.5, peso: 400, color: '#5a6070' })}${texto(76, 5, '32 €', { t: 15, peso: 700, color: AZUL, ancla: 'end' })}`)}`;
   const voto = (y, s, w, a) => `${texto(14, y, s)}${caja(12, y + 6, 176, 14, { r: 7, f: SUP2 })}<rect x="12" y="${y + 6}" height="14" rx="7" fill="${a ? AZUL : NOCHE}" width="0">${t.anim('width', [[5.6, 0], [7, w]])}</rect>`;
-  const votos = `${titulo('Votación')}${voto(80, 'Asador', 140, 1)}${voto(116, 'Italiano', 70)}${pulsa(t, 100, 168, 8, boton(100, 168, 110, 'Elegir este', { h: 26, t: 11 }))}`;
-  const paga = (y, i, s) => fila(y, { i, uno: GENTE[i], dos: 'Ensalada y entrecot', lado: s ? `${entre(t, 0, s, boton(158, y + 16, 50, 'Marcar', { h: 19, t: 8.5, f: SUP3, tinta: BLANCO }))}${entre(t, s, null, boton(158, y + 16, 50, 'Pagado', { h: 19, t: 8.5, f: AZUL, tinta: '#fff' }))}` : boton(158, y + 16, 50, 'Marcar', { h: 19, t: 8.5, f: SUP3, tinta: BLANCO }) });
-  const cuenta = `${titulo('La cuenta')}${paga(68, 0, 10.2)}${paga(104, 1, 11)}${paga(140, 4)}${caja(12, 180, 176, 34, { r: 17, f: BLANCO })}${ico('informe', 34, 197, 15, TINTA)}${texto(48, 200.5, 'PDF para el restaurante', { t: 10.5, peso: 600, color: TINTA })}`;
-  return movil(t, `${pantalla(t, 0, 4.6, pegado)}${pantalla(t, 5, 8.8, votos)}${pantalla(t, 9.2, null, cuenta)}${tapa}${cabecera()}
+  const partes = ['Menú', 'Mesa', 'Cuenta'];
+  const votos = `${voto(80, 'Asador', 140, 1)}${voto(116, 'Italiano', 70)}${pulsa(t, 100, 168, 8, boton(100, 168, 110, 'Elegir este', { h: 26, t: 11 }))}`;
+  const paga = (y, i, s) => fila(y, { i, uno: GENTE[i], dos: 'Menú asador', lado: s ? `${entre(t, 0, s, boton(152, y + 16, 62, 'Marcar pagado', { h: 19, t: 7.5, f: SUP3, tinta: BLANCO }))}${entre(t, s, null, boton(152, y + 16, 50, 'Pagado', { h: 19, t: 8.5, f: AZUL, tinta: '#fff' }))}` : boton(152, y + 16, 62, 'Marcar pagado', { h: 19, t: 7.5, f: SUP3, tinta: BLANCO }) });
+  const cuenta = `${paga(68, 0, 10.2)}${paga(104, 1, 11)}${paga(140, 4)}${caja(12, 180, 176, 34, { r: 17, f: BLANCO })}${ico('informe', 34, 197, 15, TINTA)}${texto(48, 200.5, 'PDF para el restaurante', { t: 10.5, peso: 600, color: TINTA })}`;
+  return movil(t, `${pantalla(t, 0, 4.6, pegado)}${pantalla(t, 5, 8.8, votos)}${pantalla(t, 9.2, null, cuenta)}${tapa}${cabecera()}${aparece(t, 5, selector(t, partes, [[0, 0], [9, 2]]), { dy: 0 })}
     ${aviso(t, 4.4, 6.4, 'Cena del equipo', 'Di si vas y vota el menú')}`, {
     texto: 'Pega el menú del restaurante, publica, elige lo más votado y apunta los pagos', foto: 11.6,
-    mano: [[[0, FUERA], [.8, [158, 130]], [1.4, [158, 130]], [2.6, FUERA], [7.2, FUERA], [7.7, [100, 170]], [8.3, [100, 170]], [9, FUERA], [9.9, [158, 86]], [10.4, [158, 86]], [10.8, [158, 122]], [11.3, [158, 122]], [12.3, FUERA]], [1.1, 8, 10.2, 11]],
+    mano: [[[0, FUERA], [.8, [158, 130]], [1.4, [158, 130]], [2.6, FUERA], [7.2, FUERA], [7.7, [100, 170]], [8.3, [100, 170]], [9, FUERA], [9.9, [152, 86]], [10.4, [152, 86]], [10.8, [152, 122]], [11.3, [158, 122]], [12.3, FUERA]], [1.1, 8, 10.2, 11]],
   });
 }
 

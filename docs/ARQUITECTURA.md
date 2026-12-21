@@ -48,12 +48,14 @@ css/
   eventos.css           Solo se descarga al entrar en Eventos
   cuotas.css            Solo se descarga al entrar en Cuotas
   guia.css              Solo se descarga al abrir la guía de la app
+  menu-fila.css         Menú de una sola fila en el móvil
 js/
   app.js                Arranque, rutas, menú y acciones comunes
   config.js             CONFIGURACIÓN: club, marca, temporada y conexión
   datos.js              Lectura, copia local y guardado en Supabase
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
+  menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
   ui.js                 Plantillas, iconos, formatos, ventanas y mensajes
   marca.js              Cambia los azules de la app por el color de la marca
   graficos.js           Gráficos en SVG
@@ -96,6 +98,7 @@ Toda la ayuda está en un solo sitio: la guía que se abre desde el botón de la
 
 - **`js/guia/temas.js`** tiene los textos, por grupos y temas. Cada paso lleva el segundo de la animación al que corresponde, y se resalta cuando llega.
 - **`js/guia/escenas-*.js`** dibuja las animaciones en SVG. `piezas.js` trae el móvil, el menú, los botones y las listas en pequeño, para montar una nueva con pocas líneas.
+- **Al cambiar una pantalla**, hay que revisar su tema y su animación: deben llevar los mismos botones y pestañas.
 - El escudo y los colores salen de `MARCA`, y el horario, los plazos y los recargos, de la configuración. Los nombres de las animaciones son inventados.
 
 ### Cómo funciona una pantalla

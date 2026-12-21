@@ -18,7 +18,7 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 - Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada.
 - Se puede buscar y filtrar por posición.
 - La ficha muestra sus minutos por partido, convocatorias, comparación con el resto del equipo, multas y todos sus partidos.
-- El cuerpo técnico está en su propia pestaña y tiene también sus cromos y su ficha, con el balance de los partidos en los que ha estado.
+- El cuerpo técnico está en su propia pestaña, con buscador, y tiene también sus cromos y su ficha, con el balance de los partidos en los que ha estado.
 - Los gestores apuntan las bajas por lesión, trabajo u otros motivos, y la app avisa al convocar.
 
 ### Partidos

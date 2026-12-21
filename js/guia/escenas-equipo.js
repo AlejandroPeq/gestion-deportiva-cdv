@@ -2,7 +2,7 @@
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
 import { linea } from '../escenas.js';
 import {
-  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, fila, aviso, hojita, tapa,
+  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, selector, enSelector, fila, aviso, hojita, tapa,
   BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, xMenu, Y_MENU, BOTON_MENU, enPanel, enPestana, panelMenu,
 } from './piezas.js';
 import { FILA } from '../menu.js';
@@ -135,8 +135,7 @@ export function escenaPlantilla() {
 const ONCE = [[100, 158], [40, 138], [80, 142], [120, 142], [160, 138], [40, 114], [80, 118], [120, 118], [160, 114], [80, 93], [120, 93]];
 export function escenaPartidos() {
   const t = linea(14);
-  const formas = `${caja(12, 66, 176, 22, { r: 11 })}<g>${t.mover([[2.6, [0, 0]], [2.9, [58, 0]]])}${caja(14, 68, 56, 18, { r: 9, f: BLANCO })}</g>${[['Lista', [[0, TINTA], [2.7, SUAVE]]], ['Cronología', [[0, SUAVE], [2.7, TINTA]]], ['Mes']].map(([s, pasos], i) =>
-    texto(42 + i * 58, 80, s, { t: 8.5, ancla: 'middle', color: SUAVE, extra: pasos ? t.anim('fill', pasos, { saltos: true }) : '' })).join('')}`;
+  const formas = selector(t, ['Lista', 'Cronología', 'Mes'], [[0, 0], [2.6, 1]], 67, { suelto: true });
   const lista = `<g>${t.anim('opacity', [[2.6, 1], [2.8, 0]])}${[0, 1].map(i => fila(96 + i * 35, { ic: 'partidos', uno: RIVALES[i], dos: ['En casa', 'Fuera'][i], lado: derecha(116 + i * 35, ['12:00', '18:30'][i]) })).join('')}</g>`;
   const cronologia = `<g opacity="0">${t.ver(2.9)}<path d="M14 130H186" stroke="${SUP3}" stroke-width="3" stroke-linecap="round"/><path d="M14 130H110" stroke="${AZUL}" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">${t.trazar(3, 3.9)}</path>
     ${[20, 50, 80, 110, 140, 170].map((x, i) => nace(t, 3.1 + i * .12, x, 130, `<circle r="9" fill="${i < 4 ? AZUL : SUP2}" stroke="#0b0d12" stroke-width="2"/>${i < 4 ? texto(0, 3, 'VVEV'[i], { t: 8, peso: 700, ancla: 'middle' }) : ''}`)).join('')}${texto(110, 112, 'Hoy', { t: 9, peso: 600, ancla: 'middle' })}</g>`;
@@ -196,12 +195,13 @@ export function escenaMultas() {
 // ---- Eventos: di si vas ----------------------------------------------------------------------------------------------------
 export function escenaAsistir() {
   const t = linea(12);
-  const cartel = `${caja(12, 40, 176, 64, { r: 18, f: AZUL })}${texto(24, 60, 'Cena del equipo', { t: 14, peso: 600 })}${texto(24, 74, 'Sábado · 21:00', { t: 9, peso: 400, color: CLARO })}${boton(52, 90, 60, 'Cómo llegar', { h: 17, t: 8 })}`;
+  const cartel = `${caja(12, 40, 176, 42, { r: 16, f: AZUL })}${texto(24, 59, 'Cena del equipo', { t: 14, peso: 600 })}${texto(24, 72, 'Sábado · 21:00', { t: 9, peso: 400, color: CLARO })}`;
   const respuestas = [['hecho', 'Voy'], ['reloj', 'Quizá'], ['cerrar', 'No voy']].map(([i, s], k) => {
-    const x = 41 + k * 59, dentro = tinta => `${ico(i, x - 16, 126, 11, tinta)}${texto(x - 7, 129.5, s, { t: 9.5, peso: 600, color: tinta })}`;
-    if (k) return caja(x - 28, 111, 56, 30, { r: 15, f: SUP2 }) + dentro(BLANCO);
-    return pulsa(t, x, 126, 2.2, `${caja(x - 28, 111, 56, 30, { r: 15, f: SUP2, dentro: t.anim('fill', [[0, SUP2], [2.3, BLANCO]], { saltos: true }) })}${entre(t, 0, 2.3, dentro(BLANCO))}${entre(t, 2.3, null, dentro(TINTA))}`);
+    const x = 41 + k * 59, dentro = tinta => `${ico(i, x - 16, 102, 11, tinta)}${texto(x - 7, 105.5, s, { t: 9.5, peso: 600, color: tinta })}`;
+    if (k) return caja(x - 28, 88, 56, 28, { r: 14, f: SUP2 }) + dentro(BLANCO);
+    return pulsa(t, x, 102, 2.2, `${caja(x - 28, 88, 56, 28, { r: 14, f: SUP2, dentro: t.anim('fill', [[0, SUP2], [2.3, BLANCO]], { saltos: true }) })}${entre(t, 0, 2.3, dentro(BLANCO))}${entre(t, 2.3, null, dentro(TINTA))}`);
   }).join('');
+  const partes = ['Menú', 'Mesa', 'Cuenta'];
   // La mesa crece con cada uno que se apunta; el quinto es un acompañante.
   const llegan = [2.7, 4, 4.4, 4.8, 6.6, 5.2], orden = [...llegan].sort((a, b) => a - b);
   const mesa = `${caja(30, 173, 140, 28, { r: 14, f: SUP3 })}${llegan.map((s, i) => {
@@ -209,11 +209,11 @@ export function escenaAsistir() {
     return `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${SUP3}" stroke-width="1.5" stroke-dasharray="3 3"/>${nace(t, s, x, y, i === 4 ? `<circle r="11" fill="${CIELO}"/>${texto(0, 3.5, '+1', { peso: 700, color: TINTA, ancla: 'middle' })}` : cara(0, 0, 11, i))}`;
   }).join('')}${orden.map((s, k) => entre(t, s, orden[k + 1] ?? null, texto(100, 191, k ? `Van ${k + 1}` : 'Va 1', { t: 11, peso: 600, ancla: 'middle' }))).join('')}`;
   const linea2 = (y, a, b) => `${texto(42, y, a, { t: 9, peso: 400, color: '#5a6070' })}${texto(158, y, b, { t: 9, color: TINTA, ancla: 'end' })}`;
-  const cuenta = `<g opacity="0">${t.ver(8.2)}<g>${t.mover([[8, [0, 120]], [8.6, [0, 0]]])}<path d="M30 113l7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7V240H30z" fill="${BLANCO}"/>${texto(42, 134, 'La cuenta', { t: 12, peso: 700, color: TINTA })}
-    ${linea2(153, '6 menús', '150 €')}${linea2(169, 'Pone el bote', '-30 €')}<path d="M42 177H158" stroke="#c9cede" stroke-dasharray="3 3"/>${texto(42, 199, 'Por persona', { peso: 600, color: TINTA })}${nace(t, 9.2, 138, 194, texto(0, 7, '20 €', { t: 19, peso: 700, color: AZUL, ancla: 'middle' }))}</g></g>`;
-  return movil(t, `${cabecera()}${cartel}${respuestas}${mesa}${cuenta}`, {
+  const cuenta = `<g opacity="0">${t.ver(8.3)}<g>${t.mover([[8.1, [0, 80]], [8.7, [0, 0]]])}<path d="M30 156l7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7V250H30z" fill="${BLANCO}"/>
+    ${linea2(172, '6 menús', '150 €')}${linea2(187, 'Pone el bote', '-30 €')}<path d="M42 195H158" stroke="#c9cede" stroke-dasharray="3 3"/>${texto(42, 217, 'Por persona', { peso: 600, color: TINTA })}${nace(t, 9.3, 138, 212, texto(0, 7, '20 €', { t: 19, peso: 700, color: AZUL, ancla: 'middle' }))}</g></g>`;
+  return movil(t, `${cabecera()}${cartel}${respuestas}<g>${t.anim('opacity', [[8, 1], [8.25, 0]])}${mesa}</g>${cuenta}${selector(t, partes, [[0, 1], [8, 2]], 123)}`, {
     texto: 'Di si vas, mira quién se apunta y cuánto toca por persona', foto: 5.8,
-    mano: [[[0, FUERA], [1.7, [41, 130]], [2.9, [41, 130]], [4, FUERA], [5.8, FUERA], [6.3, [100, 214]], [7, [100, 214]], [7.9, FUERA]], [2.2, 6.5]],
+    mano: [[[0, FUERA], [1.7, [41, 106]], [2.9, [41, 106]], [4, FUERA], [5.8, FUERA], [6.3, [100, 214]], [7, [100, 214]], [7.7, enSelector(2, 3, 123)], [8.4, enSelector(2, 3, 123)], [9.4, FUERA]], [2.2, 6.5, 8]],
   });
 }
 
@@ -222,16 +222,17 @@ export function escenaVotar() {
   const t = linea(13);
   const vaso = (x, s, a, b, cuando) => `<clipPath id="guia-vaso${x}"><rect x="${x}" y="68" width="50" height="72" rx="14"/></clipPath><g clip-path="url(#guia-vaso${x})">${caja(x, 68, 50, 72, { r: 0, f: SUP2 })}<rect x="${x}" width="50" fill="${AZUL}" y="${140 - a}" height="80">${cuando ? t.anim('y', [[cuando, 140 - a], [cuando + .6, 140 - b]]) : ''}</rect></g>
     ${texto(x + 25, 92, s, { t: 15, peso: 700, ancla: 'middle' })}${texto(x + 25, 104, 'enero', { t: 8, peso: 400, ancla: 'middle' })}${cuando ? nace(t, cuando + .1, x + 42, 72, hecho(0, 0, 8, { f: BLANCO, color: TINTA })) : ''}`;
+  const partes = ['Día', 'Menú', 'Mesa', 'Cuenta'], punto = `<circle cx="96" cy="43" r="3.2" fill="${CIELO}"/>`; // lo que falta por hacer
   const dias = `${texto(12, 56, '¿Qué día puedes?', { t: 16, peso: 600 })}${vaso(14, 16, 26, 44, 1.8)}${vaso(75, 17, 12)}${vaso(136, 23, 36, 54, 2.8)}${texto(100, 160, 'Marca todos los que puedas', { t: 9, peso: 400, color: SUAVE, ancla: 'middle' })}`;
   const barra = (y, s, a, b, color) => `${texto(14, y + 8, s, { t: 9 })}${caja(62, y, 124, 10, { r: 5, f: SUP3 })}<rect x="62" y="${y}" height="10" rx="5" fill="${color}" width="${a}">${t.anim('width', [[6.2, a], [6.9, b]])}</rect>`;
-  const carta = (x, s, p) => `${caja(x, 86, 82, 98, { r: 13, f: BLANCO })}${texto(x + 11, 105, s, { t: 11, peso: 700, color: TINTA })}${[56, 44, 50, 38].map((w, i) => caja(x + 11, 114 + i * 9, w, 4, { r: 2, f: '#c9cede' })).join('')}${texto(x + 11, 172, p, { t: 13, peso: 700, color: TINTA })}`;
-  const menus = `${barra(46, 'Asador', 50, 92, AZUL)}${barra(64, 'Italiano', 62, 62, CIELO)}${carta(14, 'Asador', '32 €')}${carta(104, 'Italiano', '24 €')}
-    ${nace(t, 6.2, 62, 136, `<g transform="rotate(-9)">${boton(0, 0, 60, 'Tu voto', { f: AZUL, tinta: '#fff', t: 10.5 })}</g>`)}`;
+  const carta = (x, s, p) => `${caja(x, 100, 82, 88, { r: 13, f: BLANCO })}${texto(x + 11, 117, s, { t: 11, peso: 700, color: TINTA })}${[56, 44, 50, 38].map((w, i) => caja(x + 11, 125 + i * 8, w, 4, { r: 2, f: '#c9cede' })).join('')}${texto(x + 11, 180, p, { t: 13, peso: 700, color: TINTA })}`;
+  const menus = `${barra(66, 'Asador', 50, 92, AZUL)}${barra(82, 'Italiano', 62, 62, CIELO)}${carta(14, 'Asador', '32 €')}${carta(104, 'Italiano', '24 €')}
+    ${nace(t, 6.2, 62, 146, `<g transform="rotate(-9)">${boton(0, 0, 60, 'Tu voto', { f: AZUL, tinta: '#fff', t: 10.5 })}</g>`)}`;
   const plato = (x, y, w, s, cuando) => `${caja(x, y, w, 24, { r: 12, f: SUP2, dentro: cuando ? t.anim('fill', [[0, SUP2], [cuando, BLANCO]], { saltos: true }) : '' })}${texto(x + w / 2, y + 15.5, s, { t: 9, ancla: 'middle', extra: cuando ? t.anim('fill', [[0, BLANCO], [cuando, TINTA]], { saltos: true }) : '' })}`;
   const platos = `${titulo('Tus platos')}${texto(14, 78, 'Primero', { t: 9, color: SUAVE })}${plato(12, 84, 76, 'Ensalada', 9.6)}${plato(94, 84, 82, 'Croquetas')}${texto(14, 128, 'Segundo', { t: 9, color: SUAVE })}${plato(12, 134, 76, 'Lubina')}${plato(94, 134, 82, 'Entrecot', 10.6)}${nace(t, 11.1, 172, 51, hecho(0, 0, 10))}`;
-  return movil(t, `${pantalla(t, 0, 4.2, dias)}${pantalla(t, 4.5, 8.2, menus)}${pantalla(t, 8.5, null, platos)}${tapa}${cabecera()}${menu(t, [[0, 'eventos']])}`, {
+  return movil(t, `${pantalla(t, 0, 4.2, `<g transform="translate(0 26)">${dias}</g>`)}${pantalla(t, 4.5, 8.2, menus)}${pantalla(t, 8.5, null, `<g transform="translate(0 26)">${platos}</g>`)}${tapa}${cabecera()}${selector(t, partes, [[0, 0], [4.2, 1]])}${entre(t, 0, 6.2, punto)}${entre(t, 8.6, 10.7, punto)}${menu(t, [[0, 'eventos']])}`, {
     texto: 'Marca los días que puedes, vota tu menú favorito y elige tus platos', foto: 7,
-    mano: [[[0, FUERA], [1.4, [39, 120]], [2, [39, 120]], [2.5, [161, 120]], [3.1, [161, 120]], [4.2, FUERA], [5.5, [60, 148]], [6.5, [60, 148]], [7.5, FUERA], [9.2, [50, 98]], [9.8, [50, 98]], [10.3, [135, 148]], [10.9, [135, 148]], [11.8, FUERA]], [1.8, 2.8, 6.1, 9.6, 10.6]],
+    mano: [[[0, FUERA], [1.4, [39, 142]], [2, [39, 142]], [2.5, [161, 142]], [3.1, [161, 142]], [3.9, enSelector(1, 4)], [4.5, enSelector(1, 4)], [5.5, [60, 156]], [6.5, [60, 156]], [7.5, FUERA], [9.2, [50, 120]], [9.8, [50, 120]], [10.3, [135, 170]], [10.9, [135, 170]], [11.8, FUERA]], [1.8, 2.8, 4.2, 6.1, 9.6, 10.6]],
   });
 }
 

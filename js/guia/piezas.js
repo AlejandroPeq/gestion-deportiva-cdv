@@ -99,6 +99,14 @@ function pestanasFila(t, nombres, pasos) {
   return `<g>${t.mover(pasos.flatMap(([s, i], k) => (k ? [[s, [x(pasos[k - 1][1]), 0]], [s + .35, [x(i), 0]]] : [[0, [x(i), 0]]])))}${caja(0, Y_MENU - 14, w, 28, { r: 14, f: AZUL })}</g>
     ${nombres.map((n, i) => texto(x(i) + w / 2, Y_MENU + 2.8, n, { t: nombres.length > 2 ? 7.4 : 8.5, ancla: 'middle', color: pasos[0][1] === i ? '#fff' : '#c3c9de', extra: t.anim('fill', pasos.map(([s, k], j) => [j ? s + .15 : 0, k === i ? '#fff' : '#c3c9de']), { saltos: true }) })).join('')}`;
 }
+/** Selector de dentro de una pantalla, como las pestañas de un evento: `pasos`, [[segundo, número de opción], …]. `suelto`: el de los filtros, sin caja y en azul. */
+export function selector(t, nombres, pasos, y = 40, { suelto = false } = {}) {
+  const w = 176 / nombres.length, x = i => 12 + w * i, si = suelto ? BLANCO : TINTA;
+  return `${suelto ? '' : caja(12, y, 176, 20, { r: 10 })}<g>${t.mover(pasos.flatMap(([s, i], k) => (k ? [[s, [x(pasos[k - 1][1]), 0]], [s + .35, [x(i), 0]]] : [[0, [x(i), 0]]])))}${caja(2, y + 2, w - 4, 16, { r: 8, f: suelto ? AZUL : BLANCO })}</g>
+    ${nombres.map((n, i) => texto(x(i) + w / 2, y + 13, n, { t: 8.5, ancla: 'middle', color: pasos[0][1] === i ? si : SUAVE, extra: t.anim('fill', pasos.map(([s, k], j) => [j ? s + .15 : 0, k === i ? si : SUAVE]), { saltos: true }) })).join('')}`;
+}
+/** Centro de una opción del selector, para tocarla. */
+export const enSelector = (i, n, y = 40) => [12 + 176 / n * (i + .5), y + 12];
 /** Una fila de lista: cara o icono, dos líneas de texto y lo que lleve a la derecha. */
 export const fila = (y, { i, ic, uno, dos = '', lado = '', h = 32, f = SUP, x = 12, w = 176 }) => `${caja(x, y, w, h, { r: 11, f })}${ic ? ico(ic, x + 17, y + h / 2, 14, CIELO) : cara(x + 17, y + h / 2, 10, i)}
   ${texto(x + 34, y + (dos ? h / 2 - 1.5 : h / 2 + 3.5), uno, { t: 10, peso: 600 })}${dos ? texto(x + 34, y + h / 2 + 9, dos, { t: 8, peso: 400, color: SUAVE }) : ''}${lado}`;
