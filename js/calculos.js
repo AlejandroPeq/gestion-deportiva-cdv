@@ -40,7 +40,7 @@ export const porPlantilla = (a, b) => linea(a) - linea(b) || (a.dorsal ?? 100) -
 // ---- Multas -----------------------------------------------------------------
 // Plazo (normativa, nota 1): se paga en las dos quedadas (entreno o partido) a las que va después de
 // la multa. La base de datos cuenta las quedadas con la asistencia y las convocatorias, y da en
-// `recargos_debidos` cuántos recargos tocan ya (supabase/39_plazo_multas.sql).
+// `recargos_debidos` cuántos recargos tocan ya.
 const debidos = s => Math.min(MAX_RECARGOS, s.recargos_debidos ?? 0);
 export const fueraDePlazo = s => !s.pagada && debidos(s) > s.recargos;
 /** Nota 1: agotados los recargos, el jugador no puede ir convocado hasta que pague. */
@@ -56,7 +56,7 @@ export function agrupar(filas, clave) {
   return [...m];
 }
 const buscar = (e, id) => e.jugadores.find(j => j.id === id);
-// Una multa es de un jugador o de alguien del cuerpo técnico (supabase/18_carga_multas_excel.sql).
+// Una multa es de un jugador o de alguien del cuerpo técnico.
 const multadoClave = s => (s.tecnico_id != null ? `t${s.tecnico_id}` : s.jugador_id);
 /** Quién paga la multa. Los técnicos llevan `esTecnico` y el tono de su cromo. */
 export function multado(e, s) {
@@ -258,7 +258,7 @@ export function colocarOnce(once) {
 // ---- Cuerpo técnico -------------------------------------------------------------
 export const CARGO = { TECNICO: 'Técnico', DELEGADO: 'Delegado', AUXILIAR: 'Auxiliar' };
 export const FUNCION_ACTA = { PRIMER_ENTRENADOR: 'Primer entrenador', SEGUNDO_ENTRENADOR: 'Segundo entrenador', DELEGADO: 'Delegado', OTRO: 'Técnico' };
-/** Roles que puede elegir un gestor (la misma lista que el check de supabase/11). */
+/** Roles que puede elegir un gestor (la misma lista que el check de la base de datos). */
 export const ROLES_TECNICO = ['Primer entrenador', 'Segundo entrenador', 'Entrenador de porteros', 'Preparador físico',
   'Delegado', 'Encargado de material', 'Fisioterapeuta', 'Auxiliar'];
 /** Función en el equipo: la elegida por un gestor, la del acta (primer entrenador...) o, si no, su cargo. */

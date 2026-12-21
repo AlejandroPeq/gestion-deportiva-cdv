@@ -1,4 +1,4 @@
-import { estado, config, hayColumna } from '../datos.js';
+import { estado, config } from '../datos.js';
 import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, deLiga, esPropio, sinHora } from '../calculos.js';
 import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
@@ -15,9 +15,7 @@ const mismoSitio = (a, b) => (a ?? '').trim().toLowerCase() === (b ?? '').trim()
 /** Fila de la convocatoria (lista de citados) en la tarjeta: lleva a su vista. */
 function filaConvocatoria(p) {
   const n = participacionesDe(estado, p.id).length;
-  const conColumna = hayColumna('partidos', 'convocatoria_publicada_at');
-  const lista = !conColumna || p.convocatoria_publicada_at;
-  if (lista && n) {
+  if (p.convocatoria_publicada_at && n) {
     // Al jugador que aún no la ha confirmado se le dice; a los demás, cuántos van citados.
     const pendiente = pideLectura(p) && miJugador() && !lecturas(p).has(miJugador());
     return html`<li><a class="prox-conv" href="#/partido/${p.id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${plural(n, 'jugador convocado', 'jugadores convocados')}${pendiente && html` · <b class="prox-conv-pendiente">confírmala</b>`}</small></span>${icono('siguiente')}</a></li>`;
@@ -120,7 +118,7 @@ export default {
     const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length || (conRespuestas && respuestaDe(sig, j.id)?.estado === 'NO')) : [];
     const dif = b.gf - b.gc;
     const puntos5 = b.racha.reduce((t, p) => t + { V: 3, E: 1, D: 0 }[resultado(p)], 0);
-    const faltaCita = sig && estado.esEditor && hayColumna('partidos', 'hora_convocatoria') && !sig.hora_convocatoria;
+    const faltaCita = sig && estado.esEditor && !sig.hora_convocatoria;
 
     return html`<div class="bento">
       ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}

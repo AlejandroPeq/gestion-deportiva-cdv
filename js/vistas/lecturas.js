@@ -1,8 +1,8 @@
-// Quién ha leído la convocatoria publicada (supabase/14_lecturas_convocatoria.sql).
+// Quién ha leído la convocatoria publicada.
 // Toda la plantilla confirma, convocados y no convocados; aparece junto a cada
 // nombre. Cada jugador dice quién es una vez (js/identidad.js) y confirma con un
 // toque. Lo usan la vista Convocatoria y la del partido. Clases con prefijo conv-.
-import { estado, jugador, hayTabla, confirmarLectura, desmarcarLectura, anularLectura } from '../datos.js';
+import { estado, jugador, confirmarLectura, desmarcarLectura, anularLectura } from '../datos.js';
 import { participacionesDe, porPlantilla, demarcacion, dorsales } from '../calculos.js';
 import { html, icono, alias, avatar, confirmar, mensaje, hora, dia, diaISO } from '../ui.js';
 import { listaPlegable } from './comunes.js';
@@ -10,7 +10,7 @@ import { miJugador, elegirJugador } from '../identidad.js';
 
 const publicada = p => !!p.convocatoria_publicada_at;
 /** Se pide confirmar mientras la convocatoria está publicada y el partido no se ha jugado. */
-export const pideLectura = p => publicada(p) && p.estado !== 'JUGADO' && hayTabla('convocatoria_lecturas');
+export const pideLectura = p => publicada(p) && p.estado !== 'JUGADO';
 
 /** jugador_id → fecha de lectura, solo las posteriores a la última publicación. */
 export function lecturas(p) {

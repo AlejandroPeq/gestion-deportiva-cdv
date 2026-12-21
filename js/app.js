@@ -142,19 +142,14 @@ function pintarMenu() {
   document.body.classList.toggle('con-pestanas', !!pestanas); // sube lo que flota sobre el menú
   caja.hidden = !pestanas;
   caja.innerHTML = html`${pestanas?.map(([ruta, texto]) => html`<a href="#/${ruta}" ${ruta === rutaActual && html`aria-current="page"`}>${texto}</a>`)}`;
-  const nav = document.querySelector('.navegacion');
-  const enlaces = [...nav.children], faltan = pendientes();
-  for (const a of enlaces) {
+  const faltan = pendientes();
+  for (const a of document.querySelector('.navegacion').children) {
     const seccion = a.hash.slice(2);
     if ('gestores' in a.dataset) a.hidden = !gestor();
     if (vista?.seccion === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     ponerNumero(a, faltan.filter(x => x.seccion === seccion).length); // lo que le queda por hacer ahí
   }
   pintarBoton(faltan.length);
-  const total = enlaces.filter(a => !a.hidden).length;
-  nav.classList.toggle('seis', total === 6);
-  nav.classList.toggle('siete', total === 7);
-  nav.classList.toggle('ocho', total === 8);
 }
 
 // ---- Rutas ------------------------------------------------------------------

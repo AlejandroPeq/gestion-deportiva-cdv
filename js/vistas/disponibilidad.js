@@ -5,7 +5,7 @@ import { POSICIONES, demarcacion } from '../calculos.js';
 import { html, icono, avatar, alias, vacio, hoja, mensaje, confirmar, diaLargo, dia, hora, fichas, compartirTexto, plural } from '../ui.js';
 import { volver, nombreEquipo, avisados } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
-import { ESTADOS, cargarMia, contesto, sinInstalar, partidosAbiertos, admite, misEntrenos, filasMias, tarjetaPartido, accionesDisponibilidad,
+import { ESTADOS, cargarMia, contesto, partidosAbiertos, admite, misEntrenos, filasMias, tarjetaPartido, accionesDisponibilidad,
   verTodos, repaso, respuestaDe, barra, cuantos, cuandoEs } from '../disponibilidad.js';
 
 let id = null;        // partido de la dirección, si la lleva
@@ -115,9 +115,8 @@ export default {
     if (id && !p) return html`${cabeza}${vacio('Partido no encontrado', 'Puede que se haya eliminado.')}`;
     if (id && !admite(p)) return html`${cabeza}${vacio('Ya no se puede contestar', 'El partido ha empezado o se ha aplazado.')}`;
     if (!todos && !yo) {
-      if (estado.esEditor && !hayTabla('disponibilidad')) return html`${cabeza}${vacio('Falta un paso', 'Para usarla hay que ejecutar 31_disponibilidad.sql en Supabase.')}`;
+      if (estado.esEditor && !hayTabla('disponibilidad')) return html`${cabeza}${vacio('No se ha podido leer', 'Falta poner al día la base de datos.')}`;
       if (!miJugador()) return html`${cabeza}${vacio('¿Quién eres?', 'Di tu nombre y podrás contestar si vas a los partidos y a los entrenos.', html`<button type="button" class="boton principal" data-accion="decir-quien">Elegir mi nombre</button>`)}`;
-      if (sinInstalar()) return html`${cabeza}${vacio('Todavía no', 'Los gestores aún no la han activado.')}`;
       if (jugador(miJugador())?.activo === false) return html`${cabeza}${vacio('Ya no estás en la plantilla', 'Solo contestan los jugadores en activo.')}`;
       return html`${cabeza}${estado.sinConexion ? vacio('Sin conexión', 'Cuando la recuperes podrás contestar.') : html`<div class="cargando"><i></i><i></i></div>`}`;
     }

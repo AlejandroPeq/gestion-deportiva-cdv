@@ -1,7 +1,7 @@
 // Escenas de la guía sobre los entrenos de la plantilla: la semana y las jugadas de estrategia.
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
 import { linea } from '../escenas.js';
-import { movil, texto, caja, ico, boton, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, hecho, BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO } from './piezas.js';
+import { movil, texto, caja, ico, boton, aparece, entre, nace, pantalla, cabecera, titulo, hecho, BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO } from './piezas.js';
 
 const FUERA = [230, 250], CAMPO = '#0f1a47', FRANJA = '#132154', NARANJA = '#ff7a4d';
 

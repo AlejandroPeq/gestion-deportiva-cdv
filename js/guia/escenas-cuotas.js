@@ -3,9 +3,8 @@
 import { linea } from '../escenas.js';
 import {
   movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, fila, aviso, hojita, tapa,
-  BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, xMenu, Y_MENU, BOTON_MENU, enPanel, panelMenu,
+  BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, NOCHE, CLARO, GENTE, BOTON_MENU, enPanel, panelMenu,
 } from './piezas.js';
-import { FILA } from '../menu.js';
 
 const FUERA = [230, 250], ROSA = '#ff7f98', LILA = '#c7cef5';
 const MARCAS = [['hecho', AZUL, BLANCO], ['duda', LILA, TINTA], ['cerrar', ROSA, TINTA]];
@@ -62,9 +61,9 @@ export function escenaCuotas() {
     ${caja(24, 119, 152, 8, { r: 4, f: SUP3 })}${barra(t, 119, 24, 104, AZUL, 3.4, 8)}
     ${caja(12, 146, 176, 40, { r: 14, f: '#d9d0ff' })}${cara(32, 166, 11, 1)}${texto(50, 163, 'Debes 20 €', { t: 11, peso: 600, color: TINTA })}${texto(50, 175, 'Cuota de enero, hasta el 31 ene', { t: 7.5, color: '#4a5170' })}`;
   const quien = `${texto(14, 56, 'Cuota de enero', { t: 13, peso: 600 })}${texto(186, 56, '4 de 6', { t: 9, color: SUAVE, ancla: 'end' })}${caras(t, i => (i === 1 || i === 4 ? null : 0))}${caja(14, 162, 172, 8, { r: 4, f: SUP3 })}${barra(t, 162, 14, 115, AZUL, 7, 8)}`;
-  return movil(t, `${pantalla(t, 0, 2.8, inicio)}${pantalla(t, 3.1, 6.4, total)}${pantalla(t, 6.7, null, quien)}${tapa}${cabecera()}${menu(t, [[0, 'inicio'], [2.5, 'cuotas']])}${FILA ? panelMenu(t, 1.4, 2.5, 'inicio') : ''}`, {
+  return movil(t, `${pantalla(t, 0, 2.8, inicio)}${pantalla(t, 3.1, 6.4, total)}${pantalla(t, 6.7, null, quien)}${tapa}${cabecera()}${menu(t, [[0, 'inicio'], [2.5, 'cuotas']])}${panelMenu(t, 1.4, 2.5, 'inicio')}`, {
     texto: 'Lo que debes, lo que falta por cobrar y quién ha pagado cada cuota', foto: 5,
-    mano: [[[0, FUERA], ...(FILA ? [[1, BOTON_MENU], [1.6, BOTON_MENU], [2.1, enPanel('cuotas')], [2.7, enPanel('cuotas')]] : [[1.8, [xMenu('cuotas'), Y_MENU]], [2.7, [xMenu('cuotas'), Y_MENU]]]), [3.8, FUERA], [5, [150, 160]], [5.6, [150, 160]], [6.4, [150, 90]], [7.4, FUERA]], FILA ? [1.3, 2.4] : [2.4], [[5.6, 6.4]]],
+    mano: [[[0, FUERA], [1, BOTON_MENU], [1.6, BOTON_MENU], [2.1, enPanel('cuotas')], [2.7, enPanel('cuotas')], [3.8, FUERA], [5, [150, 160]], [5.6, [150, 160]], [6.4, [150, 90]], [7.4, FUERA]], [1.3, 2.4], [[5.6, 6.4]]],
   });
 }
 

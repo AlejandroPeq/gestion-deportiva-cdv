@@ -1,6 +1,6 @@
 // Ficha de un miembro del cuerpo técnico: su cromo y su balance en los partidos
-// en que figura en el acta (supabase/10_tecnicos_partido.sql). Los gestores
-// editan foto, nombre a mostrar, rol y si sigue (supabase/11_cuerpo_tecnico_editable.sql).
+// en que figura en el acta. Los gestores
+// editan foto, nombre a mostrar, rol y si sigue.
 import { estado } from '../datos.js';
 import { deLiga, partidosTemporada, funcionTecnico, estadisticasTecnico, FUNCION_ACTA, multasTemporada, recientes } from '../calculos.js';
 import { html, vacio, plural, dia, icono, alias } from '../ui.js';
@@ -53,7 +53,7 @@ export default {
     const chips = [funcionTecnico(m), m.activo === false && 'Ya no está en el equipo',
       s.totales > 0 && `En el acta de ${s.pj} de ${plural(s.totales, 'partido')}`,
       (s.amarillas > 0 || s.rojas > 0) && [s.amarillas > 0 && plural(s.amarillas, 'amarilla'), s.rojas > 0 && plural(s.rojas, 'roja')].filter(Boolean).join(' y ')].filter(Boolean);
-    // Sus multas (supabase/18): las de la temporada y las pendientes de cualquiera.
+    // Sus multas: las de la temporada y las pendientes de cualquiera.
     const deTemporada = new Set(multasTemporada(estado).map(x => x.id));
     const multas = estado.sanciones.filter(x => x.tecnico_id === m.id && (deTemporada.has(x.id) || !x.pagada)).sort(recientes);
     const otraFuncion = x => x.funcion === 'OTRO' ? x.detalle ?? 'Técnico' : FUNCION_ACTA[x.funcion];

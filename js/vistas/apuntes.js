@@ -1,8 +1,8 @@
-// Datos de un partido apuntados a mano (supabase/20 y 21). Se elige un dato y se va sumando
+// Datos de un partido apuntados a mano. Se elige un dato y se va sumando
 // a cada jugador de un toque. Trabaja sobre un borrador que se envía al pulsar Guardar.
 // Goles y tarjetas también se pueden apuntar mientras no llega el acta de la RFFM: la
 // sincronización los sustituye por los del acta y desde entonces ya no se tocan aquí.
-import { estado, partido, jugador, guardarConvocatoria, hayColumna } from '../datos.js';
+import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
 import { participacionesDe, dorsales, porPlantilla, APUNTES, DEL_ACTA, esPropio } from '../calculos.js';
 import { html, icono, alias, avatar, vacio, mensaje, aFecha } from '../ui.js';
 import { volver, nombreEquipo, buscador, montarBuscador, borrarBusqueda, coincide } from './comunes.js';
@@ -12,7 +12,7 @@ let id = null, dato = 'goles', tira = 0; // `tira`: desplazamiento de las cajas,
 let busqueda = '';
 let borrador = new Map(); // `${jugador}:${dato}` -> valor cambiado
 
-const campos = () => [DEL_ACTA[0], ...APUNTES, ...DEL_ACTA.slice(1)].filter(a => hayColumna('participaciones', a.campo));
+const campos = () => [DEL_ACTA[0], ...APUNTES, ...DEL_ACTA.slice(1)];
 const conActa = () => participacionesDe(estado, id).some(x => x.origen === 'RFFM');
 const fijo = a => DEL_ACTA.includes(a) && conActa();
 const filas = () => participacionesDe(estado, id).map(x => ({ x, j: jugador(x.jugador_id) })).filter(f => f.j);
@@ -44,7 +44,6 @@ export default {
         : !orden.length ? vacio('Sin jugadores', 'Elige antes la convocatoria del partido.') : html`
       <div class="apuntes-datos" role="group" aria-label="Dato que se apunta">${lista.map(a => html`<button type="button" data-accion="dato" data-valor="${a.campo}" aria-pressed="${String(a === actual)}">${a.tarjeta ? html`<i class="tarjeta ${a.tarjeta}"></i>` : icono(a.icono)}<b>${suma(a.campo)}</b><span>${a.texto}</span></button>`)}</div>
       ${DEL_ACTA.includes(actual) && !esPropio(p) && html`<p class="apuntes-acta"><b>RFFM</b><span>${bloqueado ? 'Datos del acta oficial, ya consolidados.' : 'Provisional hasta que llegue el acta.'}</span></p>`}
-      ${lista.length < APUNTES.length + DEL_ACTA.length && html`<p class="nota">Para apuntar todos los datos falta ejecutar ${hayColumna('participaciones', 'disparos') ? '' : '20_estadisticas_partido.sql y '}21_mas_estadisticas.sql en Supabase.</p>`}
       ${buscador(busqueda)}
       <ul class="apuntes">${orden.map(({ x, j, n }) => { const v = valor(x, dato); return html`<li class="${v > 0 && 'con'}" data-busca="${[j.nombre, j.apodo, n].filter(x => x != null).join(' ')}">
         <button type="button" class="apuntes-mas" data-accion="sumar" data-id="${j.id}" aria-label="${bloqueado ? `${alias(j)}: ${v}` : `Sumar ${actual.uno} a ${alias(j)}`}" ${bloqueado && 'disabled'}>${avatar(j)}<span class="cuerpo"><strong>${alias(j)}</strong><small>${[n != null && `Dorsal ${n}`, x.titular ? 'Titular' : 'Suplente'].filter(Boolean).join(' · ')}</small></span><b>${v}</b></button>

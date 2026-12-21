@@ -4,7 +4,7 @@ import { estado, jugador } from '../datos.js';
 import { CLUB, MARCA } from '../config.js';
 import { enjambre } from '../particulas.js';
 import { partidosTemporada, proximo, jugados, sinHora } from '../calculos.js';
-import { html, icono, plantilla, dia, hora, aliasCorto } from '../ui.js';
+import { html, plantilla, dia, hora, aliasCorto } from '../ui.js';
 import { equipos, cuentaAtras, nombreEquipo } from './comunes.js';
 import { miJugador } from '../identidad.js';
 

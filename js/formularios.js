@@ -1,6 +1,6 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
-import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayColumna, hayTabla, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
+import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
 import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, esPropio } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
 import { html, plantilla, icono, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
@@ -36,7 +36,7 @@ function montarEliminar(form, cerrar, { tabla, id, titulo, aviso, hecho }) {
 }
 
 // ---- Jugador ----------------------------------------------------------------
-/** De la plantilla, juvenil sin ficha (supabase/33_juveniles.sql) o ya fuera del equipo. */
+/** De la plantilla, juvenil sin ficha o ya fuera del equipo. */
 const situacion = j => (j?.juvenil ? 'JUVENIL' : !j || j.activo ? 'PLANTILLA' : 'FUERA');
 export function formJugador(j) {
   const nuevo = !j;
@@ -56,9 +56,8 @@ export function formJugador(j) {
       </div>
       ${campoPosicion(j)}
       ${campoFecha({ nombre: 'fecha_nacimiento', etiqueta: 'Fecha de nacimiento', valor: j?.fecha_nacimiento ?? '', max: diaISO(), requerido: false })}
-      ${hayColumna('jugadores', 'juvenil') ? html`${radios('situacion', 'Situación', [['PLANTILLA', 'Plantilla'], ['JUVENIL', 'Juvenil'], ...(j ? [['FUERA', 'Ya no está']] : [])], situacion(j))}
-        <p class="nota">Un juvenil sin ficha conserva sus partidos, pero no cuenta para cuotas, multas, disponibilidad ni avisos. Al marcarlo se le quitan las cuotas sin pagar.</p>`
-        : j && interruptor('activo', 'En la plantilla', j.activo)}`,
+      ${radios('situacion', 'Situación', [['PLANTILLA', 'Plantilla'], ['JUVENIL', 'Juvenil'], ...(j ? [['FUERA', 'Ya no está']] : [])], situacion(j))}
+        <p class="nota">Un juvenil sin ficha conserva sus partidos, pero no cuenta para cuotas, multas, disponibilidad ni avisos. Al marcarlo se le quitan las cuotas sin pagar.</p>`,
     alMontar(form, { cerrar, fallo }) {
       montarPosicion(form);
       montarFechas(form);
@@ -77,9 +76,8 @@ export function formJugador(j) {
       if (!nombre) throw new Error('Escribe el nombre del jugador.');
       const fila = await guardar('jugadores', {
         id: j?.id, nombre, apodo: texto(d.get('apodo')), dorsal: numero(d.get('dorsal')), ...posicionElegida(d, j),
-        fecha_nacimiento: d.get('fecha_nacimiento') || null, ...(hayColumna('jugadores', 'juvenil')
-          ? { activo: d.get('situacion') === 'PLANTILLA', juvenil: d.get('situacion') === 'JUVENIL' }
-          : { activo: j ? d.has('activo') : true }),
+        fecha_nacimiento: d.get('fecha_nacimiento') || null,
+        activo: d.get('situacion') === 'PLANTILLA', juvenil: d.get('situacion') === 'JUVENIL',
       });
       if (fila.juvenil) refrescar(); // la base de datos le ha quitado las cuotas sin pagar
       j = fila; // si falla la foto y se reintenta, no se crea dos veces
@@ -91,12 +89,8 @@ export function formJugador(j) {
 
 // ---- Cuerpo técnico -----------------------------------------------------------
 // Nombre, cargo y partidos vienen de la RFFM y no se tocan; el club pone el
-// resto (supabase/11_cuerpo_tecnico_editable.sql), que la sincronización respeta.
+// resto, que la sincronización respeta.
 export function formTecnico(m) {
-  if (!hayColumna('cuerpo_tecnico', 'activo')) {
-    mensaje('Para editar el cuerpo técnico falta ejecutar en Supabase 11_cuerpo_tecnico_editable.sql.', { error: true });
-    return;
-  }
   let foto; // undefined: no se toca; null: quitarla; Blob: la nueva
   const rffm = m.funcion ?? CARGO[m.cargo];
   hoja({
@@ -120,19 +114,15 @@ export function formTecnico(m) {
 }
 
 // ---- Posición: se elige tocando el campo ---------------------------------------
-const hayDetalle = () => hayColumna('jugadores', 'posicion_detalle');
-const campoPosicion = j => (!hayDetalle()
-  ? campo('Posición', html`<select name="posicion"><option value="">Sin definir</option>${opciones(Object.entries(POSICION), j?.posicion)}</select>`)
-  : html`<fieldset class="campo posiciones"><legend>Posición</legend>
+const campoPosicion = j => html`<fieldset class="campo posiciones"><legend>Posición</legend>
       <div class="posiciones-campo"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50h100M50 62a14 12 0 1 0 0-24 14 12 0 0 0 0 24zM24 0v15h52V0M24 100V85h52v15"/></svg>
         ${Object.entries(DEMARCACION).map(([v, [t, linea, x, y]]) => html`<label class="p-${linea}" style="left:${x}%;top:${y}%"><input type="radio" name="posicion_detalle" value="${v}" aria-label="${t}" data-texto="${t}" ${v === j?.posicion_detalle && 'checked'}><span aria-hidden="true">${v}</span></label>`)}</div>
       <p class="posiciones-pie"><output>${DEMARCACION[j?.posicion_detalle]?.[0] ?? (j?.posicion ? `${POSICION[j.posicion]}, sin concretar` : 'Toca una posición')}</output>
-        <label><input type="radio" name="posicion_detalle" value="" data-texto="Sin definir"><span>Sin definir</span></label></p></fieldset>`);
+        <label><input type="radio" name="posicion_detalle" value="" data-texto="Sin definir"><span>Sin definir</span></label></p></fieldset>`;
 function montarPosicion(form) {
   form.querySelector('.posiciones')?.addEventListener('change', e => { form.querySelector('.posiciones output').textContent = e.target.dataset.texto; });
 }
 function posicionElegida(d, j) {
-  if (!hayDetalle()) return { posicion: d.get('posicion') || null };
   const v = d.get('posicion_detalle');
   if (v === null) return { posicion: j?.posicion ?? null }; // no ha tocado nada
   return { posicion_detalle: v || null, posicion: DEMARCACION[v]?.[1] ?? null };
@@ -178,7 +168,6 @@ export async function eliminarConvocatoria(p, antes) {
   return true;
 }
 export function formPartido(p, antesDeEliminar) {
-  if (!hayColumna('partidos', 'hora_convocatoria')) return mensaje('Para poner la hora de la convocatoria falta ejecutar un SQL en Supabase.', { error: true });
   hoja({
     titulo: 'Hora y lugar de la convocatoria',
     boton: 'Guardar',
@@ -268,7 +257,7 @@ export function formPartidoPropio(p) {
       const fila = await guardar('partidos', {
         id: p?.id, rival, fecha: fecha.toISOString(), temporada, jornada: null, competicion: d.get('competicion'), local_visitante: d.get('local_visitante'),
         campo: lugar, estado: d.get('estado'), goles_favor: jugado ? numero(d.get('goles_favor')) : null, goles_contra: jugado ? numero(d.get('goles_contra')) : null,
-        ...(hayColumna('partidos', 'rffm_campo') && { rffm_campo: estado.campos.find(c => c.rffm_codigo === conocido?.rffm)?.rffm_codigo ?? null }),
+        rffm_campo: estado.campos.find(c => c.rffm_codigo === conocido?.rffm)?.rffm_codigo ?? null,
       });
       mensaje(p ? 'Partido actualizado' : `Partido creado${temporada === estado.temporada ? '' : ` en la temporada ${temporada}`}`);
       if (!p) location.hash = `#/partido/${fila.id}`;
@@ -282,9 +271,8 @@ const nombrePartido = p => `${dia(p.fecha)} · ${p.local_visitante === 'LOCAL' ?
 export function formMulta(s, previo = {}) {
   const jugadores = estado.jugadores.filter(j => j.activo || j.id === s?.jugador_id || j.id === previo.jugador_id).sort(porPlantilla);
   if (!jugadores.length) return mensaje('Añade primero algún jugador a la plantilla.', { error: true });
-  // El cuerpo técnico también paga multas (supabase/18): sus opciones van como "t:<id>".
-  const tecnicos = hayColumna('sanciones', 'tecnico_id')
-    ? estado.cuerpo_tecnico.filter(t => t.activo !== false || t.id === s?.tecnico_id).sort((a, b) => a.orden - b.orden) : [];
+  // El cuerpo técnico también paga multas: sus opciones van como "t:<id>".
+  const tecnicos = estado.cuerpo_tecnico.filter(t => t.activo !== false || t.id === s?.tecnico_id).sort((a, b) => a.orden - b.orden);
   const deQuien = x => (x?.tecnico_id != null ? `t:${x.tecnico_id}` : x?.jugador_id ?? '');
   const opcionesJugadores = () => opciones(jugadores.map(j => [j.id, conDorsal(j)]), deQuien(ini));
   const partidos = [...estado.partidos].sort(porFecha).reverse();
@@ -437,7 +425,7 @@ function cosas() {
   const lista = [
     yo && ['convocatoria', 'partidos', 'Convocatoria', 'Nada por confirmar', 'partidos'],
     (yo || estado.esEditor) && ['disponibilidad', 'disponible', 'Disponibilidad', resumenCuenta(), 'disponibilidad'],
-    yo && hayTabla('eventos') && ['eventos', 'eventos', 'Eventos', 'Nada pendiente', 'eventos'],
+    yo && ['eventos', 'eventos', 'Eventos', 'Nada pendiente', 'eventos'],
     yo && ['multas', 'multas', 'Multas', 'Nada por pagar', 'multas'],
     (yo || estado.usuario) && hayCuotas() && ['cuotas', 'cuotas', 'Cuotas', resumenCuotas(), 'cuotas'], // sin identificarse no se ven
     yo && hayRopa() && ['ropa', 'ropa', 'Ropa', (c => (!c.total ? 'Tus tallas' : c.tiene === c.total ? 'Todo entregado' : `${c.tiene} de ${c.total} entregadas`))(equipado(yo)), 'ropa'],
@@ -479,7 +467,7 @@ function atajos(agrupar = false) {
   const leida = config()?.sincronizado_at;
   return html`<div class="atajos">${agrupar ? notificaciones() : cosas()}
     <button type="button" class="atajo-guia" data-guia>${icono('pizarra')}<span><b>Guía de la app</b><small>Aprende a usarla con animaciones</small></span>${icono('siguiente')}</button>
-    ${!estado.usuario && !(jugadorDeAqui() && unido() && hayTabla('jugador_moviles')) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
+    ${!estado.usuario && !(jugadorDeAqui() && unido()) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
     ${!agrupar && html`<button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>`}
     <button type="button" class="${agrupar && 'entera'}" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
   </div>`;
@@ -526,7 +514,7 @@ export async function formCuenta() {
         ${!estado.esEditor && html`<p class="cuenta-nota">Tu usuario aún no puede editar. Pide a otro gestor que te dé permiso.</p>`}
         ${atajos(true)}
         <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
-          ${estado.esEditor && hayTabla('jugador_moviles') && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles de los jugadores</b><small>Desbloquea a quien cambie de móvil</small></span></button>`}
+          ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles de los jugadores</b><small>Desbloquea a quien cambie de móvil</small></span></button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Todos los datos del equipo</small></span></button>`}
           <button type="button" class="entera" data-clave>${icono('candado')}<span><b>Cambiar contraseña</b><small>La de tu usuario</small></span></button>
         </div></section>`,
@@ -553,7 +541,7 @@ export async function formCuenta() {
     });
     return;
   }
-  const yo = jugadorDeAqui(), suyo = !!yo && unido() && hayTabla('jugador_moviles'); // suyo: con su PIN en este móvil
+  const yo = jugadorDeAqui(), suyo = !!yo && unido(); // suyo: con su PIN en este móvil
   hoja({
     titulo: 'Tu app', boton: 'Gestión administrativa',
     cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', suyo)}

@@ -6,13 +6,13 @@ Está pensada sobre todo para el móvil, donde se puede instalar como una app m�
 
 ## Quién la usa
 
-- **Jugadores y visitantes:** consultan toda la información sin necesidad de cuenta. Cada jugador elige quién es para confirmar las convocatorias, votar en los eventos y recibir sus avisos. Lo elige una sola vez y queda unido a su móvil: nadie más puede usarlo. Si cambia de móvil, un gestor lo desbloquea (necesita `supabase/27_jugador_movil.sql`). Desde ese móvil también puede poner su propia foto (`supabase/28_foto_del_jugador.sql`).
+- **Jugadores y visitantes:** consultan toda la información sin necesidad de cuenta. Cada jugador elige quién es para confirmar las convocatorias, votar en los eventos y recibir sus avisos. Lo elige una sola vez y queda unido a su móvil: nadie más puede usarlo. Si cambia de móvil, lo recupera con su PIN; si lo ha olvidado, un gestor lo desbloquea. Desde ese móvil también puede poner su propia foto.
 - **Gestores del equipo:** entran con su usuario y pueden editar jugadores y partidos, preparar convocatorias y alineaciones, poner y cobrar multas y apuntar bajas.
 
 ## Qué se puede hacer
 
 ### Inicio
-El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un resumen de cómo va el equipo.
+El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria, y un resumen de cómo va el equipo.
 
 ### Plantilla
 - Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada.
@@ -30,7 +30,7 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 ### Convocatoria
 - Los gestores eligen a los convocados y la publican cuando está lista. Hasta entonces solo la ven ellos.
 - Toda la plantilla, convocada o no, confirma con un toque que la ha leído, y se ve quién falta.
-- Los gestores pueden avisar al móvil de quien aún no la ha leído (necesita `supabase/30_avisar_convocatoria.sql`) y compartirla con la cita, los convocados y el enlace.
+- Los gestores pueden avisar al móvil de quien aún no la ha leído y compartirla con la hora, el lugar, los convocados y el enlace.
 - También pueden eliminarla entera: convocados, hora, lugar y publicación.
 - La app avisa si un jugador está de baja, sancionado o no puede ir por multas sin pagar.
 
@@ -45,13 +45,11 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la cita, y un r
 - En los entrenos se cuenta con todos salvo con quien avise. Sale en Asistencia, con su motivo.
 - Las respuestas solo las ven los gestores y el propio jugador. Del entreno, el jugador solo ve el día, la hora y el lugar.
 
-Necesita ejecutar una vez `supabase/31_disponibilidad.sql`, después de volver a desplegar la función `enviar-push`.
-
 ### Cuotas
 - Cuánto falta por cobrar, quién ha pagado cada cuota, quién debe y, para cada jugador, si está al día. Están en el menú y en el botón de la cuenta.
 - Los gestores crean las cuotas, eligen a quién le toca cada una, marcan quién paga con un toque y avisan al móvil de quien falta. El resto del equipo las ve, sin poder cambiarlas.
 
-Necesita ejecutar una vez `supabase/32_cuotas.sql`, después de volver a desplegar la función `enviar-push`. La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las puede leer cualquiera que abra la app.
+La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las puede leer cualquiera que abra la app.
 
 ### Eventos
 - Comidas, cenas, reuniones y otros planes del equipo, con su sitio y un botón para llegar con Google Maps.
@@ -59,7 +57,7 @@ Necesita ejecutar una vez `supabase/32_cuotas.sql`, después de volver a despleg
 - Se ve quién va, cuánto toca por persona y cuánto pone el bote de multas.
 - Los gestores preparan un borrador, pegan los menús tal como los pasa el restaurante, lo publican y cierran las votaciones. También avisan a los que faltan, apuntan los pagos y sacan un informe en PDF para el restaurante, en hoja blanca como la de los entrenos: comensales, platos y cuenta.
 
-Necesita ejecutar una vez `supabase/26_eventos.sql` en Supabase, después de volver a desplegar la función `enviar-push`. Con `supabase/29_evento_invitados.sql` (después del 27 y de publicar la app), acompañantes, cuerpo técnico, dirección y otros cargos tienen cada uno su registro, con sus platos y su pago. Los tipos de evento, los cargos, los grupos del menú y el plazo que se propone se configuran en `js/eventos.js`.
+Acompañantes, cuerpo técnico, dirección y otros cargos tienen cada uno su registro, con sus platos y su pago. Los tipos de evento, los cargos, los grupos del menú y el plazo que se propone se configuran en `js/eventos.js`.
 
 ### Datos
 - **Equipo:** puntos frente al ritmo de los rivales, goles por partido, comparación con el grupo, rendimiento en casa y fuera, y tarjetas.
@@ -76,7 +74,7 @@ Un espacio privado para preparar los entrenamientos. No lo ve nadie más que los
 - **Modo campo:** cuenta atrás de cada ejercicio con pitido y vibración, la pizarra animada, quién va con cada peto y lo que viene después. La pantalla no se apaga.
 - **Hoja del entreno en PDF** para imprimir o compartir, y **balance** de la temporada con asistencia, minutos por tipo de trabajo y carga semanal.
 
-Necesita ejecutar una vez `supabase/22_entrenamientos.sql` en Supabase. El catálogo de ejercicios, los tipos de trabajo y sus colores, las sesiones tipo y las duraciones se configuran en `js/ejercicios.js`. Para añadir un ejercicio al catálogo, dibújalo en la pizarra y usa «Copiar para el catálogo».
+El catálogo de ejercicios, los tipos de trabajo y sus colores, las sesiones tipo y las duraciones se configuran en `js/ejercicios.js`. Para añadir un ejercicio al catálogo, dibújalo en la pizarra y usa «Copiar para el catálogo».
 
 ### Guía de la app
 Está en el botón de la cuenta, arriba a la derecha, para jugadores y gestores. Explica cada sección con una animación corta y unos pasos que se van marcando.
@@ -87,7 +85,7 @@ Está en el botón de la cuenta, arriba a la derecha, para jugadores y gestores.
 ### Notificaciones
 Cada persona elige en su móvil qué avisos quiere recibir:
 - Convocatoria publicada o modificada, recordatorio si falta confirmarla y petición de disponibilidad antes del partido.
-- Recordatorio antes de la hora de la cita.
+- Recordatorio antes de la hora de la convocatoria.
 - Comidas y eventos: plan nuevo, si falta responder o votar, qué se ha decidido y recordatorio el mismo día.
 - Avisos personales: multas, cuotas, sanción por amarillas y logros.
 
@@ -97,9 +95,10 @@ El calendario, los resultados, la clasificación, los goleadores y las actas lle
 
 ## Reglas de las multas
 
-- Se paga en las dos quedadas (entreno o partido) a las que vaya el jugador después de la multa. Si no, en la 3.ª los gestores aplican un recargo que duplica el importe, y en la 4.ª otro. Si tampoco paga entonces, no es convocable hasta que pague. Solo cuentan las quedadas a las que fue: lo dicen la asistencia de los entrenos y las convocatorias (supabase/39_plazo_multas.sql).
+- Se paga en las dos quedadas (entreno o partido) a las que vaya el jugador después de la multa. Si no, en la 3.ª los gestores aplican un recargo que duplica el importe, y en la 4.ª otro. Si tampoco paga entonces, no es convocable hasta que pague. Solo cuentan las quedadas a las que fue: lo dicen la asistencia de los entrenos y las convocatorias.
 - Las deudas se mantienen de una temporada a otra. Los podios son de cada temporada, que empieza el 1 de julio.
 
 ## Cómo está hecha
 
-La arquitectura, los ficheros de configuración y los pasos para montarla para otro equipo están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+- **[Manual visual](docs/MANUAL.html):** qué pasa detrás de cada botón, las tablas de la base de datos, qué se toca para cambiar lo habitual y cómo montarla para otro equipo. Descárgalo y ábrelo con doble clic.
+- **[Arquitectura](docs/ARQUITECTURA.md):** cómo está construido el código y qué normas sigue.

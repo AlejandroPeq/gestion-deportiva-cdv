@@ -3,9 +3,8 @@
 import { linea } from '../escenas.js';
 import {
   movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, selector, enSelector, fila, aviso, hojita, tapa,
-  BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, xMenu, Y_MENU, BOTON_MENU, enPanel, enPestana, panelMenu,
+  BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, BOTON_MENU, enPanel, enPestana, panelMenu,
 } from './piezas.js';
-import { FILA } from '../menu.js';
 
 const FUERA = [230, 250]; // de donde sale y a donde vuelve el dedo
 const RIVALES = ['Rayo Sur', 'Villa Norte', 'Atlético Este', 'Unión Oeste'];
@@ -21,16 +20,14 @@ export function escenaMoverse() {
   const partidos = `${titulo('Partidos')}
     ${entre(t, 5.2, 7.3, [0, 1, 2].map(i => fila(68 + i * 35, { ic: 'partidos', uno: RIVALES[i], dos: 'Por jugar', lado: derecha(88 + i * 35, ['12:00', '18:30', '11:00'][i]) })).join(''))}
     <g opacity="0">${t.ver(7.4)}<g>${t.mover([[9.2, [0, 0]], [10, [0, -67]], [11, [0, -67]], [11.6, [0, 0]]])}${jugado(0, '2-1', 1)}${jugado(1, '3-0', 1)}${jugado(2, '1-1', 0)}${jugado(3, '2-0', 1)}</g></g>
-    ${FILA ? '' : pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [7.3, 1]])}
     ${nace(t, 9.9, 176, 146, `<circle r="13" fill="${BLANCO}"/>${ico('subir', 0, 0, 13, TINTA)}`, 11.5)}`;
   return movil(t, `${pantalla(t, 0, 2.6, inicio)}${pantalla(t, 2.9, 5, plantilla)}${pantalla(t, 5.3, null, partidos)}${tapa}${cabecera()}
     <circle cx="180" cy="22" r="13" fill="none" stroke="${CIELO}" stroke-width="2" opacity="0">${t.anim('opacity', [[12, 0], [12.2, 1]])}${t.anim('r', [[12, 24], [12.4, 13]])}</circle>
     ${menu(t, [[0, 'inicio'], [2.6, 'plantilla'], [5, 'partidos']])}
-    ${FILA ? `${entre(t, 2.8, 5.1, pestanas(t, ['Jugadores', 'Cuerpo técnico'], [[0, 0]]))}${entre(t, 5.3, null, pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [7.3, 1]]))}${panelMenu(t, 1.4, 2.6, 'inicio')}${panelMenu(t, 3.9, 5, 'plantilla')}` : ''}`, {
+    ${entre(t, 2.8, 5.1, pestanas(t, ['Jugadores', 'Cuerpo técnico'], [[0, 0]]))}${entre(t, 5.3, null, pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [7.3, 1]]))}${panelMenu(t, 1.4, 2.6, 'inicio')}${panelMenu(t, 3.9, 5, 'plantilla')}`, {
     texto: 'El menú de abajo cambia de sección y las pestañas azules, lo que se ve dentro', foto: 8.5,
-    mano: [[[0, FUERA], ...(FILA ? [[1, BOTON_MENU], [1.6, BOTON_MENU], [2.2, enPanel('plantilla')], [2.8, enPanel('plantilla')], [3.5, BOTON_MENU], [4.1, BOTON_MENU], [4.7, enPanel('partidos')], [5.4, enPanel('partidos')]]
-      : [[1.6, [xMenu('plantilla'), Y_MENU]], [3.2, [xMenu('plantilla'), Y_MENU]], [4.5, [xMenu('partidos'), Y_MENU]], [5.8, [xMenu('partidos'), Y_MENU]]]), [6.8, enPestana(1, 3)], [8, enPestana(1, 3)], [9.1, [70, 160]], [10, [70, 95]], [10.8, [176, 146]], [11.4, [176, 146]], [12.2, [180, 24]], [13.2, [180, 24]]],
-      [...(FILA ? [1.3, 3.8] : []), 2.5, 4.9, 7.2, 11, 12.7], [[9.2, 10]]],
+    mano: [[[0, FUERA], [1, BOTON_MENU], [1.6, BOTON_MENU], [2.2, enPanel('plantilla')], [2.8, enPanel('plantilla')], [3.5, BOTON_MENU], [4.1, BOTON_MENU], [4.7, enPanel('partidos')], [5.4, enPanel('partidos')], [6.8, enPestana(1, 3)], [8, enPestana(1, 3)], [9.1, [70, 160]], [10, [70, 95]], [10.8, [176, 146]], [11.4, [176, 146]], [12.2, [180, 24]], [13.2, [180, 24]]],
+      [1.3, 3.8, 2.5, 4.9, 7.2, 11, 12.7], [[9.2, 10]]],
   });
 }
 
@@ -125,7 +122,7 @@ export function escenaPlantilla() {
   const ficha = `${caja(0, 36, 200, 62, { r: 0, f: NOCHE })}${cara(40, 68, 21, 3)}${texto(72, 66, GENTE[2], { t: 18, peso: 600 })}${texto(72, 80, 'Portero · 24 años', { t: 8.5, peso: 400, color: CLARO })}
     ${caja(10, 104, 180, 22, { r: 11 })}<g>${t.mover([[9.1, [0, 0]], [9.4, [60, 0]]])}${caja(12, 106, 56, 18, { r: 9, f: BLANCO })}</g>${nombre('Partidos', 40, [[0, TINTA], [9.2, SUAVE]])}${nombre('Estadísticas', 100, [[0, SUAVE], [9.2, TINTA]])}${nombre('Multas', 160)}
     <g>${t.anim('opacity', [[9.1, 1], [9.3, 0]])}${barras}</g><g opacity="0">${t.ver(9.4)}${anillo(58, .82, '82%', 'Minutos', AZUL)}${anillo(142, .64, '11', 'Convocatorias', CIELO)}</g>`;
-  return movil(t, `${pantalla(t, 0, 5, lista)}${pantalla(t, 5.3, null, ficha)}${tapa}${cabecera()}${menu(t, [[0, 'plantilla'], [5, 'plantilla', false]])}${FILA ? entre(t, 0, 5, pestanas(t, ['Jugadores', 'Cuerpo técnico'], [[0, 0]])) : ''}`, {
+  return movil(t, `${pantalla(t, 0, 5, lista)}${pantalla(t, 5.3, null, ficha)}${tapa}${cabecera()}${menu(t, [[0, 'plantilla'], [5, 'plantilla', false]])}${entre(t, 0, 5, pestanas(t, ['Jugadores', 'Cuerpo técnico'], [[0, 0]]))}`, {
     texto: 'Pasa los cromos con el dedo y toca uno para abrir su ficha', foto: 7.5,
     mano: [[[0, FUERA], [1.5, [150, 130]], [2.3, [50, 130]], [3.1, [150, 130]], [3.9, [50, 130]], [4.5, [100, 130]], [5.1, [100, 130]], [6, FUERA], [8, FUERA], [8.9, [100, 116]], [9.6, [100, 116]], [10.6, FUERA]], [4.8, 9.1], [[1.6, 2.3], [3.2, 3.9]]],
   });

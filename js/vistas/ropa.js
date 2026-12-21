@@ -4,7 +4,7 @@
 import { listos } from '../ropa/estilos.js';
 import { estado, jugador, recogerRopa, valorarRopa, cambiarEstadoRopa, avisarTallas, repartirRopa, anularRopaPersonal, recogerRopaPersonal } from '../datos.js';
 import { html, icono, avatar, aliasCorto, alias, dia, vacio, plural, mensaje, confirmar, euros } from '../ui.js';
-import { listaPlegable, avisados } from './comunes.js';
+import { listaPlegable, avisados, bloque, verBloque } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
 import * as R from '../ropa/calculos.js';
 import { dibujo, probador } from '../ropa/dibujos.js';
@@ -14,6 +14,8 @@ await listos;
 
 const formularios = () => import('../ropa/formularios.js');
 const soy = async () => miJugador() ?? elegirJugador({ texto: 'Para elegir tus tallas, pedir tu ropa y valorarla.' });
+// Pestaña abierta (se recuerda al repintar). Sin elegir: «Mi ropa» al jugador y «Pedidos» al gestor.
+const pestana = { v: null };
 const porcentaje = ({ tiene, total }) => (total ? Math.round(tiene / total * 100) : 0);
 
 // ---- Lo del jugador de este móvil ------------------------------------------------------------
@@ -73,10 +75,22 @@ function pedidoCaja(p, yo) {
         ${vivo && html`<button type="button" class="boton-icono" data-accion="avisar-tallas" data-id="${p.id}" aria-label="Avisar a quien no ha elegido talla" title="Avisar a quien no ha elegido talla">${icono('campana')}</button>`}
         ${faltanDeRepartir(p) > 0 && html`<button type="button" class="boton-icono" data-accion="repartir" data-id="${p.id}" aria-label="Apuntar a los que faltan" title="Apuntar a los que faltan">${icono('plantilla')}</button>`}
         ${prendas.length > 0 && html`<button type="button" class="boton ro-principal" data-accion="pdf-pedido" data-id="${p.id}">${icono('informe')}PDF</button>`}</div>`}</header>
+    ${estado.esEditor && prendas.length > 0 && fasesPedido(p, prendas)}
     ${!prendas.length ? html`<p class="nota">Añade las prendas que entran en este pedido.</p>`
       : estado.esEditor ? vestidorGestor(prendas) : html`<ul class="ro-prendas">${prendas.map(pr => tarjeta(pr, yo))}</ul>`}
     ${!estado.esEditor && vivo && html`<p class="ro-pista">${icono('plantilla')}<span>Toca una prenda para elegir la talla. Las que tienen el <b>+</b> son opcionales: pídelas si las quieres.</span></p>`}
   </section>`;
+}
+/** Gestores: las tres fases de todo el pedido, a la vista y con un toque cada una. Cada botón dice cuántas
+ *  prendas esperan ese paso; prenda a prenda, en su carta, y jugador a jugador, en «Entregas». */
+const POR = { PEDIDA: 'sin encargar', ENCARGADA: 'por recibir', LISTA: 'por entregar' };
+function fasesPedido(p, prendas) {
+  const es = prendas.flatMap(pr => R.entregasDe(pr.id)), n = s => es.filter(e => e.estado === s).length;
+  const hechas = n('ENTREGADA');
+  return html`<div class="ro-fases-pedido"><p><strong>Fases del pedido</strong><small>${es.length ? `${hechas} de ${es.length} entregadas` : 'Nadie ha pedido nada todavía'}</small></p>
+    <div class="ro-fases-botones">${['PEDIDA', 'ENCARGADA', 'LISTA'].map(s => html`<button type="button" class="ro-fase-boton ${n(s) > 0 && 'toca'}" data-accion="avanzar-pedido" data-id="${p.id}" data-desde="${s}" ${!n(s) && 'disabled'}>
+      <b>${n(s)}</b><span>${BOTON[s]}</span><small>${POR[s]}</small></button>`)}</div>
+    <p class="ro-fases-pista">${icono('plantilla')}<span>Jugador a jugador: pestaña <b>Entregas</b>, toca su cara.</span></p></div>`;
 }
 /** Jugadores activos a los que aún no se les han apuntado las prendas para todos (altas a mitad de temporada). */
 function faltanDeRepartir(p) {
@@ -89,7 +103,7 @@ function faltanDeRepartir(p) {
 const PASO_CORTO = { PEDIDA: 'Pedida', ENCARGADA: 'Encargado', LISTA: 'Recibido', ENTREGADA: 'Entregado' };
 const ORDEN_VESTIDOR = e => (e.estado === 'LISTA' ? 0 : e.estado === 'ENTREGADA' && !e.nota ? 1 : e.estado === 'ENCARGADA' ? 2 : e.estado === 'PEDIDA' ? 3 : 4);
 function cartaVestidor(e, i) {
-  const k = R.PASOS.indexOf(e.estado), talla = R.tallaDe(e), vivo = e.estado === 'PEDIDA' && R.abierto(R.pedido(e.prenda.pedido_id));
+  const k = R.FASES.indexOf(e.estado), talla = R.tallaDe(e), vivo = e.estado === 'PEDIDA' && R.abierto(R.pedido(e.prenda.pedido_id));
   const pie = {
     LISTA: html`<button type="button" class="boton principal ro-vs-accion" data-accion="recoger" data-ids="${e.id}">${icono('hecho')}Ya la tengo</button>`,
     ENTREGADA: html`<div class="ro-vs-valora">${estrellas(e.nota, { accion: 'valorar', id: e.id })}<small>${e.nota ? 'Tu valoración' : 'Valórala'}</small></div>`,
@@ -102,7 +116,7 @@ function cartaVestidor(e, i) {
     <div class="ro-vs-dibujo">${dibujo(e.prenda.tipo)}</div>
     <div class="ro-vs-fila"><strong>${e.prenda.nombre}</strong><b class="ro-vs-talla ${!talla && 'falta'}">${talla ?? '¿?'}</b></div>
     ${e.cantidad > 1 && html`<small class="ro-vs-uds">${e.cantidad} unidades</small>`}
-    <div class="ro-vs-pasos" role="img" aria-label="${R.ESTADOS[e.estado]}">${R.PASOS.map((p, n) => html`<span class="${n <= k && 'hecho'} ${n === k && 'ahora'}"><i></i><small>${PASO_CORTO[p]}</small>${e[R.FECHAS[p]] && html`<em>${dia(e[R.FECHAS[p]])}</em>`}</span>`)}</div>
+    <div class="ro-vs-pasos" role="img" aria-label="${R.ESTADOS[e.estado]}">${R.FASES.map((p, n) => html`<span class="${n <= k && 'hecho'} ${n === k && 'ahora'}"><i></i><small>${PASO_CORTO[p]}</small>${e[R.FECHAS[p]] && html`<em>${dia(e[R.FECHAS[p]])}</em>`}</span>`)}</div>
     ${pie}</li>`;
 }
 function miRopa(yo) {
@@ -129,7 +143,7 @@ function cartaGestor(pr, i) {
     <div class="ro-vs-fila"><strong>${pr.nombre}</strong><b class="ro-vs-talla">${r.total}</b></div>
     <small class="ro-vs-uds">${[pr.incluida ? 'Para todos' : 'Opcional', pr.precio && euros(pr.precio), r.sinTalla > 0 && `${r.sinTalla} sin talla`].filter(Boolean).join(' · ')}</small>
     ${r.tallas.length > 0 && html`<p class="ro-vs-tallas" aria-label="Unidades por talla">${r.tallas.map(([t, n]) => html`<span><b>${n}</b>${t}</span>`)}</p>`}
-    <div class="ro-vs-pasos cuenta" role="img" aria-label="${R.PASOS.map(s => `${R.ESTADOS[s]}: ${cuantas(s)}`).join(', ')}">${R.PASOS.map(s => html`<span class="${cuantas(s) > 0 && 'hecho'} ${s === siguiente && 'ahora'}"><i></i><small><b>${cuantas(s)}</b>${PASO_CORTO[s]}</small></span>`)}</div>
+    <div class="ro-vs-pasos cuenta" role="img" aria-label="${R.FASES.map(s => `${R.ESTADOS[s]}: ${cuantas(s)}`).join(', ')}">${R.FASES.map(s => html`<span class="${cuantas(s) > 0 && 'hecho'} ${siguiente && s === R.siguiente(siguiente) && 'ahora'}"><i></i><small><b>${cuantas(s)}</b>${PASO_CORTO[s]}</small></span>`)}</div>
     ${pie}<small class="ro-vs-uds ro-vs-hechas">${hechas} de ${r.total} entregadas</small></li>`;
 }
 function vestidorGestor(prendas) {
@@ -186,7 +200,8 @@ function personalesEquipo() {
   return html`<section class="ro-personal gestor"><header class="titulo-seccion"><h2>Pedidos personales</h2>
       <button type="button" class="boton-icono" data-accion="precios" aria-label="Lista de precios" title="Lista de precios">${icono('cuotas')}</button></header>
     ${!todos.length ? html`<p class="nota">Cuando un jugador pida ropa por su cuenta, aparece aquí con su PDF.${estado.ropa_precios.length ? '' : ' Pon la lista de precios para que el importe se le apunte en Cuotas.'}</p>`
-      : html`${vivos.length > 0 && html`<p class="ro-recuento"><span><b>${vivos.length}</b>en marcha</span>${total > 0 && html`<span><b>${euros(total)}</b>en cargos</span>`}</p>`}
+      : html`<p class="ro-fases-pista">${icono('editar')}<span><b>Toca un pedido</b> para marcar si está encargado, recibido o entregado.</span></p>
+        ${vivos.length > 0 && html`<p class="ro-recuento"><span><b>${vivos.length}</b>en marcha</span>${total > 0 && html`<span><b>${euros(total)}</b>en cargos</span>`}</p>`}
         <ul class="ro-personales">${todos.map(p => { const j = jugador(p.jugador_id);
           return html`<li class="${p.estado.toLowerCase()}"><button type="button" class="ro-personal-fila" data-accion="ver-personal" data-id="${p.id}">${avatar(j, 'mini')}
             <span class="cuerpo"><strong>${j ? aliasCorto(j) : 'Jugador'}</strong><small>${resumen(p)} · ${dia(p.created_at.slice(0, 10))}</small></span>
@@ -226,7 +241,8 @@ function plantillaEquipada() {
   const ps = R.vigentes(), cuenta = R.equipado();
   if (!cuenta.total) return '';
   return html`<section class="panel ro-equipo"><header class="titulo-seccion"><h2>La plantilla</h2><span><b>${porcentaje(cuenta)}%</b> equipada</span></header>
-    ${estado.esEditor && html`<p class="nota ro-leyenda">${Object.entries(R.ESTADOS).map(([k, t]) => html`<span><i class="${CARA[k]}"></i>${t}</span>`)}</p>`}
+    ${estado.esEditor && html`<p class="ro-fases-pista">${icono('editar')}<span>Abre una prenda y <b>toca la cara</b> de un jugador para cambiar su fase, su talla o sus unidades.</span></p>
+      <p class="nota ro-leyenda">${Object.entries(R.ESTADOS).map(([k, t]) => html`<span><i class="${CARA[k]}"></i>${t}</span>`)}</p>`}
     ${ps.flatMap(p => R.prendasDe(p.id)).map(prendaEquipo)}</section>`;
 }
 /** Gestores: las tallas de todos, para rellenar las que faltan. */
@@ -249,6 +265,7 @@ export default {
   pestanas: R.PESTANAS_CLUB,
   acciones: {
     soy: async () => { await soy(); return 'repintar'; },
+    'ropa-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },
     async 'mis-tallas'() { const id = await soy(); if (id) (await formularios()).formMisTallas(id); },
     async 'elegir-prenda'(b) {
       const id = await soy(); if (!id) return;
@@ -290,6 +307,14 @@ export default {
     'editar-prenda': async b => (await formularios()).formPrenda(R.prenda(b.dataset.id)),
     entrega: async b => (await formularios()).formEntrega(R.entrega(b.dataset.id)),
     'tallas-jugador': async b => (await formularios()).formTallas(b.dataset.id),
+    async 'avanzar-pedido'(b) {
+      const p = R.pedido(b.dataset.id), desde = b.dataset.desde, hacia = R.siguiente(desde);
+      const es = R.prendasDe(p.id).flatMap(pr => R.entregasDe(pr.id)).filter(e => e.estado === desde);
+      const que = { ENCARGADA: `Las ${es.length} pasan a «Encargado» y su talla queda fijada.`, LISTA: `Las ${es.length} pasan a «Recibido» y a cada uno le llega un aviso para recogerla.`, ENTREGADA: `Las ${es.length} pasan a «Entregado».` }[hacia];
+      if (!await confirmar({ titulo: `${p.nombre}: ${BOTON[desde].toLowerCase()} todo`, texto: que, boton: BOTON[desde], peligro: false })) return;
+      const r = await cambiarEstadoRopa(es.map(e => e.id), hacia);
+      mensaje(hacia === 'LISTA' && r.avisados ? `Hecho. Aviso enviado a ${plural(r.avisados, 'jugador', 'jugadores')}.` : `${plural(r.cambiadas, 'prenda actualizada', 'prendas actualizadas')}`);
+    },
     async avanzar(b) {
       const pr = R.prenda(b.dataset.id), desde = b.dataset.desde, hacia = R.siguiente(desde);
       const es = R.entregasDe(pr.id).filter(e => e.estado === desde);
@@ -312,13 +337,22 @@ export default {
   pintar() {
     const cabeza = html`<header class="titulo-vista"><h1>Ropa</h1></header>`;
     if (!R.hayRopa()) return html`${cabeza}${vacio('Todavía no', estado.esEditor ? 'Falta activar la ropa en la base de datos.' : 'Los gestores aún no la han activado.')}`;
-    // El gestor que también juega ve su vestidor arriba y la gestión debajo.
     const yo = jugador(miJugador()) ?? null, ps = R.vigentes();
     const abiertos = ps.filter(p => estado.esEditor || R.abierto(p));
-    return html`${cabeza}${paraRecoger(yo)}${estado.esEditor ? miRopa(yo) : taquilla(yo)}
-      ${abiertos.map(p => pedidoCaja(p, yo))}
-      ${!ps.length && vacio('Sin pedidos', estado.esEditor ? 'Crea el pedido de la temporada: eliges las prendas y cada uno pone su talla desde el móvil.' : 'Cuando los gestores abran el pedido de la temporada, aquí eliges tus tallas.')}
-      ${pedidoPersonalCaja(yo)}${!estado.esEditor && miRopa(yo)}${podio()}${plantillaEquipada()}${personalesEquipo()}${tallasPlantilla()}
+    const pedidos = html`${abiertos.map(p => pedidoCaja(p, yo))}
+      ${!abiertos.length && vacio(ps.length ? 'Nada que pedir ahora' : 'Sin pedidos', estado.esEditor ? 'Crea el pedido de la temporada: eliges las prendas y cada uno pone su talla desde el móvil.' : 'Cuando los gestores abran un pedido, aquí eliges tus tallas.')}`;
+    // Tres pestañas cortas en lugar de una página larga. Jugador: lo suyo, lo que puede pedir y el equipo.
+    // Gestor: los pedidos, las entregas de la plantilla y los pedidos personales (y su ropa, si juega).
+    const paneles = estado.esEditor
+      ? [['mia', 'Mi ropa', yo && R.misEntregas(yo.id).length > 0 && html`${paraRecoger(yo)}${miRopa(yo)}`],
+        ['pedidos', 'Pedidos', pedidos],
+        ['entregas', 'Entregas', html`${plantillaEquipada()}${tallasPlantilla()}${podio()}`],
+        ['personales', 'Personales', R.hayPersonal() && personalesEquipo()]]
+      : [['mia', 'Mi ropa', html`${paraRecoger(yo)}${taquilla(yo)}${miRopa(yo)}`],
+        ['pedir', 'Pedir', html`${pedidos}${pedidoPersonalCaja(yo)}`],
+        ['equipo', 'Equipo', html`${podio()}${plantillaEquipada()}`]];
+    const actual = pestana.v ?? (estado.esEditor ? 'pedidos' : 'mia');
+    return html`${cabeza}<div class="ro-bloque">${bloque({ accion: 'ropa-panel', actual, etiqueta: 'Partes de la ropa', paneles })}</div>
       ${estado.esEditor && html`<button type="button" class="flotante" data-accion="nuevo-pedido">${icono('mas')}<span>Pedido</span></button>`}`;
   },
 };

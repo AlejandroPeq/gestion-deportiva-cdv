@@ -10,7 +10,7 @@
 // el jugador después de la infracción. Si no, en la 3.ª se duplica y en la 4.ª otra vez (MAX_RECARGOS).
 // Si tampoco paga entonces, no es convocable hasta que pague. Lo calcula la base de
 // datos con la asistencia y las convocatorias; cuántas quedadas, en `configuracion`
-// (quedadas_para_pagar y quedadas_entre_recargos, supabase/39_plazo_multas.sql).
+// (quedadas_para_pagar y quedadas_entre_recargos, supabase/2_tu_equipo.sql).
 export const MAX_RECARGOS = 2;
 
 export const CONTEXTOS = { ENTRENAMIENTO: 'Entrenamiento', PARTIDO: 'Partido' };

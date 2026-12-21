@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Qué puede cargar la página: solo ficheros propios y la base de datos. Los sha256 son los de los scripts de este
+       fichero: si cambias uno, `node herramientas/comprobar.mjs` da el nuevo. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5XIGz/nHTTgEYMA1QIv/xj0KHt6BIMsEQrfA5aChdy4=' 'sha256-uc2SvT83w7pPwXQxD2esXuF51CTrVyXHVpOno/GL4Ek=' 'sha256-KId3ZljdkHfVXiLQUyePRLgTMCHqYZ3udYEACbUGLwA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://xvljdztcblnzybglrvpm.supabase.co wss://xvljdztcblnzybglrvpm.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>CDV Aficionado A</title>
   <meta name="description" content="Plantilla, partidos, estadísticas y multas del Aficionado A del Centro Deportivo Vallecas.">
   <meta name="robots" content="noindex">
@@ -14,7 +17,6 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="resources/iconos/icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="resources/iconos/icono-180.png">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://xvljdztcblnzybglrvpm.supabase.co" crossorigin>
   <link rel="preload" href="resources/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
@@ -24,9 +26,10 @@
   <link rel="modulepreload" href="js/calculos.js">
   <link rel="modulepreload" href="js/normativa.js">
   <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/vendor/supabase.js">
   <script type="module" src="js/app.js"></script>
 </head>
-<body class="menu-fila"> <!-- menu-fila: menú de una sola fila en móvil; sin ella salen todas las secciones (js/menu.js) -->
+<body class="menu-fila">
   <script>if (!location.hash.replace(/^#\/?/, '')) document.body.classList.add('en-portada');</script> <!-- la portada no lleva cabecera ni menú -->
   <!-- Móvil en horizontal: solo se ve con la regla .girar de css/app.css -->
   <div class="girar" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="6"/><path d="M29 50h6"/></svg><div><strong>Gira el móvil</strong><p>La app está pensada para verse en vertical.</p></div></div>

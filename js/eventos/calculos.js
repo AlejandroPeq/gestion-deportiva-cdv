@@ -1,5 +1,5 @@
 // Lo que se deduce de los eventos: votaciones, asistentes, cuentas y qué le falta a cada jugador.
-import { estado, jugador, hayTabla } from '../datos.js';
+import { estado, jugador } from '../datos.js';
 import { temporadaDe, total } from '../calculos.js';
 import { HORAS_EVENTO } from '../eventos.js';
 import { aFecha, diaISO, euros as sinCentimos } from '../ui.js';
@@ -59,7 +59,7 @@ export function acompanantes(a) {
   return Array.from({ length: a.estado === 'VOY' ? a.acompanantes : 0 }, (_, n) => conPersona(suyos[n]
     ?? { id: `${a.jugador_id}+${n}`, sinFicha: true, evento_id: a.evento_id, cargo: 'ACOMPANANTE', de_jugador: a.jugador_id, paga: true, pagado: a.pagado }));
 }
-/** Cuerpo técnico, dirección y demás. Sin el SQL 29, el cuerpo técnico está en el propio evento. */
+/** Cuerpo técnico, dirección y demás. En los eventos más antiguos, el cuerpo técnico está en el propio evento. */
 export const otros = e => [
   ...(e.tecnicos ?? []).filter(id => !estado.evento_invitados.some(i => i.evento_id === e.id && i.tecnico_id === id)).map(id => ({ id: `t${id}`, sinFicha: true, cargo: 'TECNICO', tecnico_id: id, paga: true })),
   ...estado.evento_invitados.filter(i => i.evento_id === e.id && !i.de_jugador).sort(porLlegada),
@@ -121,7 +121,7 @@ export function sitio(e) {
 }
 
 // ---- Qué le falta a un jugador -------------------------------------------------------------------
-/** 'responder', 'votar', 'platos' o null. La misma regla que falta_evento() en supabase/26_eventos.sql. */
+/** 'responder', 'votar', 'platos' o null. La misma regla que falta_evento() en supabase/1_base_de_datos.sql. */
 export function falta(e, yo) {
   if (!yo || !e.publicado_at || e.cancelado || empezado(e) || !jugador(yo)?.activo) return null;
   const a = respuesta(e.id, yo), si = abierto(e);

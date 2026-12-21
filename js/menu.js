@@ -1,8 +1,6 @@
-// Menú de abajo. Hay dos diseños y se elige en index.html, en el <body>:
-//   <body class="menu-fila">   una sola fila en móvil: un botón con la sección, que abre todas, y sus pestañas al lado
-//   <body>                     todas las secciones a la vista, con las pestañas encima
-// Los dos usan los mismos enlaces. En ordenador siempre salen todas. Estilos: css/app.css y css/menu-fila.css.
-export const FILA = document.body.classList.contains('menu-fila');
+// Menú de abajo. En móvil es una sola fila: un botón con la sección actual, que abre un panel con todas,
+// y las pestañas de esa sección al lado. En ordenador salen todas las secciones. Los enlaces están en
+// index.html y los estilos en css/app.css (común y ordenador) y css/menu-fila.css (móvil).
 
 const boton = document.querySelector('.secciones'), nav = document.querySelector('.navegacion');
 const abierto = () => document.body.classList.contains('menu-abierto');
@@ -30,7 +28,6 @@ export function ponerNumero(a, n) {
 
 /** El botón enseña la sección en la que se está. `n`: cosas pendientes en toda la app. */
 export function pintarBoton(n) {
-  if (!FILA) return;
   const a = nav.querySelector('[aria-current]');
   const nombre = a?.querySelector('span').textContent ?? 'Menú';
   if (a) boton.querySelector('.icono').replaceWith(a.querySelector('.icono').cloneNode(true));
@@ -39,20 +36,18 @@ export function pintarBoton(n) {
   ponerNumero(boton, n);
 }
 
-if (FILA) {
-  const velo = document.createElement('div');
-  velo.className = 'velo-menu';
-  document.querySelector('.muelle').before(velo);
-  velo.addEventListener('click', () => cerrarMenu());
-  boton.addEventListener('click', e => {
-    poner(!abierto());
-    if (abierto() && !e.detail) (nav.querySelector('[aria-current]') ?? nav.querySelector('a')).focus({ preventScroll: true }); // con teclado
-  });
-  // En la sección en la que ya se está no hay cambio de pantalla: se cierra aquí.
-  document.querySelector('.muelle').addEventListener('click', e => { if (e.target.closest('a')?.hash === location.hash) cerrarMenu(); });
-  addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !abierto()) return;
-    cerrarMenu();
-    boton.focus({ preventScroll: true });
-  });
-}
+const velo = document.createElement('div');
+velo.className = 'velo-menu';
+document.querySelector('.muelle').before(velo);
+velo.addEventListener('click', () => cerrarMenu());
+boton.addEventListener('click', e => {
+  poner(!abierto());
+  if (abierto() && !e.detail) (nav.querySelector('[aria-current]') ?? nav.querySelector('a')).focus({ preventScroll: true }); // con teclado
+});
+// En la sección en la que ya se está no hay cambio de pantalla: se cierra aquí.
+document.querySelector('.muelle').addEventListener('click', e => { if (e.target.closest('a')?.hash === location.hash) cerrarMenu(); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !abierto()) return;
+  cerrarMenu();
+  boton.focus({ preventScroll: true });
+});

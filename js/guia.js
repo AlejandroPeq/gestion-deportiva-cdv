@@ -85,7 +85,7 @@ export async function abrirGuia(id) {
         <div class="guia-escena" data-escena></div>
         <div class="guia-texto">
           <h2 tabindex="-1">${t.titulo}</h2>
-          <ol class="guia-pasos">${t.pasos.map(([s, titulo, texto], i) => html`<li><button type="button" data-paso="${i}"><b>${titulo}</b><span>${texto}</span></button></li>`)}</ol>
+          <ol class="guia-pasos">${t.pasos.map(([, titulo, texto], i) => html`<li><button type="button" data-paso="${i}"><b>${titulo}</b><span>${texto}</span></button></li>`)}</ol>
           ${t.notas && html`<div class="guia-notas"><h3>También conviene saber</h3>${t.notas.map(([titulo, texto]) => html`<p><b>${titulo}</b>${texto}</p>`)}</div>`}
         </div>
       </div>

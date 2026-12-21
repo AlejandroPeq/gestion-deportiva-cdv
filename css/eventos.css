@@ -205,7 +205,6 @@ p.ev-nota { margin-top: -8px; }
 .ev-pegar summary .icono:first-child { color: var(--cielo); } .ev-pegar summary .icono:last-child { margin-left: auto; transition: rotate .3s; }
 .ev-pegar[open] summary .icono:last-child { rotate: 180deg; }
 .ev-pegar[open] .campo { margin: 10px 0; } .ev-pegar textarea { min-height: 150px; }
-.hoja .acceso-titulo { font-size: 1.1rem; font-weight: 500; }
 .ev-sin-pedir { display: flex; align-items: center; gap: 12px; } .ev-sin-pedir p { flex: 1; min-width: 0; }
 
 /* ---- Pestañas: se quedan arriba al bajar ---- */

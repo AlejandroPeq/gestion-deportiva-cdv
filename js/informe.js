@@ -1,6 +1,6 @@
 // Informe de un partido en PDF. Se dibuja en un lienzo, página a página, con las medidas en
 // puntos de un A4 (595 × 842). Solo se carga al pedirlo desde el partido.
-import { estado, partido, jugador, hayColumna } from './datos.js';
+import { estado, partido, jugador } from './datos.js';
 import { participacionesDe, dorsales, porPlantilla, partidosTemporada, jugados, balance, resultado, multado, total, FUNCION_ACTA, APUNTES, DEL_ACTA, colocarOnce, esPropio } from './calculos.js';
 import { textoMotivo } from './normativa.js';
 import { alias, aliasCorto, aFecha, diaISO, diaLargo, dia, hora, euros, plural, trazo, hoja, html, entregar } from './ui.js';
@@ -233,13 +233,12 @@ function seccion(t, y, derecha) {
 /** Suma del equipo en cada dato, en una o dos filas. */
 function numeros(p, lista, abajo) {
   const suma = c => lista.reduce((t, x) => t + Number(x[c] ?? 0), 0);
-  const manual = APUNTES.filter(a => hayColumna('participaciones', a.campo));
   const goles = [DEL_ACTA[0], p.estado === 'JUGADO' ? p.goles_favor : suma('goles')];
-  const banquillo = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === p.id); // sus tarjetas también son del equipo (supabase/24)
+  const banquillo = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === p.id); // sus tarjetas también son del equipo
   const tarjetas = DEL_ACTA.slice(1).map(a => [a, suma(a.campo) + banquillo.reduce((t, x) => t + Number(x[a.campo] ?? 0), 0)]);
   const entran = lista.filter(x => !x.titular && x.minutos > 0).length;
   const usados = [[{ icono: 'plantilla', texto: 'Jugadores usados' }, lista.filter(x => x.titular).length + entran], [{ icono: 'relevo', texto: 'Cambios' }, entran]];
-  const apuntado = manual.map(a => [a, suma(a.campo)]).filter(([, n]) => n > 0); // un 0 sería «sin apuntar»
+  const apuntado = APUNTES.map(a => [a, suma(a.campo)]).filter(([, n]) => n > 0); // un 0 sería «sin apuntar»
   const datos = [goles, ...apuntado, ...usados.slice(0, Math.max(0, 2 - apuntado.length)), ...tarjetas];
   const hueco = 8, h = 47, filas = Math.ceil(datos.length / 5), porFila = Math.ceil(datos.length / filas);
   const y = abajo - filas * (h + hueco) + hueco;

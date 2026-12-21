@@ -338,14 +338,6 @@ export function formAcompanante(e, i) {
   });
 }
 
-// ---- Cuerpo técnico que va, sin el SQL 29 --------------------------------------------------------------------------
-export const formTecnicos = e => hoja({
-  titulo: 'Cuerpo técnico',
-  cuerpo: html`<p>Marca quién va. Cuentan para la mesa y para la cuenta.</p><div class="avisos-grupo">${estado.cuerpo_tecnico.filter(m => m.activo !== false || e.tecnicos.includes(m.id)).map(m =>
-    html`<label class="interruptor"><span>${alias(m)}</span><input type="checkbox" name="tecnico" value="${m.id}" ${e.tecnicos.includes(m.id) && 'checked'}></label>`)}</div>`,
-  async alEnviar(d) { await guardar('eventos', { id: e.id, tecnicos: d.getAll('tecnico').map(Number) }); mensaje('Guardado'); },
-});
-
 // ---- Compartir --------------------------------------------------------------------------------------------
 export function compartir(e) {
   const s = ev.sitio(e), vota = ['FECHA', 'PLAN'].some(c => ev.enVotacion(e.id, c));

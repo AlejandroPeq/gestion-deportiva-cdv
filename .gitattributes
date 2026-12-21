@@ -1,0 +1,4 @@
+# Finales de línea iguales en todos los ordenadores: sin esto, Windows marca como cambiados ficheros que no lo están.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

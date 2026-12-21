@@ -26,6 +26,7 @@ export const NOVEDADES = [
     { seccion: 'app', titulo: 'Te avisamos de todo lo nuevo', texto: 'Entrenos, jugadas, ideas, pedidos de ropa, cuotas y amistosos: en cuanto se crean, te llega al móvil. En los avisos eliges cuáles quieres.' },
     { seccion: 'app', titulo: 'Activa los avisos en tu móvil', texto: 'Decir quién eres no basta: hay que activarlos y dar permiso. Si te falta, la app te lo ofrece.' },
     { seccion: 'app', titulo: 'Quién recibe los avisos', texto: 'En «Móviles de los jugadores» ves quién los tiene activados y quién no.', gestores: true },
+    { seccion: 'cuotas', titulo: 'Ropa, más clara', texto: 'Ahora en tres pestañas: Mi ropa, Pedir y Equipo. Los gestores tienen Pedidos, Entregas y Personales.' },
     { seccion: 'cuotas', titulo: 'Nueva sección: Club', texto: 'Cuotas, Ropa e Ideas, juntas en el menú con el escudo. Cambia entre ellas con las pestañas de abajo.' },
     { seccion: 'cuotas', titulo: 'Tu ropa, en tu taquilla', texto: 'En Club > Ropa pon tus tallas, elige la talla de cada prenda del pedido y mira cómo va. Cuando llegue, te avisamos para que la recojas.' },
     { seccion: 'cuotas', titulo: 'Valora la ropa', texto: 'Ponle de 1 a 5 estrellas a lo que ya tienes. Lo mejor valorado sale en el podio.' },

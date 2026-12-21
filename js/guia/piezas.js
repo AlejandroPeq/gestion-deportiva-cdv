@@ -8,7 +8,6 @@ import { dedo, escena } from '../escenas.js';
 import { trazo } from '../ui.js';
 import { MARCA } from '../config.js';
 import { tono } from '../marca.js';
-import { FILA } from '../menu.js';
 
 export const BLANCO = '#f5f6f8', TINTA = '#0a0b0e', SUAVE = '#a3a9bf', SUP = '#1f222a', SUP2 = '#2a2e39', SUP3 = '#343949';
 const FONDO = '#0b0d12';
@@ -58,23 +57,15 @@ export const titulo = (s, y = 56) => texto(12, y, s, { t: 20, peso: 600 });
 const MENU = ['inicio', 'plantilla', 'multas', 'cuotas', 'partidos', 'eventos', 'estadisticas'];
 // «cuotas» es la sección Club (cuotas, ropa e ideas): sale con su escudo.
 const dibujoMenu = k => trazo(k === 'cuotas' ? 'club' : k);
-export const xMenu = n => 26 + MENU.indexOf(n) * 24.7;
 export const Y_MENU = 212;
-/** El menú de abajo. `pasos`: [[segundo, sección], …], y su marca blanca va de una a otra. Con false detrás, la pantalla no lleva pestañas. */
-export function menu(t, pasos) {
-  if (FILA) return menuFila(t, pasos);
-  const recorrido = pasos.flatMap(([s, k], i) => (i ? [[s, [xMenu(pasos[i - 1][1]), Y_MENU]], [s + .35, [xMenu(k), Y_MENU]]] : [[0, [xMenu(k), Y_MENU]]]));
-  const tramos = k => pasos.map(([s, n], i) => [n === k, i ? s + .15 : 0]).map(([si, s]) => [s, si ? TINTA : BLANCO]);
-  return `${caja(8, Y_MENU - 17, 184, 34, { r: 17, f: '#1d2028' })}<circle r="14" fill="${BLANCO}">${t.mover(recorrido)}</circle>
-    ${MENU.map(k => `<path d="${dibujoMenu(k)}" transform="translate(${xMenu(k) - 7.5} ${Y_MENU - 7.5}) scale(.625)" fill="none" stroke="${k === pasos[0][1] ? TINTA : BLANCO}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.anim('stroke', tramos(k), { saltos: true })}</path>`).join('')}`;
-}
-// Menú de una fila: el botón con la sección, que se queda solo donde no hay pestañas, y el panel que abre.
+// el botón con la sección, que se queda solo donde no hay pestañas, y el panel que abre.
 const SIN_PESTANAS = ['inicio', 'cuotas', 'eventos'];
 const NOMBRES = { inicio: 'Inicio', plantilla: 'Plantilla', multas: 'Multas', cuotas: 'Club', partidos: 'Partidos', eventos: 'Eventos', estadisticas: 'Datos' };
 /** Dónde está cada sección en el panel, y el botón que lo abre. */
 export const enPanel = k => [30 + (MENU.indexOf(k) % 4) * 46.7, 136 + Math.floor(MENU.indexOf(k) / 4) * 36];
 export const BOTON_MENU = [25, Y_MENU];
-function menuFila(t, pasos) {
+/** El menú de abajo. `pasos`: [[segundo, sección], …], y el botón va cambiando. Con false detrás, la pantalla no lleva pestañas. */
+export function menu(t, pasos) {
   const solo = ([, k, con = !SIN_PESTANAS.includes(k)]) => !con;
   const ancho = (a, b) => pasos.flatMap((p, i) => { const v = solo(p) ? a : b; return i ? [[p[0], solo(pasos[i - 1]) ? a : b], [p[0] + .35, v]] : [[0, v]]; });
   const icono = (k, x, y, color, lado = 14) => `<path d="${dibujoMenu(k)}" transform="translate(${x - lado / 2} ${y - lado / 2}) scale(${lado / 24})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -90,18 +81,12 @@ export const panelMenu = (t, s, hasta, actual) => `<g opacity="0">${t.ver(s, has
   ${MENU.map(k => { const [x, y] = enPanel(k), si = k === actual, color = si ? TINTA : BLANCO; return `${si ? caja(x - 22, y - 17, 44, 34, { r: 12, f: BLANCO }) : ''}${ico(k === 'cuotas' ? 'club' : k, x, y - 5, 14, color)}${texto(x, y + 11, NOMBRES[k], { t: 7.5, ancla: 'middle', color })}`; }).join('')}</g></g></g></g>`;
 /** Las pestañas de la sección, con la marca azul que se desliza: `pasos` como en `menu`, con el número de pestaña. Van después de `menu`. */
 export function pestanas(t, nombres, pasos) {
-  if (FILA) return pestanasFila(t, nombres, pasos);
-  const w = 184 / nombres.length, x = i => 8 + w * i;
-  return `${caja(8, 166, 184, 26, { r: 13, f: BLANCO })}<g>${t.mover(pasos.flatMap(([s, i], k) => (k ? [[s, [x(pasos[k - 1][1]), 0]], [s + .35, [x(i), 0]]] : [[0, [x(i), 0]]])))}${caja(2, 168, w - 4, 22, { r: 11, f: AZUL })}</g>
-    ${nombres.map((n, i) => ['#4a5170', BLANCO].map((color, si) => `<g opacity="${+((pasos[0][1] === i) === !!si)}">${t.anim('opacity', pasos.map(([s, k], j) => [j ? s + .15 : 0, +((k === i) === !!si)]), { saltos: true })}${texto(x(i) + w / 2, 182.5, n, { t: 8.5, ancla: 'middle', color })}</g>`).join('')).join('')}`;
-}
-/** Centro de una pestaña, para tocarla: `n`, cuántas hay. */
-export const enPestana = (i, n) => (FILA ? [48 + 141 / n * (i + .5), Y_MENU] : [8 + 184 / n * (i + .5), 179]);
-function pestanasFila(t, nombres, pasos) {
   const w = 141 / nombres.length, x = i => 48 + w * i;
   return `<g>${t.mover(pasos.flatMap(([s, i], k) => (k ? [[s, [x(pasos[k - 1][1]), 0]], [s + .35, [x(i), 0]]] : [[0, [x(i), 0]]])))}${caja(0, Y_MENU - 14, w, 28, { r: 14, f: AZUL })}</g>
     ${nombres.map((n, i) => texto(x(i) + w / 2, Y_MENU + 2.8, n, { t: nombres.length > 2 ? 7.4 : 8.5, ancla: 'middle', color: pasos[0][1] === i ? '#fff' : '#c3c9de', extra: t.anim('fill', pasos.map(([s, k], j) => [j ? s + .15 : 0, k === i ? '#fff' : '#c3c9de']), { saltos: true }) })).join('')}`;
 }
+/** Centro de una pestaña, para tocarla: `n`, cuántas hay. */
+export const enPestana = (i, n) => [48 + 141 / n * (i + .5), Y_MENU];
 /** Selector de dentro de una pantalla, como las pestañas de un evento: `pasos`, [[segundo, número de opción], …]. `suelto`: el de los filtros, sin caja y en azul. */
 export function selector(t, nombres, pasos, y = 40, { suelto = false } = {}) {
   const w = 176 / nombres.length, x = i => 12 + w * i, si = suelto ? BLANCO : TINTA;

@@ -26,7 +26,6 @@
 .cu-avance > .cu-pista { margin: 0 0 8px; }
 .cu-avance > span:last-child { color: var(--suave); font-size: .9rem; }
 .cu-avance b { color: var(--texto); }
-.cu-ayuda { padding-top: 0; }
 .cu-caras { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
 .cu-cara { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; padding: 10px 2px; border-radius: 18px; background: var(--sup-2); text-align: center; transition: background .2s, scale .4s var(--muelle); }
 button.cu-cara { cursor: pointer; }
@@ -38,8 +37,6 @@ button.cu-cara:active { scale: .93; }
 .cu-cara.si small { color: var(--cielo); }
 .cu-tic { position: absolute; top: 34px; left: calc(50% + 8px); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--azul); color: #fff; }
 .cu-tic .icono { width: 11px; height: 11px; stroke-width: 3; }
-.cu-botones { display: flex; gap: 8px; margin: 14px 0 16px; }
-.cu-botones .boton { flex: 1; height: 48px; }
 .cu-caras:last-child { margin-bottom: 16px; }
 .cu-deben li { display: flex; align-items: center; gap: 12px; min-height: 58px; }
 .cu-deben .cuerpo { flex: 1; min-width: 0; }

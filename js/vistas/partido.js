@@ -20,7 +20,7 @@ const fila = (x, jugado, empezado) => html`<li><a class="fila" href="#/jugador/$
     ${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}</span>
     ${jugado && html`<span class="minutos">${x.minutos}′</span>`}`}</a></li>`;
 
-// El banquillo según el acta, con sus tarjetas (supabase/10 y 24).
+// El banquillo según el acta, con sus tarjetas.
 const CARGOS = Object.keys(FUNCION_ACTA);
 const tarjetas = x => html`${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}`;
 function banquillo(id) {

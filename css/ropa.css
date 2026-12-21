@@ -107,20 +107,9 @@
 .ro-pista b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--sup-3); color: var(--texto); font-size: .8rem; }
 
 /* ---- Mi ropa ---- */
-.ro-mia { display: grid; gap: 8px; }
-.ro-mia > li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 24px; background: var(--sup); }
-.ro-mia .cuerpo { flex: 1; min-width: 0; }
-.ro-mia strong { display: block; font-weight: 500; }
-.ro-mia small { display: block; color: var(--suave); font-size: .88rem; }
-.ro-pasos { display: flex; gap: 4px; margin-top: 8px; }
-.ro-pasos i { flex: 1; max-width: 34px; height: 5px; border-radius: 3px; background: var(--sup-3); }
-.ro-pasos .hecho { background: var(--azul); }
-.lista .ro-pasos .hecho { background: var(--cielo); }
-.entregada .ro-pasos .hecho { background: var(--cielo); }
 .ro-lado { flex: none; }
 .ro-chapa { display: inline-block; padding: 5px 11px; border-radius: 99px; background: var(--sup-2); color: var(--suave); font-size: .8rem; font-weight: 500; white-space: nowrap; }
 .ro-chapa.lista { background: var(--aviso); color: var(--tinta); }
-.ro-mia .lista { box-shadow: inset 0 0 0 1.5px var(--aviso); }
 
 /* Estrellas (js/ropa/piezas.js) */
 .ro-estrellas { display: inline-flex; gap: 0; }
@@ -130,7 +119,7 @@
 .ro-estrellas button:active { scale: .8; }
 .ro-estrellas button[aria-pressed=true] svg { animation: ro-pop .5s var(--muelle); }
 .ro-estrellas.mini svg { width: 13px; height: 13px; stroke-width: 2.2; }
-@media (max-width: 379px) { .ro-estrellas button { width: 24px; } .ro-estrellas svg { width: 19px; height: 19px; } .ro-mia .ro-dibujo.mini { width: 40px; height: 40px; } }
+@media (max-width: 379px) { .ro-estrellas button { width: 24px; } .ro-estrellas svg { width: 19px; height: 19px; } }
 
 /* ---- Podio de lo mejor valorado ---- */
 .ro-podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
@@ -271,7 +260,6 @@ button.id-voto:active { scale: .9; }
   .ro-heroe { width: 260px; }
   .ro-mis-tallas { width: auto; justify-self: start; }
   .ro-prendas { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-  .ro-mia { grid-template-columns: 1fr 1fr; }
   .ro-podio { max-width: 620px; margin: 0 auto; }
   .id-lista, .id-logros { grid-template-columns: 1fr 1fr; }
 }
@@ -422,7 +410,7 @@ button.id-voto:active { scale: .9; }
 .ro-vs-talla { flex: none; min-width: 40px; padding: 5px 12px; border-radius: 12px; background: #fff; color: var(--tinta); font-weight: 700; text-align: center; }
 .ro-vs-talla.falta { background: var(--aviso); }
 .ro-vs-uds { margin-top: -8px; color: var(--suave); }
-.ro-vs-pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.ro-vs-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .ro-vs-pasos span { display: grid; gap: 6px; }
 .ro-vs-pasos i { height: 5px; border-radius: 9px; background: var(--sup-3); transition: background .4s; }
 .ro-vs-pasos .hecho i { background: var(--cielo); }
@@ -466,3 +454,25 @@ button.id-voto:active { scale: .9; }
 .ro-vs-pasos.cuenta small { display: grid; gap: 1px; line-height: 1.15; } .ro-vs-pasos.cuenta small b { font-size: .95rem; }
 .ro-vs-pasos em { font-style: normal; font-size: .65rem; color: var(--suave); margin-top: -4px; }
 .ro-personal-botones .ro-ya { background: var(--cielo); color: var(--tinta); }
+/* Pestañas de Ropa (Mi ropa · Pedir · Equipo; gestores: Pedidos · Entregas · Personales):
+   la cápsula arriba y cada parte con sus tarjetas, sin otra caja alrededor */
+.ro-bloque > .bloque { padding: 0; background: none; border: 0; box-shadow: none; }
+.ro-bloque > .bloque > .segmentos { margin: 0 0 18px; background: var(--sup); }
+.ro-bloque [data-panel] > * + * { margin-top: 18px; }
+.ro-bloque [data-panel]:not([hidden]) { animation: ro-entra .4s var(--muelle) both; }
+/* Gestores: las fases del pedido, a la vista */
+.ro-fases-pedido { margin: 16px 0 4px; padding: 14px; border-radius: 22px; background: var(--sup-2); }
+.ro-fases-pedido > p:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 2px 10px; }
+.ro-fases-pedido > p:first-child small { color: var(--suave); font-size: .8rem; }
+.ro-fases-botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ro-fase-boton { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 18px; border: 1px solid var(--linea); background: var(--sup-3); color: var(--suave); transition: scale .2s var(--muelle), background .2s; }
+.ro-fase-boton b { font-size: 1.35rem; line-height: 1.1; color: var(--texto); }
+.ro-fase-boton span { font-weight: 600; color: var(--texto); }
+.ro-fase-boton small { font-size: .7rem; }
+.ro-fase-boton.toca { background: #fff; border-color: #fff; color: var(--tinta); } .ro-fase-boton.toca b, .ro-fase-boton.toca span { color: var(--tinta); }
+.ro-fase-boton:disabled { opacity: .45; }
+.ro-fase-boton:not(:disabled):active { scale: .94; }
+.ro-fases-pista { display: flex; align-items: center; gap: 8px; margin: 10px 2px 0; color: var(--suave); font-size: .8rem; }
+.ro-fases-pista .icono { width: 16px; height: 16px; flex: none; } .ro-fases-pista b { color: var(--texto); }
+.ro-equipo .ro-fases-pista, .ro-personal .ro-fases-pista { margin: 0 0 12px; }
+.ro-vs-carta.gestor .ro-vs-dibujo { height: 120px; }

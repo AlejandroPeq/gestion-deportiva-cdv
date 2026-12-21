@@ -72,7 +72,7 @@ export default {
   },
   pintar() {
     const cabeza = html`<header class="titulo-vista"><h1>Cuotas</h1></header>`;
-    if (!hayCuotas()) return html`${cabeza}${vacio('Todavía no', estado.esEditor ? 'Para usarlas hay que ejecutar 32_cuotas.sql en Supabase.' : 'Los gestores aún no las han activado.')}`;
+    if (!hayCuotas()) return html`${cabeza}${vacio('Todavía no', estado.esEditor ? 'Falta activar las cuotas en la base de datos.' : 'Los gestores aún no las han activado.')}`;
     const lista = vigentes(); // todas plegadas: cada una se abre al tocarla
     return html`${cabeza}${lista.length ? html`${resumen(lista)}${loTuyo()}
       <div class="cu-bloque">${bloque({ accion: 'cuotas-panel', actual: pestana.v, etiqueta: 'Cuotas o quién debe', paneles: [

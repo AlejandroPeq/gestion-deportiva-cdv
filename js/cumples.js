@@ -2,9 +2,9 @@
 // la tarjeta de Inicio, el aviso en la ficha y la fecha de nacimiento en tu cuenta.
 //
 // La fecha la pone el propio jugador desde su cuenta (con la llave de su móvil) o un gestor desde
-// la ficha. Las felicitaciones y el aviso push son de supabase/36_cumpleanos.sql; sin ese SQL se ve
-// todo menos el botón de felicitar. Estilos en css/cumples.css. Clases con prefijo cumple-.
-import { estado, jugador, hayTabla, alCambiar, felicitarA, miNacimiento } from './datos.js';
+// la ficha. Las felicitaciones y el aviso push son de la base de datos.
+// Estilos en css/cumples.css. Clases con prefijo cumple-.
+import { estado, jugador, alCambiar, felicitarA, miNacimiento } from './datos.js';
 import { html, icono, hoja, avatar, alias, aliasCorto, mensaje, diaISO, plural } from './ui.js';
 import { miJugador, unido, elegirJugador } from './identidad.js';
 import { campoFecha, montarFechas } from './fecha.js';
@@ -43,16 +43,15 @@ export const diaCumple = j => { const [, m, d] = j.fecha_nacimiento.split('-').m
 
 const conFecha = () => estado.jugadores.filter(j => j.activo && j.fecha_nacimiento);
 /** Los que cumplen hoy, el de este móvil primero. */
-export const cumplenHoy = () => conFecha().filter(j => cumpleEn(j.fecha_nacimiento, new Date())).sort((a, b) => (b.id === miJugador()) - (a.id === miJugador()));
+const cumplenHoy = () => conFecha().filter(j => cumpleEn(j.fecha_nacimiento, new Date())).sort((a, b) => (b.id === miJugador()) - (a.id === miJugador()));
 /** Próximos cumpleaños (sin los de hoy) en los `dias` siguientes: [{ j, n }]. */
-export const proximosCumples = (dias = 7) => conFecha().map(j => ({ j, n: faltan(j.fecha_nacimiento) })).filter(x => x.n > 0 && x.n <= dias).sort((a, b) => a.n - b.n);
+const proximosCumples = (dias = 7) => conFecha().map(j => ({ j, n: faltan(j.fecha_nacimiento) })).filter(x => x.n > 0 && x.n <= dias).sort((a, b) => a.n - b.n);
 export const esHoy = j => !!j?.activo && cumpleEn(j.fecha_nacimiento, new Date());
 const cuando = n => (n === 1 ? 'Mañana' : `El ${DIAS[dentroDe(n).getDay()]}`);
 
 // ---- Felicitaciones ---------------------------------------------------------------------
-const puede = () => hayTabla('felicitaciones');
 /** Quién le ha felicitado este año, del primero al último. */
-export const felicitaciones = id => estado.felicitaciones.filter(f => f.jugador_id === id && f.anio === new Date().getFullYear())
+const felicitaciones = id => estado.felicitaciones.filter(f => f.jugador_id === id && f.anio === new Date().getFullYear())
   .sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).map(f => jugador(f.de_jugador)).filter(Boolean);
 const yaFelicitado = id => !!miJugador() && felicitaciones(id).some(j => j.id === miJugador());
 
@@ -127,7 +126,7 @@ function tarta() {
 }
 
 /** Confeti que sale disparado desde un elemento (el botón que se ha tocado). */
-export function confeti(desde, { cuantos = 150 } = {}) {
+function confeti(desde, { cuantos = 150 } = {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const lienzo = document.createElement('canvas');
   lienzo.className = 'cumple-confeti';
@@ -164,26 +163,26 @@ export function confeti(desde, { cuantos = 150 } = {}) {
 
 // ---- Ventana ----------------------------------------------------------------------------
 /** La ventana del cumpleaños de `j`: globos, su foto, los años y quién le ha felicitado. */
-export function ventanaCumple(j) {
+function ventanaCumple(j) {
   const propio = j.id === miJugador();
   const ya = () => yaFelicitado(j.id);
-  const boton = () => (propio ? '¡Gracias!' : !puede() || ya() ? 'Entendido' : `Felicitar a ${aliasCorto(j)}`);
+  const boton = () => (propio ? '¡Gracias!' : ya() ? 'Entendido' : `Felicitar a ${aliasCorto(j)}`);
   const pie = () => html`${caras(j)}<span>${quienes(j, propio)}</span>`;
   let hecho = false;
   const d = hoja({
     titulo: propio ? `¡Feliz cumpleaños, ${aliasCorto(j)}!` : `¡Hoy es el cumple de ${aliasCorto(j)}!`,
     boton: boton(),
-    extra: !propio && puede() && !ya() && html`<button type="button" class="boton" data-cerrar>Luego</button>`,
+    extra: !propio && !ya() && html`<button type="button" class="boton" data-cerrar>Luego</button>`,
     cuerpo: html`<div class="cumple-cuerpo">
       <p class="cumple-anos"><b>${anos(j)}</b><span>años</span></p>
       <p class="cumple-texto">${propio ? 'Todo el equipo te desea un gran día. ¡A celebrarlo!' : `Hoy cumple ${alias(j)}. Felicítale y le saldrá tu cara en su cumpleaños.`}</p>
-      ${puede() && html`<p class="cumple-felicitan" data-felicitan>${pie()}</p>`}
+      <p class="cumple-felicitan" data-felicitan>${pie()}</p>
     </div>`,
-    alMontar(form) {
+    alMontar() {
       if (propio) setTimeout(() => confeti(d.querySelector('.cumple-foto'), { cuantos: 180 }), 450);
     },
     async alEnviar() {
-      if (propio || hecho || !puede() || ya()) return;
+      if (propio || hecho || ya()) return;
       if (!await felicitar(j)) throw new Error('Para felicitarle, di quién eres.');
       hecho = true;
       const b = d.querySelector('[data-enviar]');
@@ -208,7 +207,7 @@ export function ventanaCumple(j) {
 }
 
 /** Abre las ventanas de los que cumplen hoy, una detrás de otra. `primero`: id por el que empezar. */
-export function verCumples(primero) {
+function verCumples(primero) {
   const lista = cumplenHoy().sort((a, b) => (b.id === primero) - (a.id === primero));
   const siguiente = () => { const j = lista.shift(); if (j) ventanaCumple(j).addEventListener('close', () => setTimeout(siguiente, 350)); };
   siguiente();
@@ -249,7 +248,7 @@ export function tarjetaCumple() {
       <span class="cumple-hoy-caras">${hoy.slice(0, 3).map(x => avatar(x))}</span>
       <span class="cumple-hoy-texto"><span class="pieza-titulo">${propio ? '¡Feliz cumpleaños!' : 'Hoy es su cumpleaños'}</span>
         <strong>${nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]}</strong>
-        <small>${hoy.length > 1 ? `${hoy.length} cumpleaños hoy` : puede() ? quienes(j, propio) : `Cumple ${anos(j)} años`}</small></span>
+        <small>${hoy.length > 1 ? `${hoy.length} cumpleaños hoy` : quienes(j, propio)}</small></span>
       <b class="cumple-cta">${propio ? 'Ver' : ya ? html`${icono('hecho')}Hecho` : 'Felicitar'}</b></button>`;
   }
   const p = proximosCumples(7)[0];
@@ -266,8 +265,8 @@ export function avisoFicha(j) {
   return html`<button type="button" class="cumple-ficha" data-accion="ver-cumple" data-id="${j.id}">
     <span class="cumple-chispas" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i style="--i:${i}"></i>`)}</span>
     <span class="cumple-ficha-icono">${icono('tarta')}</span>
-    <span><strong>${propio ? '¡Feliz cumpleaños!' : `¡Hoy cumple ${anos(j)} años!`}</strong><small>${puede() ? quienes(j, propio) : 'Que no se te pase felicitarle.'}</small></span>
-    ${!propio && puede() && html`<b class="cumple-cta">${yaFelicitado(j.id) ? icono('hecho') : 'Felicitar'}</b>`}</button>`;
+    <span><strong>${propio ? '¡Feliz cumpleaños!' : `¡Hoy cumple ${anos(j)} años!`}</strong><small>${quienes(j, propio)}</small></span>
+    ${!propio && html`<b class="cumple-cta">${yaFelicitado(j.id) ? icono('hecho') : 'Felicitar'}</b>`}</button>`;
 }
 
 /** Para el `acciones` de las vistas que enseñan cumpleaños. */

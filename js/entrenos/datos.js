@@ -1,4 +1,4 @@
-// Datos de los entrenamientos (supabase/22_entrenamientos.sql). Van aparte de js/datos.js: solo
+// Datos de los entrenamientos. Van aparte de js/datos.js: solo
 // los leen los editores y solo se piden al entrar en la sección, así no pesan a los demás.
 import { estado, pedir, avisar, rpc, entrenosPrivados } from '../datos.js';
 import { bajaEn, MOTIVOS_BAJA, porPlantilla, dorsales } from '../calculos.js';
@@ -9,17 +9,11 @@ const CACHE = 'cdv:entrenos:v1';
 const BLOQUE = 'id,entrenamiento_id,ejercicio_id,orden,nombre,categoria,minutos,intensidad,descripcion,jugadores';
 const COLUMNAS = {
   entrenamientos: 'id,fecha,duracion,titulo,objetivo,lugar,cancelado,valoracion,notas',
-  ejercicios: 'id,nombre,categoria,minutos,intensidad,descripcion,tablero',
+  ejercicios: 'id,nombre,categoria,minutos,intensidad,descripcion,tablero,compartido_at',
   entrenamiento_ejercicios: `${BLOQUE},tablero`,
   entrenamiento_asistencia: 'id,entrenamiento_id,jugador_id,estado',
-  disponibilidad_entreno: 'id,entrenamiento_id,jugador_id,estado,nota', // lo que dice cada jugador (supabase/31_disponibilidad.sql)
+  disponibilidad_entreno: 'id,entrenamiento_id,jugador_id,estado,nota', // lo que dice cada jugador
 };
-const NUEVA = 'disponibilidad_entreno'; // puede faltar: en la caché de una versión anterior o sin su SQL
-// Jugadas compartidas con la plantilla (supabase/37_entrenos_jugadores.sql). Sin ese SQL se lee y guarda sin la columna.
-let conCompartir = true;
-const columnas = tabla => (tabla === 'ejercicios' && conCompartir ? `${COLUMNAS.ejercicios},compartido_at` : COLUMNAS[tabla]);
-/** false si falta ejecutar el SQL 37 y no se pueden compartir jugadas. */
-export const sePuedeCompartir = () => conCompartir;
 const TABLAS = Object.keys(COLUMNAS);
 const DIAS_CON_PIZARRA = 15; // de las sesiones más antiguas, la pizarra se pide al abrirlas
 
@@ -34,8 +28,8 @@ function guardarCache() {
   if (!entrenosPrivados()) return;
   try {
     const c = JSON.parse(localStorage.getItem(CACHE));
-    if (!c || !TABLAS.every(t => Array.isArray(c[t]) || t === NUEVA)) return;
-    TABLAS.forEach(t => { datos[t] = c[t] ?? []; });
+    if (!c || !TABLAS.every(t => Array.isArray(c[t]))) return;
+    TABLAS.forEach(t => { datos[t] = c[t]; });
     datos.cargado = true;
   } catch { /* ilegible: se ignora */ }
 })();
@@ -59,13 +53,9 @@ async function leerTodo() {
     let antes, r;
     do {
       antes = escrituras;
-      const [entrenamientos, ejercicios, ligeros, asistencia, respuestas] = await Promise.all([leer('entrenamientos', COLUMNAS.entrenamientos), leer('ejercicios', columnas('ejercicios')).catch(e => {
-          if (!/compartido_at/.test(e.message)) throw e;
-          conCompartir = false;
-          return leer('ejercicios', COLUMNAS.ejercicios);
-        }),
+      const [entrenamientos, ejercicios, ligeros, asistencia, respuestas] = await Promise.all([leer('entrenamientos', COLUMNAS.entrenamientos), leer('ejercicios', COLUMNAS.ejercicios),
         leer('entrenamiento_ejercicios', BLOQUE), leer('entrenamiento_asistencia', COLUMNAS.entrenamiento_asistencia),
-        leer(NUEVA, COLUMNAS[NUEVA]).catch(() => [])]);
+        leer('disponibilidad_entreno', COLUMNAS.disponibilidad_entreno)]);
       const desde = Date.now() - DIAS_CON_PIZARRA * 864e5;
       const recientes = entrenamientos.filter(e => aFecha(e.fecha) > desde).map(e => e.id);
       const tableros = new Map(datos.entrenamiento_ejercicios.filter(b => b.tablero).map(b => [b.id, b.tablero]));
@@ -83,7 +73,7 @@ async function leerTodo() {
   } catch (e) {
     ultima = Date.now() - 45_000; // se reintenta pronto, pero no en cada repintado
     const cambia = datos.error !== e.message;
-    datos.error = /42P01|PGRST205|does not exist|schema cache/i.test(e.message) ? 'Falta ejecutar 22_entrenamientos.sql en Supabase.' : e.message;
+    datos.error = e.message;
     if (cambia) avisar();
   }
 }
@@ -145,7 +135,7 @@ function poner(tabla, filas, borrar = () => false) {
 }
 export async function guardar(tabla, { id, ...campos }) {
   await vaciarCola();
-  const fila = await pedir(tabla, t => (id ? t.update(campos).eq('id', id) : t.insert(campos)).select(columnas(tabla)).single());
+  const fila = await pedir(tabla, t => (id ? t.update(campos).eq('id', id) : t.insert(campos)).select(COLUMNAS[tabla]).single());
   poner(tabla, [fila]);
   return fila;
 }

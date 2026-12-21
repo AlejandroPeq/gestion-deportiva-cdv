@@ -108,7 +108,7 @@ body.con-pestanas { --nav: 130px; }
 .pestanas a { flex: 1 1 auto; display: grid; place-items: center; height: 42px; padding: 0 10px; border-radius: 22px; color: #4a5170; font-weight: 500; font-size: .93rem; letter-spacing: -.01em; transition: color .25s; }
 .pestanas a:hover { color: var(--tinta); }
 .pestanas a[aria-current] { background: var(--azul); color: #fff; view-transition-name: pestana; }
-.navegacion { display: flex; justify-content: space-between; gap: 2px; }
+.navegacion { display: flex; justify-content: space-between; }
 .navegacion a { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 auto; height: 52px; min-width: 36px; padding-inline: 4px; border-radius: 99px; font-weight: 500; font-size: .95rem; }
 .navegacion span { display: none; }
 .navegacion [aria-current] { flex: none; padding: 0 20px 0 16px; background: #fff; color: var(--tinta); view-transition-name: seccion; }
@@ -1335,16 +1335,12 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .informe-vista { display: flex; gap: 12px; padding: 4px 1px 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; } .informe-vista img { flex: none; width: auto; height: min(56vh, 520px); border-radius: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / .12); scroll-snap-align: start; }
 .informe-nota { margin: 0; color: var(--suave); font-size: .9rem; text-align: center; }
 
-/* Con Entrenos (solo gestores) el menú tiene seis apartados. */
-.navegacion.seis [aria-current] { gap: 6px; padding: 0 14px 0 12px; }
-@media (max-width: 389px) { .navegacion.seis [aria-current] { padding: 0 16px; } .navegacion.seis [aria-current] span { display: none; } }
 .cita-nota { margin: 0; color: var(--suave); font-size: .88rem; }
 .atajos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .atajos button { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: var(--sup-2); text-align: left; transition: background .2s; }
 .atajos button:active { background: var(--sup-3); }
 .atajos .icono { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: rgb(61 107 255 / .18); color: var(--cielo); }
 .atajos span { display: grid; min-width: 0; } .atajos b { font-weight: 500; } .atajos small { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.acceso-titulo { margin-top: 10px; font-size: 1.05rem; font-weight: 500; }
 .info-datos { display: grid; gap: 8px; }
 .info-datos li { display: grid; gap: 2px; padding: 14px 16px; border-radius: 20px; background: var(--sup-2); }
 .info-datos span { color: var(--suave); font-size: .85rem; } .info-datos b { font-weight: 500; } .info-datos small { font-size: .8rem; line-height: 1.35; }
@@ -1445,17 +1441,8 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .navegacion [aria-current] .por-hacer { left: 29px; } [aria-current] > .por-hacer i, .secciones .por-hacer i { box-shadow: 0 0 0 2px #fff; }
 @media (min-width: 900px) { .navegacion a .por-hacer { left: 29px; } }
 .falta-hacer { display: block; margin-top: 3px; color: var(--cielo) !important; font-weight: 500; }
-/* Siete apartados, y ocho para los gestores, que tienen además Entrenos. */
-.navegacion.siete { gap: 0; }
-.navegacion.siete a { min-width: 34px; }
-.navegacion.siete [aria-current] { gap: 6px; padding: 0 13px 0 11px; }
-@media (max-width: 409px) { .navegacion.siete [aria-current] { padding: 0 14px; } .navegacion.siete [aria-current] span { display: none; } }
-.navegacion.ocho { gap: 0; }
-@media (max-width: 899px) { .navegacion.ocho a { min-width: 30px; padding-inline: 2px; } }
-@media (max-width: 899px) { .navegacion.ocho [aria-current] { gap: 6px; padding: 0 12px 0 10px; } }
 /* Con ocho nombres, el menú tropezaría con el botón de añadir hasta que hay ancho de sobra. */
-@media (min-width: 900px) and (max-width: 1399px) { .navegacion.ocho a:not([aria-current]) span { display: none; } .navegacion.ocho a:not([aria-current]) { padding: 0 20px; } }
-@media (max-width: 409px) { .navegacion.ocho [aria-current] { padding: 0 14px; } .navegacion.ocho [aria-current] span { display: none; } }
+@media (min-width: 900px) and (max-width: 1399px) { .navegacion a:not([aria-current]) span { display: none; } .navegacion a:not([aria-current]) { padding: 0 20px; } }
 .plan-equipo { flex-direction: row; align-items: center; }
 .plan-equipo > span { flex: 1; min-width: 0; }
 .plan-equipo strong { display: block; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }

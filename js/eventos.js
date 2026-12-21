@@ -1,5 +1,5 @@
 // Eventos del equipo (comidas, cenas, reuniones…): lo que se puede ajustar sin tocar el resto del código.
-// Las tablas están en supabase/26_eventos.sql y las pantallas en js/vistas/eventos.js y js/vistas/evento.js.
+// Las tablas están en supabase/1_base_de_datos.sql y las pantallas en js/vistas/eventos.js y js/vistas/evento.js.
 
 /**
  * Tipos de evento. La clave (MAYÚSCULAS y _) se guarda en la base de datos: no la cambies si ya hay eventos.
@@ -18,7 +18,7 @@ export const TIPOS = {
 export const tipoDe = e => TIPOS[e?.tipo] ?? { texto: 'Evento', icono: 'entrada', mesa: false, titulo: '', hora: '20:00' };
 
 /**
- * Cargos de quien va sin ser jugador. La clave se guarda en la base de datos (supabase/29_evento_invitados.sql).
+ * Cargos de quien va sin ser jugador. La clave se guarda en la base de datos.
  * TECNICO (se elige de la lista del cuerpo técnico) y ACOMPANANTE (viene con un jugador) los usa el código: no las quites.
  */
 export const CARGOS = {

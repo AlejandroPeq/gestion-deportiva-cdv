@@ -1,4 +1,4 @@
-// Resto de equipos: los resultados de todo el grupo, jornada a jornada (supabase/25_jornadas_liga.sql).
+// Resto de equipos: los resultados de todo el grupo, jornada a jornada.
 // Es una forma de ver la pestaña Resultados (js/vistas/partidos.js).
 // Se elige la jornada en una fila deslizable; nuestro partido sale el primero y destacado.
 // La sincronización saca los resultados de las actas cerradas, antes de que la RFFM los

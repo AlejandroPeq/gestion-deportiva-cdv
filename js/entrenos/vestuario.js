@@ -1,5 +1,5 @@
-// Entrenos para la plantilla: las jugadas de estrategia que comparten los gestores
-// (supabase/37_entrenos_jugadores.sql). Del entreno en sí, el jugador solo sabe la fecha, la
+// Entrenos para la plantilla: las jugadas de estrategia que comparten los gestores.
+// Del entreno en sí, el jugador solo sabe la fecha, la
 // duración y el lugar (js/disponibilidad.js): nunca qué se va a entrenar.
 //
 // El jugador recibe las jugadas con la llave de su móvil, como lo demás que es solo del equipo. Un
@@ -11,7 +11,7 @@ import { estado, rpcLlave, avisar } from '../datos.js';
 import { miJugador, unido } from '../identidad.js';
 
 const GUARDADO = 'cdv:estrategia';
-const vacia = yo => ({ jugador: yo, hay: null, jugadas: [] });
+const vacia = yo => ({ jugador: yo, hay: false, jugadas: [] });
 let mio = vacia(null);
 try {
   const c = JSON.parse(localStorage.getItem(GUARDADO));
@@ -31,14 +31,13 @@ async function leer(yo) {
     const r = await rpcLlave('estrategia_jugador', { p_jugador: yo });
     if (yo !== miJugador()) { ultima = 0; return; }
     poner({ jugador: yo, hay: true, jugadas: r ?? [] });
-  } catch (e) {
-    if (e.codigo === 'PGRST202') poner({ ...vacia(yo), hay: false }); // falta ejecutar el SQL 37
-    else ultima = Date.now() - 45_000; // sin red: se reintenta pronto
+  } catch {
+    ultima = Date.now() - 45_000; // se reintenta pronto
   }
 }
 
 /** Pide las jugadas si hace falta. Se puede llamar en cada pintado: solo actúa cada minuto. */
-export function cargar(forzar = false) {
+function cargar(forzar = false) {
   if (estado.esEditor) { gestor?.cargar(forzar); return; }
   const yo = miJugador();
   if (mio.jugador !== yo) { mio = vacia(yo); anotar(); ultima = 0; }
@@ -54,21 +53,21 @@ function deGestor() {
     pidiendoGestor = true;
     import('./datos.js').then(m => { gestor = m; avisar(); }).catch(() => { pidiendoGestor = false; });
   }
-  if (!gestor) return { hay: null, jugadas: [], gestor: true };
+  if (!gestor) return { hay: false, jugadas: [], gestor: true };
   gestor.cargar();
   const { datos } = gestor;
   return {
-    hay: datos.cargado ? gestor.sePuedeCompartir() : null, gestor: true, error: datos.error,
+    hay: datos.cargado, gestor: true, error: datos.error,
     jugadas: datos.ejercicios.filter(x => x.compartido_at || x.categoria === 'ABP')
       .sort((a, b) => (b.compartido_at ?? '').localeCompare(a.compartido_at ?? '') || a.nombre.localeCompare(b.nombre, 'es')),
   };
 }
 
-/** Lo que hay para ver: { hay, jugadas, gestor }. hay: null mientras llega, false si falta el SQL 37. */
+/** Lo que hay para ver: { hay, jugadas, gestor }. hay: false mientras llega. */
 export function estrategia() {
   if (estado.esEditor) return deGestor();
   cargar();
-  return { ...mio, hay: mio.jugador === miJugador() ? mio.hay : null, gestor: false };
+  return { ...mio, hay: mio.jugador === miJugador() && mio.hay, gestor: false };
 }
 export const jugada = id => estrategia().jugadas.find(x => x.id === id) ?? null;
 /** Un gestor la comparte o la retira. Devuelve la fila guardada. */

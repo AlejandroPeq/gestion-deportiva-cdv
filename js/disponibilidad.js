@@ -1,4 +1,4 @@
-// Disponibilidad: si cada jugador puede ir a los partidos y a los entrenos (supabase/31_disponibilidad.sql).
+// Disponibilidad: si cada jugador puede ir a los partidos y a los entrenos.
 //
 // El jugador solo recibe lo suyo, con la llave de su móvil: sus respuestas y, de los entrenos, la
 // fecha, la duración y el lugar. Los gestores leen las de todos: las de los partidos en
@@ -20,7 +20,7 @@ export const ESTADOS = {
 
 // ---- Lo mío ---------------------------------------------------------------------
 const GUARDADO = 'cdv:disponibilidad';
-const vacia = yo => ({ jugador: yo, hay: null, partidos: [], entrenos: [] });
+const vacia = yo => ({ jugador: yo, hay: false, partidos: [], entrenos: [] });
 let mia = vacia(null);
 try {
   const c = JSON.parse(localStorage.getItem(GUARDADO));
@@ -35,9 +35,8 @@ async function leer(yo) {
     const r = await rpcLlave('mi_disponibilidad', { p_jugador: yo });
     if (antes !== escrituras || yo !== miJugador()) { ultima = 0; return; } // ha cambiado algo mientras: se pide otra vez
     poner({ jugador: yo, hay: true, ...r });
-  } catch (e) {
-    if (e.codigo === 'PGRST202') poner({ ...vacia(yo), hay: false }); // falta ejecutar el SQL 31
-    else ultima = Date.now() - 45_000; // sin red: se reintenta pronto
+  } catch {
+    ultima = Date.now() - 45_000; // se reintenta pronto
   }
 }
 function poner(nueva) {
@@ -56,8 +55,7 @@ export function cargarMia() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarMia(); });
 
 /** true si el jugador de este móvil puede contestar. */
-export const contesto = () => !!miJugador() && mia.jugador === miJugador() && mia.hay === true && !!jugador(miJugador())?.activo;
-export const sinInstalar = () => mia.hay === false;
+export const contesto = () => !!miJugador() && mia.jugador === miJugador() && mia.hay && !!jugador(miJugador())?.activo;
 
 const ms = v => aFecha(v).getTime();
 /** A las 00:00 figuran los partidos sin hora: valen todo el día. */
@@ -69,7 +67,7 @@ export const partidosAbiertos = () => estado.partidos.filter(admite).sort(porFec
 const cerca = v => ms(v) - Date.now() < DIAS_DISPONIBILIDAD * 864e5;
 /** El partido por el que se pregunta esta semana, si lo hay. */
 export const deLaSemana = () => { const p = partidosAbiertos()[0]; return p && cerca(p.fecha) ? p : null; };
-export const miRespuesta = partidoId => mia.partidos.find(d => d.partido_id === partidoId) ?? null;
+const miRespuesta = partidoId => mia.partidos.find(d => d.partido_id === partidoId) ?? null;
 export const misEntrenos = () => mia.entrenos.filter(e => ms(e.fecha) > Date.now());
 /** true si a este jugador le falta decir si puede ir al próximo partido. */
 export const meFalta = () => { const p = contesto() && deLaSemana(); return !!p && !miRespuesta(p.id); };
@@ -180,7 +178,7 @@ export function barra(n) {
   return html`<span class="dsp-barra" role="img" aria-label="${partes.map(([k, t]) => `${n[k]} ${t}`).join(', ')}">${partes.map(([k]) => html`<i class="${k}" style="flex:${n[k]}"></i>`)}</span>`;
 }
 /** "12 pueden · 2 no · 5 sin responder" */
-export const enCorto = n => [[n.SI, n.SI === 1 ? 'puede' : 'pueden'], [n.DUDA, n.DUDA === 1 ? 'duda' : 'dudan'], [n.NO, 'no'], [n.FALTA, 'sin responder']]
+const enCorto = n => [[n.SI, n.SI === 1 ? 'puede' : 'pueden'], [n.DUDA, n.DUDA === 1 ? 'duda' : 'dudan'], [n.NO, 'no'], [n.FALTA, 'sin responder']]
   .filter(([x], i) => x || !i).map(x => x.join(' ')).join(' · ');
 /** Acceso a la lista de un partido, para el partido y la convocatoria. */
 export function accesoTodos(p) {

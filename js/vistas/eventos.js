@@ -57,7 +57,7 @@ export default {
   },
   pintar() {
     if (!hayTabla('eventos')) {
-      return estado.esEditor ? vacio('Falta un paso', 'Para usar los eventos, ejecuta 26_eventos.sql en Supabase y vuelve a abrir la app.')
+      return estado.esEditor ? vacio('Todavía no', 'Falta activar los eventos en la base de datos.')
         : vacio('Muy pronto', 'Aquí verás las comidas, cenas y planes del equipo, y podrás votar lo que más te apetezca.');
     }
     const [primero, ...resto] = proximos(), pasados = anteriores();

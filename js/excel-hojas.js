@@ -1,7 +1,7 @@
 // Qué lleva el Excel de "Tu cuenta": una hoja por apartado. El fichero lo escribe js/excel.js.
 // Solo lo descargan los gestores. Lo que en la app ven solo ellos (bajas, disponibilidad y
 // entrenos) va marcado en la primera hoja, para saberlo antes de reenviar el Excel a nadie.
-import { estado, config, hayColumna, hayTabla } from './datos.js';
+import { estado, config, hayTabla } from './datos.js';
 import { APUNTES, FUNCION_ACTA, MOTIVOS_BAJA, estadisticas, estadisticasTecnico, agrupar, multado, total, temporadas, temporadaDe, porFecha, porPlantilla, demarcacion, funcionTecnico, pesoTecnico, resultado, jugados, oficiales, esAmistoso } from './calculos.js';
 import { textoMotivo, CONTEXTOS, DEPORTIVAS } from './normativa.js';
 import { aFecha, diaISO, alias } from './ui.js';
@@ -82,7 +82,7 @@ export function hojas() {
   hoja('Pagos de cuotas', 'Quién ha pagado cada cuota y cuándo', cuotas.flatMap(c => c.pagos.map(p => ({ ...p, cuota: c }))), [['Temporada', p => p.cuota.temporada], ['Cuota', p => p.cuota.concepto], ['Se paga hasta', p => p.cuota.fecha, 'dia'], ...elJugador,
     ['Importe', p => Number(p.importe), 'euros'], ['Pagada', p => si(p.pagado)], ['Fecha de pago', p => p.fecha_pago, 'dia']], { tabla: 'cuota_pagos' });
 
-  // ---- Ropa e ideas (40_ropa.sql) ----------------------------------------------------
+  // ---- Ropa e ideas ----------------------------------------------------
   const prendas = [...e.ropa_prendas].map(p => ({ ...p, pedido: pedidoRopa(p.pedido_id), cuenta: recuento(p.id) })).filter(p => p.pedido)
     .sort((a, b) => b.pedido.temporada.localeCompare(a.pedido.temporada) || a.pedido.nombre.localeCompare(b.pedido.nombre, 'es') || a.orden - b.orden);
   hoja('Pedido de ropa', 'Cuántas de cada talla hay que pedir de cada prenda', prendas, [['Temporada', p => p.pedido.temporada], ['Pedido', p => p.pedido.nombre], ['Prenda', p => p.nombre], ['Tipo', p => TIPOS[p.tipo]?.texto],
@@ -104,8 +104,7 @@ export function hojas() {
 
   // ---- Partidos --------------------------------------------------------------------
   const hechos = new Set(jugados(e.partidos).map(p => p.id));
-  const hayLecturas = hayTabla('convocatoria_lecturas');
-  const calendario = [...e.partidos].sort(porFecha).map(p => ({ ...p, citados: e.participaciones.filter(x => x.partido_id === p.id && x.convocado), leidas: p.convocatoria_publicada_at && hayLecturas ? lecturas(p) : null }));
+  const calendario = [...e.partidos].sort(porFecha).map(p => ({ ...p, citados: e.participaciones.filter(x => x.partido_id === p.id && x.convocado), leidas: p.convocatoria_publicada_at ? lecturas(p) : null }));
   hoja('Partidos', 'Liga, copa y amistosos, con su convocatoria', calendario, [...elPartido(p => p), ['Casa o fuera', p => (p.local_visitante === 'LOCAL' ? 'Casa' : 'Fuera')],
     ['Goles a favor', p => p.goles_favor], ['Goles en contra', p => p.goles_contra], ['Resultado', p => hechos.has(p.id) && p.goles_favor != null && RESULTADO[resultado(p)]], ['Estado', p => ESTADO_PARTIDO[p.estado] ?? p.estado], ['Campo', p => p.campo],
     ['Hora de la convocatoria', p => p.hora_convocatoria?.slice(0, 5)], ['Lugar de la convocatoria', p => p.lugar_convocatoria], ['Convocatoria publicada', p => p.convocatoria_publicada_at, 'hora'], ['Convocados', p => p.citados.length], ['Han leído la convocatoria', p => p.leidas?.size]]);
@@ -123,7 +122,7 @@ export function hojas() {
     ['Respuesta', d => ESTADOS[d.estado]?.[2] ?? d.estado], ['Nota', d => d.nota], ['Lo apuntó', d => (d.por_gestor ? 'Un gestor' : 'El jugador')], ['Respondido', d => d.respondido_at, 'hora']], { privada: true, tabla: 'disponibilidad' });
 
   // ---- Estadísticas -------------------------------------------------------------------
-  const apuntes = APUNTES.filter(a => hayColumna('participaciones', a.campo)).map(a => [a.texto, x => x[a.campo] ?? 0]);
+  const apuntes = APUNTES.map(a => [a.texto, x => x[a.campo] ?? 0]);
   const actuaciones = conPartido(e.participaciones).sort((a, b) => porFecha(a.partido, b.partido) || b.titular - a.titular || (a.dorsal ?? 100) - (b.dorsal ?? 100));
   hoja('Estadísticas por partido', 'Minutos, goles, asistencias, tarjetas y demás, partido a partido', actuaciones, [...elPartido(x => x.partido), ...elJugador,
     ['Dorsal', x => x.dorsal], ['Convocado', x => si(x.convocado)], ['Titular', x => si(x.titular)], ['Capitán', x => si(x.capitan)], ['Minutos', x => x.minutos], ['Entra (min)', x => x.minuto_entrada], ['Sale (min)', x => x.minuto_salida],
@@ -134,7 +133,7 @@ export function hojas() {
   hoja('Totales sin amistosos', 'Suma de cada jugador por temporada, en liga y copa', totales(deLiga), deTotales);
   hoja('Totales de amistosos', 'La misma suma, solo de los amistosos', totales(e.partidos.filter(esAmistoso)), deTotales);
 
-  // Quién estuvo en el banquillo de cada partido y sus tarjetas (supabase/10 y 24).
+  // Quién estuvo en el banquillo de cada partido y sus tarjetas.
   const fichas = new Map(e.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
   hoja('Cuerpo técnico por partido', 'Quién estuvo en el banquillo, con sus tarjetas', conPartido(e.tecnicos_partido).sort((a, b) => porFecha(a.partido, b.partido)), [...elPartido(t => t.partido),
     ['Técnico', t => fichas.get(t.rffm_tecnico)?.nombre ?? t.nombre], ['Función', t => (t.funcion === 'OTRO' ? t.detalle ?? 'Técnico' : FUNCION_ACTA[t.funcion])], ['Amarillas', t => t.amarillas ?? 0], ['Rojas', t => Number(!!t.roja)]], { tabla: 'tecnicos_partido' });

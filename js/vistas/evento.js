@@ -1,7 +1,7 @@
 // Un evento: responder, votar el día y el menú, elegir platos, ver la mesa y la cuenta, y cómo llegar.
 // Los gestores además lo publican, deciden las votaciones, avisan a los que faltan y cobran.
 import { listos } from '../eventos/estilos.js';
-import { estado, jugador, hayTabla, guardar, responderEvento, votarEvento, elegirPlatos, fijarOpcion, avisarEvento } from '../datos.js';
+import { estado, jugador, guardar, responderEvento, votarEvento, elegirPlatos, fijarOpcion, avisarEvento } from '../datos.js';
 import { porPlantilla } from '../calculos.js';
 import { html, icono, segmentos, alias, aliasCorto, avatar, aFecha, dia, diaLargo, hora, plural, vacio, mensaje, confirmar, traer } from '../ui.js';
 import { volver, cuentaAtras, listaPlegable, estaAbierta, enlaceRuta, avisados } from './comunes.js';
@@ -206,7 +206,7 @@ function mesa(e) {
         return html`<li class="fila">${estado.esEditor ? html`<button type="button" class="ev-persona" data-accion="editar-respuesta" data-id="${a.jugador_id}" aria-label="Cambiar la respuesta de ${alias(a.jugador)}">${dentro}</button>` : dentro}
           <span class="etiqueta ${t === 'Va' && 'bien'}">${t}</span></li>${t === 'Va' && ev.acompanantes(a).map(i => filaInvitado(i, o, a.jugador))}`;
       }).concat(t === 'Va' ? ev.otros(e).map(i => filaInvitado(i, o)) : []))}</ul>` })}
-    ${estado.esEditor && !ev.terminado(e) && !e.cancelado && html`<button type="button" class="boton ancho" data-accion="invitar">${icono('mas')}${hayTabla('evento_invitados') ? 'Añadir a alguien' : 'Añadir cuerpo técnico'}</button>`}</section>`;
+    ${estado.esEditor && !ev.terminado(e) && !e.cancelado && html`<button type="button" class="boton ancho" data-accion="invitar">${icono('mas')}Añadir a alguien</button>`}</section>`;
 }
 /** Acompañante, técnico, directivo…: cada uno con sus platos. */
 function filaInvitado(i, o, de) {
@@ -343,7 +343,7 @@ const acciones = {
   'nuevo-plan': () => formulario('formPlan', actual()),
   'editar-plan': b => formulario('formPlan', actual(), estado.evento_opciones.find(o => o.id === b.dataset.id)),
   'editar-respuesta': b => formulario('formRespuesta', actual(), jugador(b.dataset.id)),
-  invitar: () => formulario(hayTabla('evento_invitados') ? 'formInvitado' : 'formTecnicos', actual()),
+  invitar: () => formulario('formInvitado', actual()),
   'editar-invitado': b => formulario('formInvitado', actual(), invitado(b)),
   acompanante: b => formulario('formAcompanante', actual(), invitado(b)),
   async 'pagado-invitado'(b) { const i = invitado(b); await guardar('evento_invitados', { id: i.id, pagado: !i.pagado }); },

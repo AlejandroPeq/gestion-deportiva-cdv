@@ -8,7 +8,6 @@
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
 import { HORARIO_RFFM } from '../config.js';
-import { FILA } from '../menu.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -18,8 +17,8 @@ export const GRUPOS = [
   { nombre: 'Para empezar', temas: [
     { id: 'moverse', icono: 'inicio', titulo: 'Moverte por la app', resumen: 'El menú, las pestañas y tu cuenta', escena: equipo('escenaMoverse'),
       pasos: [
-        FILA ? [0, 'El menú, siempre abajo', 'El botón blanco es la sección en la que estás. Tócalo y salen todas.'] : [0, 'El menú, siempre abajo', 'Cada icono es una sección. La que está en blanco es en la que estás.'],
-        [5.6, 'Las pestañas de la sección', FILA ? 'Están al lado del botón, y la azul es la que estás viendo.' : 'Salen unidas a su icono, y la azul es la que estás viendo.'],
+        [0, 'El menú, siempre abajo', 'El botón blanco es la sección en la que estás. Tócalo y salen todas.'],
+        [5.6, 'Las pestañas de la sección', 'Están al lado del botón, y la azul es la que estás viendo.'],
         [9.2, 'Volver arriba', 'Al bajar aparece una flecha: un toque y vuelves al principio.'],
         [11.8, 'Tu cuenta', 'El círculo de arriba a la derecha: quién eres, lo que tienes pendiente, tus avisos y esta guía.'],
       ],
@@ -119,7 +118,7 @@ export const GRUPOS = [
       notas: [['¿Has pagado y no sale?', 'Lo marcan los gestores: díselo a uno.']] },
     { id: 'ropa', icono: 'ropa', titulo: 'Tu ropa', resumen: 'Tus tallas, lo que te toca y lo que recoges', escena: ropa('escenaRopa'),
       pasos: [
-        [0, 'Tu taquilla', 'En Club > Ropa ves tu camiseta con tu dorsal, tus tallas y cuántas prendas tienes ya.'],
+        [0, 'Tu taquilla', 'En Club > Ropa tienes tres pestañas: «Mi ropa» (tu camiseta, tus tallas y cada prenda con por dónde va), «Pedir» (el pedido abierto y el pedido personal) y «Equipo» (lo mejor valorado y la plantilla).'],
         [2, 'Elige la talla de cada prenda', 'Con el pedido abierto, toca una prenda y elige. La primera vez se queda en tus tallas para las demás.'],
         [5.8, 'Ha llegado', 'Te llega un aviso. Recógela en el entreno y toca «Ya la tengo». Si ya la tienes aunque no lo hayan marcado, tócalo igual: quedan hechas todas las fases.'],
         [9.4, 'Valórala', 'Pon de 1 a 5 estrellas a lo que ya tienes. Lo mejor valorado sale en el podio.'],
@@ -238,8 +237,8 @@ export const GRUPOS = [
       notas: [['A quién le llega', 'A quien ha dicho quién es en su móvil y tiene activado «Mis multas y cuotas». Como mucho, una vez por hora.'], ['Si cambias el importe', 'A quien ya la ha pagado no se le toca.'], ['Las ve todo el equipo', 'Pero solo los gestores pueden cambiarlas.']] },
     { id: 'llevar-ropa', icono: 'ropa', titulo: 'Llevar la ropa', resumen: 'Pedidos, tallas y entregas', escena: ropa('escenaLlevarRopa'),
       pasos: [
-        [0, 'Cuántas pedir', 'Cada prenda dice cuántas hay de cada talla y quién no ha elegido aún. Avisa a los que faltan con «Avisar».'],
-        [4.4, 'Un toque por paso', 'Las fases son Encargado, Recibido y Entregado, cada una con su fecha. Encargar, Recibir y Entregar mueven a todos a la vez; con «Recibir», a cada uno le llega un aviso. Si un jugador confirma que ya la tiene, pasa a Entregado él solo.'],
+        [0, 'Cuántas pedir', 'En Ropa, «Pedidos» tiene cada pedido con sus prendas; «Entregas», la plantilla prenda a prenda y sus tallas; «Personales», lo que pide cada uno por su cuenta. ' + 'Cada prenda dice cuántas hay de cada talla y quién no ha elegido aún. Avisa a los que faltan con «Avisar».'],
+        [4.4, 'Un toque por paso', 'Las fases son Encargado, Recibido y Entregado, cada una con su fecha. En cada pedido, «Fases del pedido» tiene Encargar, Recibir y Entregar, que mueven a todos a la vez (y cada carta de prenda, solo esa prenda); con «Recibir», a cada uno le llega un aviso. Si un jugador confirma que ya la tiene, pasa a Entregado él solo.'],
         [8, 'Uno a uno', 'Toca una cara para cambiar su talla, sus unidades o cómo va.'],
       ],
       notas: [['El pedido de la temporada', 'Crea un pedido con «Pedido». Puedes copiar las prendas del anterior y se apuntan solas a toda la plantilla.'],

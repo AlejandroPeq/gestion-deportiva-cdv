@@ -1,6 +1,6 @@
 // Lo que le queda por hacer al jugador de este móvil, por secciones. De aquí salen el número del
 // menú (js/menu.js), el aviso de cada partido en el calendario y los de la cuenta (js/formularios.js).
-import { estado, jugador, hayTabla } from './datos.js';
+import { estado, jugador } from './datos.js';
 import { miJugador } from './identidad.js';
 import { meFalta, deLaSemana, partidosAbiertos } from './disponibilidad.js';
 import { faltas } from './eventos/calculos.js';
@@ -22,12 +22,10 @@ export function pendientes() {
     }
   }
   if (meFalta()) { const p = deLaSemana(); lista.push({ seccion: 'partidos', atajo: 'disponibilidad', texto: 'Di si puedes ir', ruta: `partido/${p.id}`, partido: p.id }); }
-  if (hayTabla('eventos')) {
-    for (const e of estado.eventos) { const f = faltas(e, yo.id); if (f.length) lista.push({ seccion: 'eventos', texto: f.join(' · '), ruta: `evento/${e.id}` }); }
-  }
+  for (const e of estado.eventos) { const f = faltas(e, yo.id); if (f.length) lista.push({ seccion: 'eventos', texto: f.join(' · '), ruta: `evento/${e.id}` }); }
   for (const s of estado.sanciones) if (s.jugador_id === yo.id && !s.pagada) lista.push({ seccion: 'multas', texto: 'Multa por pagar', ruta: 'multas' });
   if (hayCuotas()) for (const c of pendientesDe(yo.id)) lista.push({ seccion: 'cuotas', texto: `Cuota por pagar: ${c.cuota.concepto}`, ruta: 'cuotas' });
-  lista.push(...pendientesRopa(yo.id)); // tallas por elegir y ropa por recoger (40_ropa.sql)
+  lista.push(...pendientesRopa(yo.id)); // tallas por elegir y ropa por recoger
   return lista;
 }
 /** Lo que falta en un partido, en una línea; vacío si nada. */

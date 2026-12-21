@@ -1,4 +1,4 @@
-// Ropa del club e ideas (supabase/40_ropa.sql): qué le toca a cada uno, sus tallas, por dónde va
+// Ropa del club e ideas: qué le toca a cada uno, sus tallas, por dónde va
 // cada prenda, lo mejor valorado y las ideas que vota la plantilla. Sin pintar nada.
 import { estado, jugador, hayTabla } from '../datos.js';
 import { diaISO } from '../ui.js';
@@ -18,8 +18,10 @@ export const TIPO_CAMISETA = Object.keys(TIPOS).find(k => TIPOS[k].dibujo === 'P
 export const parteDe = pr => pr?.parte ?? TIPOS[pr?.tipo]?.parte ?? 'unica';
 export const PARTES = { superior: 'Arriba', inferior: 'Abajo', calzado: 'Pie' };
 /** Por dónde va cada prenda, en orden. */
-// Fases de cada prenda: Pedida y luego Encargado, Recibido y Entregado (las tres de los gestores).
-export const ESTADOS = { PEDIDA: 'Pedida', ENCARGADA: 'Encargado', LISTA: 'Recibido', ENTREGADA: 'Entregado' };
+// Fases de cada prenda: Encargado, Recibido y Entregado. Antes de encargarse está «Sin encargar».
+export const ESTADOS = { PEDIDA: 'Sin encargar', ENCARGADA: 'Encargado', LISTA: 'Recibido', ENTREGADA: 'Entregado' };
+/** Las tres fases que se ven en las barras. Antes de encargarse, la prenda aún no está en ninguna. */
+export const FASES = ['ENCARGADA', 'LISTA', 'ENTREGADA'];
 export const PASOS = Object.keys(ESTADOS);
 export const siguiente = e => PASOS[PASOS.indexOf(e) + 1];
 
@@ -119,9 +121,9 @@ export function pendientesRopa(jugadorId) {
   return lista;
 }
 
-// ---- Pedido personal: lo que un jugador pide por su cuenta (apartado 8 de 40_ropa.sql) --------
+// ---- Pedido personal: lo que un jugador pide por su cuenta --------
 export const hayPersonal = () => hayRopa() && ['ropa_precios', 'ropa_personales', 'ropa_personal_lineas'].every(hayTabla);
-export const ESTADOS_PERSONAL = { PEDIDO: 'Pedido', ENCARGADO: 'Encargado', RECIBIDO: 'Recibido', ENTREGADO: 'Entregado', ANULADO: 'Anulado' };
+export const ESTADOS_PERSONAL = { PEDIDO: 'Sin encargar', ENCARGADO: 'Encargado', RECIBIDO: 'Recibido', ENTREGADO: 'Entregado', ANULADO: 'Anulado' };
 /** Fecha en que se hizo cada fase (las pone la base de datos, también si el jugador se salta alguna). */
 export const FECHAS = { ENCARGADA: 'encargada_el', LISTA: 'recibida_el', ENTREGADA: 'entregada_el' };
 export const MAX_LINEAS = 12;

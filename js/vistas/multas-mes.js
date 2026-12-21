@@ -1,7 +1,6 @@
 // Historial de multas en un mes en cuadrícula, con la misma rejilla que Partidos > Calendario > Mes
 // (clases mes-*, en css/app.css). Cada día con multas lleva lo que suman; al tocarlo, debajo
 // salen solo las de ese día. Sin día elegido, la lista enseña todas las del mes.
-import { estado } from '../datos.js';
 import { recientes, total } from '../calculos.js';
 import { html, euros, plural, diaISO, aFecha, diaLargo, icono } from '../ui.js';
 import { filaMulta } from './comunes.js';

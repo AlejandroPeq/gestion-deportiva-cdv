@@ -6,10 +6,10 @@
 //                aprenderlas. Cada uno marca las que ya se sabe.
 // Los gestores llegan a «Estrategia» desde su sección de entrenos y ahí deciden qué jugadas comparten.
 import { estado, jugador } from '../datos.js';
-import { html, icono, vacio, plural, dia, diaLargo, hora, aFecha, mensaje } from '../ui.js';
+import { html, icono, vacio, plural, diaLargo, hora, aFecha, mensaje } from '../ui.js';
 import { cuentaAtras } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
-import { ESTADOS, cargarMia, contesto, sinInstalar, misEntrenos, filasMias, accionesDisponibilidad, tres } from '../disponibilidad.js';
+import { ESTADOS, cargarMia, contesto, misEntrenos, filasMias, accionesDisponibilidad, tres } from '../disponibilidad.js';
 import { CATEGORIAS } from '../entrenos/catalogo.js';
 import { rotulos } from '../entrenos/datos.js';
 import { pizarraViva, montarVivas } from '../entrenos/viva.js';
@@ -97,8 +97,7 @@ const cabeza = () => html`<header class="titulo-vista"><h1>${pestana === 'estrat
 function falta(e) {
   if (esGestor()) {
     if (e.error) return vacio('No se han podido cargar', e.error);
-    if (e.hay === false) return vacio('Falta un paso', 'Para compartir jugadas hay que ejecutar 37_entrenos_jugadores.sql en Supabase.');
-    return e.hay === null ? html`<div class="cargando"><i></i><i></i></div>` : null;
+    return !e.hay ? html`<div class="cargando"><i></i><i></i></div>` : null;
   }
   if (!miJugador()) return vacio('¿Quién eres?', 'Di tu nombre para ver tus entrenos y repasar la estrategia del equipo.', html`<button type="button" class="boton principal" data-accion="decir-quien">Elegir mi nombre</button>`);
   if (jugador(miJugador())?.activo === false) return vacio('Ya no estás en la plantilla', 'Los entrenos son para los jugadores en activo.');
@@ -119,16 +118,14 @@ export default {
     if (parar) return html`${cabeza()}${parar}`;
     const quien = rotulos(), lista = e.jugadas ?? [];
     if (pestana === 'estrategia') {
-      if (!esGestor() && e.hay === null) return html`${cabeza()}${estado.sinConexion ? vacio('Sin conexión', 'Cuando la recuperes verás las jugadas.') : html`<div class="cargando"><i></i><i></i></div>`}`;
-      if (!esGestor() && e.hay === false) return html`${cabeza()}${vacio('Todavía no', 'Los entrenadores aún no han compartido ninguna jugada.')}`;
+      if (!esGestor() && !e.hay) return html`${cabeza()}${estado.sinConexion ? vacio('Sin conexión', 'Cuando la recuperes verás las jugadas.') : html`<div class="cargando"><i></i><i></i></div>`}`;
       if (!lista.length) return html`${cabeza()}${esGestor()
         ? vacio('Comparte tu primera jugada', 'Dibuja un córner o una falta en Ejercicios, con el tipo «Balón parado», y aparecerá aquí para compartirla.', html`<a class="boton principal" href="#/ejercicio/nuevo">${icono('mas')}Nueva jugada</a>`)
         : vacio('Aún no hay jugadas', 'Cuando los entrenadores compartan una, la verás aquí con su pizarra.')}`;
       return html`${cabeza()}${jugadas(lista, quien)}`;
     }
-    // Semana: sin respuestas todavía (falta el SQL 31 o la red), se ve lo que haya.
+    // Semana: sin respuestas todavía (sin red), se ve lo que haya.
     if (!contesto() && !misEntrenos().length) {
-      if (sinInstalar()) return html`${cabeza()}${vacio('Todavía no', 'Los gestores aún no han activado los entrenos para la plantilla.')}`;
       return html`${cabeza()}${estado.sinConexion ? vacio('Sin conexión', 'Cuando la recuperes verás tus entrenos.') : html`<div class="cargando"><i></i><i></i></div>`}`;
     }
     return html`${cabeza()}${semana(lista, quien)}`;

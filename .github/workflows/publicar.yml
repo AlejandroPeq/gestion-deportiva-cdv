@@ -47,10 +47,20 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Versión $VERSION" >> "$GITHUB_STEP_SUMMARY"
 
+      # Si falta un fichero, hay una clave secreta o los JSON tienen un error, no se publica nada.
+      - name: Comprobar la app
+        run: node herramientas/comprobar.mjs
+
+      # Solo se publica lo que usa la app: la documentación y las herramientas se quedan en el repositorio.
+      - name: Preparar lo que se publica
+        run: |
+          mkdir publicar
+          cp -r index.html manifest.webmanifest avisos.json sw.js .nojekyll css js resources publicar/
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: publicar
       - id: despliegue
         uses: actions/deploy-pages@v4
 

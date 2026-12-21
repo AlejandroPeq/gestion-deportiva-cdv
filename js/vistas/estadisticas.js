@@ -187,7 +187,7 @@ function lados(ps) {
 }
 
 function tarjetas(m) {
-  // Las del banquillo (supabase/24) cuentan como del equipo, igual que en el acta.
+  // Las del banquillo cuentan como del equipo, igual que en el acta.
   const banquillo = id => (estado.tecnicos_partido ?? []).filter(t => t.partido_id === id);
   const por = m.partidos.map((p, i) => ({ p, a: m.filas.reduce((t, f) => t + (f.celdas[i]?.amarillas ?? 0), 0) + banquillo(p.id).reduce((t, x) => t + (x.amarillas ?? 0), 0),
     r: m.filas.filter(f => f.celdas[i]?.roja).length + banquillo(p.id).filter(x => x.roja).length }));
@@ -289,7 +289,7 @@ function goleadores(filas) {
     <ul class="dt-burbujas">${lista.map(f => html`<li style="--g:${f.goles / lista[0].goles}"><a href="#/jugador/${f.jugador.id}" aria-label="${alias(f.jugador)}: ${plural(f.goles, 'gol', 'goles')}">${avatar(f.jugador)}<b>${f.goles}</b><small>${corto(f.jugador)}</small></a></li>`)}</ul></section>`;
 }
 
-const filaMinutos = (f, n) => html`<li><a href="#/jugador/${f.jugador.id}">${corto(f.jugador)}</a>${f.celdas.map((c, i) => html`<i class="${!c?.minutos ? 'no' : c.titular ? 'tit' : 'sup'}" style="--m:${Math.min((c?.minutos ?? 0) / 90, 1)}">${c?.goles > 0 && c.goles}</i>`)}<b>${f.minutos}′</b></li>`;
+const filaMinutos = f => html`<li><a href="#/jugador/${f.jugador.id}">${corto(f.jugador)}</a>${f.celdas.map(c => html`<i class="${!c?.minutos ? 'no' : c.titular ? 'tit' : 'sup'}" style="--m:${Math.min((c?.minutos ?? 0) / 90, 1)}">${c?.goles > 0 && c.goles}</i>`)}<b>${f.minutos}′</b></li>`;
 /** Quién ha jugado cada partido y cuánto. */
 function rotacion(m) {
   const cab = html`<li class="dt-cab" aria-hidden="true"><span></span>${m.partidos.map(p => html`<small>${p.jornada ?? ''}</small>`)}<span></span></li>`;

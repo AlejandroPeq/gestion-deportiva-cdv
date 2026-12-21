@@ -1,6 +1,5 @@
 /* Menú de una sola fila, en móvil: un botón con la sección actual y, al lado, sus pestañas.
-   El botón abre un panel con todas las secciones. Solo actúa con class="menu-fila" en el <body> de
-   index.html; sin ella queda el menú de css/app.css, que es también el que se usa en ordenador. */
+   El botón abre un panel con todas las secciones. En ordenador manda css/app.css. */
 .secciones, .velo-menu { display: none; }
 
 @media (max-width: 899px) {

@@ -84,12 +84,12 @@ export const FORMACION = '4-4-2';
 export const MODO_VIAJE = 'driving';
 
 // ---- RFFM --------------------------------------------------------------------------
-/** Cuándo se consulta la RFFM. Es solo el texto de la ayuda: el horario real está en supabase/03_sincronizacion_rffm.sql. */
+/** Cuándo se consulta la RFFM. Es solo el texto de la ayuda: el horario real está en la base de datos (cron, en supabase/1_base_de_datos.sql). */
 export const HORARIO_RFFM = 'Domingo a las 23:00 y lunes a las 9:00';
 
 // ---- Conexión con Supabase -----------------------------------------------------
 // La clave "publishable" es pública por diseño: los permisos de escritura los controla la
 // base de datos (RLS + tabla editores). Aquí no debe ir nunca la clave service_role.
+// La dirección está repetida en index.html (dos veces, en <head>): cámbiala también ahí.
 export const SUPABASE_URL = 'https://xvljdztcblnzybglrvpm.supabase.co';
 export const SUPABASE_CLAVE = 'sb_publishable_DqEur7lccbwwQi7-HQi4Yw_a6mKLYJn';
-export const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';

@@ -3,10 +3,10 @@
 import { linea } from '../escenas.js';
 import {
   movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, hojita, tapa, aviso,
-  BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
+  BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
 } from './piezas.js';
 
-const FUERA = [230, 250], LILA = '#c7cef5';
+const FUERA = [230, 250];
 // Siluetas pequeñas de las prendas (las mismas formas que js/ropa/dibujos.js, en 24 × 24).
 const CAMISETA = 'M8 3.2l2-.7c.5 1.2 3.5 1.2 4 0l2 .7 4.5 3.6-2.2 3.1-1.9-1.2V21H7.6V8.7L5.7 9.9 3.5 6.8z';
 const PANTALON = 'M5.3 3.8h13.4l1.7 14.9-7.2 1.2-1.2-8.6-1.2 8.6-7.2-1.2z';
