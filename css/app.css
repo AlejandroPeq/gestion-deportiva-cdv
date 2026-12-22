@@ -275,8 +275,8 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 /* Con su fondo, la foto se funde en óvalo con la tarjeta: ni lados ni esquinas que delaten el rectángulo. */
 .cromo-foto { position: absolute; right: -5cqw; top: 8cqw; width: 84cqw; height: 92cqw; object-fit: cover; object-position: top;
   mask-image: radial-gradient(50% 64% at 52% 44%, #000 42%, rgb(0 0 0 / .86) 54%, rgb(0 0 0 / .55) 68%, rgb(0 0 0 / .22) 82%, rgb(0 0 0 / .06) 92%, transparent), linear-gradient(transparent, rgb(0 0 0 / .5) 6%, #000 14%, #000 62%, rgb(0 0 0 / .5) 78%, transparent 94%); mask-composite: intersect; }
-/* Sin su fondo (js/recortes.js), el jugador va suelto: solo se funde por abajo. */
-.cromo-foto.recortada { right: -6cqw; top: 7cqw; height: 96cqw; object-fit: contain; object-position: bottom; mask: linear-gradient(#000 62%, transparent 92%); }
+/* Sin su fondo (js/recortes.js), el jugador va suelto: se funde por abajo y, si el hombro llega al borde de la foto, por la izquierda. */
+.cromo-foto.recortada { right: -6cqw; top: 7cqw; height: 96cqw; object-fit: contain; object-position: bottom; mask: linear-gradient(#000 62%, transparent 92%), linear-gradient(90deg, transparent 1%, #000 24%); mask-composite: intersect; }
 .cromo-silueta { position: absolute; right: -1cqw; top: 19cqw; width: 74cqw; height: 81cqw; mask-image: linear-gradient(#000 62%, transparent); }
 .cromo-silueta path { fill: #0a1440; stroke: var(--hielo); stroke-width: 1.6; stroke-linecap: round; }
 .cromo-silueta path + path { fill: none; stroke-opacity: .45; }

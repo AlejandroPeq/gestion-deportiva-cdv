@@ -242,6 +242,7 @@ Los cromos enseñan al jugador recortado y los avatares, sobre blanco. El fondo 
 
 - **Cómo se usa:** toda foto de jugador o de técnico se pinta con `imgFoto()` de `js/ui.js` (o con `avatar()`, que la usa). Para dibujarla en un lienzo, `fotoLista()` de `js/recortes.js`.
 - **Quién recorta:** `js/recortes-tarea.js`, un *worker*, para no frenar la pantalla. Borra solo el fondo que toca los bordes, suaviza el contorno, pone las cabezas a la misma altura y añade la luz fina. Al jugador no lo retoca.
+- **Pelo sobre fondo claro:** los pelos sueltos encierran trozos de blanco y dejarían un brillo. `despejarPelo()` los vuelve transparentes, solo en la cabeza, para no tocar la camiseta blanca.
 - **Cuándo no recorta:** si el fondo no es liso, si el móvil no puede (sin `OffscreenCanvas`) o si falla la descarga. Entonces sale la foto tal cual, fundida en óvalo en el cromo.
 - **Copia:** cada recorte se guarda en el móvil (Cache Storage, `recortes-…`) y no se repite. Una foto nueva lleva otra dirección y se recorta de nuevo.
 - **Ajustes:** `RECORTE`, en `js/config.js`. Al cambiarlos, cada móvil rehace los suyos. Si cambias el código del recorte, sube `FORMATO` en `js/recortes-tarea.js`.

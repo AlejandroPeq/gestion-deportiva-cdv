@@ -1,6 +1,6 @@
 // Quita el fondo liso de las fotos de los jugadores, fuera del hilo de la pantalla. La usa js/recortes.js.
 // Solo borra el fondo que toca los bordes de la imagen: al jugador no lo retoca.
-const FORMATO = 1; // súbelo si cambia lo que se guarda en el móvil
+const FORMATO = 2; // súbelo si cambia lo que se guarda en el móvil
 const CABECERA = 'x-recortada';
 
 /** Color del fondo si es liso; 'nada' si la foto ya viene sin fondo; null si es una foto normal. */
@@ -25,13 +25,15 @@ function vaciar(d, w, h, color, tolerancia) {
   for (let x = 0; x < w; x++) mete(x);
   for (let y = 0; y < h; y++) { mete(y * w); mete(y * w + w - 1); }
   for (let i = 0; i < fin; i++) vecinos(cola[i], mete);
-  const parte = fin / total;
+  const parte = fin / total, vaciados = fin;
   // El contorno, de fuera adentro (capas 2 a 5): se suaviza y se le quita el color del fondo.
   let desde = 0, hasta = fin;
   for (let n = 2; n <= 5; n++) {
     for (let k = desde; k < hasta; k++) vecinos(cola[k], i => { if (!capa[i]) { capa[i] = n; cola[fin++] = i; } });
     desde = hasta; hasta = fin;
   }
+  const distancia = new Uint8Array(total), copia = d.slice();
+  for (let i = 0; i < total; i++) distancia[i] = lejos(i);
   const claro = color[0] + color[1] + color[2] > 600 ? 230 : 110; // sobre blanco, el pelo oscuro deja más halo
   for (let k = 0; k < fin; k++) {
     const i = cola[k], p = i * 4, n = capa[i] - 1;
@@ -40,7 +42,66 @@ function vaciar(d, w, h, color, tolerancia) {
     for (let c = 0; c < 3; c++) d[p + c] = (d[p + c] - (1 - a) * color[c]) / a;
     d[p + 3] = a * 255;
   }
+  if (claro > 200) despejarPelo(d, w, h, color, tolerancia, distancia, capa, cola, vaciados, copia);
   return parte;
+}
+
+const entre = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+/**
+ * Sobre un fondo claro, los pelos sueltos lo encierran y quedaría un brillo blanco alrededor de la cabeza.
+ * Aquí se mira más adentro, solo en el pelo: lo que se parece al fondo se vuelve transparente en esa medida.
+ * `lejos`: cuánto se separa cada punto del fondo. `cola`: los puntos ya vaciados, hasta `fin`. `copia`: la foto original.
+ */
+function despejarPelo(d, w, h, color, tolerancia, lejos, capa, cola, fin, copia) {
+  const HONDO = 30, total = w * h;
+  // La cabeza: desde la coronilla, algo menos de lo que mide de ancho. Así no se toca la camiseta blanca.
+  let alto = 0, ancho = 0, abajo = 0;
+  for (let y = 0; y < h; y++) {
+    let a = -1, b = -1;
+    for (let x = 0; x < w; x++) if (capa[y * w + x] !== 1) { if (a < 0) a = x; b = x; }
+    if (a < 0) { if (ancho > 20) break; alto = y + 1; ancho = 0; continue; }
+    ancho = Math.max(ancho, b - a);
+    if (ancho > 20 && y - alto > ancho * .95) { abajo = y; break; }
+  }
+  if (!abajo) return;
+  // A cuántos pasos del fondo está cada punto.
+  const pasos = new Uint8Array(total);
+  for (let k = 0; k < fin; k++) pasos[cola[k]] = 1;
+  let desde = 0, hasta = fin;
+  for (let n = 2; n <= HONDO; n++) {
+    for (let k = desde; k < hasta; k++) {
+      const i = cola[k], x = i % w;
+      for (const v of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+        if (v >= 0 && v < abajo * w && !pasos[v]) { pasos[v] = n; cola[fin++] = v; }
+      }
+    }
+    desde = hasta; hasta = fin;
+  }
+  // Lo más oscuro que hay cerca: el color de ese pelo.
+  const R = 5, filas = new Uint8Array(abajo * w), cerca = new Uint8Array(abajo * w);
+  for (let y = 0; y < abajo; y++) for (let x = 0; x < w; x++) {
+    let m = 0;
+    for (let q = Math.max(0, x - R); q <= Math.min(w - 1, x + R); q++) m = Math.max(m, lejos[y * w + q]);
+    filas[y * w + x] = m;
+  }
+  for (let y = 0; y < abajo; y++) for (let x = 0; x < w; x++) {
+    let m = 0;
+    for (let q = Math.max(0, y - R); q <= Math.min(abajo - 1, y + R); q++) m = Math.max(m, filas[q * w + x]);
+    cerca[y * w + x] = m;
+  }
+  for (let i = 0; i < abajo * w; i++) {
+    const n = pasos[i], p = i * 4;
+    if (n < 2) continue;
+    const r = copia[p], g = copia[p + 1], b = copia[p + 2], tono = Math.max(r, g, b) - Math.min(r, g, b);
+    if (tono > 45) continue; // la piel no es pelo: se queda como estaba
+    const pelo = Math.max(120, cerca[i]), lleno = pelo + (45 - pelo) * entre(tono, 20, 45);
+    let a = Math.min(1, Math.max(0, lejos[i] - tolerancia) / (lleno - tolerancia));
+    a += (1 - a) * entre(n, 5, 11) * entre(lejos[i], 60, 130); // canas y reflejos de dentro del pelo
+    a += (1 - a) * Math.max(entre(n, HONDO - 8, HONDO), entre(i / w, abajo - 25, abajo));
+    if (n <= 5) a = Math.min(a, d[p + 3] / 255); // el contorno ya venía suavizado
+    d[p + 3] = a * 255;
+    if (a > 0) for (let c = 0; c < 3; c++) d[p + c] = (copia[p + c] - (1 - a) * color[c]) / a;
+  }
 }
 
 /** Primera fila con jugador: su coronilla. */

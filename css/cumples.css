@@ -84,8 +84,9 @@
 .cumple-tarta { margin: -4px -22px 0; border-radius: 26px; overflow: hidden; background: radial-gradient(90% 120% at 50% 100%, rgb(61 107 255 / .35), transparent 70%); }
 .cumple-tarta svg { display: block; width: 100%; height: auto; }
 
-/* ---- Ventana a tres cuartos de pantalla y acceso a los regalos ---- */
-.hoja.cumple form { min-height: min(75dvh, 94dvh); }
+/* ---- Ventana casi a pantalla completa y acceso a los regalos ---- */
+.hoja.cumple form { min-height: 92dvh; }
+.cumple .cumple-foto .avatar { width: clamp(112px, 19dvh, 168px); height: clamp(112px, 19dvh, 168px); font-size: clamp(2rem, 4.5dvh, 2.8rem); }
 .cumple header { flex: 1 0 auto; }
 .cumple-regalos { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px 12px 12px; border-radius: 22px; text-align: left; color: #fff; background: linear-gradient(120deg, #2f5bf0, #1b2a6b); box-shadow: 0 12px 30px rgb(61 107 255 / .25); transition: scale .4s var(--muelle); }
 .cumple-regalos:active { scale: .97; }
