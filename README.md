@@ -17,7 +17,7 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria
 Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https://open-meteo.com/).
 
 ### Plantilla
-- Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada.
+- Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada. Si la foto tiene el fondo liso, la app lo quita sola.
 - Se puede buscar y filtrar por posición.
 - La ficha muestra sus minutos por partido, convocatorias, comparación con el resto del equipo, multas y todos sus partidos.
 - El cuerpo técnico está en su propia pestaña, con buscador, y tiene también sus cromos y su ficha, con el balance de los partidos en los que ha estado.

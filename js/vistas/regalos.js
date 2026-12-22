@@ -11,6 +11,7 @@ import { temporadaRegalos, diaCumple, confeti } from '../cumples.js';
 import { fondo } from '../entrenos/campo.js';
 import { tono as deMarca } from '../marca.js';
 import { CLUB, MARCA, REGALOS } from '../config.js';
+import { fotoLista } from '../recortes.js';
 
 if (!document.querySelector('link[data-regalos]')) {
   const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/regalos.css' });
@@ -283,7 +284,8 @@ function redondo(g, img, j, x, y, r) {
   g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
   if (img) {
     const s = Math.max(2 * r / img.width, 2 * r / img.height);
-    g.drawImage(img, x - img.width * s / 2, y - img.height * s / 2, img.width * s, img.height * s);
+    g.fillStyle = '#fff'; g.fillRect(x - r, y - r, 2 * r, 2 * r); // sin su fondo, sobre blanco
+    g.drawImage(img, x - img.width * s / 2, y - r, img.width * s, img.height * s);
   } else {
     g.fillStyle = NOCHE; g.fillRect(x - r, y - r, 2 * r, 2 * r);
     g.fillStyle = '#fff'; g.font = `600 ${Math.round(r * .8)}px "Google Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -300,8 +302,8 @@ async function crearImagen(j) {
   // El campo con los regalos, como SVG pasado a imagen.
   const dentro = lista.map(r => `<g transform="translate(${n1(r.x)} ${n1(r.y)}) scale(.5)">${r.abierto_at ? objeto(r.contenido, j.dorsal ?? '') : caja(r.envoltorio)}</g>`).join('');
   const campo = await imagen(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${campoAncho}" height="${campoAlto}" viewBox="-5 -5 110 164">${cesped(await escudoEnDatos())}${dentro}</svg>`)}`);
-  const [escudo, foto, ...caras] = await Promise.all([imagen(MARCA.logo), j.foto_url ? imagen(j.foto_url) : null,
-    ...abiertos.map(r => { const de = jugador(r.de_jugador); return de?.foto_url ? imagen(de.foto_url) : null; })]);
+  const [escudo, foto, ...caras] = await Promise.all([imagen(MARCA.logo), j.foto_url ? fotoLista(j.foto_url).then(imagen) : null,
+    ...abiertos.map(r => { const de = jugador(r.de_jugador); return de?.foto_url ? fotoLista(de.foto_url).then(imagen) : null; })]);
   // Alto de los mensajes, para saber el tamaño del lienzo.
   const medir = document.createElement('canvas').getContext('2d');
   medir.font = '400 34px "Google Sans", sans-serif';

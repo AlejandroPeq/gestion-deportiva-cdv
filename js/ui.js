@@ -1,4 +1,5 @@
 // Utilidades de interfaz: plantillas seguras, iconos, formatos, hojas y avisos.
+import { comoVa } from './recortes.js';
 
 class Html { constructor(s) { this.s = s; } toString() { return this.s; } }
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -151,8 +152,13 @@ export function partirNombre(j) {
 
 /** Clase con el color de la posición del jugador. */
 export const tono = j => `p-${j?.posicion ?? 'X'}`;
+/** Foto de un jugador o técnico, sin su fondo si es liso (js/recortes.js). */
+export function imgFoto(url, { clase = '', alt = '', perezosa = true } = {}) {
+  const f = comoVa(url);
+  return html`<img class="${clase} ${f.clase}" src="${f.src}" ${f.espera && html`data-foto="${f.espera}"`} alt="${alt}" ${perezosa && html`loading="lazy"`} decoding="async" referrerpolicy="no-referrer">`;
+}
 export const avatar = (j, clase = '') => html`<span class="avatar ${tono(j)} ${clase}" aria-hidden="true">${j?.foto_url
-  ? html`<img src="${j.foto_url}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : iniciales(j)}</span>`;
+  ? imgFoto(j.foto_url) : iniciales(j)}</span>`;
 
 export const vacio = (titulo, texto, accion = '') => html`<div class="vacio"><h2>${titulo}</h2><p>${texto}</p>${accion}</div>`;
 

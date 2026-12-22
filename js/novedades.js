@@ -23,6 +23,8 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-22', puntos: [
+    { seccion: 'plantilla', titulo: 'Cromos con foco', texto: 'Los jugadores salen sin el fondo de la foto, con la luz del color de su posición y su dorsal en grande detrás. En el resto de la app, su foto va sobre blanco.' },
+    { seccion: 'plantilla', titulo: 'Tu foto, sin fondo', texto: 'Hazla o recórtala sobre un fondo liso, negro, blanco o de un color, y la app lo quita sola.' },
     { seccion: 'partidos', titulo: 'El tiempo que hará en el partido', texto: 'En Inicio y dentro del partido, en una línea. Tócala y verás qué puede influir (lluvia, viento, campo mojado…) y el detalle hora a hora. Sale desde dos semanas antes.' },
     { seccion: 'entrenos', titulo: 'Y en cada entreno', texto: 'Cada entreno de las próximas dos semanas lleva su previsión, también en la lista de «¿Puedes ir?».' },
     { seccion: 'entrenos', titulo: 'Tu próximo entreno, en Inicio', texto: 'Una tarjeta con el día, la hora y el tiempo que hará. Tócala para ver el detalle. Si aún no has dicho si vas, te lo pide ahí mismo.' },

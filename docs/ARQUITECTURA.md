@@ -67,6 +67,7 @@ js/
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
   tiempo.js             Previsión de Open-Meteo para partidos y entrenos: lectura, copia y línea desplegable
+  recortes.js, recortes-tarea.js   Fotos de los jugadores sin su fondo: quién las pide y quién las recorta
   fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor a pantalla completa y subida
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
@@ -183,6 +184,7 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | Fichero | Qué se cambia |
 | --- | --- |
 | `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, la portada (`PORTADA`: texto del botón y partículas: cuántas, desenfoque, polvo, humo, latido, borde del balón y tiempos), mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
+| `js/config.js`, `RECORTE` | Fotos de los jugadores sin su fondo. Ver «Las fotos de los jugadores, sin fondo» |
 | `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
 | `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena |
@@ -233,6 +235,17 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - **Gestor:** se pide solo la fila del próximo entreno y lleva a `#/entreno/<id>`. Si además es jugador, también se le pregunta.
 - **Sin identificar:** no sale, porque los entrenos no son públicos.
 - El entreno de esta tarjeta no se repite en «¿Puedes ir?».
+
+### Las fotos de los jugadores, sin fondo
+
+Los cromos enseñan al jugador recortado y los avatares, sobre blanco. El fondo lo quita cada móvil al enseñar la foto, si es liso; **la foto guardada en Supabase no cambia**. Así vale igual para las antiguas, las que sube un gestor y las que pone cada jugador.
+
+- **Cómo se usa:** toda foto de jugador o de técnico se pinta con `imgFoto()` de `js/ui.js` (o con `avatar()`, que la usa). Para dibujarla en un lienzo, `fotoLista()` de `js/recortes.js`.
+- **Quién recorta:** `js/recortes-tarea.js`, un *worker*, para no frenar la pantalla. Borra solo el fondo que toca los bordes, suaviza el contorno, pone las cabezas a la misma altura y añade la luz fina. Al jugador no lo retoca.
+- **Cuándo no recorta:** si el fondo no es liso, si el móvil no puede (sin `OffscreenCanvas`) o si falla la descarga. Entonces sale la foto tal cual, fundida en óvalo en el cromo.
+- **Copia:** cada recorte se guarda en el móvil (Cache Storage, `recortes-…`) y no se repite. Una foto nueva lleva otra dirección y se recorta de nuevo.
+- **Ajustes:** `RECORTE`, en `js/config.js`. Al cambiarlos, cada móvil rehace los suyos. Si cambias el código del recorte, sube `FORMATO` en `js/recortes-tarea.js`.
+- **Límite:** la ropa o el pelo del mismo color exacto que el fondo y pegados a él se pueden perder, como una manga negra sobre negro.
 
 ### El tiempo
 

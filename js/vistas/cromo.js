@@ -2,7 +2,7 @@
 // La silueta sale del escudo del club. Todo se mide en `cqw` (ancho del propio
 // cromo), así que se ve igual a cualquier tamaño.
 import { DEMARCACION, demarcacion, funcionTecnico } from '../calculos.js';
-import { html, icono, tono, partirNombre } from '../ui.js';
+import { html, icono, imgFoto, tono, partirNombre } from '../ui.js';
 import { MARCA } from '../config.js';
 
 // Sin foto: una silueta, como un cromo por descubrir.
@@ -17,7 +17,7 @@ export function cromo(j, s, dorsal) {
     <span class="cromo-marco"></span>
     <span class="cromo-dentro">
       <b class="cromo-fondo" aria-hidden="true">${dorsal ?? ''}</b>
-      ${j.foto_url ? html`<img class="cromo-foto" src="${j.foto_url}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : SILUETA}
+      ${j.foto_url ? imgFoto(j.foto_url, { clase: 'cromo-foto' }) : SILUETA}
     </span>
     <span class="cromo-lado">
       ${dorsal != null && html`<b class="cromo-dorsal"><span class="oculto">Dorsal </span>${dorsal}</b>`}
@@ -36,7 +36,7 @@ export function cromo(j, s, dorsal) {
 
 /** Cromo reducido, sin nombre ni estadísticas, para podios. Sin jugador: silueta. */
 export const miniCromo = (j, dorsal) => html`<span class="cromo cromo-mini ${tono(j)}" aria-hidden="true">
-  <span class="cromo-marco"></span><span class="cromo-dentro">${j?.foto_url ? html`<img class="cromo-foto" src="${j.foto_url}" alt="" decoding="async" referrerpolicy="no-referrer">` : SILUETA}</span>
+  <span class="cromo-marco"></span><span class="cromo-dentro">${j?.foto_url ? imgFoto(j.foto_url, { clase: 'cromo-foto', perezosa: false }) : SILUETA}</span>
   ${dorsal != null && html`<span class="cromo-lado"><b class="cromo-dorsal">${dorsal}</b></span>`}<span class="cromo-brillo"></span></span>`;
 
 // ---- Cromo del cuerpo técnico ---------------------------------------------------
@@ -64,7 +64,7 @@ export function cromoTecnico(m, s) {
     <span class="cromo-marco"></span>
     <span class="cromo-dentro">
       <b class="cromo-fondo" aria-hidden="true">${puesto ?? ''}</b>
-      ${m.foto_url ? html`<img class="cromo-foto" src="${m.foto_url}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : SILUETA}
+      ${m.foto_url ? imgFoto(m.foto_url, { clase: 'cromo-foto' }) : SILUETA}
     </span>
     <span class="cromo-lado">
       ${puesto && html`<b class="cromo-dorsal">${puesto}</b>`}

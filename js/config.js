@@ -138,6 +138,19 @@ export const FOTOS = {
   },
 };
 
+// ---- Fotos de los jugadores ------------------------------------------------------------
+// La app quita el fondo de la foto si es liso (negro, blanco…) y deja al jugador sobre su cromo
+// y, en los círculos del resto de pantallas, sobre blanco. Lo hace cada móvil al enseñarlas
+// (js/recortes.js): la foto guardada no cambia. Al tocar estos ajustes, los móviles las rehacen solos.
+export const RECORTE = {
+  activo: true,      // false: las fotos salen con su fondo
+  tolerancia: 7,     // cuánto puede variar el color del fondo (0 a 255). Más alto se come pelo y ropa del mismo color
+  aire: .06,         // hueco sobre la cabeza, para que todas queden a la misma altura (0 a 1)
+  borde: 5,          // luz fina alrededor del jugador en el cromo (0, sin ella)
+  guardadas: 120,    // cuántas se quedan en cada móvil para no repetir el trabajo
+  consejo: 'De cintura para arriba queda mejor. Si el fondo es liso, la app lo quita sola.', // al elegir la foto
+};
+
 // ---- Temporada y partidos ----------------------------------------------------
 /** Mes en que empieza la temporada (7 = julio). */
 export const MES_INICIO_TEMPORADA = 7;

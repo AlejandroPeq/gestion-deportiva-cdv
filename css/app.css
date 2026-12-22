@@ -88,7 +88,7 @@ main:focus { outline: none; }
 .foto-grande img { width: 100%; height: 100%; object-fit: cover; }
 .foto-grande .icono { width: 56px; height: 56px; color: #c9d4ff; }
 .perfil-foto { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: var(--sup-2); }
-.perfil-foto img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff; }
 .elegir-foto { position: relative; cursor: pointer; }
 .elegir-foto:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
 .encuadre { display: grid; place-items: center; }
@@ -237,7 +237,8 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 /* Sin foto, las iniciales van sobre un azul de la app; cambia un poco según la posición. */
 :is(.avatar.p-POR, .ficha .p-POR) { --av: linear-gradient(140deg, #4f86ee, #2a55b4); } :is(.avatar.p-DEF, .ficha .p-DEF) { --av: linear-gradient(140deg, #4a74ff, #2444c0); }
 :is(.avatar.p-MED, .ficha .p-MED) { --av: linear-gradient(140deg, #5a73c4, #2c3f86); } :is(.avatar.p-DEL, .ficha .p-DEL) { --av: linear-gradient(140deg, #3456d4, #17246e); }
-.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff; } /* todos los jugadores, sobre blanco */
+.avatar:has(img) { background: #fff; } .avatar .recortada { transform: scale(1.4); transform-origin: 50% 5%; } /* la cara, más cerca */
 .avatar.mini { width: 30px; height: 30px; font-size: .68rem; }
 .avatar.grande { width: 68px; height: 68px; font-size: 1.35rem; }
 
@@ -265,15 +266,17 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 .cromo-marco { inset: 0; background: linear-gradient(128deg, #fff 4%, var(--hielo) 17%, var(--tono) 29%, #fff 39%, var(--hielo) 47%, #31427f 60%, var(--tono) 73%, #fff 85%, var(--hielo)); }
 .cromo-marco::after { content: ''; position: absolute; inset: 1.9cqw; background: #070b1e; }
 .cromo-dentro { inset: 3.1cqw; overflow: hidden; background:
-  linear-gradient(118deg, transparent 22%, rgb(255 255 255 / .09) 22.2% 33%, transparent 33.2% 41%, rgb(255 255 255 / .06) 41.2% 45%, transparent 45.2%),
-  radial-gradient(75% 46% at 68% 26%, color-mix(in srgb, var(--tono) 82%, transparent), transparent),
-  linear-gradient(168deg, #2a4fe0, #12237a 46%, #070d30 78%); }
-.cromo-fondo:has(+ .cromo-foto) { display: none; } /* con foto, el dorsal de fondo se transparentaría */
+  linear-gradient(118deg, transparent 22%, rgb(255 255 255 / .07) 22.2% 33%, transparent 33.2% 41%, rgb(255 255 255 / .05) 41.2% 45%, transparent 45.2%),
+  radial-gradient(48% 34% at 62% 30%, color-mix(in srgb, var(--tono) 90%, #fff), color-mix(in srgb, var(--tono) 55%, transparent) 42%, transparent), /* el foco, detrás del jugador */
+  linear-gradient(168deg, #2246d8, #0f1e6b 46%, #070d30 78%); }
+.cromo-fondo:has(+ .cromo-foto:not(.recortada)) { display: none; } /* con una foto sin recortar, el dorsal de fondo se transparentaría */
 .cromo-dentro::after { content: ''; position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, rgb(7 12 42 / .9) 30%, #070c2a 62%); }
-.cromo-fondo { position: absolute; right: 2cqw; top: 8cqw; color: transparent; -webkit-text-stroke: .5cqw rgb(255 255 255 / .3); font-size: 78cqw; font-weight: 700; line-height: 1; letter-spacing: -.08em; padding-right: .08em; }
-/* La foto se funde en óvalo con la tarjeta: ni lados ni esquinas que delaten el rectángulo. */
+.cromo-fondo { position: absolute; right: 0; top: 4cqw; color: rgb(255 255 255 / .13); font-size: 88cqw; font-weight: 700; line-height: 1; letter-spacing: -.08em; padding-right: .08em; }
+/* Con su fondo, la foto se funde en óvalo con la tarjeta: ni lados ni esquinas que delaten el rectángulo. */
 .cromo-foto { position: absolute; right: -5cqw; top: 8cqw; width: 84cqw; height: 92cqw; object-fit: cover; object-position: top;
   mask-image: radial-gradient(50% 64% at 52% 44%, #000 42%, rgb(0 0 0 / .86) 54%, rgb(0 0 0 / .55) 68%, rgb(0 0 0 / .22) 82%, rgb(0 0 0 / .06) 92%, transparent), linear-gradient(transparent, rgb(0 0 0 / .5) 6%, #000 14%, #000 62%, rgb(0 0 0 / .5) 78%, transparent 94%); mask-composite: intersect; }
+/* Sin su fondo (js/recortes.js), el jugador va suelto: solo se funde por abajo. */
+.cromo-foto.recortada { right: -6cqw; top: 7cqw; height: 96cqw; object-fit: contain; object-position: bottom; mask: linear-gradient(#000 62%, transparent 92%); }
 .cromo-silueta { position: absolute; right: -1cqw; top: 19cqw; width: 74cqw; height: 81cqw; mask-image: linear-gradient(#000 62%, transparent); }
 .cromo-silueta path { fill: #0a1440; stroke: var(--hielo); stroke-width: 1.6; stroke-linecap: round; }
 .cromo-silueta path + path { fill: none; stroke-opacity: .45; }
@@ -1488,7 +1491,7 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 @keyframes pin-punto { from { scale: 0; } }
 @media (prefers-reduced-motion: reduce) { .pin-cajas i.lleno::after { animation: none; } }
 /* Sin sesión, la foto del jugador de este móvil: la cara, arriba, como en su avatar. */
-#cuenta.con-jugador img { object-position: top; background: linear-gradient(140deg, #5d689c, #2c3459); }
+#cuenta.con-jugador img { object-position: top; background: #fff; }
 
 /* Disponibilidad (js/disponibilidad.js): quién puede ir a los partidos y a los entrenos */
 .dsp-tres { display: flex; flex: none; gap: 6px; }

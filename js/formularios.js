@@ -3,8 +3,9 @@ import { abrirAvisos, avisosActivos } from './avisos.js';
 import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
 import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, esPropio } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
-import { html, plantilla, icono, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
-import { CLUB, HORARIO_RFFM, TIEMPO, VERSION_APP } from './config.js';
+import { html, plantilla, icono, imgFoto, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
+import { CLUB, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP } from './config.js';
+import { prepararFoto } from './recortes.js';
 import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
 import { miJugador, unido, elegirJugador, verMoviles } from './identidad.js';
@@ -49,7 +50,7 @@ export function formJugador(j) {
       <div class="foto-jugador"><span class="foto-jugador-marco" data-vista-foto></span><div>
         <label class="boton ancho elegir-foto"><span data-texto-foto></span><input class="oculto" type="file" accept="image/*" data-foto></label>
         <button type="button" class="boton discreto-peligro" data-sin-foto hidden>Quitar foto</button>
-        <small>De cintura para arriba queda mejor. Si la recortas antes en el móvil y la guardas sin fondo, el jugador sale recortado en el cromo.</small></div></div>
+        <small>${RECORTE.consejo}</small></div></div>
       ${campo('Nombre y apellidos', html`<input name="nombre" required maxlength="80" autocomplete="off" value="${j?.nombre}">`)}
       <div class="fila-campos">
         ${campo('Apodo', html`<input name="apodo" maxlength="30" autocomplete="off" value="${j?.apodo}">`)}
@@ -100,7 +101,7 @@ export function formTecnico(m) {
       <div class="foto-jugador"><span class="foto-jugador-marco" data-vista-foto></span><div>
         <label class="boton ancho elegir-foto"><span data-texto-foto></span><input class="oculto" type="file" accept="image/*" data-foto></label>
         <button type="button" class="boton discreto-peligro" data-sin-foto hidden>Quitar foto</button>
-        <small>De cintura para arriba queda mejor en el cromo.</small></div></div>
+        <small>${RECORTE.consejo}</small></div></div>
       <p class="tec-rffm"><small>Nombre en la RFFM</small><strong>${m.nombre}</strong></p>
       ${campo('Nombre a mostrar', html`<input name="apodo" maxlength="30" autocomplete="off" placeholder="Como en la RFFM" value="${m.apodo}">`)}
       ${campo('Rol en el equipo', html`<select name="funcion_manual"><option value="">Según la RFFM: ${rffm}</option>${opciones(ROLES_TECNICO.map(r => [r, r]), m.funcion_manual)}</select>`)}
@@ -133,7 +134,7 @@ function posicionElegida(d, j) {
 function montarFoto(form, fallo, actual, alCambiar) {
   const vista = form.querySelector('[data-vista-foto]'), quitar = form.querySelector('[data-sin-foto]');
   const ver = url => {
-    vista.innerHTML = url ? html`<img src="${url}" alt="Foto del jugador" referrerpolicy="no-referrer">` : icono('camara');
+    vista.innerHTML = url ? imgFoto(url, { alt: 'Foto del jugador', perezosa: false }) : icono('camara');
     form.querySelector('[data-texto-foto]').textContent = url ? 'Cambiar foto' : 'Subir foto';
     quitar.hidden = !url;
   };
@@ -147,7 +148,7 @@ function montarFoto(form, fallo, actual, alCambiar) {
       const imagen = await leerImagen(fichero);
       encuadrar(imagen, {
         titulo: 'Foto del cromo', boton: 'Usar esta foto', ancho: 560, alto: 640,
-        alEnviar(blob) { ver(URL.createObjectURL(blob)); alCambiar(blob); },
+        alEnviar(blob) { const url = URL.createObjectURL(blob); prepararFoto(url, blob); ver(url); alCambiar(blob); },
       });
     } catch (err) { fallo(err.message); }
   });
@@ -414,8 +415,8 @@ export function formBaja(b, previo = {}) {
 // ---- Cuenta -----------------------------------------------------------------
 const jugadorDeAqui = () => !estado.usuario && estado.jugadores.find(j => j.id === miJugador());
 /** Foto y nombre. Si se puede cambiar, la foto es un botón con una cámara. */
-function perfil(foto, nombre, nota, editable) {
-  const dentro = html`<span class="perfil-foto">${icono('usuario')}${foto && html`<img src="${foto}" alt="" referrerpolicy="no-referrer">`}</span>`;
+function perfil(foto, nombre, nota, editable, jugador = false) { // jugador: su foto va sin fondo, sobre blanco
+  const dentro = html`<span class="perfil-foto">${icono('usuario')}${foto && (jugador ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" referrerpolicy="no-referrer">`)}</span>`;
   return html`<div class="perfil">${editable
     ? html`<button type="button" class="perfil-boton" data-perfil aria-label="${foto ? 'Cambiar o quitar tu foto' : 'Poner tu foto'}">${dentro}<span class="perfil-camara">${icono('camara')}</span></button>` : dentro}
     <span><strong>${nombre}</strong>${nota && html`<small>${nota}</small>`}</span></div>`;
@@ -547,7 +548,7 @@ export async function formCuenta() {
   const yo = jugadorDeAqui(), suyo = !!yo && unido(); // suyo: con su PIN en este móvil
   hoja({
     titulo: 'Tu app', boton: 'Gestión administrativa',
-    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', suyo)}
+    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', suyo, true)}
       ${suyo && filaMiCumple(yo)}${atajos(suyo)}`,
     alMontar(form, { cerrar }) {
       montarAtajos(form, cerrar);
@@ -671,7 +672,7 @@ function encuadrar(imagen, { titulo, boton, ancho, alto, clase = '', fondo, alEn
 // La foto propia: la del gestor (redonda) o la del jugador, que es la de su cromo.
 const FOTO_GESTOR = () => ({ foto: fotoPerfil(), redonda: true, poner: guardarFoto, quitar: quitarFoto,
   recorte: { titulo: 'Tu foto', ancho: LADO, alto: LADO, clase: 'redondo', fondo: '#fff' } });
-const FOTO_JUGADOR = j => ({ foto: j.foto_url, nota: 'Es la que ve todo el equipo en tu cromo y en las listas.',
+const FOTO_JUGADOR = j => ({ foto: j.foto_url, nota: `Es la que ve todo el equipo en tu cromo y en las listas. ${RECORTE.consejo}`,
   poner: blob => miFotoJugador(j.id, blob), quitar: () => miFotoJugador(j.id, null),
   recorte: { titulo: 'Tu foto', ancho: 560, alto: 640 } });
 
@@ -680,7 +681,7 @@ function verFoto({ foto, redonda, nota, poner, quitar, recorte }) {
   hoja({
     titulo: 'Tu foto', boton: foto ? 'Cambiar foto' : 'Elegir foto',
     extra: foto && html`<button type="button" class="boton discreto-peligro" data-quitar-foto>Quitar foto</button>`,
-    cuerpo: html`<div class="foto-grande ${redonda && 'redonda'}">${foto ? html`<img src="${foto}" alt="Tu foto" referrerpolicy="no-referrer">` : icono('camara')}</div>
+    cuerpo: html`<div class="foto-grande ${redonda && 'redonda'}">${!foto ? icono('camara') : redonda ? html`<img src="${foto}" alt="Tu foto" referrerpolicy="no-referrer">` : imgFoto(foto, { alt: 'Tu foto', perezosa: false })}</div>
       ${nota && html`<p class="encuadre-ayuda">${nota}</p>`}<input class="oculto" type="file" accept="image/*" data-foto tabindex="-1" aria-hidden="true">`,
     alMontar(form, { cerrar, fallo }) {
       const elegir = form.querySelector('[data-foto]'), boton = form.querySelector('[data-enviar]');

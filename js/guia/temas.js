@@ -28,7 +28,7 @@ export const GRUPOS = [
         [0, 'Busca tu nombre', 'En tu cuenta, toca «¿Quién eres?» y elígete en la lista.'],
         [4, 'Crea tu PIN', 'De 4 a 6 cifras. Tu nombre queda unido a este móvil y nadie más puede usarlo.'],
         [6.8, 'Ya puedes participar', 'Confirmas convocatorias, votas en los eventos y recibes tus avisos.'],
-        [9.4, 'Pon tu foto', 'Toca la cámara en tu cuenta. Es la que sale en tu cromo.'],
+        [9.4, 'Pon tu foto', 'Toca la cámara en tu cuenta. Es la que sale en tu cromo. Si el fondo es liso, la app lo quita sola.'],
       ],
       notas: [['¿Cambias de móvil o se borran los datos?', 'Elige tu nombre y mete tu PIN: pasa a ese móvil sin pedírselo a nadie. Tus votos y confirmaciones no se pierden.'],
         ['¿Olvidaste el PIN?', 'Pide a un gestor que te desbloquee y crea uno nuevo al elegirte. Lo cambias cuando quieras desde «Tu jugador».'],

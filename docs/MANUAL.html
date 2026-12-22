@@ -366,6 +366,7 @@ const ACCIONES = [
     ['bd', 'Se sube al almacén «jugadores»', 'Supabase Storage. Solo acepta la dirección con permiso.'],
     ['bd', 'poner_foto_jugador() la pone en tu ficha', 'Solo admite fotos de este proyecto. La anterior se borra.'],
     PINTA,
+    ['app', 'Cada móvil le quita el fondo si es liso', 'Una vez por foto, y lo guarda. La de Supabase no cambia. RECORTE, en js/config.js.'],
   ]],
   ['Botón del avatar', 'Poner tu cumpleaños', 'jugador', '', [
     LLAVE, ['bd', 'poner_mi_nacimiento()', 'Guarda jugadores.fecha_nacimiento.'], PINTA,
@@ -613,6 +614,7 @@ const ACCIONES = [
   ['Plantilla', 'Añadir o editar un jugador', 'gestor', '', [
     GESTOR, ['bd', 'Guarda en jugadores', 'No deja repetir dorsal. Un disparador pone la línea que corresponde a la posición.'],
     ['bd', 'Si lleva foto, la sube', 'Al almacén «jugadores».'], PINTA,
+    ['app', 'Cada móvil le quita el fondo si es liso', 'Una vez por foto, y lo guarda. La de Supabase no cambia.'],
   ]],
   ['Plantilla', 'Marcar que ya no está', 'gestor', '', [
     GESTOR, ['bd', 'Pone activo a falso', 'Conserva sus partidos y sus multas.'],
@@ -695,6 +697,7 @@ const CAMBIOS = [
   ['Las prendas que se pueden pedir', 'js/config.js, ROPA', ['Copia una línea y cámbiale la clave (en mayúsculas), el texto y la parte.', 'Guarda su imagen (SVG o PNG sin fondo) en resources/ropa y ponla en imagen; si se gira, la espalda sin número en espalda, y en dorsal dónde va el número.', 'Añade la imagen a ARCHIVOS de sw.js.', 'No cambies la clave de una prenda que ya tenga pedidos.'], 'subir', ''],
   ['Los precios de la ropa', 'En la app: Club, Ropa, pestaña Personales', ['Con tu usuario de gestor, toca el monedero y pon el precio de cada prenda. Sin precio, no se cobra.'], 'app', ''],
   ['Las fotos: cuántas, a qué tamaño y sus textos', 'js/config.js, FOTOS', ['porTanda: cuántas se eligen de una vez. grande, mini y calidad: el tamaño y el peso al subirlas.', 'enPartido y enAlbum: cuántas se ven antes del «+N».', 'textos: el título de la galería, el aviso al subir y lo que sale si no hay fotos o no has dicho quién eres.', 'Las fotos ya subidas no cambian de tamaño.'], 'subir', ''],
+  ['Las fotos de los jugadores sin su fondo', 'js/config.js, RECORTE', ['activo: false enseña las fotos con su fondo.', 'tolerancia: más alta quita fondos menos lisos, pero puede comerse pelo o ropa del mismo color.', 'aire y borde: el hueco sobre la cabeza y la luz fina del cromo.', 'Las fotos guardadas no cambian: cada móvil las rehace solo.'], 'subir', ''],
   ['El color de la app', 'js/config.js, MARCA', ['Cambia color y acento. Todos los azules pasan a ese tono: no hay que tocar los estilos.'], 'subir', ''],
   ['El escudo y los iconos', 'resources/iconos', ['Sustituye los cinco ficheros sin cambiarles el nombre.', 'En los móviles que ya la tienen instalada, el icono puede tardar o pedir reinstalarla.'], 'subir', ''],
   ['El nombre del club o del equipo', 'js/config.js, CLUB', ['Cambia nombre, corto, medio, siglas y equipo.', 'Repítelo en index.html y en manifest.webmanifest.', 'node herramientas/comprobar.mjs te dice si se te ha olvidado alguno.'], 'subir', ''],

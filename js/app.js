@@ -25,7 +25,7 @@ import { verTiempo } from './tiempo.js';
 import { vigilarVersion } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
-import { html, plantilla, icono, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
+import { html, plantilla, icono, imgFoto, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
 
 const RUTAS = [
   [/^$/, () => import('./vistas/portada.js')],
@@ -125,7 +125,7 @@ function pintarMarco() {
   const foto = estado.usuario ? fotoPerfil() : yo?.foto_url || '';
   if (cuenta.dataset.foto !== foto) { // solo si cambia, para que la imagen no parpadee
     cuenta.dataset.foto = foto;
-    cuenta.innerHTML = html`${icono('usuario')}${foto && html`<img src="${foto}" alt="" decoding="async" referrerpolicy="no-referrer">`}`;
+    cuenta.innerHTML = html`${icono('usuario')}${foto && (yo ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" decoding="async" referrerpolicy="no-referrer">`)}`;
     cuenta.classList.toggle('con-jugador', !!yo && !!foto);
   }
   cuenta.classList.toggle('activo', estado.esEditor);
