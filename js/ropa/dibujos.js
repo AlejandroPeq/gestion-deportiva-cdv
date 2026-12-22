@@ -4,8 +4,9 @@
 import { html } from '../ui.js';
 import { MARCA, ROPA } from '../config.js';
 
-/** La prenda de config.js. Si el código no está (una prenda que ya no se ofrece), la de «Otra». */
-const prenda = codigo => ROPA.prendas[codigo] ?? ROPA.prendas.OTRA ?? {};
+/** La prenda de config.js. Las que ya no se ofrecen usan la más parecida; si no hay, la de «Otra». */
+const PARECIDA = { PANTALON: 'PANTALON_AZUL', MEDIAS: 'MEDIAS_AZUL', POLO: 'CAMISETA', CALZADO: 'BOLSA' };
+const prenda = codigo => ROPA.prendas[codigo] ?? ROPA.prendas[PARECIDA[codigo]] ?? ROPA.prendas.OTRA ?? {};
 
 // Las cifras del dorsal, calcadas de la camiseta: palo grueso y uniforme (1/6 del alto), esquinas apenas
 // redondeadas. En un lienzo de 100 de alto: [ancho, dónde cae el escudo pequeño, trazado]. El «1» es un palo

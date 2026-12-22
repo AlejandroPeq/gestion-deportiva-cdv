@@ -31,10 +31,12 @@ const RUTAS = [
   [/^inicio$/, () => import('./vistas/inicio.js')],
   [/^plantilla(?:\/(tecnicos))?$/, () => import('./vistas/plantilla.js')],
   [/^jugador\/([\w-]+)$/, () => import('./vistas/jugador.js')],
+  [/^regalos\/([\w-]+)$/, () => import('./vistas/regalos.js')],
   [/^tecnico\/([\w-]+)$/, () => import('./vistas/tecnico.js')],
   [/^multas(?:\/(historial|podio))?$/, () => import('./vistas/multas.js')],
   [/^partidos(?:\/(resultados))?$/, () => import('./vistas/partidos.js')],
   [/^clasificacion$/, () => import('./vistas/clasificacion.js')],
+  [/^fotos$/, () => import('./vistas/fotos.js')],
   [/^partido\/([\w-]+)$/, () => import('./vistas/partido.js')],
   [/^partido\/([\w-]+)\/alineacion$/, () => import('./vistas/alineacion.js')],
   [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
@@ -126,6 +128,7 @@ function pintarMarco() {
     cuenta.classList.toggle('con-jugador', !!yo && !!foto);
   }
   cuenta.classList.toggle('activo', estado.esEditor);
+  cuenta.classList.toggle('identificado', !!(yo || estado.usuario)); // la portada lo marca con un punto azul
   cargarMia();
   const n = pendientes().length; // el mismo número que el menú; también se ve en la portada
   ponerNumero(cuenta, n);

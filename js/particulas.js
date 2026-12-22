@@ -3,15 +3,20 @@
 // Todo el movimiento se calcula en la GPU: cada fotograma solo envía unos pocos números.
 
 import { tonoGl, acentoGl } from './marca.js';
+import { PORTADA } from './config.js';
 
 const gl3 = c => `vec3(${c.map(x => x.toFixed(3)).join(', ')})`;
+/** Un número de la configuración, como float de GLSL. */
+const f = (x, otro = 0) => (Number.isFinite(+x) ? +x : otro).toFixed(3);
+const P = { movil: 9000, ordenador: 20000, sueltas: .05, rojas: .3, humo: .035, cielo: .7, desenfoque: .12, titilan: .1,
+  temblor: 1, latido: .09, borde: .8, reposo: 4.6, cambio: 1.9, ...PORTADA?.particulas }; // lo que falte en config.js
 const VERTICES = `
 attribute vec4 a, b;   // xyz en cada figura, w = brillo (2 rojo, 3 azul)
 attribute vec4 r;      // azar por partícula; w = 1 si flota libre
-uniform float t, mezcla, fuerza, salto, px, aspecto;
+uniform float t, mezcla, fuerza, salto, px, aspecto, bordeA, bordeB;
 uniform vec2 giroA, giroB, centro, escala, dedo;
 varying vec3 color;
-varying float alfa;
+varying float alfa, nitido; // nitido: 1 enfocada, 0 desenfocada
 
 vec3 tinte(float w) {
   return w > 2.5 ? ${gl3(tonoGl([.32, .42, 1]))} : w > 1.5 ? ${gl3(acentoGl())} : mix(${gl3(tonoGl([.62, .82, 1]))}, vec3(1.), w);
@@ -24,36 +29,57 @@ vec3 girar(vec3 p, vec2 g) {
 }
 void main() {
   float k = smoothstep(0., 1., clamp(mezcla * 1.6 - r.z * .6, 0., 1.));
-  vec3 p = mix(girar(a.xyz, giroA), girar(b.xyz, giroB), k);
+  vec3 pa = girar(a.xyz, giroA), pb = girar(b.xyz, giroB);
+  vec3 p = mix(pa, pb, k);
+  // Borde luminoso (el balón): más luz donde la esfera se ve de canto.
+  float borde = mix(bordeA * smoothstep(.6, 1., 1. - abs(pa.z)), bordeB * smoothstep(.6, 1., 1. - abs(pb.z)), k);
   float vuelo = sin(k * 3.1416);
   p += vuelo * .5 * vec3(sin(r.x * 40. + p.y * 3.), cos(r.x * 70. + p.x * 3.), sin(r.x * 90.));
   p += .012 * vec3(sin(t * .9 + r.x * 50.), cos(t * .7 + r.x * 80.), 0.);
+  // Una de cada cinco se mece un poco más: la figura parece respirar sin dejar de leerse.
+  p += step(.8, fract(r.x * 7.)) * ${f(P.temblor * .022)} * vec3(sin(t * .5 + r.z * 40.), cos(t * .43 + r.x * 60.), 0.);
   float d = 3.4 / (3.4 - min(p.z, 2.6));
   vec2 s = centro + p.xy * d * escala;
   color = mix(tinte(a.w), tinte(b.w), k);
   alfa = mix(.05, 1., smoothstep(-.75, .15, p.z));
+  color = mix(color, vec3(.86, .94, 1.), borde * .6);
+  alfa *= 1. + borde * .8;
+  // Profundidad: unas pocas (r.y alto, un 5 %) más grandes y desenfocadas, como si pasaran por delante;
+  // las del fondo de la figura, algo borrosas. El desenfoque lo da el borde suave, sin filtros.
+  float cerca = smoothstep(${f(1 - P.desenfoque, .88)}, 1.0001, r.y);
+  nitido = 1. - max(cerca, smoothstep(-.1, -.8, p.z) * .7);
+  float tam = 1. + cerca * 1.6;
+  alfa *= 1. - cerca * .5;
+  // Algunas titilan.
+  alfa *= 1. - .4 * step(${f(1 - P.titilan, .9)}, fract(r.z * 13.)) * (.5 + .5 * sin(t * 2.1 + r.x * 90.));
 
   if (r.w > .5) {
+    // Polvo que flota alrededor como humo: deriva despacio y ondula; las grandes, azules y muy suaves.
     s = fract(vec2(r.x + t * .012 * (r.y - .4), r.z + t * .014 * (r.y + .25))) * 2.3 - 1.15;
+    s += ${f(P.humo)} * vec2(sin(s.y * 3. + t * .3 + r.x * 2.), cos(s.x * 2.5 - t * .25 + r.z * 2.));
     d = .7 + r.y * 1.5;
-    alfa = .25 + .5 * r.y * (.6 + .4 * sin(t * 1.3 + r.x * 60.));
-    color = tinte(r.y);
+    alfa = (.25 + .5 * r.y * (.6 + .4 * sin(t * 1.3 + r.x * 60.))) * (1. - cerca * .75);
+    color = mix(step(${f(P.rojas)}, fract(r.x * 11.)) > .5 ? tinte(r.y) : tinte(2.), tinte(3.), cerca * .7);
+    nitido = 1. - cerca;
+    tam = 1. + cerca * 2.6;
+    alfa *= ${f(1 - P.cielo)} + ${f(P.cielo)} * smoothstep(-1.15, .5, s.y); // más cielo arriba, como la luz azul; se apagan hacia abajo
   }
+  alfa *= ${f(1 - P.latido)} + ${f(P.latido)} * sin(t * 1.1); // la luz entera late, muy despacio
   vec2 v = (s - dedo) * vec2(aspecto, 1.);
   float l = length(v) + .0001;
   s += v / l / vec2(aspecto, 1.) * fuerza * .2 * exp(-l * l * 16.);
   s *= 1. + salto * salto * (3. + r.y * 6.);
   gl_Position = vec4(s, 0., 1.);
-  gl_PointSize = px * (.8 + r.y * 1.1) * d * (1. + salto * 4.);
+  gl_PointSize = px * (.8 + r.y * 1.1) * d * tam * (1. + salto * 4.);
   alfa *= 1. - salto * salto * .6;
 }`;
 const FRAGMENTOS = `
 precision mediump float;
 varying vec3 color;
-varying float alfa;
+varying float alfa, nitido;
 void main() {
   float d = length(gl_PointCoord - .5);
-  float f = smoothstep(.5, .32, d) * alfa;
+  float f = (1. - smoothstep(.32 * nitido, .5, d)) * alfa;
   gl_FragColor = vec4(color * f, f);
 }`;
 
@@ -150,7 +176,7 @@ function campo(n) {
 }
 
 // ---- Motor --------------------------------------------------------------------
-const REPOSO = 4.6, MORFOSIS = 1.9; // segundos
+const REPOSO = +P.reposo || 4.6, MORFOSIS = +P.cambio || 1.9; // segundos
 
 /**
  * Arranca la animación sobre un canvas. Devuelve null si no hay WebGL.
@@ -161,7 +187,8 @@ export function enjambre(canvas, { encuadre, imagen }) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = innerWidth < 700 ? 9000 : 20000;
+  const N = (innerWidth < 700 ? P.movil : P.ordenador) || 9000;
+  const cadaSuelta = Math.max(2, Math.round(1 / (P.sueltas || .05)));
   let dibujar = N;
 
   const prog = gl.createProgram();
@@ -176,7 +203,7 @@ export function enjambre(canvas, { encuadre, imagen }) {
   gl.useProgram(prog);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const u = Object.fromEntries(['t', 'mezcla', 'fuerza', 'salto', 'px', 'aspecto', 'giroA', 'giroB', 'centro', 'escala', 'dedo'].map(n => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(['t', 'mezcla', 'fuerza', 'salto', 'px', 'aspecto', 'bordeA', 'bordeB', 'giroA', 'giroB', 'centro', 'escala', 'dedo'].map(n => [n, gl.getUniformLocation(prog, n)]));
   const sitio = Object.fromEntries(['a', 'b', 'r'].map(n => [n, gl.getAttribLocation(prog, n)]));
 
   const subir = datos => {
@@ -185,10 +212,10 @@ export function enjambre(canvas, { encuadre, imagen }) {
     gl.bufferData(gl.ARRAY_BUFFER, datos, gl.STATIC_DRAW);
     return b;
   };
-  const figura = (lista, giro) => {
+  const figura = (lista, giro, borde = 0) => {
     const d = new Float32Array(N * 4);
     for (let i = 0; i < N; i++) d.set(lista[i % lista.length], i * 4);
-    return { b: subir(d), giro };
+    return { b: subir(d), giro, borde };
   };
   const unir = (nombre, b) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -196,7 +223,7 @@ export function enjambre(canvas, { encuadre, imagen }) {
     gl.vertexAttribPointer(sitio[nombre], 4, gl.FLOAT, false, 0, 0);
   };
   const sueltas = new Float32Array(N * 4);
-  for (let i = 0; i < N; i++) sueltas.set([azar(), azar() ** 2, azar(), i % 25 === 0 ? 1 : 0], i * 4);
+  for (let i = 0; i < N; i++) sueltas.set([azar(), azar() ** 2, azar(), i % cadaSuelta === 0 ? 1 : 0], i * 4);
   unir('r', subir(sueltas));
 
   let arrastre = 0, inercia = 0;
@@ -204,7 +231,7 @@ export function enjambre(canvas, { encuadre, imagen }) {
   const nube = figura(Array.from({ length: N }, () => [(azar() - .5) * 7, (azar() - .5) * 7, (azar() - .5) * 5, azar()]), t => [t * .1, 0]);
   const figuras = [
     ...(imagen ? [figura(escudo(N, imagen), t => vaiven(t, .3, 0))] : []),
-    figura(balon(N), t => [t * .35 + arrastre, .35]),
+    figura(balon(N), t => [t * .35 + arrastre, .35], +P.borde || 0),
     figura(campo(N), t => vaiven(t, .22, .05)),
   ];
 
@@ -240,6 +267,8 @@ export function enjambre(canvas, { encuadre, imagen }) {
     gl.uniform1f(u.salto, salto);
     gl.uniform1f(u.fuerza, fuerza);
     gl.uniform2fv(u.dedo, dedo);
+    gl.uniform1f(u.bordeA, desde.borde || 0);
+    gl.uniform1f(u.bordeB, figuras[hacia].borde);
     gl.uniform2fv(u.giroA, desde.giro(t));
     gl.uniform2fv(u.giroB, figuras[hacia].giro(t));
     gl.clear(gl.COLOR_BUFFER_BIT);

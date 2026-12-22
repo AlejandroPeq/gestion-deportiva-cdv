@@ -31,6 +31,28 @@ export const MARCA = {
   logo: 'resources/iconos/icono.svg',  // escudo: cabecera, portada, cromos, PDF e icono de la pestaña
 };
 
+// ---- Portada --------------------------------------------------------------------------
+// La pantalla de bienvenida: el texto del botón y cómo se mueven las partículas.
+// Los colores salen de MARCA (color y acento). Las proporciones van de 0 (nada) a 1 (todas).
+export const PORTADA = {
+  entrar: 'Experiencia móvil', // el botón; antes era «Entrar»
+  particulas: {
+    movil: 9000,       // cuántas en el móvil; si el móvil va justo, la app dibuja menos sola
+    ordenador: 20000,  // y en pantallas grandes
+    sueltas: .05,      // parte que flota libre alrededor de la figura, como polvo o humo
+    rojas: .3,         // de las sueltas, cuántas llevan el color de acento
+    humo: .035,        // cuánto ondulan las sueltas (0, en línea recta)
+    cielo: .7,         // cuánto se apagan las sueltas hacia abajo: más luz arriba
+    desenfoque: .12,   // parte grande y desenfocada, que da profundidad
+    titilan: .1,       // parte que titila
+    temblor: 1,        // cuánto se mecen algunas de la figura (0, quietas)
+    latido: .09,       // cuánto late la luz de todas, muy despacio (0, nada)
+    borde: .8,         // brillo del borde del balón (0, sin borde luminoso)
+    reposo: 4.6,       // segundos que se queda cada figura
+    cambio: 1.9,       // segundos que tarda en pasar a la siguiente
+  },
+};
+
 // ---- Ropa del club (sección Club > Ropa) ------------------------------------------
 // Las prendas que se pueden pedir, en el orden en que salen al crear una. Para otro equipo, cambia esta
 // lista: el código (la clave) va en la base de datos, así que no lo cambies si ya hay pedidos con él.
@@ -58,6 +80,59 @@ export const ROPA = {
     MOCHILA: { texto: 'Mochila', parte: 'unica', imagen: 'resources/ropa/mochila.svg' },
     BOLSA: { texto: 'Bolsa', parte: 'unica', imagen: 'resources/ropa/bolsa.svg' },
     OTRA: { texto: 'Otra', parte: 'unica', imagen: 'resources/ropa/otra.svg' },
+  },
+};
+
+// ---- Regalos de cumpleaños (el campo de regalos de cada cumpleañero) -------------------
+// Cada compañero deja un regalo con un mensaje en el campo del que cumple, y este los abre desde ese día.
+//   diasAntes, diasDespues  cuándo se pueden dejar, alrededor del día del cumple
+//   mensaje                 letras como mucho
+//   escudo                  el que va pintado en el centro del campo (y en la imagen del recuerdo): imagen en blanco,
+//                           SVG o PNG sin fondo, y opacidad (0 a 1). Este sale de resources/iconos/icono.svg.
+//   envoltorios             [nombre, papel, lazo, adorno]. Los azules siguen al color de MARCA.
+//   contenidos              lo que puede haber dentro. clave: { nombre, frase (cómo se dice al recibirlo),
+//                           dibujo (opcional: uno de los dibujos de js/vistas/regalos.js; si no, el de la clave) }.
+//                           Dibujos: balon, botas, trofeo, medalla, corona, camiseta (con su dorsal), tarta, abrazo.
+// OJO: diasAntes, diasDespues, mensaje, cuántos envoltorios hay y las claves de contenidos también los comprueba la
+// base de datos: cámbialos igual en regalos_reglas(), en supabase/1_base_de_datos.sql, y ejecútalo.
+export const REGALOS = {
+  diasAntes: 7,
+  diasDespues: 2,
+  mensaje: 280,
+  escudo: { imagen: 'resources/iconos/escudo-blanco.svg', opacidad: .55 },
+  envoltorios: [
+    ['Azul', '#3d6bff', '#ffffff', '#8fb4ff'],
+    ['Blanco', '#ffffff', '#3d6bff', '#dfe6ff'],
+    ['Noche', '#1b2a6b', '#8fb4ff', '#3d6bff'],
+    ['Cielo', '#8fb4ff', '#1b2a6b', '#ffffff'],
+  ],
+  contenidos: {
+    balon: { nombre: 'Balón', frase: 'un balón para marcar muchos goles' },
+    botas: { nombre: 'Botas', frase: 'unas botas para volar por la banda' },
+    trofeo: { nombre: 'Trofeo', frase: 'un trofeo, porque eres un campeón' },
+    medalla: { nombre: 'Medalla', frase: 'una medalla al mejor compañero' },
+    corona: { nombre: 'Corona', frase: 'una corona: hoy mandas tú' },
+    camiseta: { nombre: 'Camiseta', frase: 'una camiseta con tu dorsal' },
+    tarta: { nombre: 'Tarta', frase: 'una tarta para celebrarlo' },
+    abrazo: { nombre: 'Abrazo', frase: 'un abrazo enorme' },
+  },
+};
+
+// ---- Fotos de los partidos (Partidos > Fotos) ---------------------------------------
+// Quién las ve no se cambia aquí: lo decide fotos_partidos(), en supabase/1_base_de_datos.sql.
+export const FOTOS = {
+  porTanda: 30,    // cuántas se pueden elegir de una vez; con muchas más, un móvil modesto se queda sin memoria
+  grande: 1600,    // píxeles del lado mayor de la foto a pantalla completa
+  mini: 640,       // y de su copia para los mosaicos
+  calidad: .8,     // de 0 a 1: más calidad, más peso y menos fotos en el espacio de Supabase
+  enPartido: 7,    // cuántas se ven dentro del partido antes del «+N»
+  enAlbum: 6,      // y en cada álbum de la galería, además de la portada
+  textos: {
+    titulo: 'Fotos', // el de la galería y el de su pestaña
+    permiso: 'Las ven los jugadores identificados y los gestores. Si sale algún menor, asegúrate de tener permiso de su familia.', // al subir
+    sinIdentificar: ['Solo para el equipo', 'Di quién eres y verás las fotos de todos los partidos.'],
+    vacia: ['Aún no hay fotos', 'Aparecerán aquí en cuanto los gestores suban las primeras.'],
+    vaciaGestor: ['Aún no hay fotos', 'Entra en un partido ya empezado y toca «Fotos» para subir las primeras.'],
   },
 };
 

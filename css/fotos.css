@@ -1,0 +1,89 @@
+/* Fotos de los partidos: galería, mosaicos, visor y ventana de subida. Prefijo fo-. */
+
+/* ---- Mosaico: cada foto crece según su proporción, así las filas cuadran sin recortar ---- */
+.fo-mosaico { --fila: 108px; display: flex; flex-wrap: wrap; gap: 4px; border-radius: 22px; overflow: hidden; }
+.fo-mosaico::after { content: ''; flex: 1000 0 0; min-width: 0; height: 0; margin-left: -4px; } /* la última fila no se estira */
+.fo-mosaico.fo-corta::after { content: none; } /* con «+7» al final, sí: queda un bloque entero */
+.fo-foto { position: relative; flex: var(--r) 1 calc(var(--r) * var(--fila)); aspect-ratio: var(--r); max-width: 100%; max-height: 300px; overflow: hidden; background: var(--c, var(--sup)); }
+.fo-foto img, .fo-portada img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fo-foto img { transition: scale .5s var(--muelle); }
+.fo-foto:active img { scale: 1.05; }
+.fo-foto:focus-visible { outline-offset: -3px; }
+.fo-mas { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(6 7 9 / .62); font-size: 1.6rem; font-weight: 500; letter-spacing: -.03em; }
+@media (hover: hover) { .fo-foto:hover img, .fo-portada button:hover img { scale: 1.03; } }
+
+/* ---- En el partido ---- */
+.fo-partido { margin-top: 28px; }
+.fo-partido .boton.mini { display: flex; align-items: center; gap: 6px; }
+.fo-partido .boton.mini .icono { width: 17px; height: 17px; }
+
+/* ---- Galería ---- */
+.fo-resumen { margin: 6px 0 18px; color: var(--suave); }
+.fo-resumen b { color: var(--texto); }
+.fo-galeria { display: grid; gap: 34px; }
+.fo-album { display: grid; gap: 4px; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 560px; }
+.fo-portada { position: relative; border-radius: 28px; overflow: hidden; isolation: isolate; }
+.fo-portada > button { display: block; width: 100%; aspect-ratio: var(--r); max-height: 72vh; overflow: hidden; background: var(--c, var(--sup)); }
+.fo-portada > button:focus-visible { outline-offset: -3px; border-radius: 28px; }
+.fo-portada img { transition: scale .6s var(--muelle); }
+.fo-rotulo { position: absolute; inset: auto 0 0; padding: 64px 20px 18px; pointer-events: none; background: linear-gradient(transparent, rgb(6 7 9 / .42) 40%, rgb(6 7 9 / .86)); }
+.fo-rotulo small { color: #d5daea; }
+.fo-rotulo h2 { font-size: clamp(1.7rem, 7.6vw, 2.5rem); line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
+.fo-rotulo p { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.fo-rotulo p > span:last-child { margin-left: auto; color: #d5daea; }
+.fo-rotulo .marcador { font-size: 1.3rem; letter-spacing: -.03em; }
+.fo-ir { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgb(6 7 9 / .55); backdrop-filter: blur(14px); }
+.fo-ir:hover { background: var(--azul); }
+
+/* ---- Visor ---- */
+.fo-visor { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #000; color: var(--texto); }
+.fo-visor[open] { animation: fo-abre .32s cubic-bezier(.2, .9, .3, 1); }
+@keyframes fo-abre { from { opacity: 0; scale: .94; } }
+.fo-carril { display: flex; height: 100%; overflow: auto hidden; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.fo-carril:focus { outline: none; }
+.fo-carril::-webkit-scrollbar, .fo-tira::-webkit-scrollbar { display: none; }
+.fo-carril figure { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.fo-carril img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.fo-visor > :is(header, footer) { position: absolute; inset-inline: 0; transition: opacity .25s, translate .35s cubic-bezier(.2, .9, .3, 1), visibility 0s; }
+.fo-visor > header { top: 0; display: flex; align-items: center; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 34px 20px; background: linear-gradient(rgb(0 0 0 / .72), transparent); }
+.fo-cuenta { font-weight: 500; }
+.fo-botones { display: flex; gap: 8px; }
+.fo-visor .boton-icono { background: rgb(31 34 42 / .82); }
+.fo-visor > footer { bottom: 0; padding: 44px 0 calc(16px + var(--abajo)); background: linear-gradient(transparent, rgb(0 0 0 / .82) 55%); pointer-events: none; }
+.fo-visor > footer p { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0 20px; }
+.fo-visor > footer small { flex: none; }
+.fo-tira { position: relative; display: flex; gap: 5px; margin-top: 12px; padding: 4px 20px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; }
+.fo-tira button { flex: none; width: 42px; height: 54px; border-radius: 12px; overflow: hidden; background: var(--c); opacity: .5; transition: width .35s var(--muelle), opacity .25s; }
+.fo-tira button[aria-current] { width: 66px; opacity: 1; box-shadow: 0 0 0 2px #fff; }
+.fo-tira img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fo-limpio > header { opacity: 0; visibility: hidden; translate: 0 -20px; }
+.fo-limpio > footer { opacity: 0; visibility: hidden; translate: 0 20px; }
+.fo-limpio > :is(header, footer) { transition: opacity .25s, translate .35s, visibility 0s .25s; }
+
+/* ---- Subir ---- */
+.fo-destino { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 500; }
+.fo-destino span { flex: none; color: var(--suave); font-size: .9rem; font-weight: 400; }
+.fo-elegidas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.fo-elegida { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: var(--sup-2); }
+.fo-elegida > span { display: grid; place-items: center; align-content: center; gap: 4px; width: 100%; height: 100%; padding: 0; text-align: center; color: var(--mal); }
+.fo-elegida[data-estado=mala] > span { padding: 8px; }
+.fo-elegida small { font-size: .74rem; line-height: 1.2; }
+.fo-elegida img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fo-llega .4s var(--muelle); }
+@keyframes fo-llega { from { opacity: 0; scale: .9; } }
+.fo-elegida > button { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; }
+.fo-elegida > button .icono { width: 26px; height: 26px; padding: 6px; border-radius: 50%; background: rgb(6 7 9 / .72); stroke-width: 3; }
+.fo-elegida:is([data-estado=preparando], [data-estado=subiendo])::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgb(143 180 255 / .34) 50%, transparent 70%); animation: fo-brilla 1.1s linear infinite; }
+@keyframes fo-brilla { from { translate: -100%; } to { translate: 100%; } }
+.fo-elegida[data-estado=subida] img { opacity: .4; }
+.fo-elegida[data-estado=subida]::after { content: ''; position: absolute; left: 50%; top: 44%; width: 11px; height: 22px; border: solid #fff; border-width: 0 3px 3px 0; translate: -50% -50%; rotate: 45deg; }
+.fo-elegidas[inert] button { display: none; }
+.fo-quien { display: flex; gap: 10px; color: var(--suave); font-size: .88rem; }
+.fo-quien .icono { width: 18px; height: 18px; margin-top: 1px; }
+
+@media (min-width: 900px) {
+  .fo-mosaico { --fila: 190px; }
+  .fo-foto { max-height: 380px; }
+  .fo-album:has(.fo-mosaico) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; align-items: start; }
+  .fo-album .fo-mosaico { --fila: 130px; }
+}
+@media (prefers-reduced-motion: reduce) { .fo-visor[open], .fo-elegida img, .fo-elegida::after { animation: none !important; } }

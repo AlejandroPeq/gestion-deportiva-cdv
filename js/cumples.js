@@ -4,13 +4,14 @@
 // La fecha la pone el propio jugador desde su cuenta (con la llave de su móvil) o un gestor desde
 // la ficha. Las felicitaciones y el aviso push son de la base de datos.
 // Estilos en css/cumples.css. Clases con prefijo cumple-.
-import { estado, jugador, alCambiar, felicitarA, miNacimiento } from './datos.js';
+import { estado, jugador, alCambiar, felicitarA, miNacimiento, rpc } from './datos.js';
 import { html, icono, hoja, avatar, alias, aliasCorto, mensaje, diaISO, plural } from './ui.js';
 import { miJugador, unido, elegirJugador } from './identidad.js';
 import { campoFecha, montarFechas } from './fecha.js';
 import { escena, montarEscenas } from './escenas.js';
 import { fluir } from './fluido.js';
 import { tono as deMarca } from './marca.js';
+import { REGALOS } from './config.js';
 
 // Estilos: se piden al cargar este módulo (lo carga Inicio, que es lo primero que se ve).
 if (!document.querySelector('link[data-cumples]')) {
@@ -48,6 +49,17 @@ const cumplenHoy = () => conFecha().filter(j => cumpleEn(j.fecha_nacimiento, new
 const proximosCumples = (dias = 7) => conFecha().map(j => ({ j, n: faltan(j.fecha_nacimiento) })).filter(x => x.n > 0 && x.n <= dias).sort((a, b) => a.n - b.n);
 export const esHoy = j => !!j?.activo && cumpleEn(j.fecha_nacimiento, new Date());
 const cuando = n => (n === 1 ? 'Mañana' : `El ${DIAS[dentroDe(n).getDay()]}`);
+/**
+ * El cumpleaños de sus regalos (js/vistas/regalos.js): el de los días de REGALOS (js/config.js), como en la base de
+ * datos; si no hay, el último que pasó. { anio, faltan (negativo si ya pasó), abierta (se pueden dejar) }.
+ */
+export function temporadaRegalos(j) {
+  const nac = j?.fecha_nacimiento;
+  if (!nac) return null;
+  for (let n = -REGALOS.diasDespues; n <= REGALOS.diasAntes; n++) if (cumpleEn(nac, dentroDe(n))) return { anio: dentroDe(n).getFullYear(), faltan: n, abierta: true };
+  for (let n = REGALOS.diasDespues + 1; n <= 366; n++) if (cumpleEn(nac, dentroDe(-n))) return { anio: dentroDe(-n).getFullYear(), faltan: -n, abierta: false };
+  return null;
+}
 
 // ---- Felicitaciones ---------------------------------------------------------------------
 /** Quién le ha felicitado este año, del primero al último. */
@@ -126,7 +138,7 @@ function tarta() {
 }
 
 /** Confeti que sale disparado desde un elemento (el botón que se ha tocado). */
-function confeti(desde, { cuantos = 150 } = {}) {
+export function confeti(desde, { cuantos = 150 } = {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const lienzo = document.createElement('canvas');
   lienzo.className = 'cumple-confeti';
@@ -177,9 +189,18 @@ function ventanaCumple(j) {
       <p class="cumple-anos"><b>${anos(j)}</b><span>años</span></p>
       <p class="cumple-texto">${propio ? 'Todo el equipo te desea un gran día. ¡A celebrarlo!' : `Hoy cumple ${alias(j)}. Felicítale y le saldrá tu cara en su cumpleaños.`}</p>
       <p class="cumple-felicitan" data-felicitan>${pie()}</p>
+      <a class="cumple-regalos" href="#/regalos/${j.id}" data-cerrar><span class="cumple-regalos-icono">${icono('regalo')}</span>
+        <span><b>${propio ? 'Abre tus regalos' : 'Déjale un regalo'}</b><small data-regalos>${propio ? 'Tus compañeros te los dejan en tu campo' : 'Con un mensaje, en el sitio de su campo que quieras'}</small></span>${icono('siguiente')}</a>
     </div>`,
     alMontar() {
       if (propio) setTimeout(() => confeti(d.querySelector('.cumple-foto'), { cuantos: 180 }), 450);
+      // Cuántos regalos hay ya en su campo. Si la base de datos aún no los tiene, se queda el texto de antes.
+      rpc('campo_regalos', { p_cumple: j.id, p_anio: temporadaRegalos(j)?.anio ?? new Date().getFullYear() }).then(l => {
+        const n = l?.length ?? 0, sin = l?.filter(r => !r.abierto_at).length ?? 0;
+        if (!n) return;
+        d.querySelector('[data-regalos]').textContent = propio ? (sin ? `${plural(sin, 'regalo te espera', 'regalos te esperan')}` : '¡Los has abierto todos!')
+          : `${plural(n, 'regalo')} en su campo. ¡Deja el tuyo!`;
+      }).catch(() => {});
     },
     async alEnviar() {
       if (propio || hecho || ya()) return;
@@ -253,14 +274,22 @@ export function tarjetaCumple() {
   }
   const p = proximosCumples(7)[0];
   if (!p) return '';
-  return html`<a class="pieza ancha cumple-pronto" href="#/jugador/${p.j.id}">${avatar(p.j)}
+  return html`<a class="pieza ancha cumple-pronto" href="#/regalos/${p.j.id}">${avatar(p.j)}
     <span><span class="pieza-titulo">Próximo cumpleaños</span><strong>${p.j.id === miJugador() ? 'El tuyo' : alias(p.j)}</strong><small>${cuando(p.n)}, ${diaCumple(p.j)} · cumple ${anos(p.j) + (dentroDe(p.n).getFullYear() > new Date().getFullYear() ? 1 : 0)}</small></span>
-    <span class="cumple-pronto-icono">${icono('tarta')}</span></a>`;
+    <span class="cumple-pronto-icono">${icono('regalo')}</span></a>`;
 }
 
 /** En la ficha del jugador, el día de su cumpleaños. */
 export function avisoFicha(j) {
-  if (!esHoy(j)) return '';
+  const t = temporadaRegalos(j), propio = j?.id === miJugador();
+  // La semana de su cumpleaños (o si es el tuyo y fue hace poco), el acceso a su campo de regalos.
+  const regalos = t && (t.abierta || (propio && t.faltan >= -30)) && html`<a class="cumple-ficha-regalos" href="#/regalos/${j.id}">${icono('regalo')}
+    <span><strong>${propio ? 'Tu campo de regalos' : 'Su campo de regalos'}</strong><small>${propio ? (t.faltan > 0 ? 'Se abren el día de tu cumple' : 'Ábrelos cuando quieras')
+      : t.faltan > 0 ? `Cumple ${cuando(t.faltan).toLowerCase()}. Déjale un regalo con un mensaje` : 'Déjale un regalo con un mensaje'}</small></span>${icono('siguiente')}</a>`;
+  if (!esHoy(j)) return regalos || '';
+  return html`${aviso(j)}${regalos}`;
+}
+function aviso(j) {
   const propio = j.id === miJugador();
   return html`<button type="button" class="cumple-ficha" data-accion="ver-cumple" data-id="${j.id}">
     <span class="cumple-chispas" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i style="--i:${i}"></i>`)}</span>

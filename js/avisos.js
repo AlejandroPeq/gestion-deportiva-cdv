@@ -6,7 +6,7 @@ import { html, hoja, plantilla, mensaje } from './ui.js';
 import { miJugador, ponerJugador, campoJugador, montarJugador, revisarEleccion, pinesDe, avisoUnaVez, unido } from './identidad.js';
 
 const TIPOS = [
-  ['convocatoria', 'Partidos y convocatoria', 'Al subirla o cambiarla, si te falta confirmarla, para decir si puedes ir y si hay un amistoso nuevo'],
+  ['convocatoria', 'Partidos y convocatoria', 'Al subirla o cambiarla, si te falta confirmarla, para decir si puedes ir y si hay un amistoso o fotos nuevas'],
   ['recordatorio', 'Recordatorio de la convocatoria', 'Unas 2 horas antes de la hora de convocatoria'],
   ['eventos', 'Comidas y eventos', 'Al publicar un plan, si te falta responder o votar, y ese mismo día'],
   ['entrenos', 'Entrenos y estrategia', 'Al poner un entreno y al compartir una jugada. Solo si has dicho quién eres'],

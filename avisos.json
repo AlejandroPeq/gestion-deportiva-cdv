@@ -182,10 +182,10 @@
     "cumple": {
       "activo": true,
       "titulo": "¡Hoy es el cumple de {nombre}!",
-      "texto": "[Cumple {edad} años. ]Entra en la app y felicítale.",
+      "texto": "[Cumple {edad} años. ]Felicítale y déjale un regalo en su campo.",
       "huecos": { "nombre": "Apodo o nombre del que cumple", "edad": "Años que cumple (vacío si no se sabe)" },
       "variantes": {
-        "tuyo": { "titulo": "¡Feliz cumpleaños, {nombre}!", "texto": "Todo el equipo te desea un gran día. Entra y mira quién te ha felicitado." }
+        "tuyo": { "titulo": "¡Feliz cumpleaños, {nombre}!", "texto": "Todo el equipo te desea un gran día. Entra a abrir tus regalos." }
       }
     },
     "entreno": {
@@ -237,6 +237,15 @@
       "huecos": { "rival": "Rival", "tipo": "Amistoso, Copa...", "dia": "sábado, 3 de enero", "hora": "Hora (vacía si aún no se sabe)", "n": "Cuántos partidos" },
       "variantes": {
         "varios": { "titulo": "{n} partidos nuevos", "texto": "El primero, contra {rival}, {dia}. Di si puedes ir." }
+      }
+    },
+    "fotos": {
+      "activo": true,
+      "titulo": "{fotos:Nueva foto|# fotos nuevas} del partido",
+      "texto": "Contra {rival}. Entra a {fotos:verla|verlas}.",
+      "huecos": { "fotos": "Cuántas fotos", "rival": "Rival", "n": "Cuántos partidos" },
+      "variantes": {
+        "varios": { "titulo": "{fotos} fotos nuevas", "texto": "De {n} partidos. Entra a verlas." }
       }
     },
     "prueba": {

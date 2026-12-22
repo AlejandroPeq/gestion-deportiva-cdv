@@ -57,7 +57,6 @@
 
 /* ---- Pedidos ---- */
 .ro-pedido { padding: 20px 16px 16px; border-radius: var(--r); background: var(--sup); }
-.ro-pedido.vivo { background: linear-gradient(var(--sup), var(--sup)) padding-box, linear-gradient(140deg, var(--azul), transparent 45%, rgb(143 180 255 / .5)) border-box; border: 1.5px solid transparent; }
 .ro-pedido > header { padding: 0 4px; }
 .ro-pedido h2 { margin-top: 10px; font-size: 1.5rem; letter-spacing: -.03em; }
 .ro-pedido header p { margin-top: 2px; color: var(--suave); }
@@ -213,7 +212,6 @@ button.ro-cara:active { scale: .93; }
 .id-idea { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 12px 16px 16px; border-radius: 26px; background: var(--sup); overflow: hidden; isolation: isolate; animation: ro-entra .5s var(--muelle) both; }
 .id-idea::before { content: ''; position: absolute; inset: 0 auto 0 0; z-index: -1; width: calc(var(--peso) * 100%); background: linear-gradient(90deg, rgb(61 107 255 / .06), rgb(61 107 255 / .16)); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
 .id-idea.en_marcha { grid-template-columns: minmax(0, 1fr) auto; }
-.id-idea.lider { background: linear-gradient(var(--sup), var(--sup)) padding-box, linear-gradient(130deg, var(--cielo), var(--azul) 40%, transparent 75%) border-box; border: 1.5px solid transparent; }
 .id-puesto { align-self: start; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sup-2); color: var(--suave); font-weight: 600; font-size: .9rem; }
 .lider .id-puesto { background: #fff; color: var(--tinta); }
 .id-cuerpo strong { display: block; font-size: 1.08rem; font-weight: 500; line-height: 1.25; text-wrap: pretty; }
@@ -379,10 +377,8 @@ button.id-voto:active { scale: .9; }
 /* En la tarjeta, en su esquina de arriba, sobre la columna del voto */
 .id-idea > .id-compartir { position: absolute; top: 10px; right: 10px; z-index: 1; width: 32px; height: 32px; background: rgb(255 255 255 / .05); border: 1px solid var(--linea); }
 .id-idea > .id-voto { margin-top: 28px; }
-.id-idea.lider > .id-compartir { top: 9px; right: 9px; }
 /* El lápiz de los gestores, al lado, con el mismo aire */
 .id-idea > .id-editar { top: 10px; right: 48px; width: 32px; height: 32px; background: rgb(255 255 255 / .05); border: 1px solid var(--linea); }
-.id-idea.lider > .id-editar { top: 9px; right: 47px; }
 .id-resaltada { animation: id-resalta 2.4s ease-out 1; }
 @keyframes id-resalta { 0%, 30% { box-shadow: 0 0 0 2px var(--azul), 0 0 28px rgb(61 107 255 / .45); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .id-resaltada { animation: none; box-shadow: 0 0 0 2px var(--azul); } }
@@ -395,8 +391,8 @@ button.id-voto:active { scale: .9; }
   background: radial-gradient(120% 80% at 50% 0%, rgb(61 107 255 / .42), transparent 68%), var(--sup); }
 .ro-vs-carta.lista { border-color: var(--aviso); background: radial-gradient(120% 80% at 50% 0%, rgb(217 208 255 / .4), transparent 68%), var(--sup); box-shadow: 0 0 26px rgb(217 208 255 / .18); }
 .ro-vs-carta.entregada { background: radial-gradient(120% 80% at 50% 0%, rgb(143 180 255 / .3), transparent 68%), var(--sup); }
-.ro-vs-dibujo { display: grid; place-items: center; height: 180px; }
-.ro-vs-dibujo .ro-dibujo { width: auto; height: 100%; max-width: 76%; transition: transform .6s var(--muelle); }
+.ro-vs-dibujo { display: grid; grid-template-rows: 100%; place-items: center; height: 180px; }
+.ro-vs-dibujo .ro-dibujo { width: auto; height: 100%; max-width: 76%; min-height: 0; object-fit: contain; transition: transform .6s var(--muelle); }
 .ro-vs-carta:active .ro-vs-dibujo .ro-dibujo { transform: scale(.96) rotate(-2deg); }
 .ro-vs-carta.pedida .ro-vs-dibujo .ro-dibujo, .ro-vs-carta.encargada .ro-vs-dibujo .ro-dibujo { opacity: .78; }
 .ro-vs-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

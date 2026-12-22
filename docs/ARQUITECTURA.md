@@ -66,23 +66,25 @@ js/
   formularios.js, fecha.js      Altas, ediciones y selector de fecha y hora
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
+  fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor a pantalla completa y subida
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
   excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
-  pendientes.js, cumples.js     Lo que le queda por hacer al jugador, y cumpleaños
+  pendientes.js, cumples.js     Lo que le queda por hacer al jugador, y cumpleaños (su campo de regalos: vistas/regalos.js)
   papel.js              Hoja blanca de los PDF para imprimir
   vendor/supabase.js    Librería de Supabase, dentro de la app: no depende de otra web
   vistas/               Una pantalla por fichero
-  entrenos/, eventos/, cuotas/, ropa/   Piezas de esas secciones: cálculos, ventanas, dibujos e informes en PDF
+  entrenos/, eventos/, cuotas/, ropa/   Piezas de esas secciones: cálculos, ventanas, imágenes de la ropa con su dorsal e informes en PDF
   guia/                 Textos (temas.js) y animaciones (escenas-*.js) de la guía
 resources/
   fonts/                Google Sans y las letras de la camiseta (licencias en OFL*.txt)
   iconos/               Escudo e iconos de la app instalada
-  ropa/                 Fotos de las prendas, si se quieren en lugar de los dibujos
+  ropa/                 Una imagen por prenda (y su espalda), con su ruta en ROPA de js/config.js
 herramientas/
   comprobar.mjs         Revisión de la app. Se pasa sola antes de publicar
+  dibujar-ropa.mjs      Vuelve a dibujar las imágenes de resources/ropa/ (solo para cambiar un dibujo)
 .github/workflows/publicar.yml   Revisa, pone la versión y publica solo los ficheros de la app
 supabase/               Solo en local: no se sube a GitHub
   1_base_de_datos.sql   TODA la base de datos. Se puede repetir sin perder datos
@@ -143,6 +145,7 @@ Cada vista exporta un objeto:
 **Los permisos están en la base de datos**, no en la app:
 
 - **Leer:** cualquiera puede leer lo público. Las bajas, los entrenos y la disponibilidad, solo los gestores. Los borradores (convocatorias y eventos sin publicar), también.
+- **Fotos de los partidos:** la lista la da `fotos_partidos()` a los gestores y a quien demuestra con su llave que es un jugador. Los ficheros están en un almacén público con nombres que no se pueden adivinar: quien reciba la dirección de una foto puede abrirla.
 - **Escribir:** solo los usuarios de la tabla `editores`.
 - **Los jugadores no tienen cuenta.** Su móvil guarda una llave y la base de datos, su huella. Todo lo que hacen pasa por funciones que la comprueban (`comprobar_llave()`), y solo pueden cambiar lo suyo. Un PIN sirve para pasar el jugador a otro móvil.
 - **En `1_base_de_datos.sql`** los permisos se dan por listas, al final: lo que no está en una lista queda cerrado. Al crear una tabla o una función hay que añadirla a la suya.
@@ -175,7 +178,7 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 
 | Fichero | Qué se cambia |
 | --- | --- |
-| `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
+| `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, la portada (`PORTADA`: texto del botón y partículas: cuántas, desenfoque, polvo, humo, latido, borde del balón y tiempos), mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
 | `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena |
 | `js/ejercicios.js` | Catálogo de ejercicios, tipos de trabajo, sesiones tipo y duraciones |
@@ -209,6 +212,7 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - `[ ... ]` es un trozo opcional: solo sale si tienen valor todos sus huecos. `{multas:una multa|# multas}` elige singular o plural. `{?porteria}` no escribe nada: solo hace que su trozo salga cuando se cumple.
 - `variantes` son casos del mismo aviso (convocatoria cambiada, multa fuera de plazo...). Lo que no lleve la variante se toma del aviso.
 - El aviso `cumple` sale a las 9:00 del día del cumple: el general va a quien tenga activado «Cumpleaños» (menos al propio jugador) y la variante `tuyo`, solo al que cumple. Lo pone en cola `programar_cumples_push()`, que llama el programador de avisos cada pocos minutos.
+- Regalos de cumpleaños: tabla `regalos`, cerrada a la app. Se escribe con `dejar_regalo()`, `quitar_regalo()` y `abrir_regalo()` (llave del móvil) y se lee solo con `campo_regalos()`, que esconde quién lo dejó y qué hay dentro hasta que se abre, y el mensaje a todos menos a quien cumple y a quien lo dejó. La imagen del recuerdo se dibuja en el móvil (canvas) y no se sube. Plazos, largo del mensaje, envoltorios y contenidos: `REGALOS` en `js/config.js`; la base de datos comprueba lo mismo en `regalos_reglas()`.
 - Todo lo que se crea avisa solo: entreno, jugada compartida, idea, pedido de ropa, pedido personal (a los gestores), amistoso o copa y cuota. Lo hacen disparadores de la base de datos con `novedad_push()`; `resumen_novedad()` saca los datos del momento. El primero sale al instante, los siguientes en 10 minutos van juntos, y de 22:00 a 9:00 esperan. Los entrenos y las jugadas solo llegan a móviles identificados y a gestores.
 - Decir quién eres no activa los avisos: hay que dar permiso en el móvil. `js/avisos.js` lo ofrece a quien le falta (como mucho tres veces) y los gestores ven quién los tiene en «Móviles de los jugadores» (`moviles_con_avisos()`).
 - `motivos` son los textos de los motivos de multa («llegar tarde»...) y `siglas`, las del equipo en el aviso de resultado.

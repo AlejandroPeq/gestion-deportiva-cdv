@@ -21,6 +21,7 @@
   body.menu-fila .muelle .pestanas { flex: 1; min-width: 0; gap: 0; padding: 0; border-radius: 26px; background: none; }
   body.menu-fila .muelle .pestanas[hidden] { display: none; }
   .menu-fila .pestanas a { height: 52px; padding: 0 5px; border-radius: 26px; color: #c3c9de; font-size: clamp(.76rem, 3.75vw, .93rem); letter-spacing: -.015em; white-space: nowrap; }
+  .menu-fila .pestanas:has(> :nth-child(4)) a { padding: 0 3px; font-size: clamp(.64rem, 3.2vw, .82rem); letter-spacing: -.02em; } /* con cuatro, como en Partidos */
   .menu-fila .pestanas a:hover, .menu-fila .pestanas a[aria-current] { color: #fff; }
 
   /* El panel con todas las secciones nace del botón */

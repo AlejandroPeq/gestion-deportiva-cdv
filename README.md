@@ -26,6 +26,7 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
 - Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.
 - Los amistosos llevan su etiqueta y no cuentan para los puntos ni para las estadísticas de los jugadores: se consultan aparte, en Datos.
+- Los gestores suben fotos desde cada partido y todas quedan en una galería, con un álbum por partido. Solo las ven los gestores y los jugadores identificados.
 
 ### Convocatoria
 - Los gestores eligen a los convocados y la publican cuando está lista. Hasta entonces solo la ven ellos.

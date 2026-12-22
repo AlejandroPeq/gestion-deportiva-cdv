@@ -22,7 +22,14 @@ export const SECCIONES = {
 };
 
 export const NOVEDADES = [
+  { fecha: '2026-12-22', puntos: [
+    { seccion: 'app', titulo: 'Una portada con más vida', texto: 'Las partículas ganan profundidad, con polvo azul y rojo flotando alrededor; el balón tiene un borde de luz y el azul se funde más suave con el negro. El botón ahora dice «Experiencia móvil» y tu foto lleva un punto azul cuando la app sabe quién eres.' },
+    { seccion: 'partidos', titulo: 'Las fotos de los partidos', texto: 'En Partidos > Fotos tienes las de todos los partidos, por álbumes. Pásalas a pantalla completa y comparte o guarda la que quieras. Solo las ve el equipo.' },
+    { seccion: 'partidos', titulo: 'Sube fotos del partido', texto: 'En un partido ya empezado, toca «Fotos» y elige hasta 30 de una vez. La app las reduce sola y avisa al equipo.', gestores: true },
+  ] },
   { fecha: '2026-12-21', puntos: [
+    { seccion: 'plantilla', titulo: 'Regalos de cumpleaños', texto: 'Los días antes de un cumple, deja un regalo con un mensaje en su campo: tú eliges el envoltorio, qué hay dentro y dónde ponerlo.' },
+    { seccion: 'plantilla', titulo: 'Abre tus regalos', texto: 'Desde el día de tu cumple, cuando quieras. Uno a uno, con su mensaje, y al final guarda el recuerdo como imagen.' },
     { seccion: 'app', titulo: 'Te avisamos de todo lo nuevo', texto: 'Entrenos, jugadas, ideas, pedidos de ropa, cuotas y amistosos: en cuanto se crean, te llega al móvil. En los avisos eliges cuáles quieres.' },
     { seccion: 'app', titulo: 'Activa los avisos en tu móvil', texto: 'Decir quién eres no basta: hay que activarlos y dar permiso. Si te falta, la app te lo ofrece.' },
     { seccion: 'app', titulo: 'Quién recibe los avisos', texto: 'En «Móviles de los jugadores» ves quién los tiene activados y quién no.', gestores: true },

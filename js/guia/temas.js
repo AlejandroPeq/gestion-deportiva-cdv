@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { HORARIO_RFFM } from '../config.js';
+import { FOTOS, HORARIO_RFFM } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -64,13 +64,15 @@ export const GRUPOS = [
         [8.8, 'Cambia de pestaña', 'Estadísticas compara a cada jugador con el resto. En Multas ves las suyas.'],
       ],
       notas: [['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.']] },
-    { id: 'cumples', icono: 'tarta', titulo: 'Cumpleaños', resumen: 'Pon el tuyo y felicita a los demás', escena: equipo('escenaCumple'),
+    { id: 'cumples', icono: 'tarta', titulo: 'Cumpleaños', resumen: 'Felicita, deja regalos y abre los tuyos', escena: equipo('escenaCumple'),
       pasos: [
         [0, 'Pon tu cumpleaños', 'En tu cuenta, toca «Tu cumpleaños» y elige el día. Sale en tu ficha.'],
         [4.6, 'Ese día llega un aviso', 'A las 9:00, a todo el equipo. Tú recibes el tuyo, con felicitación incluida.'],
         [7, 'Felicita con un toque', 'Al abrir la app sale su ventana. Toca «Felicitar» y tu cara aparece entre los que le han felicitado.'],
       ],
-      notas: [['También desde Inicio y su ficha', 'Ese día, Inicio y la ficha del jugador lo celebran. Tienes hasta dos días después para felicitarle.'],
+      notas: [['Déjale un regalo en su campo', 'Unos días antes: elige envoltorio, qué hay dentro y un mensaje, y ponlo donde quieras del campo. Solo lo lee él al abrirlo.'],
+        ['Abre los tuyos cuando quieras', 'Desde el día de tu cumple, uno a uno. Al final, «Guardar el recuerdo» hace una imagen con todos los mensajes.'],
+        ['También desde Inicio y su ficha', 'Ese día, Inicio y la ficha del jugador lo celebran. Tienes hasta dos días después para felicitarle.'],
         ['¿No quieres el aviso?', 'Quita «Cumpleaños» en los ajustes de avisos.'],
         ['Los gestores', 'Pueden poner o corregir la fecha de cualquiera con el lápiz de su ficha.']] },
     { id: 'partidos', icono: 'partidos', titulo: 'Partidos', resumen: 'Calendario, resultados y clasificación', escena: equipo('escenaPartidos'),
@@ -79,7 +81,8 @@ export const GRUPOS = [
         [4.7, 'Entra en un partido', 'El once sobre el campo, con los goles, las asistencias y las tarjetas de cada uno.'],
         [9.3, 'La clasificación', 'Toca un equipo para ver su detalle. En Resultados está también el resto del grupo.'],
       ],
-      notas: [['Los amistosos', 'Llevan su etiqueta y no cuentan para la liga. Sus estadísticas están en Datos, al elegir «Amistoso».']] },
+      notas: [['Los amistosos', 'Llevan su etiqueta y no cuentan para la liga. Sus estadísticas están en Datos, al elegir «Amistoso».'],
+        ['Las fotos', 'En la pestaña Fotos, un álbum por partido. Toca una para verla en grande y pásalas con el dedo. Tienes que haber dicho quién eres.']] },
     { id: 'disponibilidad', icono: 'disponible', titulo: 'Di si puedes ir', resumen: 'A los partidos y a los entrenos', escena: cuentas('escenaDisponibilidad'),
       pasos: [
         [0, 'Un toque por día', 'En Inicio tienes los entrenos y el partido de la semana: puedo, no lo sé o no puedo.'],
@@ -190,7 +193,8 @@ export const GRUPOS = [
         [6.6, 'Ya está en el calendario', 'Con su etiqueta. Desde ahí convocas y colocas el once, como en cualquier partido.'],
         [9.4, 'Pon el resultado', 'Después de jugarlo, entra en el partido y tócalo. Luego puedes apuntar minutos, goles y tarjetas.'],
       ],
-      notas: [['No cuenta para la liga', 'Los amistosos no suman puntos ni entran en las estadísticas de los jugadores. Se consultan aparte, en Datos.'],
+      notas: [['Sube fotos de cualquier partido', `Desde que empieza, dentro del partido tienes el botón «Fotos». Elige hasta ${FOTOS.porTanda} a la vez: se reducen solas y se avisa al equipo. Para quitar una, ábrela y toca la papelera.`],
+        ['No cuenta para la liga', 'Los amistosos no suman puntos ni entran en las estadísticas de los jugadores. Se consultan aparte, en Datos.'],
         ['Editar o eliminar', 'Desde el propio partido, en «Editar partido». Si lo eliminas, sus multas se conservan.']] },
     { id: 'convocar', icono: 'campana', titulo: 'Preparar la convocatoria', resumen: 'Convocar, publicar y avisar', escena: gestores('escenaConvocar'),
       pasos: [

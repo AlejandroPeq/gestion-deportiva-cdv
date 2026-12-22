@@ -373,6 +373,7 @@ export async function eliminarPartido(p) {
   aplicar('sanciones', await pedir('sanciones', t => t.update({ partido_id: null }).eq('partido_id', p.id).select(COLUMNAS.sanciones)));
   aplicar('participaciones', [], (await pedir('participaciones', t => t.delete().eq('partido_id', p.id).select('id'))).map(x => x.id));
   await eliminar('partidos', p.id);
+  vaciarFotosPartido(p.id).catch(e => console.warn('Fotos del partido sin borrar', e));
 }
 
 /** El jugador confirma que ha leído la convocatoria publicada. */
@@ -605,6 +606,17 @@ export async function miFotoJugador(id, blob) {
   estado.jugadores = estado.jugadores.map(j => (j.id === id ? { ...j, foto_url: url } : j));
   guardarCache();
   avisar();
+}
+// ---- Fotos de los partidos (bucket `partidos`; la lista la lleva js/fotos.js) ------
+const FOTOS_PARTIDOS = 'partidos';
+export const urlFotoPartido = ruta => `${SUPABASE_URL}/storage/v1/object/public/${FOTOS_PARTIDOS}/${ruta}`;
+/** Una semana en caché: el nombre no se repite, pero una foto borrada no debe seguir viéndose meses. */
+export const subirFotoPartido = (ruta, blob) => almacen(FOTOS_PARTIDOS, b => b.upload(ruta, blob, { contentType: blob.type, cacheControl: '604800' }));
+export const borrarFotosPartido = rutas => almacen(FOTOS_PARTIDOS, b => b.remove(rutas));
+/** Los ficheros de un partido ya eliminado (sus fichas las borra la base de datos con él). */
+async function vaciarFotosPartido(id) {
+  const { data } = await (await supabase()).storage.from(FOTOS_PARTIDOS).list(id, { limit: 1000 });
+  if (data?.length) await borrarFotosPartido(data.map(f => `${id}/${f.name}`));
 }
 // ---- Cumpleaños ---------------------------------------------
 /** El propio jugador pone (o quita, con null) su fecha de nacimiento, con la llave de su móvil. */

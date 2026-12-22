@@ -14,9 +14,11 @@
 .cumple-foto .avatar { width: 112px; height: 112px; font-size: 2rem; box-shadow: 0 0 0 4px #0a1440; }
 .cumple-insignia { position: absolute; right: -2px; bottom: 2px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--tinta); box-shadow: 0 0 0 4px #0a1440; }
 .cumple-insignia .icono { width: 22px; height: 22px; }
-.cumple-anos { display: flex; align-items: baseline; gap: 8px; }
-.cumple-anos b { font-size: 4.4rem; font-weight: 600; line-height: .9; letter-spacing: -.06em; background: linear-gradient(180deg, #fff 30%, var(--cielo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cumple-anos span { color: var(--suave); font-size: 1.1rem; font-weight: 500; }
+/* Los años: el número solo y centrado, con «años» debajo entre dos rayas (sirve para una o dos cifras). */
+.cumple-anos { display: grid; justify-items: center; gap: 6px; }
+.cumple-anos b { font-size: 4.4rem; font-weight: 600; line-height: .9; letter-spacing: -.04em; text-indent: -.04em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff 30%, var(--cielo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cumple-anos span { display: flex; align-items: center; gap: 10px; color: var(--cielo); font-size: .72rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; text-indent: .24em; }
+.cumple-anos span::before, .cumple-anos span::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .5; }
 .cumple-texto { max-width: 34ch; color: var(--suave); text-wrap: balance; }
 .cumple-felicitan { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 16px; border-radius: 22px; background: var(--sup-2); text-align: left; font-size: .92rem; }
 .cumple-felicitan > span:last-child { flex: 1; }
@@ -81,3 +83,20 @@
 .cumple-mio span { display: grid; flex: 1; min-width: 0; } .cumple-mio b { font-weight: 500; } .cumple-mio small { font-size: .85rem; }
 .cumple-tarta { margin: -4px -22px 0; border-radius: 26px; overflow: hidden; background: radial-gradient(90% 120% at 50% 100%, rgb(61 107 255 / .35), transparent 70%); }
 .cumple-tarta svg { display: block; width: 100%; height: auto; }
+
+/* ---- Ventana a tres cuartos de pantalla y acceso a los regalos ---- */
+.hoja.cumple form { min-height: min(75dvh, 94dvh); }
+.cumple header { flex: 1 0 auto; }
+.cumple-regalos { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px 12px 12px; border-radius: 22px; text-align: left; color: #fff; background: linear-gradient(120deg, #2f5bf0, #1b2a6b); box-shadow: 0 12px 30px rgb(61 107 255 / .25); transition: scale .4s var(--muelle); }
+.cumple-regalos:active { scale: .97; }
+.cumple-regalos > span:nth-child(2) { display: grid; flex: 1; min-width: 0; } .cumple-regalos small { color: #dfe6ff; font-size: .85rem; }
+.cumple-regalos > .icono { width: 20px; height: 20px; color: #dfe6ff; }
+.cumple-regalos-icono { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--tinta); }
+.cumple-regalos-icono .icono { width: 24px; height: 24px; }
+@media (prefers-reduced-motion: no-preference) { .cumple-regalos-icono { animation: cumple-bote 2.6s 1.2s ease-in-out infinite; } }
+@keyframes cumple-bote { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -14deg; } 82% { rotate: 12deg; } 88% { rotate: -8deg; } 94% { rotate: 4deg; } }
+.cumple-ficha-regalos { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: 24px; background: var(--sup-2); }
+.cumple-ficha-regalos > .icono:first-child { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: rgb(61 107 255 / .18); color: var(--cielo); }
+.cumple-ficha-regalos > span { display: grid; flex: 1; min-width: 0; } .cumple-ficha-regalos small { color: var(--suave); }
+.cumple-ficha-regalos > .icono:last-child { width: 20px; height: 20px; color: var(--suave); }
+.cumple-ficha + .cumple-ficha-regalos { margin-top: 10px; }

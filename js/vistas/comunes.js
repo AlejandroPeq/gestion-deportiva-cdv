@@ -1,6 +1,6 @@
 // Piezas que comparten varias vistas.
 import { estado, campoRffm } from '../datos.js';
-import { CLUB, MODO_VIAJE } from '../config.js';
+import { CLUB, FOTOS, MODO_VIAJE } from '../config.js';
 import { CAMPOS } from '../campos.js';
 import { fueraDePlazo, bloquea, resultado, multado, total, agrupar } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
@@ -112,8 +112,8 @@ export const campo = (fichas, editable = false) => html`<div class="campo-futbol
 </div>`;
 
 // ---- Datos de la RFFM ----------------------------------------------------------
-/** Pestañas comunes a Partidos y Clasificación: [ruta, texto]. */
-export const PESTANAS_LIGA = [['partidos', 'Calendario'], ['partidos/resultados', 'Resultados'], ['clasificacion', 'Clasificación']];
+/** Pestañas comunes a Partidos, Clasificación y Fotos: [ruta, texto]. */
+export const PESTANAS_LIGA = [['partidos', 'Calendario'], ['partidos/resultados', 'Resultados'], ['clasificacion', 'Clasificación'], ['fotos', FOTOS.textos.titulo]];
 
 const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
 // La RFFM escribe sin tildes: se corrigen las palabras más habituales en nombres de clubes.
