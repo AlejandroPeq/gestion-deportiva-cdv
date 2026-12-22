@@ -62,17 +62,22 @@ export const PORTADA = {
 //   espalda  opcional: la prenda por detrás, sin número. Si está, la prenda se puede girar.
 //   dorsal   opcional: dónde va el número de cada jugador en la espalda, en % de la imagen: x (el centro),
 //            y (arriba), alto, color, borde (filo alrededor) y escudo (uno pequeño al pie de cada cifra)
+//   puesta   opcional: puesta en el maniquí de la convocatoria. Sale de la imagen con herramientas/vestir-maniqui.mjs
+//   sinPedir opcional: true para que no se ofrezca al pedir ropa ni en los precios; solo en la convocatoria
 // Las imágenes de este club salen de herramientas/dibujar-ropa.mjs. Otro equipo puede poner sus fotos.
 export const ROPA = {
   prendas: {
-    PARTIDO: { texto: 'Camiseta Partido Azul', parte: 'superior', imagen: 'resources/ropa/camiseta-partido-azul.svg',
+    PARTIDO: { texto: 'Camiseta Partido Azul', parte: 'superior', imagen: 'resources/ropa/camiseta-partido-azul.svg', puesta: 'resources/maniqui/camiseta-partido-azul.webp',
       espalda: 'resources/ropa/camiseta-partido-azul-espalda.svg', dorsal: { x: 50, y: 38.5, alto: 40.5, color: '#ff3d45', escudo: true } },
-    PANTALON_AZUL: { texto: 'Pantalón Azul Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-azul-partido.svg' },
-    PANTALON_BLANCO: { texto: 'Pantalón Blanco Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-blanco-partido.svg' },
+    PARTIDO_BLANCA: { texto: 'Camiseta Partido Blanca', parte: 'superior', imagen: 'resources/ropa/camiseta-partido-blanca.svg', puesta: 'resources/maniqui/camiseta-partido-blanca.webp',
+      espalda: 'resources/ropa/camiseta-partido-blanca-espalda.svg', dorsal: { x: 50, y: 41.5, alto: 37.5, color: '#d6202f', escudo: true }, sinPedir: true },
+    PANTALON_AZUL: { texto: 'Pantalón Azul Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-azul-partido.svg', puesta: 'resources/maniqui/pantalon-azul-partido.webp' },
+    PANTALON_BLANCO: { texto: 'Pantalón Blanco Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-blanco-partido.svg', puesta: 'resources/maniqui/pantalon-blanco-partido.webp' },
+    PANTALON_ROJO: { texto: 'Pantalón Rojo Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-rojo-partido.svg', puesta: 'resources/maniqui/pantalon-rojo-partido.webp', sinPedir: true },
     CAMISETA: { texto: 'Camiseta', parte: 'superior', imagen: 'resources/ropa/camiseta.svg',
       espalda: 'resources/ropa/camiseta-espalda.svg', dorsal: { x: 50, y: 38, alto: 38, color: '#ffffff', borde: '#111a40' } },
-    MEDIAS_AZUL: { texto: 'Medias Azul', parte: 'inferior', imagen: 'resources/ropa/medias-azul.svg' },
-    MEDIAS_ROJAS: { texto: 'Medias Rojas', parte: 'inferior', imagen: 'resources/ropa/medias-rojas.svg' },
+    MEDIAS_AZUL: { texto: 'Medias Azul', parte: 'inferior', imagen: 'resources/ropa/medias-azul.svg', puesta: 'resources/maniqui/medias-azul.webp' },
+    MEDIAS_ROJAS: { texto: 'Medias Rojas', parte: 'inferior', imagen: 'resources/ropa/medias-rojas.svg', puesta: 'resources/maniqui/medias-rojas.webp' },
     CHANDAL: { texto: 'Chándal', parte: 'superior', imagen: 'resources/ropa/chandal.svg' },
     SUDADERA: { texto: 'Sudadera', parte: 'superior', imagen: 'resources/ropa/sudadera.svg', espalda: 'resources/ropa/sudadera-espalda.svg' },
     CHAQUETA: { texto: 'Chaqueta', parte: 'superior', imagen: 'resources/ropa/chaqueta.svg' },
@@ -81,6 +86,25 @@ export const ROPA = {
     BOLSA: { texto: 'Bolsa', parte: 'unica', imagen: 'resources/ropa/bolsa.svg' },
     OTRA: { texto: 'Otra', parte: 'unica', imagen: 'resources/ropa/otra.svg' },
   },
+};
+
+// ---- Indumentaria de la convocatoria ------------------------------------------------
+// Lo que elige el gestor al preparar la convocatoria, con las prendas de ROPA (sus claves). La primera de cada zona es
+// la que se propone la primera vez; después, la del último partido.
+//   zonas    lo que se lleva para jugar, puesto en el maniquí: siempre una camiseta, un pantalón y unas medias
+//   ademas   lo que se puede añadir, en este orden. Sale debajo, marcado
+//   nombres  opcional: cómo se llama aquí una prenda, si no es como en ROPA
+export const INDUMENTARIA = {
+  titulo: 'Indumentaria',
+  maniqui: 'resources/maniqui/cuerpo.webp',
+  tituloAdemas: 'Lleva también',
+  zonas: {
+    camiseta: ['PARTIDO', 'PARTIDO_BLANCA'],
+    pantalon: ['PANTALON_AZUL', 'PANTALON_BLANCO', 'PANTALON_ROJO'],
+    medias: ['MEDIAS_AZUL', 'MEDIAS_ROJAS'],
+  },
+  ademas: ['CHANDAL', 'SUDADERA', 'CAMISETA', 'ABRIGO'],
+  nombres: { CAMISETA: 'Camiseta de entreno', PANTALON_AZUL: 'Pantalón Azul', PANTALON_BLANCO: 'Pantalón Blanco', PANTALON_ROJO: 'Pantalón Rojo' },
 };
 
 // ---- Regalos de cumpleaños (el campo de regalos de cada cumpleañero) -------------------
@@ -126,13 +150,18 @@ export const FOTOS = {
   porTanda: 30,    // cuántas se pueden elegir de una vez; con muchas más, un móvil modesto se queda sin memoria
   grande: 1600,    // píxeles del lado mayor de la foto a pantalla completa
   mini: 640,       // y de su copia para los mosaicos
-  calidad: .8,     // de 0 a 1: más calidad, más peso y menos fotos en el espacio de Supabase
+  peso: 300,       // KB que puede pesar la grande. Si pasa, se baja la calidad lo justo para que quepa
+  pesoMini: 60,    // y la pequeña
+  calidad: .8,     // de 0 a 1: la de partida. Más calidad, más peso y menos fotos en el espacio de Supabase
+  calidadMinima: .6, // de aquí no baja: por debajo se nota
+  formas: [['Cuadrada', 1], ['4:3', 4 / 3], ['16:9', 16 / 9], ['3:4', 3 / 4]], // al recortar, además de «Libre» y «Original»
   enPartido: 7,    // cuántas se ven dentro del partido antes del «+N»
   enAlbum: 6,      // y en cada álbum de la galería, además de la portada
   textos: {
     titulo: 'Fotos', // el de la galería y el de su pestaña
     permiso: 'Las ven los jugadores identificados y los gestores. Si sale algún menor, asegúrate de tener permiso de su familia.', // al subir
     sinIdentificar: ['Solo para el equipo', 'Di quién eres y verás las fotos de todos los partidos.'],
+    ordenar: 'Mantén pulsada una foto y arrástrala para cambiarla de sitio. Toca una o varias para ver qué puedes hacer.', // al gestionarlas
     vacia: ['Aún no hay fotos', 'Aparecerán aquí en cuanto los gestores suban las primeras.'],
     vaciaGestor: ['Aún no hay fotos', 'Entra en un partido ya empezado y toca «Fotos» para subir las primeras.'],
   },
@@ -151,6 +180,17 @@ export const RECORTE = {
   consejo: 'De cintura para arriba queda mejor. Si el fondo es liso, la app lo quita sola.', // al elegir la foto
 };
 
+// ---- Quién está en la app ------------------------------------------------------------
+// El halo verde en la foto de quien tiene la app abierta en ese momento, en todas las pantallas (js/presencia.js).
+// Va con Supabase Realtime, sin guardar nada: al cerrar la app o dejarla en segundo plano, se apaga solo.
+export const PRESENCIA = {
+  activo: true,            // con false no hay halo ni se abre la conexión
+  color: '#3ddc97',        // el verde. Es el único de la app: así no se confunde con otra marca
+  ven: 'IDENTIFICADOS',    // quién ve los halos: 'IDENTIFICADOS' (quien ha dicho quién es, y los gestores) o 'TODOS'
+  margen: 20,              // segundos que dura al salir, para que no parpadee si solo se mira otra app un momento
+  canal: 'en-la-app',      // nombre del canal en Supabase. Dos equipos con la misma base de datos necesitan uno cada uno
+};
+
 // ---- Temporada y partidos ----------------------------------------------------
 /** Mes en que empieza la temporada (7 = julio). */
 export const MES_INICIO_TEMPORADA = 7;
@@ -166,8 +206,38 @@ export const ENTRENO_INICIO = {
   aviso: 'Confirma si vas',                                          // mientras no conteste
   dicho: { SI: 'Vas', DUDA: 'No sabes si vas', NO: 'No vas' },       // lo que ha contestado
 };
-/** Formación con la que se abre el campo en Alineación: 4-4-2, 4-3-3, 4-2-3-1, 3-5-2 o 5-3-2. */
-export const FORMACION = '4-4-2';
+/** Formación con la que se abre el campo en Alineación: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2. */
+export const FORMACION = '4-2-3-1';
+
+// ---- Pizarra de los entrenos -----------------------------------------------------------
+// Tamaño de lo que se coloca en el campo al preparar ejercicios. Se mide sobre el ancho del campo, que son 100:
+// una ficha de radio 2.8 ocupa el 5,6 % del ancho. Vale también para los ejercicios ya guardados, sin tocarlos.
+export const PIZARRA = {
+  ficha: { completo: 2.4, medio: 2.8, area: 3.2, libre: 3 }, // radio de las fichas en cada campo: cuanto más cerca se ve, mayor
+  material: 1.3,   // balones, conos, picas… respecto a la ficha (1, su proporción original). Porterías y escaleras no cambian
+  nombre: 3,       // letra del nombre, debajo de la ficha
+  toque: 7,        // radio que responde al dedo alrededor de cada pieza, aunque se vea más pequeña
+};
+
+// ---- Sanciones por tarjetas ----------------------------------------------------------
+// Las tarjetas llegan en las actas de la RFFM y la app calcula quién no puede jugar. Reglamento Disciplinario de la RFFM:
+// artículo 40 (doble amarilla y cinco amarillas) y 54 (se cumple en los siguientes partidos de la misma competición).
+// Nada que ver con las multas del equipo, que están en js/normativa.js.
+// OJO: `amarillas` lo usa también el aviso al móvil: cámbialo igual en supabase/1_base_de_datos.sql (busca «Cada 5 amarillas»).
+export const SANCION_TARJETAS = {
+  amarillas: 5,            // cuántas, en partidos de liga distintos, suponen sanción. Luego se empieza de cero
+  partidosAmarillas: 1,    // partidos sin jugar al llegar a ellas
+  partidosDoble: 1,        // partidos sin jugar por doble amarilla. Esas dos no suman para las cinco
+  dobleReinicia: true,     // la doble amarilla pone a cero las que llevaba hacia las cinco. Está también en el SQL del aviso
+  reincidencia: { dobles: 3, partidos: 2 }, // desde la tercera doble amarilla de la temporada
+  textos: {
+    AMARILLAS: 'Sancionado por {n} amarillas',
+    DOBLE: 'Sancionado por doble amarilla',
+    ROJA: 'Roja directa: sanción por confirmar', // los partidos los decide el Comité: se apuntan como baja por sanción
+    ciclo: '{van} de {n} para un partido de sanción',
+    nota: 'Cada {n} en partidos de liga distintos, un partido sin jugar y vuelta a empezar. La doble amarilla es roja y pone el contador a cero.',
+  },
+};
 
 // ---- Sede ------------------------------------------------------------------------
 // El campo del equipo de la app. De aquí salen el tiempo que hará y cómo llegar a los partidos en casa:
@@ -227,6 +297,10 @@ export const TIEMPO = {
   fuente: { nombre: 'Open-Meteo', web: 'https://open-meteo.com/', licencia: 'https://creativecommons.org/licenses/by/4.0/deed.es' },
   servicio: 'https://api.open-meteo.com', // está repetida en index.html (connect-src): cámbiala también ahí
 };
+
+// ---- Orden de las listas ----------------------------------------------------------
+/** En qué orden salen los jugadores en las listas del once y de la convocatoria. Son las claves de DEMARCACION, en js/calculos.js. */
+export const ORDEN_POSICIONES = ['POR', 'LD', 'DCD', 'DFC', 'DCI', 'LI', 'MCD', 'MD', 'MC', 'MI', 'MPA', 'ED', 'EI', 'DC'];
 
 // ---- Cómo llegar ---------------------------------------------------------------
 /** Cómo se calcula la ruta en Google Maps: driving (coche), transit (transporte público), walking o bicycling. */

@@ -5,14 +5,16 @@
 // gestores pueden avisar a los que faltan y compartirla por WhatsApp.
 // Clases con prefijo conv-.
 import { estado, partido, jugador, guardar, guardarConvocatoria, avisarLecturas, refrescar, hayConvocatoria } from '../datos.js';
-import { POSICIONES, porPlantilla, impedimentos, demarcacion, dorsales, participacionesDe } from '../calculos.js';
+import { POSICIONES, porPosicion, impedimentos, demarcacion, dorsales, participacionesDe } from '../calculos.js';
 import { html, icono, alias, avatar, vacio, mensaje, confirmar, diaLargo, dia, hora, aFecha, compartirTexto, traer } from '../ui.js';
 import { volver, nombreEquipo, lugar, capitalizar, avisados } from './comunes.js';
 import { ESTADOS, verTodos, admite, respuestaDe, repaso, accesoTodos } from '../disponibilidad.js';
-import { bloqueLecturas, accionesLectura, pideLectura, sinLeer } from './lecturas.js';
+import { seGuarda, indumentariaDe, proponer, misma, textoIndumentaria, verIndumentaria, editarIndumentaria, accionesEditor } from '../indumentaria.js';
+import { bloqueLecturas, accionesLectura, pideLectura, sinLeer, enPestanas, primeraPestana } from './lecturas.js';
 
 let id = null;
 let seleccion = null; // Set de jugador_id (solo gestores, mientras editan)
+let ropa = null; // la indumentaria que está eligiendo el gestor; null si no la ha tocado
 let editando = false; // gestores: publicada, se ve como la plantilla hasta pulsar Modificar
 
 const publicada = p => !!p.convocatoria_publicada_at;
@@ -30,13 +32,14 @@ const empezado = p => +aFecha(p.fecha) + (sinHora(p) ? 864e5 : 0) <= Date.now();
 const donde = p => capitalizar(p.lugar_convocatoria || lugar(p));
 const enlace = p => `${location.origin}${location.pathname}#/partido/${p.id}/convocatoria`;
 
-/** Lo que se manda al grupo: partido, cita, convocados por posición y el enlace para confirmarla. */
+/** Lo que se manda al grupo: partido, cita, indumentaria, convocados por posición y el enlace para confirmarla. */
 function textoConvocatoria(p) {
-  const lista = convocados().map(jugador).filter(Boolean).sort(porPlantilla);
+  const lista = convocados().map(jugador).filter(Boolean).sort(porPosicion(dorsales(estado)));
   return [
     `Convocatoria: ${nombreEquipo(p.rival)} (${p.local_visitante === 'LOCAL' ? 'en casa' : 'fuera'})`,
     `${diaLargo(p.fecha)}${sinHora(p) ? '' : `, partido a las ${hora(p.fecha)}`}`,
     `Convocatoria: ${p.hora_convocatoria?.slice(0, 5) ?? 'hora por confirmar'}${donde(p) ? ` · ${donde(p)}` : ''}`,
+    ...textoIndumentaria(p),
     '', `Convocados (${lista.length})`,
     ...grupos(lista).map(([titulo, js]) => `${titulo}: ${js.map(alias).join(', ')}`),
     '', pideLectura(p) ? 'Entra y confirma que la has leído:' : 'Ver en la app:', enlace(p),
@@ -49,8 +52,12 @@ const difundir = p => html`<div class="partido-gestion">
   <button type="button" data-accion="compartir-convocatoria">${icono('compartir')}Compartir</button></div>`;
 
 const formularios = () => traer(() => import('../formularios.js'));
-const olvidar = () => { seleccion = null; editando = false; };
-const botonEliminar = p => hayConvocatoria(p) && html`<button type="button" class="conv-cancelar" data-accion="eliminar-convocatoria">${icono('cerrar')}Eliminar convocatoria</button>`;
+const olvidar = () => { seleccion = null; ropa = null; editando = false; };
+const eligeRopa = p => ropa ?? proponer(p);
+/** Si la indumentaria no es la guardada. En un borrador, la propuesta no cuenta hasta que se toca. */
+const otraRopa = p => seGuarda(p) && (ropa || publicada(p)) && !misma(eligeRopa(p), indumentariaDe(p));
+/** En la barra fija, al lado de publicar. Pide confirmación antes de borrar. */
+const botonEliminar = p => hayConvocatoria(p) && html`<button type="button" class="boton conv-eliminar" data-accion="eliminar-convocatoria" aria-label="Eliminar convocatoria" title="Eliminar convocatoria">${icono('papelera')}</button>`;
 
 /** Hora y lugar de la convocatoria, y el estado de la publicación. Los gestores los cambian aquí mismo. */
 function cita(p, gestiona) {
@@ -98,11 +105,12 @@ function noPueden(p, lista) {
 export default {
   seccion: 'partidos',
   titulo: () => 'Convocatoria',
-  alEntrar([partidoId]) { id = partidoId; seleccion = null; editando = false; },
+  alEntrar([partidoId]) { id = partidoId; olvidar(); primeraPestana(); },
   acciones: {
     ...accionesLectura,
-    modificar() { editando = true; seleccion = null; return 'repintar'; },
-    cancelar() { editando = false; seleccion = null; return 'repintar'; },
+    ...accionesEditor(() => eligeRopa(partido(id)), x => { ropa = x; }),
+    modificar() { olvidar(); editando = true; return 'repintar'; },
+    cancelar() { olvidar(); return 'repintar'; },
     convocar(b) {
       const j = b.dataset.id;
       if (seleccion.has(j)) seleccion.delete(j); else seleccion.add(j);
@@ -127,6 +135,7 @@ export default {
     async 'guardar-convocatoria'(b) {
       const p = partido(id);
       const publicar = b.dataset.valor === 'publicar';
+      seleccion ??= new Set(convocados()); // «Retirar» se pulsa sin estar editando
       const antes = new Set(convocados());
       const nuevos = [...seleccion].filter(j => !antes.has(j));
       const vetados = nuevos.filter(j => impedimentos(estado, j, p).length || (verTodos() && respuestaDe(p, j)?.estado === 'NO')).map(j => alias(jugador(j)));
@@ -141,10 +150,11 @@ export default {
         const quitar = filas.filter(x => !seleccion.has(x.jugador_id)).map(x => x.id);
         // Solo se dan de alta los nuevos: a los que ya estaban no se les toca nada (once, datos...).
         await guardarConvocatoria(nuevos.map(j => ({ partido_id: id, jugador_id: j, convocado: true })), quitar);
-        if (publicar) await guardar('partidos', { id, convocatoria_publicada_at: new Date().toISOString() });
+        const lleva = seGuarda(p) && { indumentaria: eligeRopa(p) };
+        if (publicar) await guardar('partidos', { id, ...lleva, convocatoria_publicada_at: new Date().toISOString() });
         else if (b.dataset.valor === 'retirar') await guardar('partidos', { id, convocatoria_publicada_at: null });
-        seleccion = null;
-        editando = false;
+        else if (lleva) await guardar('partidos', { id, ...lleva });
+        olvidar();
         mensaje(publicar ? (publicada(p) ? 'Convocatoria actualizada' : 'Convocatoria publicada') : b.dataset.valor === 'retirar' ? 'Publicación retirada' : 'Borrador guardado');
         return 'repintar';
       } catch (e) { mensaje(e.message, { error: true }); b.disabled = false; }
@@ -157,7 +167,7 @@ export default {
     const gestiona = estado.esEditor && p.estado !== 'JUGADO';
     const editar = gestiona && (editando || !publicada(p));
     if (editar) seleccion ??= new Set(convocados());
-    const lista = convocados().map(jugador).filter(Boolean).sort(porPlantilla);
+    const lista = convocados().map(jugador).filter(Boolean).sort(porPosicion(dorsal));
     const visible = estado.esEditor || publicada(p) || p.estado === 'JUGADO';
 
     const cabecera = html`${volver(`partido/${p.id}`, 'Partido')}
@@ -173,29 +183,28 @@ export default {
         ${estado.esEditor && html`<a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Alineación y datos</strong><small>Once, suplentes y estadísticas del partido</small></span>${icono('siguiente')}</a>`}
         ${!visible || !lista.length ? vacio('Aún no hay convocatoria', 'Aparecerá aquí en cuanto los entrenadores la publiquen.')
           : pideLectura(p) ? bloqueLecturas(p, { abierta: true })
-          : grupos(lista).map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2><span>${js.length}</span></header>
-            <ul class="lista compacta">${js.map(j => filaVer(j, dorsal(j)))}</ul></section>`)}
-        ${gestiona && botonEliminar(p)}
-        ${gestiona && html`<div class="barra-guardar conv-barra">
+          : enPestanas(grupos(lista).map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2><span>${js.length}</span></header>
+            <ul class="lista compacta">${js.map(j => filaVer(j, dorsal(j)))}</ul></section>`), verIndumentaria(p))}
+        ${gestiona && html`<div class="barra-guardar conv-barra">${botonEliminar(p)}
           <button type="button" class="boton" data-accion="guardar-convocatoria" data-valor="retirar">Retirar</button>
-          <button type="button" class="boton principal" data-accion="modificar">${icono('editar')}Modificar convocatoria</button></div>`}`;
+          <button type="button" class="boton principal" data-accion="modificar">${icono('editar')}Modificar</button></div>`}`;
     }
 
-    const plantilla = estado.jugadores.filter(j => !j.juvenil && (j.activo || seleccion.has(j.id))).sort(porPlantilla);
-    const juveniles = estado.jugadores.filter(j => j.juvenil).sort(porPlantilla); // sin ficha, pero se les puede citar
-    const hayCambios = cambiado(), pueden = libres(p), porMarcar = pueden.filter(j => !seleccion.has(j)).length;
+    const plantilla = estado.jugadores.filter(j => !j.juvenil && (j.activo || seleccion.has(j.id))).sort(porPosicion(dorsal));
+    const juveniles = estado.jugadores.filter(j => j.juvenil).sort(porPosicion(dorsal)); // sin ficha, pero se les puede citar
+    const hayCambios = cambiado() || otraRopa(p), pueden = libres(p), porMarcar = pueden.filter(j => !seleccion.has(j)).length;
     return html`${cabecera}
-      ${accesoTodos(p)}
+      ${enPestanas(html`<div class="conv-atajos">${accesoTodos(p)}
+        <a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Preparar el once</strong><small>${hayCambios ? 'Guarda antes los cambios' : 'Titulares y suplentes'}</small></span>${icono('siguiente')}</a></div>
       ${porMarcar > 0 && html`<button type="button" class="boton ancho dsp-marcar" data-accion="marcar-libres">${icono('hecho')}${pueden.length === porMarcar ? `Marcar a los ${porMarcar} que pueden` : `Marcar a los ${porMarcar} que faltan y pueden`}</button>`}
       <p class="nota conv-ayuda">${publicada(p) ? 'Al publicar los cambios, toda la plantilla tendrá que volver a confirmar que la ha leído.' : 'Marca a los citados. El once y los suplentes se eligen el día del partido, en la alineación.'}</p>
       ${[...grupos(plantilla), ...(juveniles.length ? [['Juveniles', juveniles]] : [])].map(([titulo, js]) => html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${titulo}</h2>
         <span>${js.filter(j => seleccion.has(j.id)).length} de ${js.length}</span></header>
-        <ul class="lista compacta">${js.map(j => filaEditar(j, dorsal(j), p))}</ul></section>`)}
-      ${botonEliminar(p)}
-      <a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Preparar el once</strong><small>El día del partido: titulares, suplentes y posiciones</small></span>${icono('siguiente')}</a>
-      <div class="barra-guardar conv-barra">
+        <ul class="lista compacta">${js.map(j => filaEditar(j, dorsal(j), p))}</ul></section>`)}`,
+      seGuarda(p) ? editarIndumentaria(eligeRopa(p)) : html`<p class="nota conv-ayuda">Para elegir la indumentaria falta poner al día la base de datos.</p>`)}
+      <div class="barra-guardar conv-barra ${!publicada(p) && 'con-borrador'}">${botonEliminar(p)}
         ${!publicada(p)
-          ? html`<button type="button" class="boton" data-accion="guardar-convocatoria" data-valor="borrador" ${!hayCambios && 'disabled'}>Borrador</button>
+          ? html`<button type="button" class="boton" data-accion="guardar-convocatoria" data-valor="borrador" ${!hayCambios && 'disabled'}>Guardar borrador</button>
             <button type="button" class="boton principal" data-accion="guardar-convocatoria" data-valor="publicar" ${!seleccion.size && 'disabled'}>${icono('hecho')}Publicar · ${seleccion.size}</button>`
           : html`<button type="button" class="boton" data-accion="cancelar">Cancelar</button>
             <button type="button" class="boton principal" data-accion="guardar-convocatoria" data-valor="publicar" ${!hayCambios && 'disabled'}>${icono('hecho')}Publicar cambios</button>`}

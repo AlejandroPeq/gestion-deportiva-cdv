@@ -9,6 +9,8 @@
 //   fases   [{ pos: { id: [x, y] }, trazos: [{ id, t, p: [[x, y], ...] }] }]
 // Todo el estilo va en atributos, no en CSS: así el mismo SVG sirve para exportarlo como imagen.
 
+import { PIZARRA } from '../config.js';
+
 export const CAMPOS = {
   completo: { texto: 'Campo entero', alto: 154 },
   medio: { texto: 'Medio campo', alto: 100 },
@@ -25,7 +27,13 @@ export const TRAZOS = {
   carrera: ['Carrera', '#ffffff'], pase: ['Pase', '#ffd84d'], conduccion: ['Conducción', '#5fe0d8'], tiro: ['Tiro', '#ff8e73'],
 };
 export const COLOR_ZONA = ['#8fb4ff', '#ffd84d', '#ff8e73', '#35d39a'];
-const RADIO = 4.4;
+/** Radio con el que están dibujados MATERIAL y las letras: lo demás se escala desde aquí. */
+const BASE = 4.4;
+/** Lo que mide de verdad en el campo no encoge con las fichas. */
+const FIJO = new Set(['porteria', 'escalera']);
+/** Radio de las fichas en un campo (js/config.js). */
+export const radioFicha = campo => PIZARRA.ficha[campo] ?? 2.8;
+const escalaDe = (t, campo) => (FIJO.has(t) ? 1 : radioFicha(campo) / BASE * PIZARRA.material);
 
 export const altoDe = tab => CAMPOS[tab.campo]?.alto ?? 100;
 export const nuevoId = () => Math.random().toString(36).slice(2, 8);
@@ -157,39 +165,42 @@ function trazoSvg({ id, t, p }, { grosor = 1, elegido = false } = {}) {
 }
 
 const LETRA = 'font-family="Google Sans, system-ui, sans-serif" text-anchor="middle"';
-function fichaSvg(p, quien) {
+function fichaSvg(p, quien, r) {
   const [, fondo, tinta] = EQUIPOS[p.e] ?? EQUIPOS[0], real = p.j ? quien?.(p.j) : null;
   const dentro = String((real ? real.dorsal ?? real.iniciales : p.n) ?? ''), nombre = real?.nombre;
-  return `<circle r="${RADIO}" cy=".9" fill="#000" fill-opacity=".35"/><circle r="${RADIO}" fill="${fondo}" stroke="${real ? '#fff' : '#0a0b0e'}" stroke-width="${real ? .9 : .35}"${real ? '' : ' stroke-opacity=".5"'}/>`
-    + `<text ${LETRA} y="${dentro.length > 2 ? 1.3 : 1.75}" font-size="${dentro.length > 2 ? 3.5 : 4.9}" font-weight="700" fill="${tinta}">${esc(dentro)}</text>`
-    + (nombre ? `<text ${LETRA} y="8.6" font-size="3.5" font-weight="600" fill="#fff" stroke="#0b1234" stroke-width=".9" paint-order="stroke">${esc(nombre.length > 11 ? `${nombre.slice(0, 10)}…` : nombre)}</text>` : '');
+  const k = r / BASE, letra = n1((dentro.length > 2 ? 3.8 : 5.4) * k), rotulo = PIZARRA.nombre;
+  return `<circle r="${r}" cy="${n1(.9 * k)}" fill="#000" fill-opacity=".35"/><circle r="${r}" fill="${fondo}" stroke="${real ? '#fff' : '#0a0b0e'}" stroke-width="${real ? n1(.9 * k) : .3}"${real ? '' : ' stroke-opacity=".5"'}/>`
+    + `<text ${LETRA} y="${n1(letra * .36)}" font-size="${letra}" font-weight="700" fill="${tinta}">${esc(dentro)}</text>`
+    + (nombre ? `<text ${LETRA} y="${n1(r + rotulo)}" font-size="${rotulo}" font-weight="600" fill="#fff" stroke="#0b1234" stroke-width=".9" paint-order="stroke">${esc(nombre.length > 11 ? `${nombre.slice(0, 10)}…` : nombre)}</text>` : '');
 }
-/** Radio con el que se toca cada pieza. */
-export const radioDe = p => ({ j: RADIO, porteria: 8, escalera: 8, mini: 5, txt: 5 }[p.t] ?? 3.4);
+/** Radio que ocupa a la vista cada pieza. */
+export const radioDe = (p, campo) => (p.t === 'j' ? radioFicha(campo) : p.t === 'txt' ? 5 : ({ porteria: 8, escalera: 8, mini: 5 }[p.t] ?? 3.4) * escalaDe(p.t, campo));
+/** Radio con el que responde al dedo: nunca menos de PIZARRA.toque, por pequeña que se vea. */
+export const radioToque = (p, campo) => Math.max(PIZARRA.toque, radioDe(p, campo) + 2.6);
 /** Nombre de una pieza para lectores de pantalla y avisos. */
 export const nombrePieza = (p, quien) => (p.t === 'j' ? quien?.(p.j)?.nombre ?? `Ficha ${p.n ?? ''} ${(EQUIPOS[p.e] ?? EQUIPOS[0])[0].toLowerCase()}`.replace(/\s+/g, ' ') : p.t === 'zona' ? 'Zona' : p.t === 'txt' ? `Texto: ${p.s}` : MATERIAL[p.t]);
 
-function piezaSvg(p, [x, y], { quien, elegida, editor }) {
+function piezaSvg(p, [x, y], { campo, quien, elegida, editor }) {
   let d;
-  if (p.t === 'j') d = fichaSvg(p, quien);
+  if (p.t === 'j') d = fichaSvg(p, quien, radioFicha(campo));
   else if (p.t === 'zona') d = `<rect x="${n1(-p.w / 2)}" y="${n1(-p.h / 2)}" width="${p.w}" height="${p.h}" rx="1.5" fill="${COLOR_ZONA[p.c ?? 0]}" fill-opacity=".14" stroke="${COLOR_ZONA[p.c ?? 0]}" stroke-width=".6" stroke-dasharray="2.2 1.5"/>`;
   else if (p.t === 'txt') d = `<text ${LETRA} y="1.5" font-size="4.6" font-weight="600" fill="#fff" stroke="#0b1234" stroke-width="1" paint-order="stroke">${esc(p.s)}</text>`;
-  else d = `<g transform="rotate(${p.a ?? 0})">${DIBUJO[p.t] ?? ''}</g>`;
+  else d = `<g transform="rotate(${p.a ?? 0}) scale(${n1(escalaDe(p.t, campo))})">${DIBUJO[p.t] ?? ''}</g>`;
   const marca = !elegida ? '' : p.t === 'zona' ? `<rect x="${n1(-p.w / 2 - 1)}" y="${n1(-p.h / 2 - 1)}" width="${p.w + 2}" height="${p.h + 2}" rx="2" fill="none" stroke="#fff" stroke-width=".7"/><circle cx="${n1(p.w / 2)}" cy="${n1(p.h / 2)}" r="2.6" fill="#fff" stroke="#3d6bff" stroke-width="1"/>`
-    : `<circle r="${radioDe(p) + 1.8}" fill="#8fb4ff" fill-opacity=".2" stroke="#8fb4ff" stroke-width=".8"/>`;
+    : `<circle r="${n1(radioDe(p, campo) + 1.6)}" fill="#8fb4ff" fill-opacity=".2" stroke="#8fb4ff" stroke-width=".8"/>`;
   return `<g data-p="${esc(p.id)}" transform="translate(${n1(x)} ${n1(y)})"${editor ? ` tabindex="-1" aria-label="${esc(nombrePieza(p, quien))}"` : ''}><g class="pz">${marca}${d}</g></g>`;
 }
 
 const CAPA = p => (p.t === 'zona' ? 0 : p.t === 'balon' ? 3 : p.t === 'j' ? 2 : 1);
 export const dibujarPiezas = (tab, fase, op = {}) => [...tab.piezas].sort((a, b) => CAPA(a) - CAPA(b))
-  .map(p => piezaSvg(p, tab.fases[fase].pos[p.id], { ...op, elegida: op.elegida === p.id })).join('');
+  .map(p => piezaSvg(p, tab.fases[fase].pos[p.id], { ...op, campo: tab.campo, elegida: op.elegida === p.id })).join('');
 export const dibujarTrazos = (tab, fase, op = {}) => tab.fases[fase].trazos.map(t => trazoSvg(t, { elegido: op.elegida === t.id })).join('');
 /** Rastro de dónde estaba cada pieza en la fase anterior: ayuda a ver qué se ha movido. */
 export function dibujarRastro(tab, fase) {
   if (!fase) return '';
   const antes = tab.fases[fase - 1].pos, ahora = tab.fases[fase].pos;
   return tab.piezas.filter(p => p.t !== 'zona' && p.t !== 'txt' && dist(antes[p.id], ahora[p.id]) > 2).map(p => {
-    const [a, b] = [antes[p.id], ahora[p.id]], r = p.t === 'j' ? RADIO : 2;
+    const [a, b] = [antes[p.id], ahora[p.id]], r = n1(p.t === 'j' ? radioFicha(tab.campo) : 2 * escalaDe(p.t, tab.campo));
     return `<circle cx="${n1(a[0])}" cy="${n1(a[1])}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".5" stroke-dasharray="1.2 1.2"/><path d="M${n1(a[0])} ${n1(a[1])}L${n1(b[0])} ${n1(b[1])}" stroke="#fff" stroke-opacity=".16" stroke-width=".6"/>`;
   }).join('');
 }

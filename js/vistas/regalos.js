@@ -3,9 +3,9 @@
 //
 // Lo que hay en la base de datos solo se lee con campo_regalos(): quién lo dejó, qué había dentro y el mensaje no
 // salen hasta que se abre (el mensaje, solo para quien cumple). Estilos en css/regalos.css, clases rg-.
-import { estado, jugador, rpc, rpcLlave, avisar } from '../datos.js';
+import { estado, jugador, persona, quienEs, rpc, rpcLlave, avisar } from '../datos.js';
 import { html, icono, hoja, avatar, alias, aliasCorto, mensaje, vacio, entregar, plural, compartirTexto } from '../ui.js';
-import { miJugador, unido, elegirJugador } from '../identidad.js';
+import { miPersona, unido, elegirJugador } from '../identidad.js';
 import { volver } from './comunes.js';
 import { temporadaRegalos, diaCumple, confeti } from '../cumples.js';
 import { fondo } from '../entrenos/campo.js';
@@ -110,7 +110,9 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ESC[c]);
 let id = null, temp = null, lista = null, fallo = null, turno = 0, colocar = null, animar = true, nuevo = null;
 /** Cuándo se pueden dejar, para los textos. */
 const PLAZO = `Los regalos se dejan desde ${plural(REGALOS.diasAntes, 'día', 'días')} antes de su cumpleaños hasta ${plural(REGALOS.diasDespues, 'día', 'días')} después.`;
-const yo = () => (miJugador() && unido() ? miJugador() : null);
+const yo = () => (miPersona() && unido() ? miPersona() : null);
+/** Quién lo ha dejado: un jugador o alguien del cuerpo técnico. */
+const deParteDe = r => persona(r.de_jugador ?? (r.de_tecnico != null ? `t${r.de_tecnico}` : null));
 const esMio = () => yo() === id;
 const anosQueCumple = j => temp.anio - Number(j.fecha_nacimiento.slice(0, 4));
 /** Ya se pueden abrir: desde el día del cumpleaños. */
@@ -121,7 +123,7 @@ async function cargar() {
   temp = j && temporadaRegalos(j);
   if (!temp) { lista = []; avisar(); return; }
   try {
-    const r = yo() ? await rpcLlave('campo_regalos', { p_cumple: id, p_anio: temp.anio, p_jugador: yo() })
+    const r = yo() ? await rpcLlave('campo_regalos', { p_cumple: id, p_anio: temp.anio, ...quienEs(yo()) })
       : await rpc('campo_regalos', { p_cumple: id, p_anio: temp.anio });
     if (mio !== turno) return;
     lista = r ?? [];
@@ -173,7 +175,7 @@ function formRegalo(j, sitio) {
       });
       form.querySelector('[data-quitar]')?.addEventListener('click', async ev => {
         ev.target.disabled = true;
-        try { await rpcLlave('quitar_regalo', { p_jugador: yo(), p_cumple: j.id }); cerrar(); mensaje('Regalo quitado'); await cargar(); }
+        try { await rpcLlave('quitar_regalo', { ...quienEs(yo()), p_cumple: j.id }); cerrar(); mensaje('Regalo quitado'); await cargar(); }
         catch (err) { error(err.message); ev.target.disabled = false; }
       });
       if (!antes) setTimeout(() => form.mensaje.focus({ preventScroll: true }), 400);
@@ -182,7 +184,7 @@ function formRegalo(j, sitio) {
       const texto = String(f.get('mensaje') ?? '').trim();
       if (!texto) throw new Error('Escribe un mensaje.');
       const [x, y] = sitio ?? [antes.x, antes.y];
-      const r = await rpcLlave('dejar_regalo', { p_jugador: yo(), p_cumple: j.id, p_x: x, p_y: y, p_envoltorio: e, p_contenido: c, p_mensaje: texto });
+      const r = await rpcLlave('dejar_regalo', { ...quienEs(yo()), p_cumple: j.id, p_x: x, p_y: y, p_envoltorio: e, p_contenido: c, p_mensaje: texto });
       nuevo = r.id;
       lista = [...(lista ?? []).filter(x => x.id !== r.id), r];
       avisar();
@@ -196,7 +198,7 @@ function formRegalo(j, sitio) {
 /** Cambia de sitio tu regalo, sin tocar lo demás. */
 async function mover(j, [x, y]) {
   const r0 = mia();
-  const r = await rpcLlave('dejar_regalo', { p_jugador: yo(), p_cumple: j.id, p_x: x, p_y: y, p_envoltorio: r0.envoltorio, p_contenido: r0.contenido, p_mensaje: r0.mensaje });
+  const r = await rpcLlave('dejar_regalo', { ...quienEs(yo()), p_cumple: j.id, p_x: x, p_y: y, p_envoltorio: r0.envoltorio, p_contenido: r0.contenido, p_mensaje: r0.mensaje });
   nuevo = r.id;
   lista = [...lista.filter(x => x.id !== r.id), r];
   colocar = null;
@@ -205,7 +207,7 @@ async function mover(j, [x, y]) {
 
 // ---- Abrir --------------------------------------------------------------------------------
 function carta(r) {
-  const de = jugador(r.de_jugador);
+  const de = deParteDe(r);
   return html`<div class="rg-carta">${avatar(de)}<div><small>${de ? `De ${alias(de)}` : 'De un compañero'}</small>
     <strong>Te ha regalado ${fraseDe(r.contenido)}</strong></div>
     <p>${r.mensaje ?? ''}</p></div>`;
@@ -216,7 +218,7 @@ function abrir(r0) {
   const j = jugador(id), ya = !!r0.abierto_at;
   let r = r0;
   const d = hoja({
-    titulo: ya ? `Regalo de ${aliasCorto(jugador(r0.de_jugador))}` : '¡Un regalo para ti!',
+    titulo: ya ? `Regalo de ${aliasCorto(deParteDe(r0))}` : '¡Un regalo para ti!',
     boton: 'Cerrar', extra: html`<button type="button" class="boton" data-otro hidden>Abrir otro</button>`,
     cuerpo: html`<div class="rg-escenario ${ya && 'abierto ya'}" data-escenario>
         <span class="rg-rayos"></span>
@@ -247,7 +249,7 @@ function abrir(r0) {
     setTimeout(() => confeti(escenario.querySelector('[data-objeto]'), { cuantos: 160 }), 350);
     setTimeout(() => {
       d.querySelector('[data-carta]').innerHTML = carta(r).toString();
-      d.querySelector('h2').textContent = `Regalo de ${aliasCorto(jugador(r.de_jugador))}`;
+      d.querySelector('h2').textContent = `Regalo de ${aliasCorto(deParteDe(r))}`;
       ofrecer();
     }, 900);
   }).catch(e => {
@@ -303,7 +305,7 @@ async function crearImagen(j) {
   const dentro = lista.map(r => `<g transform="translate(${n1(r.x)} ${n1(r.y)}) scale(.5)">${r.abierto_at ? objeto(r.contenido, j.dorsal ?? '') : caja(r.envoltorio)}</g>`).join('');
   const campo = await imagen(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${campoAncho}" height="${campoAlto}" viewBox="-5 -5 110 164">${cesped(await escudoEnDatos())}${dentro}</svg>`)}`);
   const [escudo, foto, ...caras] = await Promise.all([imagen(MARCA.logo), j.foto_url ? fotoLista(j.foto_url).then(imagen) : null,
-    ...abiertos.map(r => { const de = jugador(r.de_jugador); return de?.foto_url ? fotoLista(de.foto_url).then(imagen) : null; })]);
+    ...abiertos.map(r => { const de = deParteDe(r); return de?.foto_url ? fotoLista(de.foto_url).then(imagen) : null; })]);
   // Alto de los mensajes, para saber el tamaño del lienzo.
   const medir = document.createElement('canvas').getContext('2d');
   medir.font = '400 34px "Google Sans", sans-serif';
@@ -333,11 +335,11 @@ async function crearImagen(j) {
   if (campo) g.drawImage(campo, M, cabeza, campoAncho, campoAlto);
   g.restore();
   const enX = x => M + (x + 5) / 110 * campoAncho, enY = y => cabeza + (y + 5) / 164 * campoAlto;
-  abiertos.forEach((r, i) => redondo(g, caras[i], jugador(r.de_jugador), enX(r.x) + 34, enY(r.y) + 30, 20));
+  abiertos.forEach((r, i) => redondo(g, caras[i], deParteDe(r), enX(r.x) + 34, enY(r.y) + 30, 20));
   // Mensajes
   let y = cabeza + campoAlto + 60;
   abiertos.forEach((r, i) => {
-    const de = jugador(r.de_jugador);
+    const de = deParteDe(r);
     g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.roundRect(M, y, A - 2 * M, altos[i], 36); g.fill();
     redondo(g, caras[i], de, M + 70, y + 74, 40);
     g.fillStyle = '#fff'; g.font = '600 34px "Google Sans", sans-serif'; g.textAlign = 'left';
@@ -369,7 +371,7 @@ async function guardarRecuerdo(j) {
 
 // ---- Pantalla -----------------------------------------------------------------------------
 function regaloEnCampo(r, i, j) {
-  const de = r.abierto_at && jugador(r.de_jugador);
+  const de = r.abierto_at && deParteDe(r);
   const quien = r.mio ? 'Tu regalo' : de ? `Regalo de ${alias(de)}` : 'Regalo sin abrir';
   return html`<button type="button" class="rg-regalo ${r.abierto_at ? 'abierto' : ''} ${r.mio && 'mio'} ${(animar || r.id === nuevo) && 'llega'} ${esMio() && !r.abierto_at && seAbren() && 'listo'}"
     style="--x:${n1((r.x + 5) / 1.1)};--y:${n1((r.y + 5) / 1.64)};--i:${i}" data-accion="regalo" data-id="${r.id}" aria-label="${quien}">
@@ -477,7 +479,7 @@ export default {
       }
       if (r.mio && !r.abierto_at && temp.abierta) return formRegalo(j);
       b.classList.remove('sacude'); void b.offsetWidth; b.classList.add('sacude');
-      const de = jugador(r.de_jugador);
+      const de = deParteDe(r);
       mensaje(r.abierto_at ? `${r.mio ? 'Tu regalo' : `El regalo de ${alias(de)}`}: ${fraseDe(r.contenido)}` : 'Sorpresa: hasta que lo abra, nadie sabe de quién es.');
     },
   },

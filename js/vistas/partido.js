@@ -1,12 +1,12 @@
 import { estado, partido, jugador } from '../datos.js';
-import { participacionesDe, porPlantilla, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio, sinHora } from '../calculos.js';
+import { participacionesDe, porPuesto, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio, sinHora, expulsado } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
 import { tarjetaPartido, accesoTodos, accionesDisponibilidad } from '../disponibilidad.js';
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { listos } from '../fotos/estilos.js';
-import { cargarFotos, seccionFotos, accionesFotos } from '../fotos.js';
+import { cargarFotos, situacion, fotosDe, seccionFotos, accionesFotos } from '../fotos.js';
 
 await listos;
 
@@ -22,12 +22,12 @@ const cambio = x => (x.titular ? x.minuto_salida != null && x.minuto_salida < 90
 const apuntes = x => APUNTES.slice(1).filter(a => x[a.campo] > 0).map(a => plural(x[a.campo], ...a.frase));
 const fila = (x, jugado, empezado) => html`<li><a class="fila" href="#/jugador/${x.jugador.id}"><b class="puesto">${x.dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(x.jugador)}${x.capitan && html` <span class="etiqueta">C</span>`}</strong>${empezado && html`<small>${[jugado && cambio(x), ...apuntes(x)].filter(Boolean).join(' · ')}</small>`}</span>
   ${empezado && html`<span class="jugadas">${x.goles > 0 && html`<span>${x.goles} G</span>`}${x.asistencias > 0 && html`<span>${x.asistencias} A</span>`}
-    ${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}</span>
+    ${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${expulsado(x) && html`<i class="tarjeta roja" title="Roja"></i>`}</span>
     ${jugado && html`<span class="minutos">${x.minutos}′</span>`}`}</a></li>`;
 
 // El banquillo según el acta, con sus tarjetas.
 const CARGOS = Object.keys(FUNCION_ACTA);
-const tarjetas = x => html`${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${x.roja && html`<i class="tarjeta roja" title="Roja"></i>`}`;
+const tarjetas = x => html`${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${expulsado(x) && html`<i class="tarjeta roja" title="Roja"></i>`}`;
 function banquillo(id) {
   const ficha = new Map(estado.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
   const xs = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === id)
@@ -59,7 +59,7 @@ export default {
     const dorsal = dorsales(estado);
     const lista = participacionesDe(estado, id).map(x => ({ ...x, jugador: jugador(x.jugador_id) })).filter(x => x.jugador)
       .map(x => ({ ...x, dorsal: x.dorsal ?? dorsal(x.jugador) }))
-      .sort((a, b) => (a.dorsal ?? 100) - (b.dorsal ?? 100) || porPlantilla(a.jugador, b.jugador));
+      .sort(porPuesto);
     const jugado = p.estado === 'JUGADO';
     // A las 00:00 figuran los partidos sin hora: hasta que la tengan no se enseña el once.
     const antes = !jugado && (aFecha(p.fecha) > Date.now() || hora(p.fecha) === '00:00');
@@ -98,7 +98,8 @@ export default {
       ${estado.esEditor && html`<div class="partido-gestion"><a href="#/partido/${id}/alineacion">${icono('campo')}Alineación</a>
         <button type="button" data-accion="nueva-multa" data-partido="${id}">${icono('multas')}Multa</button>
         <a href="#/partido/${id}/datos">${icono('estadisticas')}Datos</a>
-        ${!antes && html`<button type="button" data-accion="subir-fotos" data-partido="${id}">${icono('camara')}Fotos</button>`}</div>
+        ${!antes && (situacion() === 'listas' && !fotosDe(id).length ? html`<button type="button" data-accion="subir-fotos" data-partido="${id}">${icono('camara')}Fotos</button>`
+          : html`<a href="#/partido/${id}/fotos">${icono('camara')}Fotos</a>`)}</div>
         ${esPropio(p) && html`<button type="button" class="conv-once editar-propio" data-accion="editar-partido-propio" data-id="${id}">${icono('editar')}<span><strong>${jugado || antes ? 'Editar partido' : 'Poner el resultado'}</strong><small>Rival, fecha, campo y resultado</small></span>${icono('siguiente')}</button>`}
         ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}`}
       ${conLecturas && bloqueLecturas(p)}

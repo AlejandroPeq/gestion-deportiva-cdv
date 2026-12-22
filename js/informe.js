@@ -1,7 +1,7 @@
 // Informe de un partido en PDF. Se dibuja en un lienzo, página a página, con las medidas en
 // puntos de un A4 (595 × 842). Solo se carga al pedirlo desde el partido.
 import { estado, partido, jugador } from './datos.js';
-import { participacionesDe, dorsales, porPlantilla, partidosTemporada, jugados, balance, resultado, multado, total, FUNCION_ACTA, APUNTES, DEL_ACTA, colocarOnce, esPropio } from './calculos.js';
+import { participacionesDe, dorsales, porPuesto, partidosTemporada, jugados, balance, resultado, multado, total, FUNCION_ACTA, APUNTES, DEL_ACTA, colocarOnce, esPropio, expulsado } from './calculos.js';
 import { textoMotivo } from './normativa.js';
 import { alias, aliasCorto, aFecha, diaISO, diaLargo, dia, hora, euros, plural, trazo, hoja, html, entregar } from './ui.js';
 import { equipos, etiquetaPartido, lugar, capitalizar, nombreEquipo } from './vistas/comunes.js';
@@ -13,7 +13,7 @@ const ESCALA = 3;      // píxeles por punto: 216 ppp, nítido también impreso
 const M = 30;          // margen
 const UTIL = ANCHO - M * 2;
 const FIN = ALTO - 46; // a partir de aquí, el pie
-const C = { fondo: '#060709', caja: '#12151f', caja2: '#1b2032', texto: '#fff', suave: '#9aa3c0', cielo: '#8fb4ff', azul: '#3d6bff', amarilla: '#ffd166', roja: '#ff4d6a', linea: 'rgba(255,255,255,.1)' };
+const C = { fondo: '#060709', caja: '#12151f', caja2: '#1b2032', texto: '#fff', suave: '#9aa3c0', cielo: '#8fb4ff', azul: '#3d6bff', amarilla: '#f2b632', roja: '#f03e4d', linea: 'rgba(255,255,255,.1)' };
 const TONO = { POR: ['#6a9bff', '#2a55b4'], DEF: ['#5d84ff', '#2444c0'], MED: ['#7d95e0', '#2c3f86'], DEL: ['#4668e8', '#17246e'] };
 const CARGOS = Object.keys(FUNCION_ACTA);
 const OTRO = ['#7a86b8', '#2c3459'];
@@ -220,7 +220,7 @@ function campo(once, y, h) {
       disco(gx, gy, 7.5, ['#fff', '#fff']);
       dibujo('gol', gx - 5.5, gy - 5.5, 11, '#1a2f9c', 2);
     }
-    [...Array(Number(x.amarillas ?? 0)).fill('amarilla'), ...(x.roja ? ['roja'] : [])].forEach((c, i) => tarjeta(cx + r * .62 + i * 6, yy - r * 1.05, c, 12));
+    [...Array(Number(x.amarillas ?? 0)).fill('amarilla'), ...(expulsado(x) ? ['roja'] : [])].forEach((c, i) => tarjeta(cx + r * .62 + i * 6, yy - r * 1.05, c, 12));
   });
 }
 
@@ -235,7 +235,7 @@ function numeros(p, lista, abajo) {
   const suma = c => lista.reduce((t, x) => t + Number(x[c] ?? 0), 0);
   const goles = [DEL_ACTA[0], p.estado === 'JUGADO' ? p.goles_favor : suma('goles')];
   const banquillo = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === p.id); // sus tarjetas también son del equipo
-  const tarjetas = DEL_ACTA.slice(1).map(a => [a, suma(a.campo) + banquillo.reduce((t, x) => t + Number(x[a.campo] ?? 0), 0)]);
+  const tarjetas = DEL_ACTA.slice(1).map(a => [a, [...lista, ...banquillo].reduce((t, x) => t + cuantos(x, a.campo), 0)]);
   const entran = lista.filter(x => !x.titular && x.minutos > 0).length;
   const usados = [[{ icono: 'plantilla', texto: 'Jugadores usados' }, lista.filter(x => x.titular).length + entran], [{ icono: 'relevo', texto: 'Cambios' }, entran]];
   const apuntado = APUNTES.map(a => [a, suma(a.campo)]).filter(([, n]) => n > 0); // un 0 sería «sin apuntar»
@@ -254,6 +254,8 @@ function numeros(p, lista, abajo) {
 }
 
 const FILA = 22;
+/** Lo que hizo en el partido. La doble amarilla lleva también su roja. */
+const cuantos = (x, campo) => (campo === 'roja' ? Number(expulsado(x)) : Number(x[campo] ?? 0));
 /** Un jugador por fila: los minutos en una barra de 0 a 90 y lo que hizo en el partido. */
 function fila(x, y, jugado) {
   const cy = y + FILA / 2, bx = M + 184, bw = 150, min = Number(x.minutos ?? 0);
@@ -269,8 +271,8 @@ function fila(x, y, jugado) {
   }
   // Lo que hizo, de derecha a izquierda: las tarjetas en el borde y los goles los primeros
   let d = ANCHO - M;
-  [DEL_ACTA[0], ...APUNTES, ...DEL_ACTA.slice(1)].filter(a => Number(x[a.campo] ?? 0) > 0).slice(0, 7).reverse().forEach(a => {
-    const n = Number(x[a.campo]);
+  [DEL_ACTA[0], ...APUNTES, ...DEL_ACTA.slice(1)].filter(a => cuantos(x, a.campo) > 0).slice(0, 7).reverse().forEach(a => {
+    const n = cuantos(x, a.campo);
     if (a.tarjeta) { for (let i = 0; i < n; i++) { d -= 8; tarjeta(d, cy - 5.5, a.tarjeta, 11); d -= 2.5; } d -= 4; return; }
     if (n > 1) d -= txt(n, d, cy + 3.4, { cuerpo: 9.5, peso: 600, a: 'right' }) + 2;
     d -= 12;
@@ -316,7 +318,7 @@ function tecnicos(lista, x, y, w, h) {
 function dibujar(p, escudo) {
   const dorsal = dorsales(estado), jugado = p.estado === 'JUGADO';
   const lista = participacionesDe(estado, p.id).map(x => ({ ...x, jugador: jugador(x.jugador_id) })).filter(x => x.jugador)
-    .map(x => ({ ...x, dorsal: x.dorsal ?? dorsal(x.jugador) })).sort((a, b) => (a.dorsal ?? 100) - (b.dorsal ?? 100) || porPlantilla(a.jugador, b.jugador));
+    .map(x => ({ ...x, dorsal: x.dorsal ?? dorsal(x.jugador) })).sort(porPuesto);
   const once = lista.filter(x => x.titular), suplentes = lista.filter(x => !x.titular);
   const { lista: colocados, formacion } = colocarOnce(once);
   paginas = [];
@@ -350,7 +352,7 @@ function dibujar(p, escudo) {
   const ficha = new Map(estado.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
   const cuerpo = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === p.id)
     .sort((a, b) => CARGOS.indexOf(a.funcion) - CARGOS.indexOf(b.funcion))
-    .map(t => ({ nombre: alias(ficha.get(t.rffm_tecnico) ?? t), funcion: FUNCION_ACTA[t.funcion] ?? t.funcion ?? '', amarillas: t.amarillas, roja: t.roja }));
+    .map(t => ({ nombre: alias(ficha.get(t.rffm_tecnico) ?? t), funcion: FUNCION_ACTA[t.funcion] ?? t.funcion ?? '', amarillas: t.amarillas, roja: expulsado(t) }));
   y -= 14;
   asegurar(130);
   const ancho = cuerpo.length ? (UTIL - 12) / 2 : UTIL;

@@ -1,14 +1,14 @@
 // Estado de la aplicación: caché local + Supabase.
 // La app pinta al instante con lo guardado en el móvil y refresca por detrás.
 import { SUPABASE_URL, SUPABASE_CLAVE } from './config.js';
-import { temporadaDe } from './calculos.js';
+import { temporadaDe, comoTecnico } from './calculos.js';
 import { diaISO } from './ui.js';
 
 const CLAVE_CACHE = 'cdv:datos:v2';
 const PAGINA = 1000; // máximo de filas por respuesta de Supabase
 const COLUMNAS = {
   jugadores: 'id,nombre,apodo,dorsal,posicion,fecha_nacimiento,foto_url,activo,posicion_detalle,juvenil',
-  partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at',
+  partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at,indumentaria',
   // quedadas, recargos_debidos y no_convocable los calcula la base de datos: el plazo de pago.
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
@@ -33,28 +33,28 @@ const COLUMNAS = {
   evento_votos: 'id,evento_id,opcion_id,jugador_id,votado_at',
   evento_asistencia: 'id,evento_id,jugador_id,estado,acompanantes,platos,pagado,respondido_at',
   evento_invitados: 'id,evento_id,cargo,nombre,de_jugador,tecnico_id,platos,paga,pagado,created_at', 
-  // Jugadores que ya están elegidos en un móvil y cuándo pusieron su PIN 
-  jugador_moviles: 'jugador_id,reclamado_at,pin_at',
+  // Quién está ya elegido en un móvil (un jugador o alguien del cuerpo técnico) y cuándo puso su PIN
+  jugador_moviles: 'jugador_id,tecnico_id,reclamado_at,pin_at',
   // Quién puede ir a cada partido. Solo lo leen los editores; cada jugador, lo suyo (js/disponibilidad.js).
   disponibilidad: 'id,partido_id,jugador_id,estado,nota,por_gestor,respondido_at',
   // Cuotas
   cuotas: 'id,concepto,importe,fecha',
   cuota_pagos: 'id,cuota_id,jugador_id,importe,pagado,fecha_pago',
   // Quién ha felicitado a quién por su cumpleaños
-  felicitaciones: 'id,jugador_id,de_jugador,anio,created_at',
+  felicitaciones: 'id,jugador_id,de_jugador,de_tecnico,anio,created_at',
   // Ropa del club e ideas de la plantilla
   ropa_pedidos: 'id,nombre,temporada,abierto,cierra,created_at',
   ropa_prendas: 'id,pedido_id,nombre,tipo,parte,incluida,precio,dorsal,orden',
   ropa_tallas: 'jugador_id,superior,inferior,calzado,nombre_espalda,updated_at',
   ropa_entregas: 'id,prenda_id,jugador_id,talla,cantidad,estado,encargada_el,recibida_el,entregada_el,nota',
-  club_ideas: 'id,titulo,detalle,tema,jugador_id,estado,created_at',
-  club_votos: 'idea_id,jugador_id,created_at',
+  club_ideas: 'id,titulo,detalle,tema,jugador_id,tecnico_id,estado,created_at',
+  club_votos: 'idea_id,jugador_id,tecnico_id,created_at',
   ropa_precios: 'tipo,precio',
   ropa_personales: 'id,jugador_id,estado,nota,importe,cuota_id,created_at,encargado_el,recibido_el,entregado_el',
   ropa_personal_lineas: 'id,personal_id,tipo,nombre,talla,cantidad,dorsal,precio',
 };
 // Clave de cada tabla (las de la RFFM sin id usan el código de la RFFM).
-const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'jugador_id', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo' };
+const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'reclamado_at', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo' };
 const clave = t => CLAVE[t] ?? 'id';
 // Datos privados: solo los leen los gestores, y a los demás ni se les piden.
 const DE_GESTORES = new Set(['bajas', 'disponibilidad']);
@@ -95,6 +95,18 @@ export function entrenosPrivados(hay) {
 }
 
 export const jugador = id => estado.jugadores.find(j => j.id === id);
+// Quien usa un móvil es un jugador (su id, un uuid) o alguien del cuerpo técnico ('t12': una t y su número).
+export const esTecnico = id => /^t\d+$/.test(id ?? '');
+/** Un jugador o alguien del cuerpo técnico, por ese id. */
+export const persona = id => (esTecnico(id) ? comoTecnico(estado.cuerpo_tecnico.find(m => `t${m.id}` === id)) : jugador(id));
+/** De quién es una fila que puede ser de unos o de otros; null si de nadie. */
+export const dueno = f => f.jugador_id ?? (f.tecnico_id != null ? `t${f.tecnico_id}` : null);
+/** Quién es, para las funciones de la base de datos y para las columnas de una tabla. */
+export const quienEs = id => (esTecnico(id) ? { p_tecnico: Number(id.slice(1)) } : { p_jugador: id });
+const columnaDe = id => (esTecnico(id) ? ['tecnico_id', Number(id.slice(1))] : ['jugador_id', id]);
+const deQuien = id => ({ jugador_id: null, tecnico_id: null, [columnaDe(id)[0]]: columnaDe(id)[1] });
+/** false si a la base de datos le falta lo necesario para que el cuerpo técnico diga quién es. */
+export const hayTecnicos = () => tablaLeida('jugador_moviles') && COLUMNAS.jugador_moviles.includes('tecnico_id');
 export const partido = id => estado.partidos.find(p => p.id === id);
 export function elegirTemporada(t) { estado.temporada = t; avisar(); }
 /** Equipo y grupo de la RFFM que sigue la app (fila activa de `configuracion`). */
@@ -124,6 +136,8 @@ export function leerCache() {
 // ---- Cliente ----------------------------------------------------------------
 let cliente;
 let fallos = 0;
+/** El cliente de Supabase, para el tiempo real (js/presencia.js). Lo demás va con pedir() y rpc(). */
+export const conexion = () => supabase();
 async function supabase() {
   if (cliente) return cliente;
   let modulo;
@@ -194,7 +208,7 @@ export async function rpc(nombre, args) {
 }
 
 // ---- Llave de este móvil --------------------------------
-// Un secreto que se crea una vez y no sale de aquí salvo para demostrar de qué jugador es este móvil.
+// Un secreto que se crea una vez y no sale de aquí salvo para demostrar de quién es este móvil.
 const LLAVE = 'cdv:llave';
 function llave() {
   try {
@@ -213,39 +227,40 @@ export async function rpcLlave(nombre, args) {
     throw e;
   }
 }
-const movil = id => estado.jugador_moviles.find(m => m.jugador_id === id);
-/** Gestores: qué jugadores tienen los avisos activados. Map de id a si también recibe los personales. */
-export const movilesConAvisos = async () => new Map((await rpc('moviles_con_avisos')).map(f => [f.jugador_id, f.personales]));
+/** El móvil de alguien, si ya lo ha elegido. */
+export const movil = id => estado.jugador_moviles.find(m => dueno(m) === id);
+/** Gestores: quién tiene los avisos activados. Map de id a si también recibe los personales. */
+export const movilesConAvisos = async () => new Map((await rpc('moviles_con_avisos')).map(f => [dueno(f), f.personales]));
 /**
- * Une este móvil a un jugador, para siempre salvo que un gestor lo desbloquee, y guarda su PIN.
+ * Une este móvil a un jugador o a alguien del cuerpo técnico, para siempre salvo que un gestor lo desbloquee, y guarda su PIN.
  * Sin PIN solo se usa con quien ya estaba elegido aquí antes de que existiera. Devuelve desde cuándo.
  */
 export async function reclamarJugador(id, pin) {
-  const r = pin ? await rpc('reclamar_jugador', { p_jugador: id, p_llave: llave(), p_pin: pin })
+  const r = pin ? await rpc('reclamar_jugador', { ...quienEs(id), p_llave: llave(), p_pin: pin })
     : { reclamado_at: await rpc('reclamar_jugador', { p_jugador: id, p_llave: llave() }), pin_at: movil(id)?.pin_at ?? null };
-  ponerMovil(id, { jugador_id: id, ...r });
+  ponerMovil(id, { ...deQuien(id), ...r });
   return r.reclamado_at;
 }
-/** Pasa a este móvil un jugador unido a otro, con su PIN. La llave anterior deja de valer. Devuelve desde cuándo. */
+/** Pasa a este móvil a quien está unido a otro, con su PIN. La llave anterior deja de valer. Devuelve desde cuándo. */
 export async function recuperarJugador(id, pin) {
-  const r = await rpc('recuperar_jugador', { p_jugador: id, p_pin: pin, p_llave: llave() });
+  const r = await rpc('recuperar_jugador', { ...quienEs(id), p_pin: pin, p_llave: llave() });
   if (r?.error) throw new Error(r.error); // PIN incorrecto o en espera: el intento ya ha contado
-  ponerMovil(id, { jugador_id: id, ...r });
+  ponerMovil(id, { ...deQuien(id), ...r });
   return r.reclamado_at;
 }
-/** El jugador de este móvil pone o cambia su PIN. */
+/** Quien usa este móvil pone o cambia su PIN. */
 export async function ponerPin(id, pin) {
-  const pin_at = await rpcLlave('poner_pin', { p_jugador: id, p_pin: pin });
+  const pin_at = await rpcLlave('poner_pin', { ...quienEs(id), p_pin: pin });
   ponerMovil(id, { ...movil(id), pin_at });
 }
-/** Un gestor deja libre a un jugador para que se elija en otro móvil. */
+/** Un gestor deja libre a alguien para que se elija en otro móvil. */
 export async function desbloquearJugador(id) {
-  await pedir('jugador_moviles', t => t.delete().eq('jugador_id', id).select('jugador_id').single());
+  await pedir('jugador_moviles', t => t.delete().eq(...columnaDe(id)).select('reclamado_at').single());
   ponerMovil(id, null);
 }
 function ponerMovil(id, fila) {
   escrituras++;
-  estado.jugador_moviles = estado.jugador_moviles.filter(m => m.jugador_id !== id).concat(fila ? [fila] : []);
+  estado.jugador_moviles = estado.jugador_moviles.filter(m => dueno(m) !== id).concat(fila ? [fila] : []);
   guardarCache();
   avisar();
 }
@@ -357,13 +372,13 @@ export async function guardarConvocatoria(filas, quitar) {
   }
 }
 
-/** Si hay algo que eliminar: citados, hora, lugar o publicación. */
-export const hayConvocatoria = p => !!(p.hora_convocatoria || p.lugar_convocatoria || p.convocatoria_publicada_at)
+/** Si hay algo que eliminar: citados, hora, lugar, indumentaria o publicación. */
+export const hayConvocatoria = p => !!(p.hora_convocatoria || p.lugar_convocatoria || p.indumentaria || p.convocatoria_publicada_at)
   || estado.participaciones.some(x => x.partido_id === p.id);
-/** Deja el partido como si nunca se hubiera convocado: sin citados, hora, lugar ni publicación. */
+/** Deja el partido como si nunca se hubiera convocado: sin citados, hora, lugar, indumentaria ni publicación. */
 export async function borrarConvocatoria(p) {
   await guardarConvocatoria([], estado.participaciones.filter(x => x.partido_id === p.id).map(x => x.id));
-  const campos = ['hora_convocatoria', 'lugar_convocatoria', 'convocatoria_publicada_at'].filter(c => p[c]);
+  const campos = ['hora_convocatoria', 'lugar_convocatoria', 'indumentaria', 'convocatoria_publicada_at'].filter(c => p[c]);
   if (campos.length) await guardar('partidos', { id: p.id, ...Object.fromEntries(campos.map(c => [c, null])) });
 }
 
@@ -454,6 +469,16 @@ export function responderEvento(eventoId, jugadorId, situacion, acompanantes = 0
   ], () => rpcLlave('responder_evento', { p_jugador: jugadorId, p_evento: eventoId, p_estado: situacion, p_acompanantes: acompanantes }))
     .then(() => { if (traia !== acompanantes) return leerGente(eventoId); });
 }
+/** Alguien del cuerpo técnico se apunta a un evento o se borra. Va con los invitados: ni vota ni trae acompañantes. */
+export async function apuntarTecnico(eventoId, id, voy) {
+  const n = Number(id.slice(1)), mia = f => f.evento_id === eventoId && f.tecnico_id === n, antes = estado.evento_invitados.find(mia);
+  await alMomento([['evento_invitados', mia, voy ? [antes ?? { id: provisional(), evento_id: eventoId, cargo: 'TECNICO', nombre: null, de_jugador: null, tecnico_id: n, platos: null, paga: true, pagado: false, created_at: new Date().toISOString() }] : []]],
+    async () => filasDe('evento_invitados', await rpcLlave('responder_evento', { ...quienEs(id), p_evento: eventoId, p_voy: voy })));
+  // En los eventos más antiguos, el cuerpo técnico estaba en el propio evento.
+  if (estado.eventos.some(e => e.id === eventoId && e.tecnicos?.includes(n))) {
+    ponerFilas('eventos', e => e.id === eventoId, estado.eventos.filter(e => e.id === eventoId).map(e => ({ ...e, tecnicos: e.tecnicos.filter(x => x !== n) })));
+  }
+}
 /** Los acompañantes los apunta y los quita la base de datos : tras cambiarlos se vuelven a leer. */
 async function leerGente(eventoId) {
   const tablas = ['evento_asistencia', 'evento_invitados'], n = escrituras;
@@ -497,10 +522,10 @@ export function votarEvento(eventoId, clase, opciones, jugadorId) {
     ?? { id: provisional(), evento_id: eventoId, opcion_id: id, jugador_id: jugadorId, votado_at: new Date().toISOString() })]],
   () => rpcLlave('votar_evento', { p_jugador: jugadorId, p_evento: eventoId, p_clase: clase, p_opciones: opciones }));
 }
-export function elegirPlatos(eventoId, jugadorId, platos) {
-  const mia = f => f.evento_id === eventoId && f.jugador_id === jugadorId;
-  return alMomento([['evento_asistencia', mia, estado.evento_asistencia.filter(mia).map(f => ({ ...f, platos }))]],
-    () => rpcLlave('elegir_platos_evento', { p_jugador: jugadorId, p_evento: eventoId, p_platos: platos }));
+export function elegirPlatos(eventoId, quien, platos) {
+  const tabla = esTecnico(quien) ? 'evento_invitados' : 'evento_asistencia', mia = f => f.evento_id === eventoId && dueno(f) === quien;
+  return alMomento([[tabla, mia, estado[tabla].filter(mia).map(f => ({ ...f, platos }))]],
+    async () => filasDe(tabla, await rpcLlave('elegir_platos_evento', { ...quienEs(quien), p_evento: eventoId, p_platos: platos })));
 }
 /** Un gestor cierra una votación con esa opción, o la vuelve a abrir. Si es un día, pasa a ser la fecha del evento. */
 export async function fijarOpcion(o, fijar) {
@@ -627,9 +652,9 @@ export async function miNacimiento(id, fecha) {
   guardarCache();
   avisar();
 }
-/** El jugador de este móvil (`de`) felicita a otro por su cumpleaños. Repetirlo no hace nada. */
+/** Quien usa este móvil (`de`) felicita a un jugador por su cumpleaños. Repetirlo no hace nada. */
 export async function felicitarA(de, cumple) {
-  const fila = await rpcLlave('felicitar', { p_jugador: de, p_cumple: cumple });
+  const fila = await rpcLlave('felicitar', { ...quienEs(de), p_cumple: cumple });
   escrituras++;
   estado.felicitaciones = estado.felicitaciones.filter(f => f.id !== fila.id).concat(fila);
   guardarCache();
@@ -706,19 +731,19 @@ export async function eliminarPrenda(id) {
   await eliminar('ropa_prendas', id);
   ponerFilas('ropa_entregas', f => f.prenda_id === id, []);
 }
-/** El jugador propone una idea. La base de datos le pone su voto si le queda alguno. */
-export async function proponerIdea(jugadorId, { titulo, detalle, tema }) {
-  const [fila] = await rpcLlave('proponer_idea', { p_jugador: jugadorId, p_titulo: titulo, p_detalle: detalle || null, p_tema: tema });
+/** Quien usa este móvil propone una idea. La base de datos le pone su voto si le queda alguno. */
+export async function proponerIdea(quien, { titulo, detalle, tema }) {
+  const [fila] = await rpcLlave('proponer_idea', { ...quienEs(quien), p_titulo: titulo, p_detalle: detalle || null, p_tema: tema });
   ponerFilas('club_ideas', f => f.id === fila.id, filasDe('club_ideas', [fila]));
   ponerFilas('club_votos', f => f.idea_id === fila.id, await pedir('club_votos', x => x.select(COLUMNAS.club_votos).eq('idea_id', fila.id)));
   return fila;
 }
 /** Da o quita su voto. Devuelve los votos que le quedan. */
-export async function votarIdea(jugadorId, ideaId, si) {
-  const mia = f => f.idea_id === ideaId && f.jugador_id === jugadorId;
+export async function votarIdea(quien, ideaId, si) {
+  const mia = f => f.idea_id === ideaId && dueno(f) === quien;
   let quedan;
-  await alMomento([['club_votos', mia, si ? [{ idea_id: ideaId, jugador_id: jugadorId, created_at: new Date().toISOString() }] : []]], async () => {
-    quedan = await rpcLlave('votar_idea', { p_jugador: jugadorId, p_idea: ideaId, p_voto: si });
+  await alMomento([['club_votos', mia, si ? [{ idea_id: ideaId, ...deQuien(quien), created_at: new Date().toISOString() }] : []]], async () => {
+    quedan = await rpcLlave('votar_idea', { ...quienEs(quien), p_idea: ideaId, p_voto: si });
     return estado.club_votos.filter(mia);
   });
   return quedan;

@@ -5,10 +5,11 @@
 // El jugador recibe las jugadas con la llave de su móvil, como lo demás que es solo del equipo. Un
 // gestor ve lo mismo sacado de sus propios datos (js/entrenos/datos.js), y además las jugadas de
 // balón parado de su biblioteca que aún no ha compartido, marcadas como tal.
+// Quien es del cuerpo técnico y no es gestor las ve igual que un jugador.
 // Cada móvil recuerda qué jugadas se sabe ya su jugador («Me la sé»): es para repasar, no se envía.
 // Lo usan js/vistas/vestuario.js y js/vistas/jugada.js.
-import { estado, rpcLlave, avisar } from '../datos.js';
-import { miJugador, unido } from '../identidad.js';
+import { estado, rpcLlave, quienEs, avisar } from '../datos.js';
+import { miJugador, miPersona, unido } from '../identidad.js';
 
 const GUARDADO = 'cdv:estrategia';
 const vacia = yo => ({ jugador: yo, hay: false, jugadas: [] });
@@ -28,8 +29,8 @@ function poner(nuevo) {
 }
 async function leer(yo) {
   try {
-    const r = await rpcLlave('estrategia_jugador', { p_jugador: yo });
-    if (yo !== miJugador()) { ultima = 0; return; }
+    const r = await rpcLlave('estrategia_jugador', quienEs(yo));
+    if (yo !== miPersona()) { ultima = 0; return; }
     poner({ jugador: yo, hay: true, jugadas: r ?? [] });
   } catch {
     ultima = Date.now() - 45_000; // se reintenta pronto
@@ -39,7 +40,7 @@ async function leer(yo) {
 /** Pide las jugadas si hace falta. Se puede llamar en cada pintado: solo actúa cada minuto. */
 function cargar(forzar = false) {
   if (estado.esEditor) { gestor?.cargar(forzar); return; }
-  const yo = miJugador();
+  const yo = miPersona();
   if (mio.jugador !== yo) { mio = vacia(yo); anotar(); ultima = 0; }
   if (!yo || !unido() || !estado.cargado || enCurso || (!forzar && Date.now() - ultima < 60_000)) return;
   ultima = Date.now();
@@ -67,7 +68,7 @@ function deGestor() {
 export function estrategia() {
   if (estado.esEditor) return deGestor();
   cargar();
-  return { ...mio, hay: mio.jugador === miJugador() && mio.hay, gestor: false };
+  return { ...mio, hay: mio.jugador === miPersona() && mio.hay, gestor: false };
 }
 export const jugada = id => estrategia().jugadas.find(x => x.id === id) ?? null;
 /** Un gestor la comparte o la retira. Devuelve la fila guardada. */
@@ -80,11 +81,11 @@ export async function compartir(id, si) {
 const SABIDAS = 'cdv:estrategia:sabidas';
 const leerSabidas = () => { try { return JSON.parse(localStorage.getItem(SABIDAS)) ?? {}; } catch { return {}; } };
 /** Las jugadas que el jugador de este móvil ya se sabe: { id: fecha en que la compartieron }. */
-const sabidas = () => leerSabidas()[miJugador() ?? 'anonimo'] ?? {};
+const sabidas = () => leerSabidas()[miPersona() ?? 'anonimo'] ?? {};
 /** Se la sabe si la marcó después de la última vez que la compartieron (si la cambian, toca repasarla). */
 export const meLaSe = x => { const s = sabidas()[x.id]; return !!s && s >= (x.compartido_at ?? ''); };
 export function saberla(x, si) {
-  const todo = leerSabidas(), yo = miJugador() ?? 'anonimo', mias = { ...todo[yo] };
+  const todo = leerSabidas(), yo = miPersona() ?? 'anonimo', mias = { ...todo[yo] };
   if (si) mias[x.id] = new Date().toISOString(); else delete mias[x.id];
   try { localStorage.setItem(SABIDAS, JSON.stringify({ ...todo, [yo]: mias })); } catch { /* sin espacio */ }
   avisar();

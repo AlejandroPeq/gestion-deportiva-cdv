@@ -1,19 +1,23 @@
-// Lo que le queda por hacer al jugador de este móvil, por secciones. De aquí salen el número del
+// Lo que le queda por hacer a quien usa este móvil, por secciones. Al cuerpo técnico, sus multas y sus platos. De aquí salen el número del
 // menú (js/menu.js), el aviso de cada partido en el calendario y los de la cuenta (js/formularios.js).
-import { estado, jugador } from './datos.js';
-import { miJugador } from './identidad.js';
+import { estado, jugador, dueno } from './datos.js';
+import { miJugador, miTecnico } from './identidad.js';
 import { meFalta, deLaSemana, partidosAbiertos } from './disponibilidad.js';
 import { faltas } from './eventos/calculos.js';
 import { hayCuotas, pendientesDe } from './cuotas/calculos.js';
 import { pendientesRopa } from './ropa/calculos.js';
 import { pideLectura, lecturas } from './vistas/lecturas.js';
 
+const deEventos = id => estado.eventos.map(e => [e, faltas(e, id)]).filter(([, f]) => f.length).map(([e, f]) => ({ seccion: 'eventos', texto: f.join(' · '), ruta: `evento/${e.id}` }));
+const deMultas = id => estado.sanciones.filter(s => dueno(s) === id && !s.pagada).map(() => ({ seccion: 'multas', texto: 'Multa por pagar', ruta: 'multas' }));
 /**
  * [{ seccion, atajo, texto, ruta, partido }]. `seccion` es la del menú; `atajo`, la cajita de la cuenta, si no se llama igual;
  * `partido`, su id si es de un partido. Un evento cuenta una vez, aunque le falten varias cosas.
  */
 export function pendientes() {
-  const yo = estado.cargado && jugador(miJugador());
+  if (!estado.cargado) return [];
+  if (miTecnico()) return [...deEventos(miTecnico()), ...deMultas(miTecnico())];
+  const yo = jugador(miJugador());
   if (!yo) return [];
   const lista = [];
   if (yo.activo) {
@@ -22,8 +26,7 @@ export function pendientes() {
     }
   }
   if (meFalta()) { const p = deLaSemana(); lista.push({ seccion: 'partidos', atajo: 'disponibilidad', texto: 'Di si puedes ir', ruta: `partido/${p.id}`, partido: p.id }); }
-  for (const e of estado.eventos) { const f = faltas(e, yo.id); if (f.length) lista.push({ seccion: 'eventos', texto: f.join(' · '), ruta: `evento/${e.id}` }); }
-  for (const s of estado.sanciones) if (s.jugador_id === yo.id && !s.pagada) lista.push({ seccion: 'multas', texto: 'Multa por pagar', ruta: 'multas' });
+  lista.push(...deEventos(yo.id), ...deMultas(yo.id));
   if (hayCuotas()) for (const c of pendientesDe(yo.id)) lista.push({ seccion: 'cuotas', texto: `Cuota por pagar: ${c.cuota.concepto}`, ruta: 'cuotas' });
   lista.push(...pendientesRopa(yo.id)); // tallas por elegir y ropa por recoger
   return lista;

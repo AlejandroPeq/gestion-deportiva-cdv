@@ -23,6 +23,19 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-22', puntos: [
+    { seccion: 'app', titulo: 'El cuerpo técnico también dice quién es', texto: 'Entrenadores y delegados están en «¿Quién eres?», con su PIN. Pueden felicitar, dejar regalos, apuntarse a los eventos, votar ideas, ver las fotos, los entrenos y la estrategia, y recibir avisos de sus multas.' },
+    { seccion: 'app', titulo: 'Felicita también como gestor', texto: 'Elige tu nombre en tu cuenta, sin cerrar la sesión, y podrás felicitar y participar con tu nombre. En «Móviles del equipo» ves quién lo ha hecho.', gestores: true },
+    { seccion: 'entrenos', titulo: 'Fichas más pequeñas en la pizarra', texto: 'Los jugadores y el material ocupan menos, a la medida de cada campo, y caben más en el área. También en los ejercicios que ya tenías. Se cogen igual de fácil con el dedo.', gestores: true },
+    { seccion: 'app', titulo: 'Mira quién está en la app', texto: 'Un halo verde rodea la foto de quien la tiene abierta en ese momento, en cualquier pantalla. Para verlo, di quién eres.' },
+    { seccion: 'partidos', titulo: 'El once empieza en 4-2-3-1', texto: 'Al preparar la alineación, el campo se abre con ese sistema y cada titular va directo a su posición.', gestores: true },
+    { seccion: 'partidos', titulo: 'Listas por posición', texto: 'El once, los suplentes y los convocados salen ordenados de portero a delantero, también al compartir la convocatoria y en el informe.' },
+    { seccion: 'partidos', titulo: 'Ordena las fotos del partido', texto: 'Dentro del partido, «Fotos» te enseña ahora las que ya hay. Mantén pulsada una y arrástrala para ordenarlas: la primera es la portada. Tócala para cambiarla, recortarla o eliminarla.', gestores: true },
+    { seccion: 'partidos', titulo: 'Recorta y gira antes de subir', texto: 'Al elegir las fotos, toca una para quedarte con lo importante. La app les baja el peso casi sin perder calidad y te dice cuánto han adelgazado.', gestores: true },
+    { seccion: 'plantilla', titulo: 'Sancionados por tarjetas', texto: 'La doble amarilla cuenta como roja y la app calcula quién se pierde el siguiente partido, por doble amarilla o por llegar a 5. Lo verás en su ficha.' },
+    { seccion: 'partidos', titulo: 'La sanción, al convocar', texto: 'El sancionado por tarjetas sale como no disponible, con el motivo. Con una roja directa, apunta en su ficha una baja por sanción cuando la RFFM diga los partidos.', gestores: true },
+    { seccion: 'estadisticas', titulo: 'Cuántas amarillas te quedan', texto: 'En Datos y en cada ficha, las que lleva cada uno hacia las 5. Después de la sanción, o de una doble amarilla, se empieza de cero.' },
+    { seccion: 'partidos', titulo: 'Qué ropa llevar', texto: 'La convocatoria enseña la indumentaria puesta en un maniquí, en su propia pestaña: camiseta, pantalón y medias, y si hay que llevar chándal, sudadera, camiseta de entreno o abrigo.' },
+    { seccion: 'partidos', titulo: 'Elige la indumentaria', texto: 'Al preparar la convocatoria, toca cada prenda para cambiarla y añade lo que haga falta. Empieza con la del último partido.', gestores: true },
     { seccion: 'plantilla', titulo: 'Cromos con foco', texto: 'Los jugadores salen sin el fondo de la foto, con la luz del color de su posición y su dorsal en grande detrás. En el resto de la app, su foto va sobre blanco.' },
     { seccion: 'plantilla', titulo: 'Tu foto, sin fondo', texto: 'Hazla o recórtala sobre un fondo liso, negro, blanco o de un color, y la app lo quita sola.' },
     { seccion: 'partidos', titulo: 'El tiempo que hará en el partido', texto: 'En Inicio y dentro del partido, en una línea. Tócala y verás qué puede influir (lluvia, viento, campo mojado…) y el detalle hora a hora. Sale desde dos semanas antes.' },

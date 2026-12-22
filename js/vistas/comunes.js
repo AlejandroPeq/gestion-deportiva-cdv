@@ -2,7 +2,7 @@
 import { estado, campoRffm } from '../datos.js';
 import { CLUB, FOTOS, MODO_VIAJE } from '../config.js';
 import { CAMPOS } from '../campos.js';
-import { fueraDePlazo, bloquea, resultado, multado, total, agrupar } from '../calculos.js';
+import { fueraDePlazo, bloquea, resultado, multado, total, agrupar, expulsado } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono, segmentos, sinTildes } from '../ui.js';
 import { colocarTiras } from '../tiras.js';
@@ -95,9 +95,9 @@ export function volver(ruta, texto) {
 // Lo que hizo cada uno, alrededor de su dorsal: goles y asistencias a la izquierda, tarjetas a la derecha.
 const insignia = (clase, dibujo, n) => n > 0 && html`<i class="insignia ${clase}">${icono(dibujo)}${n > 1 && html`<em>${n}</em>`}</i>`;
 const insignias = d => html`${insignia('goles', 'gol', d.goles)}${insignia('asistencias', 'asistencia', d.asistencias)}
-  ${(d.amarillas > 0 || d.roja) && html`<i class="cartulinas">${Array.from({ length: d.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla"></i>`)}${d.roja && html`<i class="tarjeta roja"></i>`}</i>`}`;
+  ${(d.amarillas > 0 || expulsado(d)) && html`<i class="cartulinas">${Array.from({ length: d.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla"></i>`)}${expulsado(d) && html`<i class="tarjeta roja"></i>`}</i>`}`;
 const enPalabras = d => [d.goles > 0 && plural(d.goles, 'gol', 'goles'), d.asistencias > 0 && plural(d.asistencias, 'asistencia'),
-  d.amarillas > 0 && plural(d.amarillas, 'amarilla'), d.roja && 'roja'].filter(Boolean).join(', ');
+  d.amarillas > 0 && plural(d.amarillas, 'amarilla'), expulsado(d) && 'roja'].filter(Boolean).join(', ');
 
 /** Campo de fútbol con jugadores. `fichas`: [{ jugador, dorsal, x, y, datos }]; `datos`: { goles, asistencias, amarillas, roja } del partido. */
 export const campo = (fichas, editable = false) => html`<div class="campo-futbol ${editable && 'editable'}">

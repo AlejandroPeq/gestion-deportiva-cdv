@@ -1,58 +1,48 @@
-// Subir fotos de un partido. Se preparan en el móvil antes de subirlas: se reducen (de unos 5 MB a unos
-// 300 KB) y, al volver a dibujarlas, pierden los datos ocultos, como el sitio donde se hicieron.
+// Subir fotos de un partido: se eligen, se recortan si hace falta y se suben ya reducidas (js/fotos/preparar.js).
 import { FOTOS } from '../config.js';
-import { partido } from '../datos.js';
+import { partido, urlFotoPartido } from '../datos.js';
 import { html, hoja, icono, mensaje, plural } from '../ui.js';
 import { nombreEquipo } from '../vistas/comunes.js';
-import { subirFoto } from '../fotos.js';
+import { subirFoto, cambiarFoto } from '../fotos.js';
+import { preparar } from './preparar.js';
+import { abrirRecorte } from './recortar.js';
 
-async function abrir(fichero) {
-  const imagen = new Image(), url = URL.createObjectURL(fichero);
-  imagen.src = url;
-  try { await imagen.decode(); return imagen; } finally { URL.revokeObjectURL(url); }
-}
-function dibujar(origen, w, h, lado) {
-  const escala = Math.min(1, lado / Math.max(w, h)), lienzo = document.createElement('canvas');
-  lienzo.width = Math.max(1, Math.round(w * escala));
-  lienzo.height = Math.max(1, Math.round(h * escala));
-  const ctx = lienzo.getContext('2d');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.fillStyle = '#fff'; // las que tengan transparencia
-  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-  ctx.drawImage(origen, 0, 0, lienzo.width, lienzo.height);
-  return lienzo;
-}
-const aBlob = (lienzo, tipo, calidad) => new Promise(r => lienzo.toBlob(r, tipo, calidad));
-async function comprimir(lienzo) {
-  const webp = await aBlob(lienzo, 'image/webp', FOTOS.calidad);
-  const blob = webp?.type === 'image/webp' ? webp : await aBlob(lienzo, 'image/jpeg', FOTOS.calidad); // Safari no genera WebP
-  if (!blob) throw new Error('sin memoria');
-  return blob;
-}
-async function preparar(fichero) {
-  const imagen = await abrir(fichero);
-  const g = dibujar(imagen, imagen.naturalWidth, imagen.naturalHeight, FOTOS.grande);
-  imagen.src = ''; // suelta la original cuanto antes
-  const m = dibujar(g, g.width, g.height, FOTOS.mini), punto = dibujar(m, 1, 1, 1);
-  const [r, v, a] = punto.getContext('2d').getImageData(0, 0, 1, 1).data;
-  const lista = { grande: await comprimir(g), mini: await comprimir(m), ancho: g.width, alto: g.height,
-    color: `#${[r, v, a].map(x => x.toString(16).padStart(2, '0')).join('')}` };
-  for (const l of [g, m, punto]) l.width = l.height = 0; // en iOS la memoria de los lienzos tarda en soltarse
-  return lista;
-}
-
-/** Abre el selector del móvil y, con las fotos elegidas, la ventana para revisarlas y subirlas. */
-export function elegirFotos(partidoId) {
-  const campo = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple: true, className: 'oculto' });
+/** Abre el selector de fotos del móvil y entrega las elegidas. */
+function pedirFicheros(multiple, alElegir) {
+  const campo = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple, className: 'oculto' });
   campo.tabIndex = -1;
   document.body.append(campo); // en iOS, fuera de la página a veces no avisa
   campo.addEventListener('change', () => {
     campo.remove();
-    if (campo.files.length) revisar(partidoId, [...campo.files]);
+    if (campo.files.length) alElegir([...campo.files]);
   });
   campo.addEventListener('cancel', () => campo.remove());
   campo.click();
 }
+/** Con las fotos elegidas se abre la ventana para revisarlas y subirlas. */
+export const elegirFotos = partidoId => pedirFicheros(true, fs => revisar(partidoId, fs));
+
+/** Pone otra foto en el sitio de `f`. Se puede recortar antes de guardarla. */
+export const elegirOtra = f => pedirFicheros(false, ([fichero]) => abrirRecorte(fichero, {
+  titulo: 'Cambiar la foto', boton: 'Cambiar',
+  async alGuardar(recorte) { await cambiarFoto(f, await preparar(fichero, recorte ?? undefined)); mensaje('Foto cambiada'); },
+}).catch(e => mensaje(e.message, { error: true })));
+
+/** Recorta o gira una foto ya subida. */
+export async function recortarSubida(f) {
+  const r = await fetch(urlFotoPartido(f.ruta)).catch(() => null);
+  if (!r?.ok) throw new Error('No se ha podido descargar la foto. Comprueba tu conexión.');
+  const fichero = await r.blob();
+  await abrirRecorte(fichero, {
+    async alGuardar(recorte) {
+      if (!recorte) return; // no ha tocado nada
+      await cambiarFoto(f, await preparar(fichero, recorte));
+      mensaje('Foto recortada');
+    },
+  });
+}
+
+const megas = b => `${(b / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 })} MB`;
 
 function revisar(partidoId, elegidos) {
   const sobran = elegidos.length - FOTOS.porTanda;
@@ -64,14 +54,24 @@ function revisar(partidoId, elegidos) {
     const preparando = fotos.filter(f => f.estado === 'preparando').length, listas = quedan().length;
     enviar.disabled = preparando > 0 || !listas;
     enviar.textContent = preparando ? 'Preparando…' : listas ? `Subir ${plural(listas, 'foto')}` : 'Subir';
-    const peso = quedan().reduce((s, f) => s + f.datos.grande.size + f.datos.mini.size, 0) / 1048576;
+    const suma = de => quedan().reduce((s, f) => s + de(f), 0), antes = suma(f => f.fichero.size), peso = suma(f => f.datos.grande.size + f.datos.mini.size);
     estadoTexto.textContent = preparando ? `Preparando ${fotos.length - preparando + 1} de ${fotos.length}`
-      : listas ? `${plural(listas, 'foto lista', 'fotos listas')} · ${peso.toLocaleString('es-ES', { maximumFractionDigits: 1 })} MB` : 'No queda ninguna foto por subir';
+      : listas ? `${plural(listas, 'foto lista', 'fotos listas')} · ${antes > peso * 1.2 ? `de ${megas(antes)} a ${megas(peso)}` : megas(peso)}` : 'No queda ninguna foto por subir';
   };
   const casilla = f => {
     f.el.dataset.estado = f.estado;
     if (f.estado === 'mala') f.el.querySelector('span').innerHTML = html`${icono('alerta')}<small>No se puede abrir</small>`;
   };
+  const alistar = async (f, recorte) => {
+    const datos = await preparar(f.fichero, recorte ?? undefined);
+    if (f.url) URL.revokeObjectURL(f.url);
+    Object.assign(f, { datos, recorte, url: URL.createObjectURL(datos.mini) });
+    if (cerrada) URL.revokeObjectURL(f.url);
+    f.el.querySelector('span').innerHTML = html`<img src="${f.url}" alt="">`;
+  };
+  // Siempre desde la original: se puede deshacer y no pierde calidad por recortarla varias veces.
+  const recortar = f => f.estado === 'lista' && abrirRecorte(f.fichero, { boton: 'Hecho', recorte: f.recorte, async alGuardar(r) { await alistar(f, r); pintar(); } })
+    .catch(e => mensaje(e.message, { error: true }));
   const quitar = f => {
     fotos.splice(fotos.indexOf(f), 1);
     if (f.url) URL.revokeObjectURL(f.url);
@@ -82,6 +82,7 @@ function revisar(partidoId, elegidos) {
     titulo: 'Subir fotos', boton: 'Subir',
     cuerpo: html`<p class="fo-destino">${nombreEquipo(partido(partidoId)?.rival)}<span data-cuenta-fotos role="status"></span></p>
       <div class="fo-elegidas"></div>
+      <p class="encuadre-ayuda">Toca una foto para recortarla o girarla.</p>
       ${sobran > 0 && html`<p class="encuadre-ayuda">Van de ${FOTOS.porTanda} en ${FOTOS.porTanda}. Quedan ${sobran} para la siguiente tanda.</p>`}
       <p class="fo-quien">${icono('candado')}<span>${FOTOS.textos.permiso}</span></p>`,
     alMontar(f) {
@@ -91,8 +92,9 @@ function revisar(partidoId, elegidos) {
       estadoTexto = form.querySelector('[data-cuenta-fotos]');
       for (const x of fotos) {
         x.el = Object.assign(document.createElement('div'), { className: 'fo-elegida' });
-        x.el.innerHTML = html`<span></span><button type="button" aria-label="Quitar esta foto">${icono('cerrar')}</button>`;
-        x.el.querySelector('button').addEventListener('click', () => quitar(x));
+        x.el.innerHTML = html`<span></span><button type="button" class="fo-tocar" aria-label="Recortar esta foto">${icono('recortar')}</button><button type="button" class="fo-quitar" aria-label="Quitar esta foto">${icono('cerrar')}</button>`;
+        x.el.querySelector('.fo-quitar').addEventListener('click', () => quitar(x));
+        x.el.querySelector('.fo-tocar').addEventListener('click', () => recortar(x));
         casilla(x);
         cuadricula.append(x.el);
       }
@@ -126,12 +128,9 @@ function revisar(partidoId, elegidos) {
       if (cerrada) return;
       if (!fotos.includes(f)) continue; // la ha quitado
       try {
-        f.datos = await preparar(f.fichero);
-        f.url = URL.createObjectURL(f.datos.mini);
-        f.el.querySelector('span').innerHTML = html`<img src="${f.url}" alt="">`;
+        await alistar(f);
         f.estado = 'lista';
       } catch (e) { console.warn('Foto sin preparar', e); f.estado = 'mala'; }
-      f.fichero = null;
       casilla(f);
       pintar();
     }

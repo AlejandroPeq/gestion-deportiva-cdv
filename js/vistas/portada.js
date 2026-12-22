@@ -1,19 +1,19 @@
 // Portada a pantalla completa. Se pinta una vez; los datos se actualizan aparte
 // para no reiniciar la animación.
-import { estado, jugador } from '../datos.js';
+import { estado, persona } from '../datos.js';
 import { CLUB, MARCA, PORTADA } from '../config.js';
 import { enjambre } from '../particulas.js';
 import { partidosTemporada, proximo, jugados, sinHora } from '../calculos.js';
 import { html, plantilla, dia, hora, aliasCorto } from '../ui.js';
 import { equipos, cuentaAtras, nombreEquipo } from './comunes.js';
-import { miJugador } from '../identidad.js';
+import { miPersona } from '../identidad.js';
 
 let motor = null;
 let turno = 0;
 
-/** Saludo al jugador de este móvil. Lo que tiene pendiente lo cuenta su avatar, arriba a la derecha (js/app.js). */
+/** Saludo a quien usa este móvil. Lo que tiene pendiente lo cuenta su avatar, arriba a la derecha (js/app.js). */
 function saludo() {
-  const yo = estado.cargado && jugador(miJugador());
+  const yo = estado.cargado && persona(miPersona());
   return yo ? html`<h2>Hola, ${aliasCorto(yo)}</h2>` : '';
 }
 

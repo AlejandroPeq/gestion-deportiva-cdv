@@ -28,13 +28,15 @@ Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https:
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
 - Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.
 - Los amistosos llevan su etiqueta y no cuentan para los puntos ni para las estadísticas de los jugadores: se consultan aparte, en Datos.
-- Los gestores suben fotos desde cada partido y todas quedan en una galería, con un álbum por partido. Solo las ven los gestores y los jugadores identificados.
+- Los gestores suben fotos desde cada partido y todas quedan en una galería, con un álbum por partido. Pueden recortarlas, cambiarlas, ordenarlas y eliminarlas. Solo las ven los gestores y quien ha dicho quién es.
+- En «¿Quién eres?» están los jugadores y el cuerpo técnico. Quien es del cuerpo técnico puede felicitar, dejar regalos, apuntarse a los eventos y votar ideas, sea o no gestor.
 
 ### Convocatoria
 - Los gestores eligen a los convocados y la publican cuando está lista. Hasta entonces solo la ven ellos.
+- Llevan la indumentaria: camiseta, pantalón y medias sobre un maniquí, cada prenda en su sitio, y lo que haya que llevar además (chándal, sudadera, camiseta de entreno o abrigo). Los gestores la eligen ahí mismo; las opciones están en `INDUMENTARIA`, en `js/config.js`.
 - Toda la plantilla, convocada o no, confirma con un toque que la ha leído, y se ve quién falta.
 - Los gestores pueden avisar al móvil de quien aún no la ha leído y compartirla con la hora, el lugar, los convocados y el enlace.
-- También pueden eliminarla entera: convocados, hora, lugar y publicación.
+- También pueden eliminarla entera: convocados, hora, lugar, indumentaria y publicación.
 - La app avisa si un jugador está de baja, sancionado o no puede ir por multas sin pagar.
 
 ### Multas

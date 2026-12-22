@@ -1,11 +1,11 @@
 // Un evento: responder, votar el día y el menú, elegir platos, ver la mesa y la cuenta, y cómo llegar.
 // Los gestores además lo publican, deciden las votaciones, avisan a los que faltan y cobran.
 import { listos } from '../eventos/estilos.js';
-import { estado, jugador, guardar, responderEvento, votarEvento, elegirPlatos, fijarOpcion, avisarEvento } from '../datos.js';
+import { estado, jugador, persona, esTecnico, guardar, responderEvento, apuntarTecnico, votarEvento, elegirPlatos, fijarOpcion, avisarEvento } from '../datos.js';
 import { porPlantilla } from '../calculos.js';
 import { html, icono, segmentos, alias, aliasCorto, avatar, aFecha, dia, diaLargo, hora, plural, vacio, mensaje, confirmar, traer } from '../ui.js';
 import { volver, cuentaAtras, listaPlegable, estaAbierta, enlaceRuta, avisados } from './comunes.js';
-import { miJugador, elegirJugador } from '../identidad.js';
+import { miJugador, miTecnico, miPersona, elegirJugador } from '../identidad.js';
 import { CARGOS, tipoDe } from '../eventos.js';
 import * as ev from '../eventos/calculos.js';
 import { cuando } from './eventos.js';
@@ -63,16 +63,17 @@ function gestion(e) {
 const RESPUESTAS = [['VOY', 'Voy', 'hecho'], ['DUDA', 'Quizá', 'reloj'], ['NO', 'No voy', 'cerrar']];
 function tuRespuesta(e) {
   if (!e.publicado_at || e.cancelado || ev.empezado(e)) return '';
-  const yo = miJugador(), j = yo && jugador(yo), a = yo && ev.respuesta(e.id, yo), si = ev.abierto(e);
-  const f = ev.falta(e, yo);
+  const yo = miPersona(), j = yo && persona(yo), a = yo && ev.respuesta(e.id, yo), si = ev.abierto(e);
+  const f = ev.falta(e, yo), opciones = !miTecnico() ? RESPUESTAS : RESPUESTAS.filter(([v]) => v === 'VOY' || (a && v === 'NO')); // el cuerpo técnico, o va o no sale
   const titulo = !j ? '¿Te apuntas?' : !a ? `¿Te apuntas, ${aliasCorto(j)}?`
     : { VOY: 'Cuentan contigo', DUDA: 'Aún te lo estás pensando', NO: 'Esta vez no vas' }[a.estado];
   const pie = !si ? 'El plazo ha terminado. Si cambia algo, habla con quien lo organiza.'
+    : miTecnico() && !a ? 'Si vas, apúntate y contarán contigo.'
     : f === 'votar' ? 'Te falta votar.'
     : f === 'platos' ? 'Ya hay menú: te falta elegir tus platos.'
     : e.limite ? `Puedes cambiarlo hasta el ${diaLargo(e.limite).toLowerCase()} a las ${hora(e.limite)}.` : 'Puedes cambiarlo cuando quieras.';
   const cabeza = html`${j && avatar(j)}<div><h2>${titulo}</h2><p>${pie}</p></div>`;
-  const botones = html`<div class="ev-respuestas" role="group" aria-label="¿Vas?">${RESPUESTAS.map(([v, t, i]) =>
+  const botones = html`<div class="ev-respuestas" style="grid-template-columns:repeat(${opciones.length}, 1fr)" role="group" aria-label="¿Vas?">${opciones.map(([v, t, i]) =>
     html`<button type="button" data-accion="responder" data-valor="${v}" aria-pressed="${String(a?.estado === v)}" ${!si && 'disabled'}>${icono(i)}${t}</button>`)}</div>`;
   if (!a) return html`<section class="ev-tu ${f && 'pendiente'}" aria-label="Tu respuesta"><header>${cabeza}</header>${botones}</section>`;
   // Ya respondido: una línea que se abre para cambiarlo. Al cambiar de respuesta, vuelve a cerrarse.
@@ -109,7 +110,7 @@ function votarDia(e) {
   const os = ev.opciones(e.id, 'FECHA'), yo = miJugador(), mios = ev.misVotos(e.id, 'FECHA', yo), top = ev.lideres(os);
   const tope = Math.max(4, ...os.map(o => ev.votantes(o).length)) * 1.12, si = ev.abierto(e);
   return html`<section class="ev-votacion"><header class="titulo-seccion"><h2>¿Qué día puedes?</h2></header>
-    <p class="ev-explica">${si ? 'Marca todos los que te vengan bien.' : 'Votación cerrada.'}</p>
+    <p class="ev-explica">${si ? (miTecnico() ? 'Lo votan los jugadores.' : 'Marca todos los que te vengan bien.') : 'Votación cerrada.'}</p>
     <div class="ev-vasos">${os.map(o => {
       const vs = ev.votantes(o), mio = mios.includes(o), d = aFecha(o.fecha);
       return html`<div class="ev-vaso-caja"><button type="button" class="ev-vaso ${top.includes(o) && 'gana'}" data-accion="votar-dia" data-id="${o.id}" aria-pressed="${String(mio)}" ${!si && 'disabled'}
@@ -145,7 +146,7 @@ function carta(e, o, { votando, si, mio, gana }) {
     ${o.platos.map(g => html`<section><h4>${g.grupo}${g.elegir && g.platos.length > 1 && html`<small>a elegir</small>`}</h4><ul>${g.platos.map(p => html`<li>${p}</li>`)}</ul></section>`)}
     <footer>
       <div class="ev-carta-precio">${o.precio != null ? html`<span><strong>${ev.euros(o.precio)}</strong><small>por persona</small></span>` : html`<small>Precio por confirmar</small>`}</div>
-      ${votando && html`<button type="button" class="ev-votar" data-accion="votar" data-id="${o.id}" aria-pressed="${String(mio)}" ${!si && 'disabled'}>${icono('hecho')}${mio ? 'Es mi favorito' : si ? 'Votar este' : 'Votación cerrada'}</button>`}
+      ${votando && !miTecnico() && html`<button type="button" class="ev-votar" data-accion="votar" data-id="${o.id}" aria-pressed="${String(mio)}" ${!si && 'disabled'}>${icono('hecho')}${mio ? 'Es mi favorito' : si ? 'Votar este' : 'Votación cerrada'}</button>`}
       ${estado.esEditor && html`<div class="ev-carta-gestion"><button type="button" data-accion="editar-plan" data-id="${o.id}">Editar</button>
         ${votando && html`<button type="button" data-accion="fijar" data-id="${o.id}">Elegir este</button>`}${o.elegida && html`<button type="button" data-accion="reabrir" data-id="${o.id}">Volver a votar</button>`}</div>`}
     </footer></li>`;
@@ -163,14 +164,14 @@ function menus(e) {
       : html`<section class="ev-votacion"><header class="titulo-seccion"><h2>${mesa ? 'El menú' : 'El plan'}</h2></header>${una}</section>`;
   }
   return html`<section class="ev-votacion"><header class="titulo-seccion"><h2>${mesa ? '¿Qué menú te apetece?' : '¿Qué plan prefieres?'}</h2></header>
-    <p class="ev-explica">${!e.publicado_at ? 'Así lo verá el equipo.' : si ? 'Un voto por jugador. Puedes cambiarlo.' : `Votación cerrada.${top.length > 1 ? ' Hay empate.' : ''}`}</p>
+    <p class="ev-explica">${!e.publicado_at ? 'Así lo verá el equipo.' : si ? (miTecnico() ? 'Lo votan los jugadores.' : 'Un voto por jugador. Puedes cambiarlo.') : `Votación cerrada.${top.length > 1 ? ' Hay empate.' : ''}`}</p>
     ${carrera(e, os, top)}
     <ul class="ev-cartas" data-guarda="cartas">${os.map(o => carta(e, o, { votando, si, mio: mios.includes(o), gana: top.includes(o) }))}</ul></section>`;
 }
 
 // ---- Tus platos -----------------------------------------------------------------------------------------
 function tusPlatos(e) {
-  const yo = miJugador(), a = yo && ev.respuesta(e.id, yo), o = ev.decidida(e.id, 'PLAN'), grupos = ev.porElegir(o);
+  const yo = miPersona(), a = yo && ev.respuesta(e.id, yo), o = ev.decidida(e.id, 'PLAN'), grupos = ev.porElegir(o);
   if (!grupos.length || a?.estado !== 'VOY' || !e.publicado_at || e.cancelado || ev.empezado(e)) return '';
   const p = { ...a.platos, ...platos }, hecho = ev.pedidoCompleto(o, a.platos);
   return html`<section class="ev-platos"><header><h2>Tus platos</h2>${hecho && html`<span class="conv-yo-ok">${icono('hecho')}</span>`}</header>
@@ -183,10 +184,10 @@ function tusPlatos(e) {
 // La mesa crece con cada persona: hay sitio para quien va y uno o dos libres, no para toda la plantilla.
 const MESA_MINIMA = 4;
 function mesa(e) {
-  const { van, dudan, faltan, sinResponder } = ev.asistentes(e.id), yo = miJugador(), n = ev.personas(e);
+  const { van, dudan, faltan, sinResponder } = ev.asistentes(e.id), yo = miPersona(), n = ev.personas(e);
   const sitios = [
     ...van.flatMap(a => [{ id: a.jugador_id, j: a.jugador, clase: a.jugador_id === yo ? 'yo' : '' }, ...ev.acompanantes(a).map(i => (i.nombre ? { id: i.id, j: i.persona } : { id: i.id, de: a.jugador }))]),
-    ...ev.otros(e).map(i => ({ id: i.id, j: i.persona })),
+    ...ev.otros(e).map(i => ({ id: i.id, j: i.persona, clase: `t${i.tecnico_id}` === yo ? 'yo' : '' })),
   ];
   const libres = ev.terminado(e) || e.cancelado ? 0 : Math.min(sinResponder.length, Math.max(MESA_MINIMA, 2 * Math.ceil((sitios.length + 1) / 2)) - sitios.length);
   sitios.push(...Array.from({ length: libres }, (_, i) => ({ id: `libre${i}`, libre: true })));
@@ -242,7 +243,7 @@ function pagos(e) {
 }
 function ticket(e) {
   if (e.cancelado) return '';
-  const c = ev.cuenta(e), o = ev.decidida(e.id, 'PLAN'), { van } = ev.asistentes(e.id), yo = miJugador(), a = yo && ev.respuesta(e.id, yo);
+  const c = ev.cuenta(e), o = ev.decidida(e.id, 'PLAN'), { van } = ev.asistentes(e.id), yo = miPersona(), a = yo && ev.respuesta(e.id, yo);
   const boton = estado.esEditor && (o || c.precio != null) && c.n > 0 && html`<button type="button" class="boton ancho" data-accion="pedido">${icono('informe')}PDF para ${tipoDe(e).mesa ? 'el restaurante' : 'el sitio'}</button>`;
   const platos = recuento(e, o);
   if (c.precio == null && c.desde == null) return platos || boton ? html`<section class="ev-cuenta"><header class="titulo-seccion"><h2>La cuenta</h2></header>${platos && html`<div class="ev-ticket">${platos}</div>`}${boton}</section>` : '';
@@ -252,7 +253,7 @@ function ticket(e) {
       <p class="ev-ticket-total rango"><span>Por persona, según lo que gane</span><strong>${c.desde === c.hasta ? ev.euros(c.desde) : `${ev.euros(c.desde)} a ${ev.euros(c.hasta)}`}</strong></p>
       ${c.bote > 0 && html`<p class="ev-ticket-nota">El bote de multas pone ${ev.euros(c.bote)}, así que saldrá por menos.</p>`}</div></section>`;
   }
-  const pagan = [...van, ...ev.invitados(e).filter(i => i.paga)], cobrados = pagan.filter(x => x.pagado).length, mio = a?.estado === 'VOY' && a;
+  const pagan = [...van, ...ev.invitados(e).filter(i => i.paga)], cobrados = pagan.filter(x => x.pagado).length, mio = a?.estado === 'VOY' && a.paga !== false && a;
   const mios = mio ? [mio, ...ev.acompanantes(mio).filter(i => i.paga)] : [], debo = mios.filter(x => !x.pagado).length;
   return html`<section class="ev-cuenta"><header class="titulo-seccion"><h2>La cuenta</h2></header>
     <div class="ev-ticket">
@@ -269,7 +270,13 @@ function ticket(e) {
 
 // ---- Acciones ---------------------------------------------------------------------------------------------------
 /** Quién soy en este móvil; si no se sabe, se pregunta. */
-const soy = async () => miJugador() ?? elegirJugador({ texto: 'Para apuntarte, votar y elegir tus platos.' });
+const soy = async () => miPersona() ?? elegirJugador({ texto: 'Para apuntarte, votar y elegir tus platos.' });
+/** Lo mismo para votar, que es cosa de los jugadores. */
+async function votante() {
+  const yo = await soy();
+  if (esTecnico(yo)) { mensaje('Esto lo votan los jugadores.'); return null; }
+  return yo;
+}
 /** Mi cara vuela desde el botón hasta mi sitio en la carrera. */
 function volar(desde) {
   const cara = document.querySelector('.ev-carrera [data-yo]');
@@ -296,6 +303,11 @@ const acciones = {
     if (!yo) return;
     const a = ev.respuesta(e.id, yo);
     if (a?.estado === valor) return;
+    if (esTecnico(yo)) { // sin decirlo de antemano, puede haber tocado «Quizá» antes de elegir quién es
+      if (valor === 'DUDA' || (valor === 'NO' && !a)) return mensaje('Cuando sepas que vas, apúntate.');
+      await apuntarTecnico(e.id, yo, valor === 'VOY');
+      return navigator.vibrate?.(12);
+    }
     await responderEvento(e.id, yo, valor, valor === 'VOY' ? a?.acompanantes ?? 0 : 0);
     navigator.vibrate?.(12);
   },
@@ -304,7 +316,7 @@ const acciones = {
     await responderEvento(e.id, yo, 'VOY', Math.min(e.acompanantes_max, Math.max(0, a.acompanantes + Number(b.dataset.valor))));
   },
   async votar(b) {
-    const e = actual(), id = b.dataset.id, desde = b.getBoundingClientRect(), yo = await soy();
+    const e = actual(), id = b.dataset.id, desde = b.getBoundingClientRect(), yo = await votante();
     if (!yo) return;
     if (ev.respuesta(e.id, yo)?.estado === 'NO') return mensaje('Has dicho que no vas. Cambia tu respuesta para votar.', { error: true });
     const quitar = ev.misVotos(e.id, 'PLAN', yo).some(o => o.id === id);
@@ -319,7 +331,7 @@ const acciones = {
     await espera;
   },
   async 'votar-dia'(b) {
-    const e = actual(), id = b.dataset.id, yo = await soy();
+    const e = actual(), id = b.dataset.id, yo = await votante();
     if (!yo) return;
     if (ev.respuesta(e.id, yo)?.estado === 'NO') return mensaje('Has dicho que no vas. Cambia tu respuesta para votar.', { error: true });
     const mios = ev.misVotos(e.id, 'FECHA', yo).map(o => o.id);
@@ -331,11 +343,12 @@ const acciones = {
     if (c.getBoundingClientRect().top > innerHeight * .7) c.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: quieto() ? 'instant' : 'smooth' });
   },
   async plato(b) {
-    const e = actual(), yo = miJugador(), o = ev.decidida(e.id, 'PLAN'), [i, k] = b.dataset.valor.split('-').map(Number), g = ev.porElegir(o)[i];
+    const e = actual(), yo = miPersona(), o = ev.decidida(e.id, 'PLAN'), [i, k] = b.dataset.valor.split('-').map(Number), g = ev.porElegir(o)[i];
     platos[g.grupo] = g.platos[k];
     const p = { ...ev.respuesta(e.id, yo).platos, ...platos };
     if (!ev.pedidoCompleto(o, p)) return 'repintar'; // faltan grupos: aún no se guarda
     platos = {};
+    if (ev.respuesta(e.id, yo).sinFicha) await apuntarTecnico(e.id, yo, true); // en los eventos más antiguos aún no tenía su registro
     await elegirPlatos(e.id, yo, Object.fromEntries(ev.porElegir(o).map(x => [x.grupo, p[x.grupo]])));
   },
   // ---- Gestores
@@ -400,7 +413,7 @@ function crecerMesa(caja) {
 // ---- Pestañas: el día y el menú que se votan, quién va, la cuenta y el resto --------------------------------------
 /** Pestañas donde al jugador le queda algo por hacer: llevan un punto. */
 function porHacer(e) {
-  const yo = miJugador(), f = ev.falta(e, yo), sinVoto = c => ev.enVotacion(e.id, c) && !ev.misVotos(e.id, c, yo).length;
+  const yo = miPersona(), f = ev.falta(e, yo), sinVoto = c => ev.enVotacion(e.id, c) && !ev.misVotos(e.id, c, yo).length;
   return f === 'platos' ? ['plan'] : f === 'votar' ? [sinVoto('FECHA') && 'dia', sinVoto('PLAN') && 'plan'].filter(Boolean) : [];
 }
 function pestanas(e) {

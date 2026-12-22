@@ -1,12 +1,12 @@
 // Datos: qué cuentan los números de la temporada. Cálculos en js/insights.js.
 import { CLUB } from '../config.js';
 import { estado, config } from '../datos.js';
-import { esAmistoso, partidosTemporada, jugados, balance, estadisticas, clasificar, resultado, rutaFicha, APUNTES } from '../calculos.js';
+import { deLiga, expulsado, proximasSanciones, cicloAmarillas, notaCiclo, esAmistoso, partidosTemporada, jugados, balance, estadisticas, clasificar, resultado, rutaFicha, APUNTES } from '../calculos.js';
 import { perfilGrupo, perfilJugador, comparativaJugador, puntosCon, parejas, conApuntes, acumulado, casaFuera, conYSin, matriz, titularesEquipo, titularesJugadores, decimal,
   rachas, puestosPorJornada, contraQuien, participacionGol, tarjetasPorPersona, reparto } from '../insights.js';
 import { html, icono, vacio, fichas, plural, dia, diaISO, alias, aliasCorto, partirNombre, avatar } from '../ui.js';
 import { COMPETICION, nombreEquipo, tablaLiga, listaLarga, bloque, verBloque, deslizarBloque } from './comunes.js';
-import { leyenda, aranaDoble, anillo } from '../graficos.js';
+import { leyenda, aranaDoble, anillo, huecosAmarillas } from '../graficos.js';
 import { tono } from '../marca.js';
 
 const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', tiros: 'Disparos', disparos: 'A puerta', corners: 'Córners', saques_puerta: 'Saques de puerta', faltas: 'Faltas', fueras_juego: 'Fueras de juego', amarillas: 'Amarillas', rojas: 'Rojas' };
@@ -190,10 +190,10 @@ function tarjetas(m) {
   // Las del banquillo cuentan como del equipo, igual que en el acta.
   const banquillo = id => (estado.tecnicos_partido ?? []).filter(t => t.partido_id === id);
   const por = m.partidos.map((p, i) => ({ p, a: m.filas.reduce((t, f) => t + (f.celdas[i]?.amarillas ?? 0), 0) + banquillo(p.id).reduce((t, x) => t + (x.amarillas ?? 0), 0),
-    r: m.filas.filter(f => f.celdas[i]?.roja).length + banquillo(p.id).filter(x => x.roja).length }));
+    r: m.filas.filter(f => expulsado(f.celdas[i])).length + banquillo(p.id).filter(expulsado).length }));
   const a = por.reduce((t, x) => t + x.a, 0), r = por.reduce((t, x) => t + x.r, 0);
   if (!a && !r) return '';
-  const ids = new Set(m.partidos.map(p => p.id)), deTecnicos = (estado.tecnicos_partido ?? []).filter(t => ids.has(t.partido_id)).reduce((n, t) => n + (t.amarillas ?? 0) + (t.roja ? 1 : 0), 0);
+  const ids = new Set(m.partidos.map(p => p.id)), deTecnicos = (estado.tecnicos_partido ?? []).filter(t => ids.has(t.partido_id)).reduce((n, t) => n + (t.amarillas ?? 0) + (expulsado(t) ? 1 : 0), 0);
   return html`<section><h2>Tarjetas</h2><p class="dt-cifra"><strong>${decimal((a + r) / por.length)}</strong><span>por partido: ${plural(a, 'amarilla')}${r > 0 && ` y ${plural(r, 'roja')}`}${deTecnicos > 0 && `, ${deTecnicos} del cuerpo técnico`}</span></p>
     ${r > 0 && leyenda([{ texto: 'Amarilla', color: 'var(--amarilla)' }, { texto: 'Roja', color: 'var(--roja)' }])}
     <ol class="dt-tarjetas">${por.map(x => html`<li aria-label="${jornadaDe(x.p)}: ${plural(x.a, 'amarilla')}, ${plural(x.r, 'roja')}"><span>${Array.from({ length: x.r }, () => html`<i class="roja"></i>`)}${Array.from({ length: x.a }, () => html`<i></i>`)}</span><small>${jornadaDe(x.p)}</small></li>`)}</ol></section>`;
@@ -229,13 +229,16 @@ function repartoPanel(ps) {
 function disciplina(ps) {
   const lista = tarjetasPorPersona(estado, ps);
   if (!lista.length) return '';
+  const conCiclo = deLiga(ps).length > 0; // en los amistosos no hay ciclo
   const fila = x => {
-    const dentro = html`${avatar(x.persona)}<span><span><strong>${alias(x.persona)}</strong><small>${x.persona.esTecnico ? 'Cuerpo técnico' : plural(x.partidos, 'partido')}</small></span>
-      <span class="dt-cartulinas">${Array.from({ length: x.rojas }, () => html`<i class="tarjeta roja"></i>`)}${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla"></i>`)}</span></span>`;
+    const suyo = conCiclo && !x.persona.esTecnico, sancion = suyo && proximasSanciones(estado, x.persona.id)[0], ciclo = suyo && cicloAmarillas(estado, x.persona.id);
+    const pie = x.persona.esTecnico ? 'Cuerpo técnico' : sancion ? html`<span class="texto-mal">${sancion.segura ? 'Sancionado' : 'Por confirmar'}</span>` : suyo ? `${plural(x.amarillas, 'amarilla')} · ${ciclo.van} de ${ciclo.tope}` : plural(x.partidos, 'partido');
+    const dentro = html`${avatar(x.persona)}<span><span><strong>${alias(x.persona)}</strong><small>${pie}</small></span>
+      <span class="dt-cartulinas">${Array.from({ length: x.rojas }, () => html`<i class="tarjeta roja"></i>`)}${suyo ? huecosAmarillas(ciclo) : Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla"></i>`)}</span></span>`;
     return html`<li aria-label="${alias(x.persona)}: ${[x.amarillas && plural(x.amarillas, 'amarilla'), x.rojas && plural(x.rojas, 'roja')].filter(Boolean).join(' y ')}">${x.persona.id ? html`<a href="${rutaFicha(x.persona)}">${dentro}</a>` : html`<a>${dentro}</a>`}</li>`;
   };
   const primeros = html`<ul class="dt-tiro">${lista.slice(0, 8).map(fila)}</ul>`;
-  return html`<section><h2>Quién ve tarjetas</h2>${leyenda([{ texto: 'Amarilla', color: 'var(--amarilla)' }, { texto: 'Roja', color: 'var(--roja)' }])}
+  return html`<section><h2>Quién ve tarjetas</h2>${conCiclo && html`<p class="panel-nota">${notaCiclo()}</p>`}${leyenda([{ texto: 'Amarilla', color: 'var(--amarilla)' }, { texto: 'Roja', color: 'var(--roja)' }])}
     ${lista.length > 8 ? listaLarga({ clave: 'disciplina', primeros, resto: html`<ul class="dt-tiro">${lista.slice(8).map(fila)}</ul>`, texto: `Ver ${plural(lista.length - 8, 'persona', 'personas')} más` }) : primeros}</section>`;
 }
 

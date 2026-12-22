@@ -12,6 +12,9 @@ Para cambiar una prenda o poner las de otro equipo:
      espalda: 'resources/ropa/camiseta-partido-azul-espalda.svg',
      dorsal: { x: 50, y: 38.5, alto: 40.5, color: '#ff3d45', escudo: true },
    x es el centro del número, y dónde empieza por arriba y alto lo que mide.
+   Para la convocatoria, la prenda se le pone al maniquí con: node herramientas/vestir-maniqui.mjs
+   (deja en resources/maniqui/ la imagen que va en puesta; necesita Chrome).
+   Con sinPedir: true la prenda sale solo en la convocatoria, no al pedir ropa.
 4. Añade el fichero nuevo a la lista ARCHIVOS de sw.js, para que se vea sin conexión.
 
 Las imágenes de este club se dibujan con: node herramientas/dibujar-ropa.mjs

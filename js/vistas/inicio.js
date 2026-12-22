@@ -3,7 +3,7 @@ import { participacionesDe, partidosTemporada, proximo, jugados, balance, moroso
 import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
 import { pideLectura, lecturas } from './lecturas.js';
-import { miJugador } from '../identidad.js';
+import { miJugador, miPersona } from '../identidad.js';
 import { tipoDe } from '../eventos.js';
 import { tarjetaEntreno, releerEntreno, tarjetaSemana, accionesDisponibilidad, verTodos, admite, respuestaDe } from '../disponibilidad.js';
 import { proximos, falta, PENDIENTE, personas } from '../eventos/calculos.js';
@@ -62,7 +62,7 @@ function cartel(p) {
 
 /** Próxima comida, cena o plan del equipo, con lo que le falta por hacer a quien lo mira. */
 function planEquipo() {
-  const todos = proximos().filter(e => e.publicado_at), yo = miJugador();
+  const todos = proximos().filter(e => e.publicado_at), yo = miPersona();
   const e = todos.find(x => falta(x, yo)) ?? todos[0];
   if (!e) return '';
   const f = falta(e, yo), n = personas(e);

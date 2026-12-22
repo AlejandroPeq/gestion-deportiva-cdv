@@ -1,9 +1,9 @@
 // Avisos push: alta, preferencias y baja de este móvil.
 // El envío está en supabase/functions/enviar-push y en las funciones avisos_* de la base de datos.
-import { estado, alCambiar, refrescar, rpc, rpcLlave } from './datos.js';
+import { estado, alCambiar, refrescar, rpc, rpcLlave, quienEs, esTecnico } from './datos.js';
 import { SUPABASE_URL } from './config.js';
 import { html, hoja, plantilla, mensaje } from './ui.js';
-import { miJugador, ponerJugador, campoJugador, montarJugador, revisarEleccion, pinesDe, avisoUnaVez, unido } from './identidad.js';
+import { miPersona, ponerJugador, campoJugador, montarJugador, revisarEleccion, pinesDe, avisoUnaVez, unido } from './identidad.js';
 
 const TIPOS = [
   ['convocatoria', 'Partidos y convocatoria', 'Al subirla o cambiarla, si te falta confirmarla, para decir si puedes ir y si hay un amistoso o fotos nuevas'],
@@ -18,12 +18,13 @@ const NUEVOS = ['eventos', 'cumples', 'entrenos', 'club'];
 /** Los nuevos que este móvil aún no ha estrenado. */
 const porEstrenar = g => NUEVOS.filter(t => !!g && !g[t]);
 const ESTRENADOS = Object.fromEntries(NUEVOS.map(t => [t, true]));
-// Solo llegan al móvil de ese jugador: hay que decir quién es.
+// Solo llegan al móvil de esa persona: hay que decir quién es. Al cuerpo técnico, solo los de TECNICO.
 const PERSONALES = [
   ['multas', 'Mis multas, cuotas y ropa', 'Al ponerte una multa, si se duplica, si te falta algo por pagar o elegir talla y cuando tu ropa ha llegado'],
   ['sanciones', 'Sanción por amarillas', 'Al llegar a 5 y perderte un partido'],
   ['hazanas', 'Mis logros', 'Goles, portería a cero y partidos jugados'],
 ];
+const TECNICO = [['multas', 'Mis multas', 'Al ponerte una multa o si se duplica']];
 const esPersonal = t => PERSONALES.some(([p]) => p === t);
 const GUARDADO = 'cdv:avisos'; // { avisos, personales, endpoint, visto, usuario, jugador, eventos... } de este móvil
 const INVITADO = 'cdv:avisos:invitado'; // { veces, cuando }: las veces que se le ha ofrecido activarlos
@@ -49,7 +50,7 @@ const aTexto = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/
 
 // ---- Suscripción --------------------------------------------------------------
 async function suscribir(avisos, personales = leer()?.personales) {
-  const yo = miJugador(); // el mismo en la base de datos y aquí, aunque cambie mientras se guarda
+  const yo = miPersona(); // el mismo en la base de datos y aquí, aunque cambie mientras se guarda
   const registro = await navigator.serviceWorker.getRegistration();
   if (!registro) throw new Error('La app aún se está preparando. Recarga la página e inténtalo de nuevo.');
   await navigator.serviceWorker.ready;
@@ -60,7 +61,7 @@ async function suscribir(avisos, personales = leer()?.personales) {
   try { s ??= await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aBytes(clave) }); }
   catch (e) { console.warn(e); throw new Error('Este navegador no ha podido activar los avisos. Comprueba tu conexión o prueba con Chrome.'); }
   const { endpoint, keys } = s.toJSON();
-  await rpcLlave('guardar_suscripcion_push', { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth, p_avisos: avisos, p_jugador: yo });
+  await rpcLlave('guardar_suscripcion_push', { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth, p_avisos: avisos, ...quienEs(yo) });
   anotar({ avisos, personales, jugador: yo, endpoint, visto: Date.now(), usuario: estado.usuario?.id ?? leer()?.usuario ?? null, ...ESTRENADOS });
 }
 
@@ -80,7 +81,7 @@ async function desactivar() {
 function deAhora(g, estrena) {
   const generales = [...new Set([...g.avisos.filter(t => !esPersonal(t)), ...estrena])];
   const personales = g.jugador ? g.avisos.filter(esPersonal) : g.personales ?? PERSONALES.map(([t]) => t);
-  return { personales, avisos: miJugador() ? [...generales, ...personales] : generales };
+  return { personales, avisos: miPersona() ? [...generales, ...personales] : generales };
 }
 
 /** Una vez al día, al entrar un gestor o al cambiar de jugador se confirma que el móvil sigue dado de alta. */
@@ -92,10 +93,10 @@ async function revisar(cambio = false) {
   const u = estado.usuario?.id ?? '';
   // Los móviles que ya tenían avisos estrenan los nuevos (eventos, cumpleaños...), una sola vez: después manda lo que elija cada uno.
   const estrena = porEstrenar(g);
-  const quien = `${u}|${miJugador() ?? ''}|${estrena}`;
+  const quien = `${u}|${miPersona() ?? ''}|${estrena}`;
   if (guardando || (!cambio && revisado === quien) || !g || !soportado || !navigator.onLine || !unido()) return;
   if (Notification.permission !== 'granted') { anotar(null); return repintar(); } // lo ha quitado en los ajustes
-  if (!cambio && Date.now() - g.visto < UN_DIA && (!u || u === g.usuario) && (g.jugador ?? null) === miJugador() && !estrena.length) return;
+  if (!cambio && Date.now() - g.visto < UN_DIA && (!u || u === g.usuario) && (g.jugador ?? null) === miPersona() && !estrena.length) return;
   revisado = quien;
   revisando = true;
   try {
@@ -125,7 +126,7 @@ const invitado = () => { try { return JSON.parse(localStorage.getItem(INVITADO))
 const anotarInvitado = v => { try { localStorage.setItem(INVITADO, JSON.stringify(v)); } catch { /* modo privado */ } };
 let ofreciendo = false;
 function faltaActivar() {
-  if (!estado.cargado || !miJugador() || !unido() || leer() || (!soportado && !esIOS)) return false;
+  if (!estado.cargado || !miPersona() || !unido() || leer() || (!soportado && !esIOS)) return false;
   if (soportado && Notification.permission === 'denied') return false; // ya ha dicho que no
   const { veces, cuando } = invitado();
   return veces < VECES && Date.now() - cuando > 3 * UN_DIA;
@@ -170,15 +171,16 @@ export function abrirAvisos({ titulo = 'Avisos' } = {}) { // desde «Notificacio
   hoja({
     titulo, boton: a ? 'Guardar' : 'Activar avisos',
     extra: a && html`<button type="button" class="boton discreto-peligro" data-desactivar>Desactivar</button>`,
-    cuerpo: html`${campoJugador('No soy jugador')}${avisoUnaVez()}
+    cuerpo: html`${campoJugador('Prefiero no decirlo')}${avisoUnaVez()}
       <p>Elige qué quieres recibir en este móvil. Puedes cambiarlo cuando quieras.</p>
       <div class="avisos-grupo">${TIPOS.map(t => interruptor(t, !a || a.includes(t[0])))}</div>
-      <div class="avisos-grupo" data-personales>${PERSONALES.map(t => interruptor(t, !a || a.includes(t[0]) || !miJugador()))}</div>`,
+      <div class="avisos-grupo" data-personales></div>`,
     alMontar(form, { cerrar, fallo }) {
       const personales = form.querySelector('[data-personales]');
       const ver = () => {
-        personales.hidden = !form.elements.jugador.value;
-        personales.querySelectorAll('input').forEach(i => { i.disabled = personales.hidden; }); // desactivados no se envían
+        const id = form.elements.jugador.value;
+        personales.hidden = !id;
+        personales.innerHTML = html`${!!id && (esTecnico(id) ? TECNICO : PERSONALES).map(t => interruptor(t, !a || a.includes(t[0]) || !miPersona()))}`.toString();
       };
       form.elements.jugador.addEventListener('change', ver);
       ver();

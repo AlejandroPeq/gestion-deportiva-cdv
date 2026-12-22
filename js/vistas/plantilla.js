@@ -1,6 +1,6 @@
 // La plantilla en dos pestañas: los jugadores y el cuerpo técnico (#/plantilla/tecnicos).
 import { estado, config } from '../datos.js';
-import { oficiales, deLiga, POSICIONES, demarcacion, porPlantilla, bloquea, estadisticas, partidosTemporada, dorsalesActas, funcionTecnico, conRol, pesoTecnico, estadisticasTecnico } from '../calculos.js';
+import { oficiales, deLiga, POSICIONES, demarcacion, porPlantilla, bloquea, estadisticas, partidosTemporada, dorsalesActas, funcionTecnico, conRol, pesoTecnico, estadisticasTecnico, proximasSanciones } from '../calculos.js';
 import { html, icono, alias, vacio, fichas, avatar } from '../ui.js';
 import { flotante, buscador, montarBuscador, borrarBusqueda, coincide } from './comunes.js';
 import { cromo, cromoTecnico } from './cromo.js';
@@ -12,7 +12,7 @@ let busqueda = '';
 const carta = (j, s, dorsal) => html`<li><a data-cromo href="#/jugador/${j.id}">${cromo(j, s, dorsal)}</a></li>`;
 
 const fila = (j, bloqueado, dorsal) => html`<li><a class="fila" href="#/jugador/${j.id}">${avatar(j)}<span class="cuerpo"><strong>${alias(j)}</strong>
-  <small>${bloqueado ? html`<span class="texto-mal">No convocable</span>` : [demarcacion(j), j.apodo && j.nombre].filter(Boolean).join(' · ')}</small></span><b class="numero">${dorsal ?? ''}</b></a></li>`;
+  <small>${bloqueado ? html`<span class="texto-mal">No convocable</span>` : j.activo && proximasSanciones(estado, j.id)[0] ? html`<span class="texto-mal">${proximasSanciones(estado, j.id)[0].texto}</span>` : [demarcacion(j), j.apodo && j.nombre].filter(Boolean).join(' · ')}</small></span><b class="numero">${dorsal ?? ''}</b></a></li>`;
 
 // Cuerpo técnico (de la ficha del equipo en la RFFM): un cromo por persona, primero los entrenadores.
 const cartaTecnico = (m, ps) => html`<li><a data-cromo href="#/tecnico/${m.id}">${cromoTecnico(m, estadisticasTecnico(estado, m, ps))}</a></li>`;

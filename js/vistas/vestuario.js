@@ -8,8 +8,8 @@
 import { estado, jugador } from '../datos.js';
 import { html, icono, vacio, plural, diaLargo, hora, aFecha, mensaje } from '../ui.js';
 import { cuentaAtras } from './comunes.js';
-import { miJugador, elegirJugador } from '../identidad.js';
-import { ESTADOS, cargarMia, contesto, misEntrenos, filasMias, accionesDisponibilidad, tres } from '../disponibilidad.js';
+import { miJugador, miTecnico, miPersona, elegirJugador } from '../identidad.js';
+import { ESTADOS, cargarMia, contesto, leidos, misEntrenos, filasMias, accionesDisponibilidad, tres } from '../disponibilidad.js';
 import { lineaTiempo, deEntreno } from '../tiempo.js';
 import { CATEGORIAS } from '../entrenos/catalogo.js';
 import { rotulos } from '../entrenos/datos.js';
@@ -57,9 +57,9 @@ function cartel(e) {
       ${!ahora && cuentaAtras(e.fecha)}
     </div>
     ${lineaTiempo(deEntreno(e))}
-    <div class="vs-pregunta"><p>${r?.estado ? `${ESTADOS[r.estado][1]}. Puedes cambiarlo hasta que empiece.` : '¿Vas? Si no dices nada, cuentan contigo.'}</p>
+    ${!miTecnico() && html`<div class="vs-pregunta"><p>${r?.estado ? `${ESTADOS[r.estado][1]}. Puedes cambiarlo hasta que empiece.` : '¿Vas? Si no dices nada, cuentan contigo.'}</p>
       ${tres('entreno', e.id, r?.estado, `¿Puedes ir al entreno del ${diaLargo(e.fecha)}?`, true)}
-      ${r?.estado && r.estado !== 'SI' && html`<button type="button" class="dsp-nota" data-accion="nota-disponible" data-clase="entreno" data-id="${e.id}">${icono('editar')}<span>${r.nota ?? 'Cuéntales el motivo'}</span></button>`}</div>
+      ${r?.estado && r.estado !== 'SI' && html`<button type="button" class="dsp-nota" data-accion="nota-disponible" data-clase="entreno" data-id="${e.id}">${icono('editar')}<span>${r.nota ?? 'Cuéntales el motivo'}</span></button>`}</div>`}
   </article>`;
 }
 
@@ -69,7 +69,7 @@ function semana(lista, quien) {
   return html`
     ${sig ? cartel(sig) : html`<div class="cartel vs-cartel vacio-cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Entrenos</span></span>
       <div class="vs-cartel-texto"><h2>Sin entrenos a la vista</h2><p>Cuando los entrenadores pongan los de las próximas semanas, los verás aquí.</p></div></div>`}
-    ${resto.length > 0 && html`<section class="panel dsp-lista vs-proximos"><h2>Los próximos</h2><p class="panel-nota"><s></s>Si no dices nada, cuentan contigo</p>${filasMias('entreno', resto)}</section>`}
+    ${resto.length > 0 && html`<section class="panel dsp-lista vs-proximos"><h2>Los próximos</h2>${!miTecnico() && html`<p class="panel-nota"><s></s>Si no dices nada, cuentan contigo</p>`}${filasMias('entreno', resto)}</section>`}
     ${vistas.length > 0 && html`<section class="vs-repaso"><header class="titulo-seccion"><h2>Repasa la estrategia</h2><a href="#/entrenos/estrategia">Ver todas${icono('siguiente')}</a></header>
       ${progreso(lista.filter(x => x.compartido_at))}
       <ul class="mazo vs-mazo">${vistas.map((x, i) => tarjeta(x, quien, i))}</ul></section>`}`;
@@ -101,8 +101,8 @@ function falta(e) {
     if (e.error) return vacio('No se han podido cargar', e.error);
     return !e.hay ? html`<div class="cargando"><i></i><i></i></div>` : null;
   }
-  if (!miJugador()) return vacio('¿Quién eres?', 'Di tu nombre para ver tus entrenos y repasar la estrategia del equipo.', html`<button type="button" class="boton principal" data-accion="decir-quien">Elegir mi nombre</button>`);
-  if (jugador(miJugador())?.activo === false) return vacio('Ya no estás en la plantilla', 'Los entrenos son para los jugadores en activo.');
+  if (!miPersona()) return vacio('¿Quién eres?', 'Di tu nombre para ver tus entrenos y repasar la estrategia del equipo.', html`<button type="button" class="boton principal" data-accion="decir-quien">Elegir mi nombre</button>`);
+  if (miJugador() && jugador(miJugador())?.activo === false) return vacio('Ya no estás en la plantilla', 'Los entrenos son para los jugadores en activo.');
   return null;
 }
 
@@ -127,7 +127,7 @@ export default {
       return html`${cabeza()}${jugadas(lista, quien)}`;
     }
     // Semana: sin respuestas todavía (sin red), se ve lo que haya.
-    if (!contesto() && !misEntrenos().length) {
+    if (!contesto() && !leidos() && !misEntrenos().length) {
       return html`${cabeza()}${estado.sinConexion ? vacio('Sin conexión', 'Cuando la recuperes verás tus entrenos.') : html`<div class="cargando"><i></i><i></i></div>`}`;
     }
     return html`${cabeza()}${semana(lista, quien)}`;

@@ -1,6 +1,6 @@
 // Ropa del club e ideas: qué le toca a cada uno, sus tallas, por dónde va
 // cada prenda, lo mejor valorado y las ideas que vota la plantilla. Sin pintar nada.
-import { estado, jugador, hayTabla } from '../datos.js';
+import { estado, jugador, dueno, hayTabla } from '../datos.js';
 import { diaISO } from '../ui.js';
 import { ROPA } from '../config.js';
 
@@ -105,8 +105,8 @@ export const ESTADOS_IDEA = { ABIERTA: 'Se vota', EN_MARCHA: 'En marcha', HECHA:
 export const idea = id => estado.club_ideas.find(i => i.id === id);
 export const votosDe = ideaId => estado.club_votos.filter(v => v.idea_id === ideaId);
 /** Votos que tiene ocupados: los de ideas que aún no se han decidido (como en la base de datos). */
-export const votosUsados = jugadorId => estado.club_votos.filter(v => v.jugador_id === jugadorId && ['ABIERTA', 'EN_MARCHA'].includes(idea(v.idea_id)?.estado)).length;
-export const heVotado = (ideaId, jugadorId) => estado.club_votos.some(v => v.idea_id === ideaId && v.jugador_id === jugadorId);
+export const votosUsados = quien => estado.club_votos.filter(v => dueno(v) === quien && ['ABIERTA', 'EN_MARCHA'].includes(idea(v.idea_id)?.estado)).length;
+export const heVotado = (ideaId, quien) => estado.club_votos.some(v => v.idea_id === ideaId && dueno(v) === quien);
 const porVotos = (a, b) => votosDe(b.id).length - votosDe(a.id).length || (a.created_at ?? '').localeCompare(b.created_at ?? '');
 export const ideasEn = situacion => estado.club_ideas.filter(i => i.estado === situacion).sort(porVotos);
 
@@ -128,7 +128,7 @@ export const ESTADOS_PERSONAL = { PEDIDO: 'Sin encargar', ENCARGADO: 'Encargado'
 export const FECHAS = { ENCARGADA: 'encargada_el', LISTA: 'recibida_el', ENTREGADA: 'entregada_el' };
 export const MAX_LINEAS = 12;
 /** Lo que se puede pedir: todo el catálogo menos «Otra», que no dice qué es. */
-export const catalogo = () => Object.keys(TIPOS).filter(k => k !== 'OTRA');
+export const catalogo = () => Object.keys(TIPOS).filter(k => k !== 'OTRA' && !TIPOS[k].sinPedir);
 export const precioDe = tipo => { const p = estado.ropa_precios.find(x => x.tipo === tipo)?.precio; return p == null ? null : Number(p); };
 export const personal = id => estado.ropa_personales.find(p => p.id === id);
 export const lineasDe = id => estado.ropa_personal_lineas.filter(l => l.personal_id === id)

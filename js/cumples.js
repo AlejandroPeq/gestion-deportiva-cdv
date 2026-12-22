@@ -4,9 +4,9 @@
 // La fecha la pone el propio jugador desde su cuenta (con la llave de su móvil) o un gestor desde
 // la ficha. Las felicitaciones y el aviso push son de la base de datos.
 // Estilos en css/cumples.css. Clases con prefijo cumple-.
-import { estado, jugador, alCambiar, felicitarA, miNacimiento, rpc } from './datos.js';
+import { estado, persona, alCambiar, felicitarA, miNacimiento, rpc } from './datos.js';
 import { html, icono, hoja, avatar, alias, aliasCorto, mensaje, diaISO, plural } from './ui.js';
-import { miJugador, unido, elegirJugador } from './identidad.js';
+import { miJugador, miPersona, unido, elegirJugador } from './identidad.js';
 import { campoFecha, montarFechas } from './fecha.js';
 import { escena, montarEscenas } from './escenas.js';
 import { fluir } from './fluido.js';
@@ -62,14 +62,14 @@ export function temporadaRegalos(j) {
 }
 
 // ---- Felicitaciones ---------------------------------------------------------------------
-/** Quién le ha felicitado este año, del primero al último. */
+/** Quién le ha felicitado este año, del primero al último: [{ id, p }]. Puede ser del cuerpo técnico. */
 const felicitaciones = id => estado.felicitaciones.filter(f => f.jugador_id === id && f.anio === new Date().getFullYear())
-  .sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).map(f => jugador(f.de_jugador)).filter(Boolean);
-const yaFelicitado = id => !!miJugador() && felicitaciones(id).some(j => j.id === miJugador());
+  .sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).map(f => { const de = f.de_jugador ?? `t${f.de_tecnico}`; return { id: de, p: persona(de) }; }).filter(x => x.p);
+const yaFelicitado = id => !!miPersona() && felicitaciones(id).some(x => x.id === miPersona());
 
-/** Felicita al que cumple como el jugador de este móvil. Si no ha dicho quién es, se lo pregunta. */
+/** Felicita al que cumple en nombre de quien usa este móvil. Si no ha dicho quién es, se lo pregunta. */
 async function felicitar(j) {
-  let yo = miJugador();
+  let yo = miPersona();
   if (!yo || !unido()) yo = await elegirJugador({ texto: `Para felicitar a ${alias(j)}, di quién eres. Solo se elige una vez.` });
   if (!yo) return false;
   if (yo === j.id) throw new Error('Es tu cumpleaños: hoy te felicitan a ti.');
@@ -81,12 +81,12 @@ async function felicitar(j) {
 function quienes(j, propio) {
   const gente = felicitaciones(j.id), n = gente.length;
   if (!n) return propio ? 'Aún nadie te ha felicitado. Ya llegarán.' : `Nadie le ha felicitado todavía. ¡Sé el primero!`;
-  const nombres = gente.slice(-2).reverse().map(x => (x.id === miJugador() ? 'tú' : aliasCorto(x)));
+  const nombres = gente.slice(-2).reverse().map(x => (x.id === miPersona() ? 'tú' : aliasCorto(x.p)));
   const resto = n - nombres.length;
   const lista = resto > 0 ? `${nombres.join(', ')} y ${plural(resto, 'más', 'más')}` : nombres.join(' y ');
   return `${propio ? 'Te' : 'Le'} ${n === 1 ? 'ha' : 'han'} felicitado ${lista}`;
 }
-const caras = j => html`<span class="cumple-caras">${felicitaciones(j.id).slice(-6).reverse().map((x, i) => html`<span style="--i:${i}">${avatar(x)}</span>`)}</span>`;
+const caras = j => html`<span class="cumple-caras">${felicitaciones(j.id).slice(-6).reverse().map((x, i) => html`<span style="--i:${i}">${avatar(x.p)}</span>`)}</span>`;
 
 // ---- Animaciones ------------------------------------------------------------------------
 const AZUL = deMarca('#3d6bff'), CIELO = deMarca('#8fb4ff'), CLARO = deMarca('#dfe6ff'), NOCHE = deMarca('#1b2a6b');

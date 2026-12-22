@@ -1,14 +1,14 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
-import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
-import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, esPropio } from './calculos.js';
+import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
+import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, esPropio } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
-import { html, plantilla, icono, imgFoto, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
+import { html, plantilla, icono, imgFoto, marcaDe, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
 import { CLUB, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP } from './config.js';
 import { prepararFoto } from './recortes.js';
 import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
-import { miJugador, unido, elegirJugador, verMoviles } from './identidad.js';
+import { miJugador, miTecnico, miPersona, unido, elegirJugador, verMoviles } from './identidad.js';
 import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
 import { nombreEquipo, destino, capitalizar } from './vistas/comunes.js';
 import { CAMPOS } from './campos.js';
@@ -162,7 +162,7 @@ export async function eliminarConvocatoria(p, antes) {
   const n = estado.participaciones.filter(x => x.partido_id === p.id).length;
   if (!await confirmar({
     titulo: 'Eliminar la convocatoria', boton: 'Eliminar',
-    texto: `Se borrará ${n ? `la lista de ${plural(n, 'convocado')}, con el once si ya estaba preparado, y ` : ''}la hora y el lugar de la convocatoria.${p.convocatoria_publicada_at ? ' El equipo dejará de verla y no le llegará ningún aviso.' : ''} No se puede deshacer. El partido sigue en el calendario.`,
+    texto: `Se borrará ${n ? `la lista de ${plural(n, 'convocado')}, con el once si ya estaba preparado, y ` : ''}la hora, el lugar y la indumentaria.${p.convocatoria_publicada_at ? ' El equipo dejará de verla y no le llegará ningún aviso.' : ''} No se puede deshacer. El partido sigue en el calendario.`,
   })) return false;
   antes?.();
   await borrarConvocatoria(p);
@@ -413,22 +413,23 @@ export function formBaja(b, previo = {}) {
 }
 
 // ---- Cuenta -----------------------------------------------------------------
-const jugadorDeAqui = () => !estado.usuario && estado.jugadores.find(j => j.id === miJugador());
+/** Quien usa este móvil, si no se ha entrado como gestor. */
+const jugadorDeAqui = () => !estado.usuario && persona(miPersona());
 /** Foto y nombre. Si se puede cambiar, la foto es un botón con una cámara. */
-function perfil(foto, nombre, nota, editable, jugador = false) { // jugador: su foto va sin fondo, sobre blanco
-  const dentro = html`<span class="perfil-foto">${icono('usuario')}${foto && (jugador ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" referrerpolicy="no-referrer">`)}</span>`;
+function perfil(foto, nombre, nota, editable, jugador = null) { // jugador: de quién es; su foto va sin fondo, sobre blanco
+  const dentro = html`<span class="perfil-foto" ${marcaDe(jugador)}>${icono('usuario')}${foto && (jugador ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" referrerpolicy="no-referrer">`)}</span>`;
   return html`<div class="perfil">${editable
     ? html`<button type="button" class="perfil-boton" data-perfil aria-label="${foto ? 'Cambiar o quitar tu foto' : 'Poner tu foto'}">${dentro}<span class="perfil-camara">${icono('camara')}</span></button>` : dentro}
     <span><strong>${nombre}</strong>${nota && html`<small>${nota}</small>`}</span></div>`;
 }
-/** Lo del jugador, una cajita por tema. `data-n`: cuántas cosas tiene pendientes en ella, que salen en su esquina. */
+/** Lo de quien usa este móvil, una cajita por tema. Al cuerpo técnico, solo sus eventos y sus multas. `data-n`: cuántas cosas tiene pendientes en ella, que salen en su esquina. */
 function cosas() {
-  const yo = miJugador(), faltan = pendientes();
+  const yo = miJugador(), alguien = miPersona(), faltan = pendientes();
   const lista = [
     yo && ['convocatoria', 'partidos', 'Convocatoria', 'Nada por confirmar', 'partidos'],
     (yo || estado.esEditor) && ['disponibilidad', 'disponible', 'Disponibilidad', resumenCuenta(), 'disponibilidad'],
-    yo && ['eventos', 'eventos', 'Eventos', 'Nada pendiente', 'eventos'],
-    yo && ['multas', 'multas', 'Multas', 'Nada por pagar', 'multas'],
+    alguien && ['eventos', 'eventos', 'Eventos', 'Nada pendiente', 'eventos'],
+    alguien && ['multas', 'multas', 'Multas', 'Nada por pagar', 'multas'],
     (yo || estado.usuario) && hayCuotas() && ['cuotas', 'cuotas', 'Cuotas', resumenCuotas(), 'cuotas'], // sin identificarse no se ven
     yo && hayRopa() && ['ropa', 'ropa', 'Ropa', (c => (!c.total ? 'Tus tallas' : c.tiene === c.total ? 'Todo entregado' : `${c.tiene} de ${c.total} entregadas`))(equipado(yo)), 'ropa'],
   ].filter(Boolean);
@@ -469,7 +470,8 @@ function atajos(agrupar = false) {
   const leida = config()?.sincronizado_at;
   return html`<div class="atajos">${agrupar ? notificaciones() : cosas()}
     <button type="button" class="atajo-guia" data-guia>${icono('pizarra')}<span><b>Guía de la app</b><small>Aprende a usarla con animaciones</small></span>${icono('siguiente')}</button>
-    ${!estado.usuario && !(jugadorDeAqui() && unido()) && html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro jugador' : 'Para confirmar convocatorias y tus avisos'}</small></span></button>`}
+    ${miPersona() && unido() ? html`<button type="button" class="atajo-yo" data-yo>${icono('candado')}<span><b>${estado.usuario ? `Eres ${alias(persona(miPersona()))}` : 'Tu PIN'}</b><small>Para seguir en otro móvil</small></span>${icono('siguiente')}</button>`
+      : html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro nombre' : 'Jugador o cuerpo técnico: para felicitar, eventos y avisos'}</small></span></button>`}
     ${!agrupar && html`<button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>`}
     <button type="button" class="${agrupar && 'entera'}" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span></button>
   </div>`;
@@ -518,7 +520,7 @@ export async function formCuenta() {
         ${!estado.esEditor && html`<p class="cuenta-nota">Tu usuario aún no puede editar. Pide a otro gestor que te dé permiso.</p>`}
         ${atajos(true)}
         <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
-          ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles de los jugadores</b><small>Desbloquea a quien cambie de móvil</small></span></button>`}
+          ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles del equipo</b><small>Desbloquea a quien cambie de móvil</small></span></button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Todos los datos del equipo</small></span></button>`}
           <button type="button" class="entera" data-clave>${icono('candado')}<span><b>Cambiar contraseña</b><small>La de tu usuario</small></span></button>
         </div></section>`,
@@ -545,11 +547,12 @@ export async function formCuenta() {
     });
     return;
   }
-  const yo = jugadorDeAqui(), suyo = !!yo && unido(); // suyo: con su PIN en este móvil
+  // suyo: con su PIN en este móvil. La foto y el cumpleaños del cuerpo técnico los pone un gestor.
+  const yo = jugadorDeAqui(), suyo = !!yo && unido(), juega = suyo && !miTecnico();
   hoja({
     titulo: 'Tu app', boton: 'Gestión administrativa',
-    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), 'Es el jugador de este móvil', suyo, true)}
-      ${suyo && filaMiCumple(yo)}${atajos(suyo)}`,
+    cuerpo: html`${yo && perfil(yo.foto_url, alias(yo), miTecnico() ? funcionTecnico(yo) : 'Es el jugador de este móvil', juega, yo)}
+      ${juega && filaMiCumple(yo)}${atajos(suyo)}`,
     alMontar(form, { cerrar }) {
       montarAtajos(form, cerrar);
       form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verFoto(FOTO_JUGADOR(yo)); });

@@ -3,7 +3,7 @@
 // Goles y tarjetas también se pueden apuntar mientras no llega el acta de la RFFM: la
 // sincronización los sustituye por los del acta y desde entonces ya no se tocan aquí.
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
-import { participacionesDe, dorsales, porPlantilla, APUNTES, DEL_ACTA, esPropio } from '../calculos.js';
+import { participacionesDe, dorsales, porPuesto, APUNTES, DEL_ACTA, esPropio } from '../calculos.js';
 import { html, icono, alias, avatar, vacio, mensaje, aFecha } from '../ui.js';
 import { volver, nombreEquipo, buscador, montarBuscador, borrarBusqueda, coincide } from './comunes.js';
 
@@ -34,9 +34,9 @@ export default {
     const lista = campos(), dorsal = dorsales(estado);
     if (!lista.some(a => a.campo === dato)) dato = lista[0].campo;
     const actual = lista.find(a => a.campo === dato), bloqueado = fijo(actual);
-    // Primero quienes han jugado; dentro, por dorsal.
+    // Primero quienes han jugado; dentro, por posición.
     const orden = filas().map(f => ({ ...f, n: f.x.dorsal ?? dorsal(f.j) }))
-      .sort((a, b) => (b.x.titular - a.x.titular) || ((b.x.minutos > 0) - (a.x.minutos > 0)) || (a.n ?? 100) - (b.n ?? 100) || porPlantilla(a.j, b.j));
+      .sort((a, b) => (b.x.titular - a.x.titular) || ((b.x.minutos > 0) - (a.x.minutos > 0)) || porPuesto({ ...a.x, jugador: a.j, dorsal: a.n }, { ...b.x, jugador: b.j, dorsal: b.n }));
     return html`
       ${volver(`partido/${id}`, nombreEquipo(p.rival))}
       <header class="titulo-vista"><h1>Apuntar datos</h1></header>

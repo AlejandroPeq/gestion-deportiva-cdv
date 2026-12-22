@@ -1,6 +1,6 @@
 // Lo que cuentan los datos: cálculos y titulares de la vista Datos (sin DOM).
 // Cada titular solo aparece si los datos lo sostienen, así que cambian con la temporada.
-import { jugados, balance, resultado, estadisticas, participacionesDe, APUNTES } from './calculos.js';
+import { jugados, balance, resultado, estadisticas, participacionesDe, expulsado, APUNTES } from './calculos.js';
 import { alias, plural, dia } from './ui.js';
 
 const PUNTOS = { V: 3, E: 1, D: 0 };
@@ -178,7 +178,7 @@ export function tarjetasPorPersona(e, ps) {
   (e.tecnicos_partido ?? []).filter(t => ids.has(t.partido_id) && ((t.amarillas ?? 0) > 0 || t.roja)).forEach(t => {
     const m = (e.cuerpo_tecnico ?? []).find(c => (t.rffm_tecnico != null && c.rffm_codigo === t.rffm_tecnico) || llano(c.nombre) === llano(t.nombre));
     const k = m?.id ?? llano(t.nombre), x = banquillo.get(k) ?? { persona: m ? { ...m, esTecnico: true } : { nombre: t.nombre, esTecnico: true }, amarillas: 0, rojas: 0 };
-    x.amarillas += t.amarillas ?? 0; x.rojas += t.roja ? 1 : 0; banquillo.set(k, x);
+    x.amarillas += t.amarillas ?? 0; x.rojas += expulsado(t) ? 1 : 0; banquillo.set(k, x);
   });
   return [...jugadores, ...banquillo.values()].sort((a, b) => b.rojas * 2 + b.amarillas - (a.rojas * 2 + a.amarillas) || b.rojas - a.rojas);
 }

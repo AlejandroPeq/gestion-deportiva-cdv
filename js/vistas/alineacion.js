@@ -1,7 +1,7 @@
 // Editor de convocatoria, once y datos de cada jugador en un partido.
 // Trabaja sobre un borrador que solo se envía al pulsar Guardar.
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
-import { porPlantilla, impedimentos, dorsales, FORMACIONES, huecos, huecoLibre, colocarOnce } from '../calculos.js';
+import { porPosicion, impedimentos, dorsales, FORMACIONES, huecoLibre, colocarOnce } from '../calculos.js';
 import { FORMACION } from '../config.js';
 import { html, icono, alias, vacio, mensaje, fichas, confirmar } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
@@ -38,7 +38,7 @@ function leer() {
 
 function colocar(jugadorId, v) {
   const ocupados = titulares().filter(([, t]) => t.pos_x != null).map(([, t]) => ({ x: t.pos_x, y: t.pos_y }));
-  const h = huecoLibre(formacion, ocupados, jugador(jugadorId)?.posicion);
+  const h = huecoLibre(formacion, ocupados, jugador(jugadorId));
   Object.assign(v, { pos_x: redondear(h.x), pos_y: redondear(h.y) });
 }
 
@@ -111,7 +111,7 @@ function montarCampo(el) {
 export default {
   seccion: 'partidos',
   titulo: () => 'Alineación',
-  alEntrar([partidoId]) { id = partidoId; borrador = null; },
+  alEntrar([partidoId]) { id = partidoId; borrador = null; formacion = FORMACION; },
   sucio: cambiado,
   descartar() { borrador = null; },
 
@@ -121,9 +121,9 @@ export default {
     if (!estado.esEditor && !cambiado()) return html`${volver(`partido/${id}`, 'Partido')}${vacio('Solo para gestores', 'Entra con tu usuario para cambiar la alineación.')}`;
     // Sin cambios propios se muestra siempre lo último que haya en la base de datos.
     if (!cambiado()) leer();
+    const dorsal = dorsales(estado), orden = porPosicion(dorsal);
     const jugadores = estado.jugadores.filter(j => j.activo || j.juvenil || borrador.has(j.id))
-      .sort((a, b) => !!a.juvenil - !!b.juvenil || porPlantilla(a, b)); // los juveniles, al final
-    const dorsal = dorsales(estado);
+      .sort((a, b) => !!a.juvenil - !!b.juvenil || orden(a, b)); // los juveniles, al final
     const once = titulares();
     const jugado = p.estado === 'JUGADO';
     // Las asistencias se apuntan en Datos: aquí solo se enseñan.
@@ -177,19 +177,8 @@ export default {
     noventa() { titulares().forEach(([, v]) => { v.minutos ||= 90; }); return 'repintar'; },
     formacion(b) {
       formacion = b.dataset.valor;
-      const sitios = huecos(formacion);
-      const pendientes = titulares().sort(([a], [c]) => porPlantilla(jugador(a), jugador(c)));
-      // Primero cada uno en su línea; los que sobran ocupan lo que quede.
-      for (const exacto of [true, false]) {
-        for (let i = 0; i < pendientes.length;) {
-          const [jid, v] = pendientes[i];
-          const k = sitios.findIndex(h => !exacto || h.posicion === jugador(jid).posicion);
-          if (k < 0) { i++; continue; }
-          const [h] = sitios.splice(k, 1);
-          Object.assign(v, { pos_x: redondear(h.x), pos_y: redondear(h.y) });
-          pendientes.splice(i, 1);
-        }
-      }
+      const { lista } = colocarOnce(titulares().map(([k]) => ({ k, jugador: jugador(k) })), [formacion]);
+      lista.forEach(({ k, pos_x, pos_y }) => Object.assign(borrador.get(k), { pos_x, pos_y }));
       return 'repintar';
     },
     async guardar() {

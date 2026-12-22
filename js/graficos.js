@@ -1,6 +1,7 @@
 // Gráficos de la ficha del jugador, en HTML y SVG (sin librerías).
 import { html } from './ui.js';
 import { tono } from './marca.js';
+import { expulsado } from './calculos.js';
 
 /**
  * Anillo. `partes`: [{ valor, color, texto }]. El resto hasta `total` queda en gris.
@@ -72,6 +73,9 @@ export const comparativa = filas => html`<ul class="comparativa">${filas.map(f =
   <span class="comparativa-barra"><i style="width:${f.valor / f.max * 100}%"></i><s style="left:${f.media / f.max * 100}%"></s></span>
   <small>Media ${f.mediaTexto}${f.unidad}${f.puesto && html` · <span>${f.puesto}º de ${f.de}</span>`}</small></li>`)}</ul>`;
 
+/** Ciclo de amarillas: las que lleva y los huecos hasta la sanción. `ciclo`: { van, tope }. */
+export const huecosAmarillas = ({ van, tope }) => html`${Array.from({ length: tope }, (_, i) => html`<i class="tarjeta ${i < van ? 'amarilla' : 'hueco'}"></i>`)}`;
+
 /**
  * Minutos de cada partido del equipo. `puntos`: [{ etiqueta, texto, x }], con `x`
  * la participación del jugador o null si no fue convocado.
@@ -80,5 +84,5 @@ export const barrasMinutos = (puntos, elegido) => html`<div class="minutero" tab
   <button type="button" data-accion="ver-minutos" data-valor="${i}" aria-pressed="${String(i === elegido)}" aria-label="${texto}">
     <span class="minutero-col">${x?.goles > 0 && html`<b class="minutero-gol">${x.goles}</b>`}
       <i class="${!x ? 'fuera' : x.titular ? 'titular' : 'suplente'}" style="height:${x ? Math.max(Math.min(x.minutos, 90) / 90 * 100, 4) : 4}%"></i></span>
-    <span class="minutero-tarjetas">${x?.amarillas > 0 && html`<i class="tarjeta amarilla"></i>`}${x?.roja && html`<i class="tarjeta roja"></i>`}</span>
+    <span class="minutero-tarjetas">${x?.amarillas > 0 && html`<i class="tarjeta amarilla"></i>`}${expulsado(x) && html`<i class="tarjeta roja"></i>`}</span>
     <small>${etiqueta}</small></button></li>`)}</ol></div>`;

@@ -2,7 +2,7 @@
 // La silueta sale del escudo del club. Todo se mide en `cqw` (ancho del propio
 // cromo), así que se ve igual a cualquier tamaño.
 import { DEMARCACION, demarcacion, funcionTecnico } from '../calculos.js';
-import { html, icono, imgFoto, tono, partirNombre } from '../ui.js';
+import { html, icono, imgFoto, tono, partirNombre, marcaDe } from '../ui.js';
 import { MARCA } from '../config.js';
 
 // Sin foto: una silueta, como un cromo por descubrir.
@@ -13,7 +13,7 @@ const cifra = (texto, valor) => html`<span><i>${texto}</i><b>${valor}</b></span>
 /** `s`: sus estadísticas de la temporada. `dorsal`: el suyo o el que más usa en las actas. */
 export function cromo(j, s, dorsal) {
   const { grande, pequeno } = partirNombre(j);
-  return html`<span class="cromo ${tono(j)}">
+  return html`<span class="cromo ${tono(j)}" ${marcaDe(j)}>
     <span class="cromo-marco"></span>
     <span class="cromo-dentro">
       <b class="cromo-fondo" aria-hidden="true">${dorsal ?? ''}</b>
@@ -35,7 +35,7 @@ export function cromo(j, s, dorsal) {
 }
 
 /** Cromo reducido, sin nombre ni estadísticas, para podios. Sin jugador: silueta. */
-export const miniCromo = (j, dorsal) => html`<span class="cromo cromo-mini ${tono(j)}" aria-hidden="true">
+export const miniCromo = (j, dorsal) => html`<span class="cromo cromo-mini ${tono(j)}" ${marcaDe(j)} aria-hidden="true">
   <span class="cromo-marco"></span><span class="cromo-dentro">${j?.foto_url ? imgFoto(j.foto_url, { clase: 'cromo-foto', perezosa: false }) : SILUETA}</span>
   ${dorsal != null && html`<span class="cromo-lado"><b class="cromo-dorsal">${dorsal}</b></span>`}<span class="cromo-brillo"></span></span>`;
 
@@ -60,7 +60,7 @@ function tonoTecnico(m) {
 export function cromoTecnico(m, s) {
   const { grande, pequeno } = partirNombre({ nombre: m.nombre, apodo: m.apodo });
   const [puesto, siglas] = SIGLAS[funcionTecnico(m)] ?? [null, SIGLAS_CARGO[m.cargo] ?? 'STAFF'];
-  return html`<span class="cromo cromo-tecnico ${tonoTecnico(m)}">
+  return html`<span class="cromo cromo-tecnico ${tonoTecnico(m)}" ${marcaDe(m)}>
     <span class="cromo-marco"></span>
     <span class="cromo-dentro">
       <b class="cromo-fondo" aria-hidden="true">${puesto ?? ''}</b>

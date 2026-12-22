@@ -4,11 +4,11 @@
 // fecha, la duración y el lugar. Los gestores leen las de todos: las de los partidos en
 // `estado.disponibilidad` y las de los entrenos en js/entrenos/datos.js.
 // Lo usan Inicio, el partido, la convocatoria, la cuenta y la vista Disponibilidad. Clases con prefijo dsp-; la tarjeta de Inicio es semana-dsp porque .pieza da color a lo que contiene "p-".
-import { estado, jugador, hayTabla, pedir, rpcLlave, refrescar, avisar } from './datos.js';
-import { bajaEn, MOTIVOS_BAJA, porPlantilla, porFecha } from './calculos.js';
+import { estado, jugador, hayTabla, pedir, rpcLlave, quienEs, refrescar, avisar } from './datos.js';
+import { sancionEn, bajaEn, MOTIVOS_BAJA, porPlantilla, porFecha } from './calculos.js';
 import { DIAS_DISPONIBILIDAD, ENTRENO_INICIO } from './config.js';
 import { html, icono, hoja, mensaje, aFecha, dia, diaISO, diaLargo, hora } from './ui.js';
-import { miJugador, unido, elegirJugador } from './identidad.js';
+import { miJugador, miPersona, unido, elegirJugador } from './identidad.js';
 import { nombreEquipo } from './vistas/comunes.js';
 import { miniTiempo, dePartido, deEntreno } from './tiempo.js';
 
@@ -33,8 +33,8 @@ let ultima = 0, enCurso = null, escrituras = 0;
 async function leer(yo) {
   const antes = escrituras;
   try {
-    const r = await rpcLlave('mi_disponibilidad', { p_jugador: yo });
-    if (antes !== escrituras || yo !== miJugador()) { ultima = 0; return; } // ha cambiado algo mientras: se pide otra vez
+    const r = await rpcLlave('mi_disponibilidad', quienEs(yo));
+    if (antes !== escrituras || yo !== miPersona()) { ultima = 0; return; } // ha cambiado algo mientras: se pide otra vez
     poner({ jugador: yo, hay: true, ...r });
   } catch {
     ultima = Date.now() - 45_000; // se reintenta pronto
@@ -47,7 +47,7 @@ function poner(nueva) {
 }
 /** Pide lo mío si hace falta. Se puede llamar en cada pintado: solo actúa cada minuto. */
 export function cargarMia() {
-  const yo = miJugador();
+  const yo = miPersona();
   if (mia.jugador !== yo) { mia = vacia(yo); anotar(); ultima = 0; }
   if (!yo || !unido() || !estado.cargado || enCurso || Date.now() - ultima < 60_000) return;
   ultima = Date.now();
@@ -55,6 +55,8 @@ export function cargarMia() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarMia(); });
 
+/** true si ya han llegado los entrenos. El cuerpo técnico también los ve, pero no contesta. */
+export const leidos = () => !!miPersona() && mia.jugador === miPersona() && mia.hay;
 /** true si el jugador de este móvil puede contestar. */
 export const contesto = () => !!miJugador() && mia.jugador === miJugador() && mia.hay && !!jugador(miJugador())?.activo;
 
@@ -94,7 +96,7 @@ export function releerEntreno() { if (estado.esEditor) leido = ultima = 0; }
 function proximoEntreno() {
   if (!ENTRENO_INICIO.activo) return null;
   if (estado.esEditor && estado.cargado && !pidiendo && Date.now() - leido > 60_000) leerDelGestor();
-  const mio = contesto() ? misEntrenos().find(e => !e.cancelado) : null;
+  const mio = contesto() || leidos() ? misEntrenos().find(e => !e.cancelado) : null;
   let e = mio;
   if (estado.esEditor && delGestor !== undefined) e = delGestor && (mia.entrenos.find(x => x.id === delGestor.id) ?? delGestor);
   const falta = e && ms(e.fecha) - Date.now();
@@ -129,7 +131,7 @@ function formNota(clase, id) {
 /** Acciones para las vistas que muestran los botones. */
 export const accionesDisponibilidad = {
   async disponer({ dataset: { clase, id, valor } }) {
-    if (!miJugador() && !await elegirJugador({ texto: 'Para decir si puedes ir a los partidos y a los entrenos.' })) return;
+    if (!miJugador() && !await elegirJugador({ texto: 'Para decir si puedes ir a los partidos y a los entrenos.', soloJugadores: true })) return;
     const r = actual(clase, id);
     if (r?.estado === valor) return;
     await responder(clase, id, valor, valor === 'SI' ? '' : r?.nota);
@@ -157,7 +159,7 @@ function filaMia(clase, cosa) {
   return html`<li class="dsp-fila ${cosa.cancelado && 'cancelado'}"><span class="cuando"><strong>${n}</strong><small>${mes}</small></span>
     <span class="cuerpo"><strong>${que}</strong><small>${detalle}</small>${miniTiempo(suTiempo(clase, cosa))}
       ${r?.nota && html`<button type="button" class="dsp-nota" data-accion="nota-disponible" data-clase="${clase}" data-id="${cosa.id}">${r.nota}</button>`}</span>
-    ${cosa.cancelado ? html`<span class="etiqueta">Suspendido</span>` : tres(clase, cosa.id, r?.estado, `¿Puedes ir? ${que}, ${diaLargo(cosa.fecha)}`)}</li>`;
+    ${cosa.cancelado ? html`<span class="etiqueta">Suspendido</span>` : contesto() && tres(clase, cosa.id, r?.estado, `¿Puedes ir? ${que}, ${diaLargo(cosa.fecha)}`)}</li>`;
 }
 export const filasMias = (clase, cosas) => html`<ul class="lista">${cosas.map(c => filaMia(clase, c))}</ul>`;
 
@@ -205,13 +207,13 @@ export const verTodos = () => estado.esEditor && hayTabla('disponibilidad');
 export const respuestaDe = (p, jugadorId) => estado.disponibilidad.find(d => d.partido_id === p.id && d.jugador_id === jugadorId) ?? null;
 /**
  * La plantilla repartida por respuesta: { SI, DUDA, NO, FALTA }, cada una con [{ jugador, r, baja }].
- * Quien está de baja ese día y no ha contestado cuenta como que no puede.
+ * Quien está de baja ese día y no ha contestado cuenta como que no puede. El sancionado por tarjetas, haya dicho lo que haya dicho.
  */
 export function repaso(p) {
   const grupos = { SI: [], DUDA: [], NO: [], FALTA: [] }, cuando = diaISO(aFecha(p.fecha));
   estado.jugadores.filter(j => j.activo).sort(porPlantilla).forEach(j => {
-    const r = respuestaDe(p, j.id), b = bajaEn(estado, j.id, cuando);
-    grupos[r?.estado ?? (b ? 'NO' : 'FALTA')].push({ jugador: j, r, baja: b && MOTIVOS_BAJA[b.motivo] });
+    const r = respuestaDe(p, j.id), b = bajaEn(estado, j.id, cuando), s = b?.motivo !== 'SANCION' && sancionEn(estado, j.id, p);
+    grupos[s?.segura ? 'NO' : r?.estado ?? (b ? 'NO' : 'FALTA')].push({ jugador: j, r, baja: b && MOTIVOS_BAJA[b.motivo], sancion: s ? s.texto : null });
   });
   return grupos;
 }

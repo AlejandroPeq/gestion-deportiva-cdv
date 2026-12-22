@@ -1,8 +1,8 @@
 // Qué lleva el Excel de "Tu cuenta": una hoja por apartado. El fichero lo escribe js/excel.js.
 // Solo lo descargan los gestores. Lo que en la app ven solo ellos (bajas, disponibilidad y
 // entrenos) va marcado en la primera hoja, para saberlo antes de reenviar el Excel a nadie.
-import { estado, config, hayTabla } from './datos.js';
-import { APUNTES, FUNCION_ACTA, MOTIVOS_BAJA, estadisticas, estadisticasTecnico, agrupar, multado, total, temporadas, temporadaDe, porFecha, porPlantilla, demarcacion, funcionTecnico, pesoTecnico, resultado, jugados, oficiales, esAmistoso } from './calculos.js';
+import { estado, config, hayTabla, dueno, persona } from './datos.js';
+import { APUNTES, FUNCION_ACTA, MOTIVOS_BAJA, estadisticas, estadisticasTecnico, agrupar, multado, total, temporadas, temporadaDe, porFecha, porPlantilla, porPuesto, demarcacion, funcionTecnico, pesoTecnico, resultado, jugados, oficiales, esAmistoso, expulsado } from './calculos.js';
 import { textoMotivo, CONTEXTOS, DEPORTIVAS } from './normativa.js';
 import { aFecha, diaISO, alias } from './ui.js';
 import { ESTADOS } from './disponibilidad.js';
@@ -44,7 +44,7 @@ export function hojas() {
   const porNombre = (a, b) => nombre(a.jugador).localeCompare(nombre(b.jugador), 'es');
 
   // ---- Plantilla ----------------------------------------------------------------
-  const moviles = new Map(e.jugador_moviles.map(m => [m.jugador_id, m.reclamado_at]));
+  const moviles = new Map(e.jugador_moviles.map(m => [dueno(m), m.reclamado_at]));
   const peso = j => (j.activo ? 0 : j.juvenil ? 1 : 2);
   hoja('Plantilla', 'Jugadores, juveniles sin ficha y los que ya no están', [...e.jugadores].sort((a, b) => peso(a) - peso(b) || porPlantilla(a, b)), [
     ['Jugador', nombre], ['Apodo', j => j.apodo], ['Dorsal', j => j.dorsal], ['Posición', demarcacion], ['Nacimiento', j => j.fecha_nacimiento, 'dia'], ['Situación', situacion],
@@ -59,7 +59,8 @@ export function hojas() {
     .map(m => { const suyas = e.sanciones.filter(s => s.tecnico_id === m.id); return { ...m, suyas, deben: suyas.filter(s => !s.pagada), acta: estadisticasTecnico(e, m, deLiga) }; });
   hoja('Cuerpo técnico', 'Técnicos, con sus partidos, tarjetas y multas', cuerpo, [
     ['Nombre', nombre], ['Apodo', m => m.apodo], ['Función', funcionTecnico], ['Sigue en el equipo', m => si(m.activo !== false)], ['Partidos en acta', m => m.acta.pj], ['Amarillas', m => m.acta.amarillas], ['Rojas', m => m.acta.rojas],
-    ['Multas', m => m.suyas.length], ['Importe de multas', m => total(m.suyas), 'euros'], ['Multas por pagar', m => total(m.deben), 'euros']], { tabla: 'cuerpo_tecnico' });
+    ['Multas', m => m.suyas.length], ['Importe de multas', m => total(m.suyas), 'euros'], ['Multas por pagar', m => total(m.deben), 'euros'],
+    ['Móvil vinculado desde', m => moviles.get(`t${m.id}`), 'hora']], { tabla: 'cuerpo_tecnico', privada: 'Todos, menos los móviles' });
 
   // ---- Multas y cuotas ------------------------------------------------------------
   const multas = [...e.sanciones].sort(porFecha).map(s => ({ ...s, temporada: temporadaDe(s.fecha), quien: multado(e, s), partido: partidos.get(s.partido_id) }));
@@ -100,7 +101,7 @@ export function hojas() {
   [...elJugador, ['Fecha', l => l.p.created_at, 'hora'], ['Prenda', l => l.nombre], ['Tipo', l => TIPOS[l.tipo]?.texto], ['Talla', l => l.talla], ['Dorsal', l => l.dorsal], ['Unidades', l => l.cantidad],
     ['Precio', l => (l.precio == null ? null : Number(l.precio)), 'euros'], ['Cómo va', l => ESTADOS_PERSONAL[l.p.estado]], ['Encargado el', l => l.p.encargado_el, 'dia'], ['Recibido el', l => l.p.recibido_el, 'dia'], ['Entregado el', l => l.p.entregado_el, 'dia'], ['Total del pedido', l => (l.p.importe == null ? null : Number(l.p.importe)), 'euros'], ['Nota', l => l.p.nota]], { tabla: 'ropa_personales' });
   hoja('Ideas', 'Ideas para mejorar el club y sus votos', [...e.club_ideas].sort((a, b) => votosDe(b.id).length - votosDe(a.id).length), [['Idea', i => i.titulo], ['Por qué', i => i.detalle], ['Tema', i => TEMAS[i.tema]?.[0]],
-    ['Propuesta por', i => (i.jugador_id ? nombre(jugadores.get(i.jugador_id)) : 'Gestores')], ['Situación', i => ESTADOS_IDEA[i.estado]], ['Votos', i => votosDe(i.id).length], ['Fecha', i => i.created_at, 'hora']], { tabla: 'club_ideas' });
+    ['Propuesta por', i => (dueno(i) ? nombre(persona(dueno(i))) : 'Gestores')], ['Situación', i => ESTADOS_IDEA[i.estado]], ['Votos', i => votosDe(i.id).length], ['Fecha', i => i.created_at, 'hora']], { tabla: 'club_ideas' });
 
   // ---- Partidos --------------------------------------------------------------------
   const hechos = new Set(jugados(e.partidos).map(p => p.id));
@@ -123,10 +124,10 @@ export function hojas() {
 
   // ---- Estadísticas -------------------------------------------------------------------
   const apuntes = APUNTES.map(a => [a.texto, x => x[a.campo] ?? 0]);
-  const actuaciones = conPartido(e.participaciones).sort((a, b) => porFecha(a.partido, b.partido) || b.titular - a.titular || (a.dorsal ?? 100) - (b.dorsal ?? 100));
+  const actuaciones = conPartido(e.participaciones).sort((a, b) => porFecha(a.partido, b.partido) || b.titular - a.titular || porPuesto(a, b));
   hoja('Estadísticas por partido', 'Minutos, goles, asistencias, tarjetas y demás, partido a partido', actuaciones, [...elPartido(x => x.partido), ...elJugador,
     ['Dorsal', x => x.dorsal], ['Convocado', x => si(x.convocado)], ['Titular', x => si(x.titular)], ['Capitán', x => si(x.capitan)], ['Minutos', x => x.minutos], ['Entra (min)', x => x.minuto_entrada], ['Sale (min)', x => x.minuto_salida],
-    ['Goles', x => x.goles], ['Goles de penalti', x => x.goles_penalti], ...apuntes, ['Amarillas', x => x.amarillas], ['Rojas', x => Number(!!x.roja)], ['Acta', x => (x.origen === 'RFFM' ? 'RFFM' : 'Manual')]]);
+    ['Goles', x => x.goles], ['Goles de penalti', x => x.goles_penalti], ...apuntes, ['Amarillas', x => x.amarillas], ['Rojas', x => Number(expulsado(x))], ['Acta', x => (x.origen === 'RFFM' ? 'RFFM' : 'Manual')]]);
   const totales = ps => temporadas(e).flatMap(t => estadisticas(e, ps.filter(p => p.temporada === t)).map(s => ({ ...s, temporada: t }))).sort((a, b) => recientes(a, b) || b.minutos - a.minutos);
   const deTotales = [['Temporada', s => s.temporada], ...elJugador, ['Posición', s => s.jugador && demarcacion(s.jugador)], ['Convocatorias', s => s.convocatorias], ['Partidos', s => s.partidos], ['Titular', s => s.titular], ['Suplente', s => s.suplente],
     ['Minutos', s => s.minutos], ['Goles', s => s.goles], ...apuntes, ['Amarillas', s => s.amarillas], ['Rojas', s => s.rojas]];
@@ -136,7 +137,7 @@ export function hojas() {
   // Quién estuvo en el banquillo de cada partido y sus tarjetas.
   const fichas = new Map(e.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
   hoja('Cuerpo técnico por partido', 'Quién estuvo en el banquillo, con sus tarjetas', conPartido(e.tecnicos_partido).sort((a, b) => porFecha(a.partido, b.partido)), [...elPartido(t => t.partido),
-    ['Técnico', t => fichas.get(t.rffm_tecnico)?.nombre ?? t.nombre], ['Función', t => (t.funcion === 'OTRO' ? t.detalle ?? 'Técnico' : FUNCION_ACTA[t.funcion])], ['Amarillas', t => t.amarillas ?? 0], ['Rojas', t => Number(!!t.roja)]], { tabla: 'tecnicos_partido' });
+    ['Técnico', t => fichas.get(t.rffm_tecnico)?.nombre ?? t.nombre], ['Función', t => (t.funcion === 'OTRO' ? t.detalle ?? 'Técnico' : FUNCION_ACTA[t.funcion])], ['Amarillas', t => t.amarillas ?? 0], ['Rojas', t => Number(expulsado(t))]], { tabla: 'tecnicos_partido' });
 
   // ---- Entrenos (js/entrenos/datos.js: se piden aparte) ----------------------------------
   const deEntrenos = { privada: true, falta: entrenos.cargado ? '' : entrenos.error ?? 'No se han podido leer' };

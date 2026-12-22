@@ -9,7 +9,7 @@ import { html, icono, mensaje, confirmar, entregar, avatar, aliasCorto, plural, 
 import { ico } from '../entrenos/iconos.js';
 import {
   CAMPOS, EQUIPOS, MATERIAL, GIRAN, TRAZOS, COLOR_ZONA, altoDe, nuevoId, redondo, dist, copia, sanear, simplificar,
-  fondo, dibujarPiezas, dibujarTrazos, dibujarRastro, cajaVista, dibujar, avanzar, seMueve, reproducir, aLienzo, iconoPieza, iconoTrazo, radioDe, nombrePieza,
+  fondo, dibujarPiezas, dibujarTrazos, dibujarRastro, cajaVista, dibujar, avanzar, seMueve, reproducir, aLienzo, iconoPieza, iconoTrazo, radioDe, radioToque, nombrePieza,
 } from '../entrenos/campo.js';
 import { CATEGORIAS, delCatalogo } from '../entrenos/catalogo.js';
 import { datos, cargar, puedeVer, entreno, bloque, traerTableros, guardar, disponibles, rotulos, repartir, sinSitio } from '../entrenos/datos.js';
@@ -249,7 +249,7 @@ function tocado(xy) {
     const [x, y] = posDe(p.id);
     if (dist(xy, [x + p.w / 2, y + p.h / 2]) < 5) return { asa: p.id };
   }
-  const cerca = tab.piezas.filter(x => x.t !== 'zona').map(x => [x, dist(posDe(x.id), xy)]).filter(([x, d]) => d < radioDe(x) + 2.6).sort((a, b) => a[1] - b[1])[0];
+  const cerca = tab.piezas.filter(x => x.t !== 'zona').map(x => [x, dist(posDe(x.id), xy)]).filter(([x, d]) => d < radioToque(x, tab.campo)).sort((a, b) => a[1] - b[1])[0];
   if (cerca) return { pieza: cerca[0].id };
   for (const t of [...tab.fases[fase].trazos].reverse()) {
     if (t.p.some((q, i) => i && distSegmento(xy, t.p[i - 1], q) < 2.8)) return { trazo: t.id };
@@ -346,8 +346,10 @@ function montarGestos(svg) {
 }
 function tocar({ golpe, inicio }) {
   const p = golpe.pieza && pieza(golpe.pieza);
+  // La zona de toque es mayor que la pieza: con un sello en la mano, tocar justo al lado pone otra pegada.
+  const alLado = p && ['ficha', 'material', 'texto'].includes(util?.tipo) && dist(posDe(p.id), inicio) > radioDe(p, tab.campo) + .8;
   if (util?.tipo === 'jugador' && p?.t === 'j') { asignar(p, util.jugador); siguienteJugador(util.jugador); return; }
-  if (util && util.tipo !== 'trazo' && util.tipo !== 'zona' && (!p || golpe.zona)) { crear(inicio); return; }
+  if (util && util.tipo !== 'trazo' && util.tipo !== 'zona' && (!p || golpe.zona || alLado)) { crear(inicio); return; }
   if (p) { elegida = elegida === p.id && !golpe.zona ? null : p.id; return; }
   if (golpe.trazo) { elegida = elegida === golpe.trazo ? null : golpe.trazo; return; }
   elegida = null;

@@ -2,7 +2,7 @@
 // de ella, para no gastar batería. Las fichas del jugador de este móvil llevan un halo («Tú»).
 // Con «reducir movimiento» se quedan quietas en la primera fase.
 import { html } from '../ui.js';
-import { dibujar, reproducir, seMueve, sanear } from './campo.js';
+import { dibujar, reproducir, seMueve, sanear, radioFicha } from './campo.js';
 import { misPiezas } from './vestuario.js';
 
 const tableros = new Map(); // clave -> tablero saneado, para montar() después de pintar
@@ -17,10 +17,11 @@ export function pizarraViva(clave, tablero, { quien, clase = '' } = {}) {
 
 /** El halo de «Tú» en las fichas de este jugador. Va dentro de la ficha: se mueve con ella. */
 export function marcarYo(svg, tab) {
+  const r = radioFicha(tab.campo);
   misPiezas(tab).forEach(p => {
     const g = svg.querySelector(`[data-p="${CSS.escape(p.id)}"] .pz`);
     if (!g || g.querySelector('.vs-yo')) return;
-    g.insertAdjacentHTML('afterbegin', '<g class="vs-yo"><circle r="7.4" fill="#fff" fill-opacity=".16"/><circle class="vs-onda" r="6.2" fill="none" stroke="#fff" stroke-width=".7"/></g>');
+    g.insertAdjacentHTML('afterbegin', `<g class="vs-yo"><circle r="${r + 2.4}" fill="#fff" fill-opacity=".16"/><circle class="vs-onda" r="${r + 1.4}" fill="none" stroke="#fff" stroke-width=".6"/></g>`);
   });
 }
 

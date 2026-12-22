@@ -10,7 +10,7 @@
 //   sucio()              opcional, true si hay cambios sin guardar
 //   completa             opcional: pantalla completa; se pinta una vez y luego actualizar(el)
 //   desmontar()          opcional, al salir de la vista
-import { estado, config, jugador, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
+import { estado, config, persona, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
 import { temporadas } from './calculos.js';
 import { CLUB } from './config.js';
 import { aplicarMarca } from './marca.js';
@@ -18,14 +18,15 @@ import { latir, verMas, nombreEquipo } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
 import { medirTiras, colocarTiras } from './tiras.js';
 import { cerrarMenu, pintarBoton, ponerNumero } from './menu.js';
-import { miJugador } from './identidad.js';
+import { miPersona } from './identidad.js';
 import { pendientes } from './pendientes.js';
 import { cargarMia } from './disponibilidad.js';
 import { verTiempo } from './tiempo.js';
 import { vigilarVersion } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
+import { vigilarPresencia } from './presencia.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
-import { html, plantilla, icono, imgFoto, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
+import { html, plantilla, icono, imgFoto, claveDe, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
 
 const RUTAS = [
   [/^$/, () => import('./vistas/portada.js')],
@@ -40,6 +41,7 @@ const RUTAS = [
   [/^fotos$/, () => import('./vistas/fotos.js')],
   [/^partido\/([\w-]+)$/, () => import('./vistas/partido.js')],
   [/^partido\/([\w-]+)\/alineacion$/, () => import('./vistas/alineacion.js')],
+  [/^partido\/([\w-]+)\/fotos$/, () => import('./vistas/fotos-partido.js')],
   [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
   [/^partido\/([\w-]+)\/convocatoria$/, () => import('./vistas/convocatoria.js')],
   [/^(?:partido\/([\w-]+)\/)?disponibilidad$/, () => import('./vistas/disponibilidad.js')],
@@ -120,14 +122,15 @@ function pintarMarco() {
   const c = config(), grupo = c?.grupo && (!c.temporada || c.temporada === estado.temporada) && nombreEquipo(c.grupo);
   document.querySelector('.marca small').textContent = [CLUB.equipo, grupo].filter(Boolean).join(' · ');
   const cuenta = $('cuenta');
-  // Sin sesión, la foto del jugador de este móvil, si la tiene.
-  const yo = !estado.usuario && jugador(miJugador());
+  // Sin sesión, la foto de quien usa este móvil, si la tiene.
+  const yo = !estado.usuario && persona(miPersona());
   const foto = estado.usuario ? fotoPerfil() : yo?.foto_url || '';
   if (cuenta.dataset.foto !== foto) { // solo si cambia, para que la imagen no parpadee
     cuenta.dataset.foto = foto;
     cuenta.innerHTML = html`${icono('usuario')}${foto && (yo ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" decoding="async" referrerpolicy="no-referrer">`)}`;
     cuenta.classList.toggle('con-jugador', !!yo && !!foto);
   }
+  cuenta.dataset.quien = claveDe(yo) ?? ''; // su halo (js/presencia.js)
   cuenta.classList.toggle('activo', estado.esEditor);
   cuenta.classList.toggle('identificado', !!(yo || estado.usuario)); // la portada lo marca con un punto azul
   cargarMia();
@@ -329,3 +332,4 @@ refrescar().then(() => {
 window.cdvLista = true; // la app ha arrancado: lo mira index.html
 vigilarVersion(() => !!vista?.sucio?.());
 vigilarCumples(); // la ventana del cumpleaños de un compañero, una vez al día
+setTimeout(vigilarPresencia, 1500); // el halo de quien está en la app: después de pintar, que no es urgente

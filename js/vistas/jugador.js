@@ -1,10 +1,10 @@
-import { estado, jugador } from '../datos.js';
-import { oficiales, demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas } from '../calculos.js';
+import { estado, jugador, esTecnico } from '../datos.js';
+import { oficiales, demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas, expulsado, proximasSanciones, cicloAmarillas } from '../calculos.js';
 import { html, icono, alias, vacio, dia, diaISO, plural } from '../ui.js';
 import { bloque, verBloque, deslizarBloque, volver, nombreEquipo, equipos, marcaResultado, listaLarga, listaMultas, resumenMultas } from './comunes.js';
 import { desbloquear, filaMovil } from '../identidad.js';
 import { cromo, inclinar } from './cromo.js';
-import { anillo, leyenda, comparativa, barrasMinutos } from '../graficos.js';
+import { anillo, leyenda, comparativa, barrasMinutos, huecosAmarillas } from '../graficos.js';
 import { avisoFicha, accionesCumple, diaCumple, esHoy } from '../cumples.js';
 
 /** Periodo de una baja en texto: "Del 3 dic al 10 ene" o "Desde el 3 dic". */
@@ -25,7 +25,7 @@ let puntos = []; // partidos del gráfico de minutos, para el detalle al tocar u
 
 const marcador = p => equipos(p).map(([, g]) => g).join('-');
 const logros = x => [x?.goles > 0 && plural(x.goles, 'gol', 'goles'), ...APUNTES.map(a => x?.[a.campo] > 0 && plural(x[a.campo], ...a.frase)),
-  x?.amarillas > 0 && plural(x.amarillas, 'amarilla'), x?.roja && 'roja'].filter(Boolean).join(' · ');
+  x?.amarillas > 0 && plural(x.amarillas, 'amarilla'), expulsado(x) && 'roja'].filter(Boolean).join(' · ');
 
 const detalle = ({ p, x }) => html`<a class="fila" href="#/partido/${p.id}">${marcaResultado(p)}<span class="cuerpo"><strong>${nombreEquipo(p.rival)} <span class="detalle-marcador">${marcador(p)}</span></strong>
   <small>${[p.jornada && `Jornada ${p.jornada}`, dia(p.fecha), papel(x)].filter(Boolean).join(' · ')}</small>${logros(x) && html`<small class="detalle-logros">${logros(x)}</small>`}</span>
@@ -52,7 +52,7 @@ function graficos(id, ps, todos) {
   });
   if (!s) return { estadisticas: html`<p class="nota">Todavía no ha ido convocado en la temporada ${estado.temporada}.</p>` };
 
-  const n = jugadosT.length;
+  const n = jugadosT.length, ciclo = cicloAmarillas(estado, id);
   const papeles = [{ texto: 'Titular', valor: s.titular, color: AZUL }, { texto: 'Suplente', valor: s.suplente, color: CLARO }, { texto: 'Sin convocar', valor: n - s.convocatorias, color: GRIS }];
   const posibles = n * 90, pct = Math.round(Math.min(s.minutos / posibles, 1) * 100);
   const conEl = puntos.filter(({ x }) => x && (x.minutos > 0 || x.titular)).map(({ p }) => resultado(p));
@@ -78,7 +78,8 @@ function graficos(id, ps, todos) {
       ${casilla('gol', s.goles, 'Goles')}${casilla(APUNTES[0].icono, s[APUNTES[0].campo], APUNTES[0].texto)}
       <li class="su-tarjetas ${!s.amarillas && !s.rojas && 'cero'}" aria-label="${plural(s.amarillas, 'amarilla')} y ${plural(s.rojas, 'roja')}"><span class="su-tarjetas-iconos" aria-hidden="true"><i class="tarjeta amarilla"></i><i class="tarjeta roja"></i></span>
         <b aria-hidden="true">${s.amarillas}<small>·</small>${s.rojas}</b><span aria-hidden="true">Tarjetas</span></li>
-      ${APUNTES.slice(1).map(a => casilla(a.icono, s[a.campo], a.texto))}</ul></section>`}
+      ${APUNTES.slice(1).map(a => casilla(a.icono, s[a.campo], a.texto))}</ul>
+      ${s.amarillas > 0 && html`<p class="su-ciclo"><span aria-hidden="true">${huecosAmarillas(ciclo)}</span>${ciclo.texto}</p>`}</section>`}
     <section><h2>Frente al equipo</h2><p class="panel-nota"><s></s>Media de los ${todos.length} jugadores convocados esta temporada</p>${comparativa(frenteAlEquipo(s, todos))}</section>
     ${conEl.length > 0 && html`<section><h2>El equipo, cuando juega</h2>
       <div class="cf-barra">${serie.map(f => f.valor > 0 && html`<i class="${f.r}" style="flex:${f.valor}" title="${f.texto}">${f.valor}</i>`)}</div>
@@ -110,6 +111,7 @@ export default {
   },
   pintar([id]) {
     const j = jugador(id);
+    if (esTecnico(id)) { location.replace(`#/tecnico/${id.slice(1)}`); return ''; } // así llegan los avisos de multas del cuerpo técnico
     if (!j) return html`${volver('plantilla', 'Plantilla')}${vacio('Jugador no encontrado', 'Puede que se haya eliminado.')}`;
     const ps = oficiales(partidosTemporada(estado));
     const todos = estadisticas(estado, ps);
@@ -120,6 +122,7 @@ export default {
     const pendientes = multas.filter(m => !m.pagada);
     const bajas = estado.esEditor ? bajasVigentes(estado, id) : [];
     const hoy = bajaEn(estado, id, diaISO());
+    const sancion = hoy?.motivo !== 'SANCION' ? proximasSanciones(estado, id) : [];
     if (pestana.id !== id) pestana = { id, v: PESTANA };
     const contenido = graficos(id, ps, todos);
     const datos = [demarcacion(j), j.fecha_nacimiento && `${edad(j.fecha_nacimiento)} años`, j.fecha_nacimiento && !esHoy(j) && `Cumple el ${diaCumple(j)}`, j.juvenil ? 'Juvenil sin ficha' : !j.activo && 'Ya no está en el equipo'].filter(Boolean);
@@ -137,6 +140,7 @@ export default {
           ${avisoFicha(j)}
           ${pendientes.some(bloquea) && html`<p class="alerta">${icono('alerta')}<span><strong>No convocable</strong><small>Debe pagar la multa para volver a la convocatoria.</small></span></p>`}
           ${hoy && html`<p class="alerta">${icono('alerta')}<span><strong>De baja: ${MOTIVOS_BAJA[hoy.motivo].toLowerCase()}</strong><small>${periodo(hoy)}</small></span></p>`}
+          ${sancion.length > 0 && html`<p class="alerta">${icono('alerta')}<span><strong>${sancion[0].texto}</strong><small>${sancion[0].segura ? 'Se pierde' : 'Afecta a'} ${sancion.map(s => `${nombreEquipo(s.partido.rival)}, ${dia(s.partido.fecha)}`).join(' · ')}</small></span></p>`}
           ${bloque({ accion: 'ficha-panel', actual: pestana.v, etiqueta: 'Contenido de la ficha', paneles: [
             ['partidos', 'Partidos', contenido.partidos],
             ['estadisticas', 'Estadísticas', contenido.estadisticas],

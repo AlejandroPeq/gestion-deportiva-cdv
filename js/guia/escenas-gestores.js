@@ -19,7 +19,7 @@ export function escenaConvocar() {
       <circle cx="172" cy="${y + 15.5}" r="8" fill="none" stroke="${SUP3}" stroke-width="2"/>${s ? nace(t, s, 172, y + 15.5, hecho(0, 0, 9)) : ''}`;
   }).join('');
   const veces = [0, 1.6, 2.4, 3.2];
-  const publicar = `${boton(42, 219, 56, 'Borrador', { h: 28, t: 9.5, f: SUP2, tinta: BLANCO })}${pulsa(t, 130, 219, 5, `${caja(74, 205, 112, 28, { r: 14, f: BLANCO })}${veces.map((s, n) => entre(t, s, veces[n + 1] ?? null, centro(130, 223, `Publicar · ${n}`, { t: 11, peso: 600, color: TINTA }))).join('')}`)}`;
+  const publicar = `${boton(60, 219, 92, 'Guardar borrador', { h: 28, t: 9.5, f: SUP2, tinta: BLANCO })}${pulsa(t, 148, 219, 5, `${caja(110, 205, 76, 28, { r: 14, f: BLANCO })}${veces.map((s, n) => entre(t, s, veces[n + 1] ?? null, centro(148, 223, `Publicar · ${n}`, { t: 11, peso: 600, color: TINTA }))).join('')}`)}`;
   // Publicada: sale un aviso a cada móvil y van llegando las lecturas.
   const movilillo = (x, i) => `<g>${caja(x, 74, 34, 58, { r: 9, f: SUP2 })}${caja(x + 3, 78, 28, 50, { r: 6, f: '#0b0d12' })}${nace(t, 6.6 + i * .25, x + 17, 90, `${caja(-12, -6, 24, 12, { r: 4, f: BLANCO })}<circle cx="-6" r="2.5" fill="${AZUL}"/>`)}${nace(t, [8, 9, 99, 8.6][i], x + 17, 114, hecho(0, 0, 8))}</g>`;
   const llegada = `${titulo('Publicada')}${[0, 1, 2, 3].map(i => movilillo(14 + i * 46, i)).join('')}

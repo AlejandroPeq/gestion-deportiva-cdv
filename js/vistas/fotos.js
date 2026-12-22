@@ -6,7 +6,7 @@ import { porFecha } from '../calculos.js';
 import { html, icono, vacio, plural, dia } from '../ui.js';
 import { elegirJugador } from '../identidad.js';
 import { PESTANAS_LIGA, etiquetaPartido, equipos, nombreEquipo, marcaResultado } from './comunes.js';
-import { cargarFotos, situacion, errorFotos, fotosDe, foto, mosaico, proporcion, accionesFotos } from '../fotos.js';
+import { cargarFotos, situacion, errorFotos, fotosDe, portadaDe, foto, mosaico, proporcion, accionesFotos } from '../fotos.js';
 
 await listos;
 
@@ -14,8 +14,7 @@ const T = FOTOS.textos;
 const abiertos = new Set();
 
 function album(p, fotos) {
-  // De portada, la primera apaisada: es la que mejor llena el ancho.
-  const portada = fotos.find(f => proporcion(f) >= 1.2) ?? fotos[0], resto = fotos.filter(f => f !== portada);
+  const portada = portadaDe(fotos), resto = fotos.filter(f => f !== portada);
   const visibles = abiertos.has(p.id) ? resto : resto.slice(0, FOTOS.enAlbum), jugado = p.estado === 'JUGADO', [local, visitante] = equipos(p);
   return html`<article class="fo-album">
     <div class="fo-portada">

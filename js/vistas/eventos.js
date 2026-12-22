@@ -3,7 +3,7 @@ import { listos } from '../eventos/estilos.js';
 import { estado, hayTabla } from '../datos.js';
 import { html, icono, dia, diaLargo, hora, plural, vacio, avatar } from '../ui.js';
 import { flotante, cuentaAtras, listaLarga } from './comunes.js';
-import { miJugador } from '../identidad.js';
+import { miPersona } from '../identidad.js';
 import { tipoDe } from '../eventos.js';
 import { euros, proximos, anteriores, asistentes, personas, falta, PENDIENTE, enVotacion, opciones, sitio, empezado, cuenta } from '../eventos/calculos.js';
 
@@ -22,12 +22,12 @@ function enJuego(e) {
 function situacion(e) {
   if (e.cancelado) return html`<span class="etiqueta mal">Cancelado</span>`;
   if (!e.publicado_at) return html`<span class="etiqueta aviso">Borrador</span>`;
-  const f = falta(e, miJugador());
+  const f = falta(e, miPersona());
   return f ? html`<span class="etiqueta ev-pendiente">${PENDIENTE[f]}</span>` : '';
 }
 
 function cartel(e) {
-  const { van } = asistentes(e.id), n = personas(e), f = falta(e, miJugador()), c = cuenta(e), s = sitio(e);
+  const { van } = asistentes(e.id), n = personas(e), f = falta(e, miPersona()), c = cuenta(e), s = sitio(e);
   return html`<article class="cartel ev-cartel"><span class="luz" data-fluido></span>
     <a class="prox-enlace" href="#/evento/${e.id}" aria-label="Abrir ${e.titulo}"></a>
     <span class="cartel-arriba"><span>${tipoDe(e).texto}</span><span>${empezado(e) ? 'Ahora' : !e.publicado_at ? 'Borrador' : enJuego(e)}</span></span>

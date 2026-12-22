@@ -1,26 +1,27 @@
-// Ideas para mejorar el club, en la sección Club. Cualquiera propone; cada jugador tiene 3 votos
+// Ideas para mejorar el club, en la sección Club. Cualquiera propone; cada uno, jugador o técnico, tiene 3 votos
 // para apoyar las que más le importan y los recupera cuando una se decide. Los gestores las ponen
 // en marcha, las dan por conseguidas o las descartan. Cada idea se comparte con su enlace directo
 // (#/ideas/<id>), que la abre resaltada.
 import { listos } from '../ropa/estilos.js';
-import { estado, jugador, votarIdea } from '../datos.js';
+import { estado, persona, dueno, votarIdea } from '../datos.js';
 import { html, icono, avatar, alias, aliasCorto, vacio, plural, mensaje, dia, compartirTexto } from '../ui.js';
-import { miJugador, elegirJugador } from '../identidad.js';
+import { miPersona, elegirJugador } from '../identidad.js';
 import * as R from '../ropa/calculos.js';
 import { fichasVoto } from '../ropa/piezas.js';
 
 await listos;
 
 const formularios = () => import('../ropa/formularios.js');
-const soy = async () => miJugador() ?? elegirJugador({ texto: 'Para proponer ideas y votarlas.' });
-const yoAhora = () => (!estado.usuario ? jugador(miJugador()) : null);
+const soy = async () => miPersona() ?? elegirJugador({ texto: 'Para proponer ideas y votarlas.' });
+/** Quién la propuso; nadie si fue un gestor con su usuario. */
+const autorDe = i => persona(dueno(i));
 /** La idea del enlace directo, si se ha entrado por uno. */
 const destino = () => (location.hash.match(/^#\/ideas\/([\w-]+)/) ?? [])[1];
 let resaltada = null;
 const enlace = i => `${location.origin}${location.pathname}#/ideas/${i.id}`;
 /** Lo que se manda al grupo: la idea, por qué, cómo va y el enlace para apoyarla. */
 function textoIdea(i) {
-  const votos = R.votosDe(i.id).length, autor = jugador(i.jugador_id);
+  const votos = R.votosDe(i.id).length, autor = autorDe(i);
   const como = { ABIERTA: `Lleva ${plural(votos, 'voto')}. Apóyala en la app:`, EN_MARCHA: 'Ya está en marcha. Mírala en la app:', HECHA: '¡Conseguida! Mírala en la app:', DESCARTADA: 'Mírala en la app:' }[i.estado];
   return [`Idea para el club: «${i.titulo}»`, i.detalle, autor ? `De ${alias(autor)}` : null, '', como, enlace(i)].filter(x => x != null).join('\n');
 }
@@ -28,15 +29,15 @@ const botonCompartir = i => html`<button type="button" class="id-compartir" data
 
 function cabecera(yo) {
   if (estado.esEditor) return '';
-  const quedan = yo ? R.MAX_VOTOS - R.votosUsados(yo.id) : R.MAX_VOTOS;
+  const quedan = yo ? R.MAX_VOTOS - R.votosUsados(yo) : R.MAX_VOTOS;
   return html`<section class="id-cabeza"><div><small>Tus votos</small><strong>${yo ? (quedan ? `Te ${quedan === 1 ? 'queda' : 'quedan'} ${quedan}` : 'Los has usado todos') : `Tienes ${R.MAX_VOTOS}`}</strong>
     <p>${yo ? (quedan ? 'Dáselos a lo que más falta haga. Los recuperas cuando una idea se decide.' : 'Quita uno para apoyar otra idea, o espera a que se decida alguna.') : 'Di quién eres para votar y proponer.'}</p></div>
     ${fichasVoto(quedan, R.MAX_VOTOS)}</section>`;
 }
 
 function tarjeta(i, puesto, yo, total) {
-  const votos = R.votosDe(i.id), mio = yo && R.heVotado(i.id, yo.id), autor = jugador(i.jugador_id), [tema, ic] = R.TEMAS[i.tema] ?? R.TEMAS.OTRO;
-  const abierta = i.estado === 'ABIERTA', caras = votos.map(v => jugador(v.jugador_id)).filter(Boolean);
+  const votos = R.votosDe(i.id), mio = yo && R.heVotado(i.id, yo), autor = autorDe(i), [tema, ic] = R.TEMAS[i.tema] ?? R.TEMAS.OTRO;
+  const abierta = i.estado === 'ABIERTA', caras = votos.map(v => persona(dueno(v))).filter(Boolean);
   return html`<li class="id-idea ${puesto === 1 && votos.length > 0 && abierta && 'lider'} ${i.estado.toLowerCase()}" data-idea="${i.id}" style="--peso:${total ? votos.length / total : 0}">
     ${abierta && html`<span class="id-puesto">${puesto}</span>`}
     <div class="id-cuerpo">
@@ -57,7 +58,7 @@ function tarjeta(i, puesto, yo, total) {
 function logros() {
   const hechas = R.ideasEn('HECHA');
   return hechas.length > 0 && html`<section><header class="titulo-seccion"><h2>Conseguido</h2><span>${plural(hechas.length, 'idea', 'ideas')}</span></header>
-    <ul class="id-logros">${hechas.map(i => { const autor = jugador(i.jugador_id);
+    <ul class="id-logros">${hechas.map(i => { const autor = autorDe(i);
       return html`<li data-idea="${i.id}"><span class="id-trofeo">${icono('trofeo')}</span><span class="cuerpo"><strong>${i.titulo}</strong><small>${autor ? `Idea de ${alias(autor)}` : 'Idea de los gestores'} · ${plural(R.votosDe(i.id).length, 'voto')}</small></span>
         ${botonCompartir(i)}${estado.esEditor && html`<button type="button" class="boton-icono" data-accion="editar-idea" data-id="${i.id}" aria-label="Cambiar «${i.titulo}»">${icono('editar')}</button>`}</li>`; })}</ul></section>`;
 }
@@ -86,7 +87,7 @@ export default {
   pintar() {
     const cabeza = html`<header class="titulo-vista"><h1>Ideas</h1></header>`;
     if (!R.hayIdeas()) return html`${cabeza}${vacio('Todavía no', estado.esEditor ? 'Falta activar las ideas en la base de datos.' : 'Los gestores aún no las han activado.')}`;
-    const yo = yoAhora(), abiertas = R.ideasEn('ABIERTA'), marcha = R.ideasEn('EN_MARCHA');
+    const yo = miPersona(), abiertas = R.ideasEn('ABIERTA'), marcha = R.ideasEn('EN_MARCHA');
     const tope = Math.max(1, ...abiertas.map(i => R.votosDe(i.id).length));
     // Al entrar por el enlace de una idea, se lleva a la vista y se resalta una vez.
     const d = destino();

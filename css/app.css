@@ -19,7 +19,8 @@
   /* Resultados: se distinguen también con daltonismo. */
   --gana: #4c78ff; --empata: #c7cef5; --pierde: #ff7f98;
   --bien: #8fb4ff; --aviso: #d9d0ff; --mal: #ff7f98;
-  --amarilla: #ffd166; --roja: #ff4d6a;
+  /* Tarjetas: dorado y el rojo del escudo. Los mismos en el PDF (C, en js/informe.js). */
+  --amarilla: #f2b632; --roja: #f03e4d;
   --r: 28px;
   --muelle: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --nav: 80px;
@@ -219,7 +220,7 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 .jugadas { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .minutos { width: 40px; text-align: right; color: var(--suave); }
 .tarjeta { display: inline-block; width: 11px; height: 15px; border-radius: 3px; }
-.tarjeta.amarilla { background: var(--amarilla); } .tarjeta.roja { background: var(--roja); }
+.tarjeta.amarilla { background: var(--amarilla); } .tarjeta.roja { background: var(--roja); } .tarjeta.hueco { background: none; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .22); }
 .etiqueta { display: inline-block; padding: 4px 11px; border-radius: 99px; font-size: .8rem; font-weight: 500; background: var(--sup-2); white-space: nowrap; }
 .etiqueta.bien { color: var(--bien); } .etiqueta.mal { color: var(--mal); } .etiqueta.aviso { color: var(--aviso); }
 .alerta { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--r); background: var(--aviso); color: var(--tinta); }
@@ -239,6 +240,15 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 :is(.avatar.p-MED, .ficha .p-MED) { --av: linear-gradient(140deg, #5a73c4, #2c3f86); } :is(.avatar.p-DEL, .ficha .p-DEL) { --av: linear-gradient(140deg, #3456d4, #17246e); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff; } /* todos los jugadores, sobre blanco */
 .avatar:has(img) { background: #fff; } .avatar .recortada { transform: scale(1.4); transform-origin: 50% 5%; } /* la cara, más cerca */
+/* El halo de quien está en la app: js/presencia.js pone --halo a sus data-quien. Es un outline para no pisar los anillos de cada
+   pantalla, que son box-shadow; donde ese anillo dice algo y va pegado a la foto, el halo sale por fuera de él (--halo-sep).
+   isolation: en las fotos montadas, el halo de una no cruza por encima de la siguiente. */
+.avatar { isolation: isolate; }
+@supports (width: 1lh) { /* antes de iOS 16.4 el outline salía cuadrado: ahí queda solo el resplandor */
+  :is(.avatar, .perfil-foto)[data-quien], .con-jugador[data-quien] > img { outline: 2px solid var(--halo, transparent); outline-offset: var(--halo-sep, 0px); transition: outline-color .5s, opacity .2s, box-shadow .2s; }
+}
+:where(.avatar[data-quien], .perfil-foto[data-quien]) { box-shadow: 0 0 11px var(--halo, transparent); }
+.montón, .cumple-pronto, .rg-carta { --halo-sep: 3px; } .ev-corredores [data-yo] { --halo-sep: 2px; }
 .avatar.mini { width: 30px; height: 30px; font-size: .68rem; }
 .avatar.grande { width: 68px; height: 68px; font-size: 1.35rem; }
 
@@ -264,7 +274,7 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 .cromo > * { position: absolute; }
 .cromo-marco, .cromo-marco::after, .cromo-dentro, .cromo-brillo { clip-path: var(--corte); }
 .cromo-marco { inset: 0; background: linear-gradient(128deg, #fff 4%, var(--hielo) 17%, var(--tono) 29%, #fff 39%, var(--hielo) 47%, #31427f 60%, var(--tono) 73%, #fff 85%, var(--hielo)); }
-.cromo-marco::after { content: ''; position: absolute; inset: 1.9cqw; background: #070b1e; }
+.cromo-marco::after { content: ''; position: absolute; inset: 1.9cqw; background: var(--halo, #070b1e); transition: background-color .5s; } /* con halo, el filo interior del marco es verde */
 .cromo-dentro { inset: 3.1cqw; overflow: hidden; background:
   linear-gradient(118deg, transparent 22%, rgb(255 255 255 / .07) 22.2% 33%, transparent 33.2% 41%, rgb(255 255 255 / .05) 41.2% 45%, transparent 45.2%),
   radial-gradient(48% 34% at 62% 30%, color-mix(in srgb, var(--tono) 90%, #fff), color-mix(in srgb, var(--tono) 55%, transparent) 42%, transparent), /* el foco, detrás del jugador */
@@ -932,8 +942,8 @@ main.entra .caja-barra i { animation: llena .9s .15s cubic-bezier(.2, .8, .2, 1)
 .tec-rffm strong { font-weight: 500; }
 
 /* ---- Datos (js/vistas/estadisticas.js, prefijo dt-) ---- */
-/* Los gráficos, aquí y en la ficha, solo usan azules y lavandas sobre panel oscuro. */
-.dt, .ficha-cuerpo .panel { --pierde: #7f89b0; --amarilla: var(--cielo); --roja: #fff; }
+/* Los gráficos, aquí y en la ficha, solo usan azules y lavandas sobre panel oscuro. Las tarjetas, dorado y rojo, como en el resto. */
+.dt, .ficha-cuerpo .panel { --pierde: #7f89b0; }
 .dt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dt .panel .grafica { padding: 0; background: none; } .dt .grafica li { flex-basis: 25px; }
 .dt .panel-pie { margin-top: 12px; }
@@ -1272,7 +1282,7 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 .conv-cita-lugar .icono { flex: none; width: 20px; height: 20px; color: var(--cielo); }
 .conv-estado { grid-column: 1 / -1; justify-self: start; padding: 4px 11px; border-radius: 99px; font-size: .78rem; font-weight: 500; }
 .conv-estado.publicada { background: rgb(143 180 255 / .18); color: #dfe8ff; }
-.conv-estado.borrador { background: rgb(255 209 102 / .16); color: var(--amarilla); }
+.conv-estado.borrador { background: rgb(242 182 50 / .16); color: var(--amarilla); }
 .conv-ayuda { margin: -6px 0 14px; }
 .conv-grupo { margin-bottom: 18px; }
 .conv-jugador { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; border-radius: 18px; text-align: left; color: inherit; }
@@ -1292,13 +1302,73 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 .conv-once small { display: block; color: var(--suave); font-size: .82rem; }
 .conv-once > .icono:first-child { width: 22px; height: 22px; color: var(--cielo); }
 .conv-once > .icono:last-child { width: 20px; height: 20px; color: var(--suave); }
+/* Disponibilidad y el once, a la par mientras se prepara la convocatoria. Si solo hay uno, a lo ancho. */
+.conv-atajos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 8px 0 18px; }
+.conv-atajos .conv-once { margin: 0; }
+.conv-atajos .conv-once:not(:only-child) { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 12px 8px; padding: 16px; }
+.conv-atajos .conv-once:not(:only-child) > span { grid-row: 2; grid-column: 1 / -1; }
 .conv-barra { display: flex; gap: 8px; }
-.conv-cancelar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 4px 0 14px; padding: 14px; border-radius: 18px; color: var(--mal); font-weight: 500; transition: background .2s; }
-.conv-cancelar:hover { background: rgb(255 127 152 / .08); }
-.conv-cancelar .icono { width: 18px; height: 18px; }
 .conv-barra .boton { flex: 1; }
 .conv-barra .boton:not(.principal) { flex: 0 0 auto; padding-inline: 18px; background: var(--sup-2); }
 .conv-barra .boton.principal .icono { width: 18px; height: 18px; }
+.conv-barra .conv-eliminar:not(.principal) { flex: 0 0 60px; padding: 0; color: var(--mal); }
+.conv-eliminar .icono { width: 21px; height: 21px; }
+/* «Guardar borrador» es largo: en el móvil se ajusta para que los tres botones quepan en una línea. */
+@media (max-width: 480px) {
+  .con-borrador { gap: 6px; }
+  .con-borrador .boton { padding-inline: 10px; font-size: .92rem; white-space: nowrap; }
+  .con-borrador .boton:not(.principal) { padding-inline: 13px; }
+  .con-borrador .conv-eliminar:not(.principal) { flex-basis: 52px; padding: 0; }
+  .con-borrador .boton.principal .icono { display: none; }
+}
+@media (max-width: 359px) {
+  .con-borrador { gap: 5px; }
+  .con-borrador .boton { padding-inline: 7px; font-size: .84rem; }
+  .con-borrador .boton:not(.principal, .conv-eliminar) { padding-inline: 8px; }
+  .conv-titulo h1 { font-size: 2.2rem; }
+}
+@media (max-width: 359px) { .conv-barra:not(.con-borrador) .boton { padding-inline: 12px; } .conv-barra .boton.principal .icono { display: none; } }
+/* Convocados e indumentaria, en pestañas (lecturas.js): se quedan arriba al bajar. */
+.conv-pestanas { position: sticky; top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 10; margin-bottom: 16px; }
+.conv-pestanas .segmentos { box-shadow: 0 10px 24px rgb(0 0 0 / .45); }
+.conv-pestanas .segmentos > * { flex: 1; }
+/* Indumentaria (js/indumentaria.js). El maniquí son imágenes del mismo tamaño, una encima de otra. */
+.ind { margin-bottom: 22px; padding: 18px 16px; border-radius: var(--r); background: radial-gradient(85% 60% at 26% 34%, rgb(61 107 255 / .2), transparent), var(--sup); }
+.ind h2 { padding-inline: 4px; }
+.ind-cuerpo { display: grid; grid-template-columns: clamp(118px, 100vw - 226px, 190px) minmax(0, 1fr); gap: 10px; max-width: 440px; margin: 4px auto 0; }
+.ind-figura { position: relative; aspect-ratio: 560 / 1428; }
+.ind-figura > * { position: absolute; }
+.ind-capa { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ind-tocar { left: 0; width: 100%; border-radius: 22px; }
+.ind-tocar.camiseta { top: 20%; height: 32%; } .ind-tocar.pantalon { top: 52%; height: 16%; } .ind-tocar.medias { top: 73%; height: 27%; }
+/* A la altura de cada prenda, su nombre y una línea que lleva a ella. */
+.ind.ver .ind-cuerpo { grid-template-columns: clamp(150px, 100vw - 196px, 210px) minmax(0, 1fr); }
+.ind-zonas { display: grid; grid-template-rows: 51fr 20fr 29fr; }
+.ind-zonas li { position: relative; align-self: center; display: grid; gap: 8px; padding-left: 12px; }
+.ind-zonas li.camiseta { margin-top: clamp(20px, 100vw - 326px, 64px); }
+.ind-zonas li::before { content: ''; position: absolute; left: -12px; top: .62em; width: 20px; height: 1px; background: var(--cielo); opacity: .55; }
+.ind-zonas strong { line-height: 1.25; text-wrap: balance; }
+.ind-opciones { display: flex; gap: 6px; }
+.ind-opciones button, .ind-foto { display: grid; place-items: center; border-radius: 16px; background: var(--sup-2); transition: box-shadow .2s, background .2s, scale .2s var(--muelle); }
+.ind-opciones button { flex: 0 1 50px; min-width: 0; height: 50px; }
+.ind-opciones img { width: 80%; max-width: 40px; height: auto; }
+.ind-opciones button:active, button.ind-ficha:active .ind-foto { scale: .94; }
+.ind-opciones [aria-pressed=true], .ind-ficha.marcada .ind-foto { background: rgb(61 107 255 / .2); box-shadow: inset 0 0 0 2px var(--azul); }
+.ind-ademas { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.ind-ademas h3 { margin-bottom: 10px; padding-inline: 4px; font-size: 1rem; font-weight: 500; }
+.ind-fichas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ind-ficha { display: grid; align-content: start; gap: 6px; color: var(--suave); font-size: .84rem; line-height: 1.2; text-align: center; }
+.ind-ficha.marcada { color: var(--texto); }
+.ind-foto { position: relative; aspect-ratio: 1; }
+.ind-foto img { width: 78%; height: auto; }
+.ind-marca { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--azul); color: #fff; box-shadow: 0 0 0 3px var(--sup); }
+.ind-marca .icono { width: 14px; height: 14px; }
+@media (max-width: 350px) { .ind-zonas { grid-template-rows: auto; align-content: start; gap: 14px; } }
+@media (min-width: 700px) { .ind-ademas { max-width: 420px; margin-inline: auto; } .ind h2 { max-width: 420px; margin-inline: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ind-capa.nueva { animation: ind-poner .5s var(--muelle); }
+  @keyframes ind-poner { from { opacity: 0; transform: translateY(-10px) scale(1.05); } }
+}
 /* Lecturas de la convocatoria (lecturas.js) */
 .conv-yo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; width: 100%; margin-bottom: 14px; padding: 16px 18px; border-radius: 22px; background: linear-gradient(135deg, #1b2a6b, #111a40 75%); color: inherit; text-align: left; }
 .conv-yo-texto { flex: 1; min-width: 0; }
@@ -1428,6 +1498,7 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .dt-reparto-barra { display: flex; gap: 2px; height: 12px; } .dt-reparto-barra i { border-radius: 3px; background: var(--gana); } .dt-reparto-barra .s { background: var(--empata); } .dt-reparto-barra .f { background: var(--sup-3); }
 .dt-reparto b { text-align: right; } .dt-reparto small { color: var(--suave); font-weight: 400; }
 .dt-cartulinas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .dt-cartulinas .tarjeta { width: 11px; height: 15px; }
+.su-ciclo { display: flex; align-items: center; gap: 10px; margin: 14px 4px 0; color: var(--suave); font-size: .84rem; } .su-ciclo span { display: flex; gap: 4px; }
 .conv-cita-editar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; padding: 11px 14px; border-radius: 99px; background: rgb(255 255 255 / .1); color: #fff; font-size: .82rem; font-weight: 500; }
 .conv-cita-editar:hover { background: rgb(255 255 255 / .18); } .conv-cita-editar .icono { width: 17px; height: 17px; }
 

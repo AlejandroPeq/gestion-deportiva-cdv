@@ -79,6 +79,10 @@ const TRAZOS = {
   copa: 'M7 3h10l.6 6a5.600 5.600 0 0 1-11.200 0zM12 14.800V21M8 21h8M6.600 8.500h10.800',
   entrada: 'M3 7h18v3.500a1.800 1.800 0 0 0 0 3.500V17.500H3V14a1.800 1.800 0 0 0 0-3.500zM14.500 7v10.500',
   papelera: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5.500M14 11v5.500',
+  recortar: 'M7 2.5V17h14.5M2.5 7H17v14.5',
+  girar: 'M19.8 13.5a8 8 0 1 1-2-7L20 8.700M20 3.700v5h-5',
+  cambiar: 'M4 9h14M14 4.500L18.500 9 14 13.500M20 16H6M10 11.500L5.500 16l4.500 4.500',
+  portada: 'M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z',
   compartir: 'M12 15V3.500M7.500 7.500L12 3l4.500 4.500M6 11.500H4.500V21h15v-9.500H18',
   disponible: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8.500 15.300l2.400 2.400 4.600-4.700',
   duda: 'M8.700 8.800a3.400 3.400 0 1 1 5 3c-1.200.7-1.700 1.400-1.700 2.700M12 18.500v.1',
@@ -157,7 +161,10 @@ export function imgFoto(url, { clase = '', alt = '', perezosa = true } = {}) {
   const f = comoVa(url);
   return html`<img class="${clase} ${f.clase}" src="${f.src}" ${f.espera && html`data-foto="${f.espera}"`} alt="${alt}" ${perezosa && html`loading="lazy"`} decoding="async" referrerpolicy="no-referrer">`;
 }
-export const avatar = (j, clase = '') => html`<span class="avatar ${tono(j)} ${clase}" aria-hidden="true">${j?.foto_url
+/** De quién es una foto: el id del jugador o, para el cuerpo técnico, 't' y su número. Va en data-quien y con él sale el halo de js/presencia.js. */
+export const claveDe = p => (p?.id == null ? null : typeof p.id === 'number' ? `t${p.id}` : p.id);
+export const marcaDe = p => { const id = claveDe(p); return id && html`data-quien="${id}"`; };
+export const avatar = (j, clase = '') => html`<span class="avatar ${tono(j)} ${clase}" ${marcaDe(j)} aria-hidden="true">${j?.foto_url
   ? imgFoto(j.foto_url) : iniciales(j)}</span>`;
 
 export const vacio = (titulo, texto, accion = '') => html`<div class="vacio"><h2>${titulo}</h2><p>${texto}</p>${accion}</div>`;

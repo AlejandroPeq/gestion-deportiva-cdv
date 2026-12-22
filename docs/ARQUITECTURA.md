@@ -68,12 +68,13 @@ js/
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
   tiempo.js             Previsión de Open-Meteo para partidos y entrenos: lectura, copia y línea desplegable
   recortes.js, recortes-tarea.js   Fotos de los jugadores sin su fondo: quién las pide y quién las recorta
-  fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor a pantalla completa y subida
+  fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor, subida, recorte y reducción (preparar.js). Gestión de las de un partido: vistas/fotos-partido.js
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
   excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
+  presencia.js          Quién tiene la app abierta: el halo verde de los avatares (Supabase Realtime)
   pendientes.js, cumples.js     Lo que le queda por hacer al jugador, y cumpleaños (su campo de regalos: vistas/regalos.js)
   papel.js              Hoja blanca de los PDF para imprimir
   vendor/supabase.js    Librería de Supabase, dentro de la app: no depende de otra web
@@ -152,6 +153,7 @@ Las ventanas con campos se abren con `hoja()` de `js/ui.js`, que ya sube la vent
 - **Fotos de los partidos:** la lista la da `fotos_partidos()` a los gestores y a quien demuestra con su llave que es un jugador. Los ficheros están en un almacén público con nombres que no se pueden adivinar: quien reciba la dirección de una foto puede abrirla.
 - **Escribir:** solo los usuarios de la tabla `editores`.
 - **Los jugadores no tienen cuenta.** Su móvil guarda una llave y la base de datos, su huella. Todo lo que hacen pasa por funciones que la comprueban (`comprobar_llave()`), y solo pueden cambiar lo suyo. Un PIN sirve para pasar el jugador a otro móvil.
+- **El cuerpo técnico se identifica igual**, con la misma llave y el mismo PIN, y no da permisos de gestor: se puede ser las dos cosas en un móvil. No son jugadores: cada fila lleva `jugador_id` o `tecnico_id` (`de_jugador` o `de_tecnico` en felicitaciones y regalos). Las funciones que pueden usar tienen una segunda versión con `p_tecnico` en lugar de `p_jugador`; las que no la tienen son solo de jugadores (convocatoria, disponibilidad, votos de eventos, ropa, foto y nacimiento). En la app su id es `t` y su número: `miJugador()` da solo jugadores, `miTecnico()` solo técnicos y `miPersona()` el que sea; `persona()`, `dueno()` y `quienEs()` están en `js/datos.js`.
 - **En `1_base_de_datos.sql`** los permisos se dan por listas, al final: lo que no está en una lista queda cerrado. Al crear una tabla o una función hay que añadirla a la suya.
 
 `leerTodo()`, en `js/datos.js`, lee solo las columnas de `COLUMNAS`. Si falta una tabla o una columna que no sea básica, la app sigue y esa parte queda vacía.
@@ -186,6 +188,9 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, la portada (`PORTADA`: texto del botón y partículas: cuántas, desenfoque, polvo, humo, latido, borde del balón y tiempos), mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
 | `js/config.js`, `RECORTE` | Fotos de los jugadores sin su fondo. Ver «Las fotos de los jugadores, sin fondo» |
 | `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
+| `js/config.js`, `PRESENCIA` | El halo de quien está en la app: apagarlo, color, quién lo ve y cuánto dura al salir. Ver «Quién está en la app» |
+| `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
+| `js/config.js`, `PIZARRA` | Tamaño de las fichas en cada campo, del material y del nombre, y radio que responde al dedo. Lo aplica `js/entrenos/campo.js` al dibujar: no se guarda con el ejercicio |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
 | `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena |
 | `js/ejercicios.js` | Catálogo de ejercicios, tipos de trabajo, sesiones tipo y duraciones |
@@ -221,7 +226,7 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - El aviso `cumple` sale a las 9:00 del día del cumple: el general va a quien tenga activado «Cumpleaños» (menos al propio jugador) y la variante `tuyo`, solo al que cumple. Lo pone en cola `programar_cumples_push()`, que llama el programador de avisos cada pocos minutos.
 - Regalos de cumpleaños: tabla `regalos`, cerrada a la app. Se escribe con `dejar_regalo()`, `quitar_regalo()` y `abrir_regalo()` (llave del móvil) y se lee solo con `campo_regalos()`, que esconde quién lo dejó y qué hay dentro hasta que se abre, y el mensaje a todos menos a quien cumple y a quien lo dejó. La imagen del recuerdo se dibuja en el móvil (canvas) y no se sube. Plazos, largo del mensaje, envoltorios y contenidos: `REGALOS` en `js/config.js`; la base de datos comprueba lo mismo en `regalos_reglas()`.
 - Todo lo que se crea avisa solo: entreno, jugada compartida, idea, pedido de ropa, pedido personal (a los gestores), amistoso o copa y cuota. Lo hacen disparadores de la base de datos con `novedad_push()`; `resumen_novedad()` saca los datos del momento. El primero sale al instante, los siguientes en 10 minutos van juntos, y de 22:00 a 9:00 esperan. Los entrenos y las jugadas solo llegan a móviles identificados y a gestores.
-- Decir quién eres no activa los avisos: hay que dar permiso en el móvil. `js/avisos.js` lo ofrece a quien le falta (como mucho tres veces) y los gestores ven quién los tiene en «Móviles de los jugadores» (`moviles_con_avisos()`).
+- Decir quién eres no activa los avisos: hay que dar permiso en el móvil. `js/avisos.js` lo ofrece a quien le falta (como mucho tres veces) y los gestores ven quién los tiene en «Móviles del equipo» (`moviles_con_avisos()`).
 - `motivos` son los textos de los motivos de multa («llegar tarde»...) y `siglas`, las del equipo en el aviso de resultado.
 - Cómo lo usa la función: lo lee de `configuracion.web_url` + `avisos.json` y lo guarda 5 minutos. Si no se puede leer o tiene un error, usa la última copia buena o la de respaldo que lleva dentro (`DE_SERIE`), así que el aviso siempre sale. Un tipo de aviso que la función no conoce sale como «Tienes un aviso del equipo».
 - Para comprobarlo, abre `.../functions/v1/enviar-push?textos`: dice si está usando `avisos.json` o el respaldo, y por qué.
@@ -247,6 +252,17 @@ Los cromos enseñan al jugador recortado y los avatares, sobre blanco. El fondo 
 - **Copia:** cada recorte se guarda en el móvil (Cache Storage, `recortes-…`) y no se repite. Una foto nueva lleva otra dirección y se recorta de nuevo.
 - **Ajustes:** `RECORTE`, en `js/config.js`. Al cambiarlos, cada móvil rehace los suyos. Si cambias el código del recorte, sube `FORMATO` en `js/recortes-tarea.js`.
 - **Límite:** la ropa o el pelo del mismo color exacto que el fondo y pegados a él se pueden perder, como una manga negra sobre negro.
+
+### Quién está en la app
+
+Un halo verde rodea el avatar y el cromo de quien tiene la app abierta en ese momento. Lo lleva `js/presencia.js` con Presence, de Supabase Realtime. No hay tablas ni SQL: no se guarda nada.
+
+- **Cómo se pinta:** `avatar()` y los cromos llevan `data-quien` (`marcaDe()`, en `js/ui.js`): el id del jugador, o `t` y su número para el cuerpo técnico. `js/presencia.js` escribe una sola regla con los conectados, que les pone `--halo`. Por eso cambia sin repintar la pantalla y una vista nueva que use `avatar()` ya lo tiene.
+- **Con otros anillos:** el halo es un `outline`; los anillos de cada pantalla son `box-shadow`. Si uno va pegado a la foto y dice algo, se pone `--halo-sep` con su grosor para que el halo salga por fuera.
+- **Conexión:** una por móvil, solo con la app delante. Al dejarla en segundo plano se cierra, y a los demás se les apaga el halo pasados `PRESENCIA.margen` segundos.
+- **Quién lo ve:** con `ven: 'IDENTIFICADOS'`, quien ha dicho quién es y los gestores. Un gestor sin identificar lo ve, pero él no sale.
+- **Límite:** el canal es público, como la clave de la app. Alguien con conocimientos técnicos podría leer quién está conectado o hacerse pasar por otro. Por el canal solo va el id, y no se usa para dar permisos.
+- **Supabase:** necesita «Allow public access» en Realtime > Settings, que viene activado. El plan gratuito da 200 conexiones a la vez y 2 millones de mensajes al mes.
 
 ### El tiempo
 

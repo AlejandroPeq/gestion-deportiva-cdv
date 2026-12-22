@@ -3,7 +3,7 @@
 import { estado } from '../datos.js';
 import { html, icono, vacio, mensaje } from '../ui.js';
 import { volver } from './comunes.js';
-import { miJugador, elegirJugador } from '../identidad.js';
+import { miJugador, miPersona, elegirJugador } from '../identidad.js';
 import { CATEGORIAS, INTENSIDAD } from '../entrenos/catalogo.js';
 import { rotulos } from '../entrenos/datos.js';
 import { dibujar, reproducir, seMueve, EQUIPOS } from '../entrenos/campo.js';
@@ -67,7 +67,7 @@ export default {
   desmontar: parar,
   pintar() {
     const e = estrategia(), x = jugada(id), arriba = volver('entrenos/estrategia', 'Estrategia');
-    if (!estado.esEditor && !miJugador()) return html`${arriba}${vacio('¿Quién eres?', 'Di tu nombre para repasar la estrategia del equipo.', html`<button type="button" class="boton principal" data-accion="decir-quien">Elegir mi nombre</button>`)}`;
+    if (!estado.esEditor && !miPersona()) return html`${arriba}${vacio('¿Quién eres?', 'Di tu nombre para repasar la estrategia del equipo.', html`<button type="button" class="boton principal" data-accion="decir-quien">Elegir mi nombre</button>`)}`;
     if (!x) return html`${arriba}${!e.hay ? html`<div class="cargando"><i></i><i></i></div>` : vacio('Jugada no encontrada', 'Puede que ya no esté compartida.')}`;
     const cat = CATEGORIAS[x.categoria] ?? CATEGORIAS.ABP, quien = rotulos(), sabida = meLaSe(x), [antes, despues] = vecinas(x);
     const pizarra = pizarraViva(`g-${x.id}`, x.tablero, { quien, clase: 'grande' }), tab = tableroDe(`g-${x.id}`);

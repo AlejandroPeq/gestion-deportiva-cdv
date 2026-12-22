@@ -7,6 +7,7 @@ import { html, vacio, plural, dia, icono, alias } from '../ui.js';
 import { listaMultas, resumenMultas, bloque, verBloque, deslizarBloque, listaLarga, volver, racha, equipos, marcaResultado, nombreEquipo } from './comunes.js';
 import { anillo, leyenda } from '../graficos.js';
 import { cromoTecnico, inclinar } from './cromo.js';
+import { filaMovil, desbloquear } from '../identidad.js';
 
 const AZUL = 'var(--gana)', CLARO = 'var(--empata)', ROJO = 'var(--pierde)', GRIS = 'var(--sup-3)';
 const tecnico = id => estado.cuerpo_tecnico.find(m => String(m.id) === id); // id numérico
@@ -44,6 +45,7 @@ export default {
   seccion: 'plantilla',
   titulo: ([id]) => { const m = tecnico(id); return m ? alias(m) : 'Cuerpo técnico'; },
   acciones: {
+    async 'desbloquear-jugador'(b) { if (await desbloquear(b.dataset.id)) return 'repintar'; },
     'ficha-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },
   },
   pintar([id]) {
@@ -79,6 +81,7 @@ export default {
             ['estadisticas', 'Estadísticas', aviso ? html`<p class="nota">${aviso}</p>` : balance(s)],
             ['multas', 'Multas', multas.length > 0 && html`<section>${resumenMultas(multas)}
               ${listaMultas(multas, id)}</section>`]] })}
+          ${filaMovil(`t${m.id}`)}
         </div>
       </div>`;
   },

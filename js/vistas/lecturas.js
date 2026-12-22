@@ -3,10 +3,12 @@
 // nombre. Cada jugador dice quién es una vez (js/identidad.js) y confirma con un
 // toque. Lo usan la vista Convocatoria y la del partido. Clases con prefijo conv-.
 import { estado, jugador, confirmarLectura, desmarcarLectura, anularLectura } from '../datos.js';
-import { participacionesDe, porPlantilla, demarcacion, dorsales } from '../calculos.js';
-import { html, icono, alias, avatar, confirmar, mensaje, hora, dia, diaISO } from '../ui.js';
+import { participacionesDe, porPosicion, demarcacion, dorsales } from '../calculos.js';
+import { html, icono, alias, avatar, confirmar, mensaje, hora, dia, diaISO, segmentos } from '../ui.js';
+import { verIndumentaria } from '../indumentaria.js';
+import { INDUMENTARIA } from '../config.js';
 import { listaPlegable } from './comunes.js';
-import { miJugador, elegirJugador } from '../identidad.js';
+import { miJugador, miTecnico, elegirJugador } from '../identidad.js';
 
 const publicada = p => !!p.convocatoria_publicada_at;
 /** Se pide confirmar mientras la convocatoria está publicada y el partido no se ha jugado. */
@@ -24,7 +26,7 @@ export function lecturas(p) {
 function plantillaLectura(p) {
   const dentro = new Set(participacionesDe(estado, p.id).map(x => x.jugador_id));
   const leidas = lecturas(p);
-  const todos = estado.jugadores.filter(j => j.activo || dentro.has(j.id)).sort(porPlantilla)
+  const todos = estado.jugadores.filter(j => j.activo || dentro.has(j.id)).sort(porPosicion(dorsales(estado)))
     .map(j => ({ j, convocado: dentro.has(j.id), leida: leidas.get(j.id) ?? null }));
   return { convocados: todos.filter(x => x.convocado), fuera: todos.filter(x => !x.convocado), todos };
 }
@@ -42,7 +44,7 @@ function miTarjeta(p, todos) {
   const yo = miJugador();
   const mio = todos.find(x => x.j.id === yo);
   if (!mio) {
-    if (estado.esEditor) return '';
+    if (estado.esEditor || miTecnico()) return '';
     return html`<button type="button" class="conv-yo conv-yo-quien" data-accion="decir-quien">
       <span class="conv-yo-texto"><strong>¿Eres de la plantilla?</strong><small>Di quién eres y podrás confirmarla</small></span>${icono('siguiente')}</button>`;
   }
@@ -75,7 +77,15 @@ const grupo = (titulo, filas, p, dorsal, abierta) => filas.length > 0 && listaPl
   contenido: html`<ul class="lista compacta conv-lecturas">${filas.map(x => fila(x, dorsal(x.j), p))}</ul>`,
 });
 
-/** Resumen, tarjeta propia y las dos listas plegables. En la vista Convocatoria la de convocados sale abierta. */
+let pestana = 'convocados';
+/** Al entrar en un partido se empieza por los convocados. */
+export const primeraPestana = () => { pestana = 'convocados'; };
+/** Los convocados y la indumentaria, cada uno en su pestaña. Sin indumentaria no hacen falta. */
+export const enPestanas = (convocados, ropa) => (ropa ? html`<div class="conv-pestanas">${segmentos('ver-convocatoria', [['convocados', 'Convocados'], ['ropa', INDUMENTARIA.titulo]], pestana, 'Contenido de la convocatoria')}</div>
+  <div class="conv-panel" data-panel="convocados" ${pestana !== 'convocados' && 'hidden'}>${convocados}</div>
+  <div class="conv-panel" data-panel="ropa" ${pestana !== 'ropa' && 'hidden'}>${ropa}</div>` : convocados);
+
+/** Tarjeta propia y, en pestañas, el resumen con las dos listas plegables y la indumentaria. En la vista Convocatoria la de convocados sale abierta. */
 export function bloqueLecturas(p, { abierta } = {}) {
   const { convocados, fuera, todos: lista } = plantillaLectura(p), todos = cuentan(lista);
   const leidas = todos.filter(x => x.leida).length;
@@ -83,16 +93,27 @@ export function bloqueLecturas(p, { abierta } = {}) {
   const pct = todos.length ? Math.round(leidas / todos.length * 100) : 0;
   return html`
     ${miTarjeta(p, todos)}
-    <section class="conv-resumen" aria-label="Lecturas de la convocatoria">
+    ${enPestanas(html`<section class="conv-resumen" aria-label="Lecturas de la convocatoria">
       <p><strong>${leidas}</strong><span> de ${todos.length} la han leído</span></p>
       <span class="conv-barra-lectura" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span>
     </section>
     ${grupo('Convocados', convocados, p, dorsal, abierta)}
-    ${grupo('No convocados', fuera, p, dorsal, abierta && false)}`;
+    ${grupo('No convocados', fuera, p, dorsal, abierta && false)}`, verIndumentaria(p))}`;
 }
 
 /** Acciones para las vistas que muestran el bloque. */
 export const accionesLectura = {
+  'ver-convocatoria'(b) { // sin repintar: lo que se estaba eligiendo sigue igual
+    pestana = b.dataset.valor;
+    const caja = b.closest('.conv-pestanas');
+    caja.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const paneles = [...caja.parentElement.querySelectorAll(':scope > .conv-panel')];
+    paneles.forEach(x => { x.hidden = x.dataset.panel !== pestana; });
+    // Si las pestañas están pegadas arriba, el contenido nuevo empieza por su principio. El maniquí, además, sube para verse entero.
+    const sobra = paneles.find(x => !x.hidden).getBoundingClientRect().top - caja.getBoundingClientRect().bottom;
+    if (sobra < 0) scrollBy({ top: sobra - 16, behavior: 'instant' });
+    else if (pestana === 'ropa') scrollBy({ top: caja.getBoundingClientRect().top - parseFloat(getComputedStyle(caja).top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  },
   async 'leer-convocatoria'(b) {
     const yo = miJugador();
     if (!yo) return elegirJugador();

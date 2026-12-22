@@ -1,5 +1,5 @@
 // Cálculos puros a partir de las tablas en caché (sin red ni DOM).
-import { MES_INICIO_TEMPORADA, HORAS_PARTIDO } from './config.js';
+import { MES_INICIO_TEMPORADA, HORAS_PARTIDO, SANCION_TARJETAS, ORDEN_POSICIONES } from './config.js';
 import { MAX_RECARGOS } from './normativa.js';
 import { aFecha, diaISO, hora, alias } from './ui.js';
 
@@ -37,6 +37,30 @@ export const edad = nacimiento => {
 const linea = j => (j.posicion ? ORDEN.indexOf(j.posicion) : ORDEN.length);
 export const porPlantilla = (a, b) => linea(a) - linea(b) || (a.dorsal ?? 100) - (b.dorsal ?? 100) || alias(a).localeCompare(alias(b), 'es');
 
+// Listas del once y de la convocatoria: de portero a delantero, según ORDEN_POSICIONES (js/config.js).
+// Quien solo tiene la línea va detrás de los de su línea; sin posición, al final.
+const puesto = (detalle, posicion) => {
+  const i = ORDEN_POSICIONES.indexOf(detalle);
+  if (i >= 0) return i;
+  const ultimo = ORDEN_POSICIONES.findLastIndex(d => DEMARCACION[d]?.[1] === posicion);
+  return ultimo >= 0 ? ultimo + .5 : ORDEN_POSICIONES.length;
+};
+/** La demarcación que corresponde a un sitio del campo: la más cercana. Los de arriba pegados a la banda son extremos. */
+function sitioDe(x, y) {
+  if (y < 40 && Math.abs(x - 50) > 20) return x > 50 ? 'ED' : 'EI';
+  const lejos = d => Math.hypot(DEMARCACION[d][2] - x, DEMARCACION[d][3] - y);
+  // En la línea de atrás solo hay defensas y portero: el central de una defensa de tres o de cinco no es un pivote.
+  return Object.keys(DEMARCACION).filter(d => y < 66 || DEMARCACION[d][1] !== 'MED').reduce((a, b) => (lejos(b) < lejos(a) ? b : a));
+}
+/** Ordena participaciones ({ jugador, dorsal, pos_x, pos_y }): por donde juega ese partido o, si no se sabe, por la posición de su ficha. */
+export function porPuesto(a, b) {
+  const p = x => (x.pos_x != null ? puesto(sitioDe(Number(x.pos_x), Number(x.pos_y))) : puesto(x.jugador?.posicion_detalle, x.jugador?.posicion));
+  return p(a) - p(b) || (a.pos_x != null && b.pos_x != null ? b.pos_x - a.pos_x : 0) // dos en el mismo puesto: primero el de la derecha
+    || (a.dorsal ?? 100) - (b.dorsal ?? 100) || alias(a.jugador).localeCompare(alias(b.jugador), 'es');
+}
+/** Lo mismo para una lista de jugadores, por la posición de su ficha. `dorsal`: lo que devuelve dorsales(). */
+export const porPosicion = dorsal => (a, b) => porPuesto({ jugador: a, dorsal: dorsal(a) }, { jugador: b, dorsal: dorsal(b) });
+
 // ---- Multas -----------------------------------------------------------------
 // Plazo (normativa, nota 1): se paga en las dos quedadas (entreno o partido) a las que va después de
 // la multa. La base de datos cuenta las quedadas con la asistencia y las convocatorias, y da en
@@ -58,12 +82,10 @@ export function agrupar(filas, clave) {
 const buscar = (e, id) => e.jugadores.find(j => j.id === id);
 // Una multa es de un jugador o de alguien del cuerpo técnico.
 const multadoClave = s => (s.tecnico_id != null ? `t${s.tecnico_id}` : s.jugador_id);
-/** Quién paga la multa. Los técnicos llevan `esTecnico` y el tono de su cromo. */
-export function multado(e, s) {
-  if (s.tecnico_id == null) return buscar(e, s.jugador_id);
-  const t = e.cuerpo_tecnico.find(m => m.id === s.tecnico_id);
-  return t && { ...t, esTecnico: true, posicion: t.cargo === 'DELEGADO' ? 'DLG' : 'TEC' };
-}
+/** Alguien del cuerpo técnico, con `esTecnico` y el tono de su cromo. */
+export const comoTecnico = t => t && { ...t, esTecnico: true, posicion: t.cargo === 'DELEGADO' ? 'DLG' : 'TEC' };
+/** Quién paga la multa. */
+export const multado = (e, s) => (s.tecnico_id == null ? buscar(e, s.jugador_id) : comoTecnico(e.cuerpo_tecnico.find(m => m.id === s.tecnico_id)));
 /** Ficha de quien sea: jugador o técnico. */
 export const rutaFicha = p => (p?.esTecnico ? `#/tecnico/${p.id}` : `#/jugador/${p?.id}`);
 
@@ -95,8 +117,64 @@ export function impedimentos(e, jugadorId, p) {
   if (suyas.some(s => s.sancion_deportiva !== 'NINGUNA' && partidoDeSancion(e, s)?.id === p.id)) avisos.push('Sanción deportiva para este partido');
   const baja = bajaEn(e, jugadorId, diaISO(aFecha(p.fecha)));
   if (baja) avisos.push(`De baja: ${MOTIVOS_BAJA[baja.motivo].toLowerCase()}`);
+  const tarjetas = baja?.motivo !== 'SANCION' && sancionEn(e, jugadorId, p); // la baja apuntada por un gestor ya lo dice
+  if (tarjetas) avisos.push(tarjetas.texto);
   return avisos;
 }
+
+// ---- Sanciones por tarjetas ---------------------------------------------------
+// Reglas en SANCION_TARJETAS (js/config.js). Son las de la federación: no tienen que ver con las multas.
+/** Expulsado en un partido: roja directa o doble amarilla, que en el acta llega como dos amarillas. */
+export const expulsado = x => !!x?.roja || (x?.amarillas ?? 0) >= 2;
+const rellenar = (texto, datos) => texto.replace(/\{(\w+)\}/g, (_, k) => datos[k]);
+/** Suma para el ciclo: una sola amarilla en el partido. */
+const paraCiclo = x => x?.amarillas === 1;
+
+/**
+ * Partidos que un jugador se pierde por tarjetas: Map de id de partido a { motivo, texto, segura }.
+ * Se cumplen por orden de fecha en la misma competición; los amistosos no valen y los aplazados esperan a su nueva fecha.
+ * De la roja directa solo se sabe que hay que mirarla (`segura: false`): los partidos los decide el Comité.
+ */
+export function sancionesTarjetas(e, jugadorId) {
+  const suyas = new Map(e.participaciones.filter(x => x.jugador_id === jugadorId && x.convocado).map(x => [x.partido_id, x]));
+  const fuera = new Map(), R = SANCION_TARJETAS;
+  if (![...suyas.values()].some(x => x.amarillas > 0 || x.roja)) return fuera;
+  for (const [competicion, lista] of agrupar(oficiales(e.partidos), 'competicion')) {
+    const orden = lista.filter(p => p.estado !== 'APLAZADO').sort(porFecha), cola = [];
+    const poner = (motivo, partidos) => { for (let i = 0; i < partidos; i++) cola.push({ motivo, texto: rellenar(R.textos[motivo], { n: R.amarillas }), segura: motivo !== 'ROJA' }); };
+    let temporada, amarillas, dobles;
+    for (const p of orden) {
+      if (p.temporada !== temporada) { temporada = p.temporada; amarillas = dobles = 0; }
+      if (cola.length) fuera.set(p.id, cola.shift());
+      const x = suyas.get(p.id);
+      if (!x || !jugados([p]).length) continue;
+      if (x.amarillas >= 2) { dobles++; if (R.dobleReinicia) amarillas = 0; poner('DOBLE', dobles >= R.reincidencia.dobles ? R.reincidencia.partidos : R.partidosDoble); }
+      else if (x.roja) poner('ROJA', 1);
+      // En el último partido de la temporada, completar el ciclo no tiene sanción.
+      const quedan = () => lista.some(o => o.temporada === p.temporada && o !== p && (o.estado === 'APLAZADO' || aFecha(o.fecha) > aFecha(p.fecha)));
+      if (competicion === 'LIGA' && paraCiclo(x) && ++amarillas % R.amarillas === 0 && quedan()) poner('AMARILLAS', R.partidosAmarillas);
+    }
+  }
+  return fuera;
+}
+/** La sanción por tarjetas que cumple en ese partido, si la hay. */
+export const sancionEn = (e, jugadorId, p) => sancionesTarjetas(e, jugadorId).get(p.id) ?? null;
+/** Los próximos partidos que se pierde: [{ partido, motivo, texto, segura }]. */
+export function proximasSanciones(e, jugadorId) {
+  const s = sancionesTarjetas(e, jugadorId);
+  return s.size ? e.partidos.filter(p => s.has(p.id) && p.estado === 'PROGRAMADO' && proximo([p])).sort(porFecha).map(p => ({ partido: p, ...s.get(p.id) })) : [];
+}
+/** Por dónde va el ciclo de amarillas en la liga de esa temporada: { van, tope, texto }. */
+export function cicloAmarillas(e, jugadorId) {
+  const orden = jugados(deLiga(partidosTemporada(e))), tope = SANCION_TARJETAS.amarillas;
+  const suyas = new Map(e.participaciones.filter(x => x.jugador_id === jugadorId && x.convocado).map(x => [x.partido_id, x]));
+  const van = orden.reduce((n, p) => {
+    const x = suyas.get(p.id);
+    return paraCiclo(x) ? n + 1 : x?.amarillas >= 2 && SANCION_TARJETAS.dobleReinicia ? 0 : n;
+  }, 0) % tope;
+  return { van, tope, texto: rellenar(SANCION_TARJETAS.textos.ciclo, { van, n: tope }) };
+}
+export const notaCiclo = () => rellenar(SANCION_TARJETAS.textos.nota, { n: SANCION_TARJETAS.amarillas });
 
 // ---- Bajas (solo las ven los editores) ----------------------------------------
 export const MOTIVOS_BAJA = { LESION: 'Lesión', ENFERMEDAD: 'Enfermedad', SANCION: 'Sanción', VACACIONES: 'Vacaciones', TRABAJO: 'Trabajo', ESTUDIOS: 'Estudios', PERSONAL: 'Motivos personales', OTRO: 'Otro' };
@@ -185,14 +263,14 @@ export function estadisticas(e, ps) {
     suplente: f.filter(p => !p.titular).length, // convocado sin ser titular (como lo cuenta la RFFM)
     minutos: suma(f, 'minutos'), goles: suma(f, 'goles'),
     ...Object.fromEntries(APUNTES.map(({ campo }) => [campo, suma(f, campo)])), tiros: suma(f, 'disparos') + suma(f, 'disparos_fuera'),
-    amarillas: suma(f, 'amarillas'), rojas: f.filter(p => p.roja).length,
+    amarillas: suma(f, 'amarillas'), rojas: f.filter(expulsado).length,
   }));
 }
 
 // ---- Alineación -------------------------------------------------------------
 // Coordenadas 0-100: x de izquierda a derecha; y desde la portería rival (0)
 // hasta la propia (100).
-export const FORMACIONES = ['4-4-2', '4-3-3', '4-2-3-1', '3-5-2', '5-3-2'];
+export const FORMACIONES = ['4-2-3-1', '4-4-2', '4-3-3', '3-5-2', '5-3-2'];
 export function huecos(formacion) {
   const lineas = formacion.split('-').map(Number);
   const lista = [{ x: 50, y: 90, posicion: 'POR' }];
@@ -208,17 +286,25 @@ export function huecos(formacion) {
   });
   return lista;
 }
-export function huecoLibre(formacion, ocupados, posicion) {
+/** El sitio libre para un jugador: el de su posición exacta, el más cercano a ella o, si solo se sabe la línea, uno de su línea. */
+export function huecoLibre(formacion, ocupados, j) {
+  const posicion = j?.posicion, d = DEMARCACION[j?.posicion_detalle];
   const libres = huecos(formacion).filter(h => !ocupados.some(o => Math.hypot(o.x - h.x, o.y - h.y) < 8));
+  if (d) {
+    const atras = l => (l === 'POR' ? 2 : l === 'DEF' ? 1 : 0); // un defensa no sube al medio ni al revés mientras quede sitio
+    const coste = h => (sitioDe(h.x, h.y) === j.posicion_detalle ? 0 : 1 + Math.hypot(d[2] - h.x, d[3] - h.y) + 1e3 * Math.abs(atras(d[1]) - atras(h.posicion)));
+    if (libres.length) return libres.reduce((a, b) => (coste(b) < coste(a) ? b : a));
+  }
   return libres.find(h => h.posicion === posicion) ?? libres.find(h => h.posicion !== 'POR') ?? libres[0] ?? { x: 50, y: 50 };
 }
 /**
  * El once completo en el campo. El acta dice quién fue titular, pero no dónde jugó: a quien no tiene
  * sitio guardado se le da uno según su posición, en la formación que mejor encaja con los once.
  * `once`: [{ jugador, pos_x, pos_y, ... }]. Devuelve { lista, formacion }; sin huecos por llenar, formacion es null.
+ * `formaciones`: entre cuáles se elige; con una sola, se colocan en esa.
  */
 const LINEA_Y = { POR: 92, DEF: 77, MED: 50, DEL: 15 };
-export function colocarOnce(once) {
+export function colocarOnce(once, formaciones = FORMACIONES) {
   if (once.every(x => x.pos_x != null)) return { lista: once, formacion: null };
   // Por orden fijo: a igual encaje, el reparto sale siempre el mismo en todas las pantallas.
   const xs = [...once].sort((a, b) => (a.jugador?.id < b.jugador?.id ? -1 : 1)).slice(0, 11);
@@ -230,7 +316,7 @@ export function colocarOnce(once) {
       + (linea && (linea === 'POR') !== (h.posicion === 'POR') ? 1e5 : 0);
   };
   let mejor = null;
-  for (const formacion of FORMACIONES) {
+  for (const formacion of formaciones) {
     const hs = huecos(formacion);
     // Reparto óptimo: para cada grupo de huecos ya usados, lo mínimo que cuesta colocar a los primeros.
     const minimo = new Float64Array(1 << hs.length).fill(Infinity), puesto = new Int8Array(1 << hs.length);
@@ -270,6 +356,11 @@ export const pesoTecnico = m => {
   const i = ROLES_TECNICO.indexOf(funcionTecnico(m));
   return i >= 0 ? i : ROLES_TECNICO.length + ({ TECNICO: 0, DELEGADO: 1, AUXILIAR: 2 }[m.cargo] ?? 3);
 };
+/** El cuerpo técnico que sigue en el equipo, por su función. */
+export function cuerpoActivo(e) {
+  const equipo = e.configuracion.find(c => c.activa)?.rffm_equipo;
+  return e.cuerpo_tecnico.filter(m => m.activo !== false && (equipo == null || m.rffm_equipo === equipo)).sort((a, b) => pesoTecnico(a) - pesoTecnico(b) || a.orden - b.orden);
+}
 /** Balance de un miembro del cuerpo técnico en los partidos jugados en que figura en el acta. */
 export function estadisticasTecnico(e, m, ps) {
   const suyas = new Map((e.tecnicos_partido ?? []).filter(t => t.rffm_tecnico != null && t.rffm_tecnico === m.rffm_codigo).map(t => [t.partido_id, t]));
@@ -280,7 +371,7 @@ export function estadisticasTecnico(e, m, ps) {
     ...b, puntos, posibles: b.pj * 3, porcentaje: b.pj ? Math.round(puntos / (b.pj * 3) * 100) : null,
     totales: jugados(ps).length,
     primero: lista.filter(p => suyas.get(p.id).funcion === 'PRIMER_ENTRENADOR').length,
-    amarillas: lista.reduce((t, p) => t + (suyas.get(p.id).amarillas ?? 0), 0), rojas: lista.filter(p => suyas.get(p.id).roja).length,
-    partidos: lista.map(p => ({ partido: p, funcion: suyas.get(p.id).funcion, detalle: suyas.get(p.id).detalle, amarillas: suyas.get(p.id).amarillas ?? 0, roja: !!suyas.get(p.id).roja })),
+    amarillas: lista.reduce((t, p) => t + (suyas.get(p.id).amarillas ?? 0), 0), rojas: lista.filter(p => expulsado(suyas.get(p.id))).length,
+    partidos: lista.map(p => ({ partido: p, funcion: suyas.get(p.id).funcion, detalle: suyas.get(p.id).detalle, amarillas: suyas.get(p.id).amarillas ?? 0, roja: expulsado(suyas.get(p.id)) })),
   };
 }

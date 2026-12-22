@@ -1,5 +1,5 @@
 // Lo que se deduce de los eventos: votaciones, asistentes, cuentas y qué le falta a cada jugador.
-import { estado, jugador } from '../datos.js';
+import { estado, jugador, esTecnico } from '../datos.js';
 import { temporadaDe, total } from '../calculos.js';
 import { HORAS_EVENTO } from '../eventos.js';
 import { aFecha, diaISO, euros as sinCentimos } from '../ui.js';
@@ -39,7 +39,13 @@ export function lideres(os) {
 }
 
 // ---- Asistencia ---------------------------------------------------------------------
-export const respuesta = (id, jugadorId) => estado.evento_asistencia.find(a => a.evento_id === id && a.jugador_id === jugadorId) ?? null;
+export const respuesta = (id, jugadorId) => (esTecnico(jugadorId) ? deTecnico(id, jugadorId)
+  : estado.evento_asistencia.find(a => a.evento_id === id && a.jugador_id === jugadorId) ?? null);
+/** Alguien del cuerpo técnico, si va: solo se apunta quien va, así que no hay «quizá» ni «no». */
+function deTecnico(id, quien) {
+  const i = evento(id) && otros(evento(id)).find(x => `t${x.tecnico_id}` === quien);
+  return i ? { ...i, estado: 'VOY', acompanantes: 0 } : null;
+}
 /** Plantilla repartida por respuesta. Quien ya no está en la plantilla solo sale si respondió. */
 export function asistentes(id) {
   const todas = estado.evento_asistencia.filter(a => a.evento_id === id).map(a => ({ ...a, jugador: jugador(a.jugador_id) })).filter(a => a.jugador)
@@ -123,8 +129,9 @@ export function sitio(e) {
 // ---- Qué le falta a un jugador -------------------------------------------------------------------
 /** 'responder', 'votar', 'platos' o null. La misma regla que falta_evento() en supabase/1_base_de_datos.sql. */
 export function falta(e, yo) {
-  if (!yo || !e.publicado_at || e.cancelado || empezado(e) || !jugador(yo)?.activo) return null;
+  if (!yo || !e.publicado_at || e.cancelado || empezado(e) || !(esTecnico(yo) || jugador(yo)?.activo)) return null;
   const a = respuesta(e.id, yo), si = abierto(e);
+  if (esTecnico(yo)) return a && !e.platos_cerrados && !pedidoCompleto(decidida(e.id, 'PLAN'), a.platos) ? 'platos' : null; // no vota, ni se le pide que conteste
   if (!a) return si ? 'responder' : null;
   if (a.estado === 'NO') return null;
   if (si && ['FECHA', 'PLAN'].some(c => enVotacion(e.id, c) && !misVotos(e.id, c, yo).length)) return 'votar';

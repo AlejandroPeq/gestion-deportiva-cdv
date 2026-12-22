@@ -13,7 +13,7 @@ import { estrellas, anillo } from '../ropa/piezas.js';
 await listos;
 
 const formularios = () => import('../ropa/formularios.js');
-const soy = async () => miJugador() ?? elegirJugador({ texto: 'Para elegir tus tallas, pedir tu ropa y valorarla.' });
+const soy = async () => miJugador() ?? elegirJugador({ texto: 'Para elegir tus tallas, pedir tu ropa y valorarla.', soloJugadores: true });
 // Pestaña abierta (se recuerda al repintar). Sin elegir: «Mi ropa» al jugador y «Pedidos» al gestor.
 const pestana = { v: null };
 const porcentaje = ({ tiene, total }) => (total ? Math.round(tiene / total * 100) : 0);
