@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { FOTOS, HORARIO_RFFM } from '../config.js';
+import { FOTOS, HORARIO_RFFM, TIEMPO } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -56,7 +56,9 @@ export const GRUPOS = [
         [3.2, 'Cómo llegar', 'Toca «Ruta» y se abre Google Maps con el camino al campo.'],
         [6, 'Lo que te falta', 'Si queda algo por votar, confirmar o contestar, sale aquí con su botón.'],
         [8.4, 'Cómo vamos', 'Puesto, goles, multas y últimos resultados. Toca una tarjeta para ver más.'],
-      ] },
+      ],
+      notas: [['El tiempo que hará', `Los partidos y los entrenos llevan la previsión para su hora, con lluvia, viento y sensación. Sale ${TIEMPO.dias} días antes y, a más de ${TIEMPO.fiable} días, es orientativa. Tócala y se abre el detalle, hora a hora, con los avisos de lo que puede influir: campo mojado, viento, frío…`],
+        ['¿Partido sin hora?', 'Se enseña la mínima y la máxima del día. Cuando se sepa la hora, sale la de ese rato.']] },
     { id: 'plantilla', icono: 'plantilla', titulo: 'Plantilla', resumen: 'Los cromos y la ficha de cada uno', escena: equipo('escenaPlantilla'),
       pasos: [
         [0, 'Pasa los cromos', 'Desliza con el dedo. También puedes buscar por nombre o dorsal y filtrar por posición.'],
@@ -85,7 +87,7 @@ export const GRUPOS = [
         ['Las fotos', 'En la pestaña Fotos, un álbum por partido. Toca una para verla en grande y pásalas con el dedo. Tienes que haber dicho quién eres.']] },
     { id: 'disponibilidad', icono: 'disponible', titulo: 'Di si puedes ir', resumen: 'A los partidos y a los entrenos', escena: cuentas('escenaDisponibilidad'),
       pasos: [
-        [0, 'Un toque por día', 'En Inicio tienes los entrenos y el partido de la semana: puedo, no lo sé o no puedo.'],
+        [0, 'Un toque por día', 'En Inicio, la tarjeta del próximo entreno te lo pide si aún no has contestado. Debajo, el partido de la semana: puedo, no lo sé o no puedo.'],
         [5, 'Añade el motivo', 'Si quieres. Solo lo leen los gestores.'],
         [9.7, 'Cámbialo cuando haga falta', 'Está también en tu cuenta y dentro del partido, hasta que empiece.'],
       ],
@@ -166,7 +168,7 @@ export const GRUPOS = [
   { nombre: 'Gestionar el equipo', gestores: true, temas: [
     { id: 'cuenta', icono: 'candado', titulo: 'Tu cuenta de gestor', resumen: 'Entrar, móviles y Excel', escena: gestores('escenaCuenta'),
       pasos: [
-        [0, 'Entra con tu usuario', 'El botón de arriba se pone blanco: ya puedes editar.'],
+        [0, 'Entra con tu usuario', 'Con el ojo ves la contraseña antes de enviarla. Al entrar, el botón de arriba se pone blanco: ya puedes editar.'],
         [5.3, 'Móviles de los jugadores', 'Quien cambia de móvil se recupera con su PIN. Desbloquea a quien lo olvide o se haya equivocado al elegirse.'],
         [7.1, 'Exportar a Excel', 'Todo lo del equipo, con una hoja por apartado: plantilla, partidos, multas, cuotas, eventos, entrenos… La primera dice qué hay en cada una y qué ven solo los gestores.'],
         [8.7, 'Contraseña', 'Cámbiala cuando quieras.'],

@@ -13,7 +13,7 @@
 /* ---- Semana ---- */
 .vs-cartel { min-height: min(64svh, 540px); }
 .vs-cartel .cartel-arriba { position: relative; z-index: 2; }
-.vs-cartel-texto { position: relative; margin-top: auto; }
+.vs-cartel-texto { position: relative; margin-top: auto; padding-top: 32px; }
 .vs-cartel h2 { font-size: clamp(2.4rem, 11vw, 4.2rem); line-height: .95; letter-spacing: -.05em; text-wrap: balance; text-shadow: 0 2px 30px rgb(4 8 40 / .45); }
 .vs-cartel-texto > p:not(.vs-cuando) { position: relative; max-width: 34ch; }
 .vs-cuando { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 16px !important; font-weight: 500; }

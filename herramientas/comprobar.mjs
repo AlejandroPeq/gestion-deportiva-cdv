@@ -42,6 +42,14 @@ const valor = nombre => config.match(new RegExp(`\\b${nombre}(?:: | = )'([^']*)'
 const supabase = valor('SUPABASE_URL');
 const politica = index.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? '';
 if (!politica.includes(`${supabase} `)) fallos.push(`La dirección de Supabase de index.html no es la de js/config.js (${supabase}): la app no podría leer los datos.`);
+const tiempo = valor('servicio');
+if (!politica.match(/connect-src [^;]*/)?.[0].split(' ').includes(tiempo)) fallos.push(`index.html no permite ${tiempo} (TIEMPO.servicio de js/config.js) en connect-src: no saldría la previsión del tiempo.`);
+if (!/^-?\d{1,2}\.\d+, *-?\d{1,3}\.\d+$/.test(valor('punto'))) fallos.push('SEDE.punto, en js/config.js, no son unas coordenadas: no saldría la previsión del tiempo.');
+// supabase/ solo está en local: al publicar no se compara.
+if (hay('supabase/2_tu_equipo.sql')) {
+  const enBase = leer('supabase/2_tu_equipo.sql').match(/v_equipo\s+integer := (\d+)/)?.[1], aqui = config.match(/rffmEquipo: (\d+)/)?.[1];
+  if (enBase !== aqui) avisos.push(`SEDE.rffmEquipo de js/config.js (${aqui}) no es el equipo de supabase/2_tu_equipo.sql (${enBase}).`);
+}
 for (const [, script] of index.replaceAll('\r\n', '\n').matchAll(/<script>([\s\S]*?)<\/script>/g)) {
   const huella = `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
   if (!politica.includes(huella)) fallos.push(`Ha cambiado un <script> de index.html. Pon su huella en script-src: ${huella}`);

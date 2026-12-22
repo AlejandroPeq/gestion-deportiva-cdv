@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Qué puede cargar la página: solo ficheros propios y la base de datos. Los sha256 son los de los scripts de este
+  <!-- Qué puede cargar la página: solo ficheros propios, la base de datos y la previsión del tiempo. Los sha256 son los de los scripts de este
        fichero: si cambias uno, `node herramientas/comprobar.mjs` da el nuevo. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5XIGz/nHTTgEYMA1QIv/xj0KHt6BIMsEQrfA5aChdy4=' 'sha256-uc2SvT83w7pPwXQxD2esXuF51CTrVyXHVpOno/GL4Ek=' 'sha256-KId3ZljdkHfVXiLQUyePRLgTMCHqYZ3udYEACbUGLwA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://xvljdztcblnzybglrvpm.supabase.co wss://xvljdztcblnzybglrvpm.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5XIGz/nHTTgEYMA1QIv/xj0KHt6BIMsEQrfA5aChdy4=' 'sha256-uc2SvT83w7pPwXQxD2esXuF51CTrVyXHVpOno/GL4Ek=' 'sha256-KId3ZljdkHfVXiLQUyePRLgTMCHqYZ3udYEACbUGLwA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://xvljdztcblnzybglrvpm.supabase.co wss://xvljdztcblnzybglrvpm.supabase.co https://api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>CDV Aficionado A</title>
   <meta name="description" content="Plantilla, partidos, estadísticas y multas del Aficionado A del Centro Deportivo Vallecas.">
   <meta name="robots" content="noindex">
@@ -89,7 +89,7 @@
   <!-- Ventanas de texto fijo o casi: js/formularios.js y js/avisos.js. -->
   <template id="acceso">
     <p class="acceso-texto">Solo para los gestores del equipo. Entra con tu email y tu contraseña.</p>
-    <label class="campo"><span>Email</span><input name="email" type="email" required autocomplete="username" autocapitalize="none"></label>
+    <label class="campo"><span>Email</span><input name="email" type="email" required maxlength="254" pattern="[A-Za-z0-9._%+\-]+@([A-Za-z0-9\-]+\.)+[A-Za-z]{2,}" data-error="escríbelo completo, como nombre@correo.com." placeholder="nombre@correo.com" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="campo"><span>Contraseña</span><input name="clave" type="password" required autocomplete="current-password"></label>
   </template>
   <template id="cambiar-clave">

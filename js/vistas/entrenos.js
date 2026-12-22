@@ -4,6 +4,7 @@ import { estado } from '../datos.js';
 import { temporadaDe, porPlantilla } from '../calculos.js';
 import { html, icono, aFecha, diaISO, diaLargo, dia, hora, plural, vacio, avatar, alias, sinTildes } from '../ui.js';
 import { flotante, listaLarga, nombreEquipo } from './comunes.js';
+import { lineaTiempo, miniTiempo, deEntreno } from '../tiempo.js';
 import { ico } from '../entrenos/iconos.js';
 import { dibujar, sanear } from '../entrenos/campo.js';
 import { CATEGORIAS, CATALOGO } from '../entrenos/catalogo.js';
@@ -36,6 +37,7 @@ function filaEntreno(e) {
   return html`<li><a class="fila en-fila ${e.cancelado && 'cancelado'}" href="#/entreno/${e.id}">
     <span class="cuando"><strong>${n}</strong><small>${mes}</small></span>
     <span class="cuerpo"><strong>${e.titulo}</strong><small>${hora(e.fecha)} · ${e.duracion} min · ${e.cancelado ? 'Suspendido' : plural(bs.length, 'ejercicio')}${!e.cancelado && finDe(e) < Date.now() && ` · ${viene} vinieron`}</small>${tiempos(e, bs)}</span>
+    ${miniTiempo(deEntreno(e))}
     ${e.valoracion ? html`<span class="en-nota">${ico('estrella')}${e.valoracion}</span>` : icono('siguiente')}</a></li>`;
 }
 
@@ -64,6 +66,7 @@ function cartel(e) {
     <a class="prox-enlace" href="#/entreno/${e.id}" aria-label="Abrir ${e.titulo}"></a>
     <span class="cartel-arriba"><span>${empezado ? 'Entrenando ahora' : 'Próximo entreno'}</span><span>${respectoPartido(e.fecha)}</span></span>
     <div class="en-cartel-texto"><h2>${e.titulo}</h2><p>${diaLargo(e.fecha)} · ${hora(e.fecha)} – ${hora(new Date(finDe(e)).toISOString())}</p></div>
+    ${lineaTiempo(deEntreno(e))}
     ${tiempos(e, bs)}
     <dl class="en-cifras"><div><dt>Minutos</dt><dd>${sumaMinutos(bs)}<small>/${e.duracion}</small></dd></div><div><dt>Ejercicios</dt><dd>${bs.length}</dd></div><div><dt>Disponibles</dt><dd>${viene}</dd></div></dl>
     <a class="boton principal en-empezar" href="#/entreno/${e.id}/directo">${ico('play')}${empezado ? 'Seguir en el campo' : 'Empezar en el campo'}</a>

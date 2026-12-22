@@ -66,6 +66,7 @@ js/
   formularios.js, fecha.js      Altas, ediciones y selector de fecha y hora
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
+  tiempo.js             Previsión de Open-Meteo para partidos y entrenos: lectura, copia y línea desplegable
   fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor a pantalla completa y subida
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
@@ -136,6 +137,8 @@ Cada vista exporta un objeto:
 
 `` html`...` `` escapa todo lo que se le pasa. Así, un nombre o una nota con símbolos no puede romper la página ni ejecutar código.
 
+Las ventanas con campos se abren con `hoja()` de `js/ui.js`, que ya sube la ventana al salir el teclado del móvil. Para dar un formato a un campo, `pattern` y `data-error` con el texto del aviso. Eso solo evita erratas: lo que protege está en Supabase.
+
 ### Datos
 
 1. Al abrir, la app enseña la copia guardada en el móvil.
@@ -163,9 +166,10 @@ Qué guarda cada tabla y cómo se relacionan está en el [manual](MANUAL.html#da
 
 ### Seguridad de la página
 
-`index.html` lleva una política de contenido (CSP): solo se ejecuta el código de la app y solo se habla con su Supabase. Por eso:
+`index.html` lleva una política de contenido (CSP): solo se ejecuta el código de la app y solo se habla con su Supabase y con Open-Meteo. Por eso:
 
 - La dirección de Supabase está en `js/config.js` **y** en `index.html`.
+- La de Open-Meteo, igual: `TIEMPO.servicio` y `index.html`.
 - Los dos scripts escritos dentro de `index.html` van con su huella. Si se cambian, hay que cambiarla: `herramientas/comprobar.mjs` da la nueva.
 
 ### Versiones
@@ -179,6 +183,7 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | Fichero | Qué se cambia |
 | --- | --- |
 | `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, la portada (`PORTADA`: texto del botón y partículas: cuántas, desenfoque, polvo, humo, latido, borde del balón y tiempos), mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
+| `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
 | `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena |
 | `js/ejercicios.js` | Catálogo de ejercicios, tipos de trabajo, sesiones tipo y duraciones |
@@ -219,6 +224,29 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - Cómo lo usa la función: lo lee de `configuracion.web_url` + `avisos.json` y lo guarda 5 minutos. Si no se puede leer o tiene un error, usa la última copia buena o la de respaldo que lleva dentro (`DE_SERIE`), así que el aviso siempre sale. Un tipo de aviso que la función no conoce sale como «Tienes un aviso del equipo».
 - Para comprobarlo, abre `.../functions/v1/enviar-push?textos`: dice si está usando `avisos.json` o el respaldo, y por qué.
 - **Lo que sí necesita cambiar la función** (`supabase/functions/enviar-push/index.ts`) **y volver a desplegarla:** un tipo de aviso nuevo, un hueco nuevo, una variante nueva o cambiar a dónde lleva el aviso al tocarlo. Copia entonces los textos nuevos también en `DE_SERIE`.
+
+### El próximo entreno en Inicio
+
+`tarjetaEntreno()`, en `js/disponibilidad.js`, con los textos y los días de `ENTRENO_INICIO` (`js/config.js`).
+
+- **Jugador identificado:** sale de `mi_disponibilidad()` y lleva a `#/entrenos`. Si no ha contestado, la tarjeta se destaca y enseña los tres botones.
+- **Gestor:** se pide solo la fila del próximo entreno y lleva a `#/entreno/<id>`. Si además es jugador, también se le pregunta.
+- **Sin identificar:** no sale, porque los entrenos no son públicos.
+- El entreno de esta tarjeta no se repite en «¿Puedes ir?».
+
+### El tiempo
+
+La previsión sale en Inicio, en el partido, en las listas de «¿Puedes ir?» y en los entrenos. La pide cada móvil a [Open-Meteo](https://open-meteo.com/en/docs), sin clave, desde `js/tiempo.js`.
+
+- **Dónde:** en `SEDE.punto`, el campo del equipo. Con `TIEMPO.donde: 'CAMPO'`, en los partidos se mira el campo donde se juega. Los entrenos usan siempre la sede.
+- **Sede:** `SEDE` es el único sitio donde se escribe. `js/campos.js` la toma de ahí para «Cómo llegar».
+- **Cuándo:** hasta `TIEMPO.dias` días antes (Open-Meteo llega a 16). Más lejos, la tarjeta dice desde qué día saldrá y no se pide nada.
+- **Cómo:** una línea (`lineaTiempo()`) que se despliega con el detalle hora a hora, con `TIEMPO.margen` horas de más antes y después. En las listas, solo el dibujo y los grados (`miniTiempo()`).
+- **Avisos:** `TIEMPO.avisos` dice qué puede influir (tormenta, campo helado, viento...), desde qué valor y con qué texto en partidos y en entrenos. Se miran solo las horas en que se juega. Son textos de la app, no notificaciones.
+- **Iconos:** de línea, en `TRAZOS` de `js/ui.js`, como los demás.
+- **Sin hora (00:00):** se enseña la mínima y la máxima entre las horas de `TIEMPO.sinHora`.
+- **Red:** una sola petición para todo, válida `TIEMPO.refresco` minutos y guardada en el móvil (`cdv:tiempo:v1`) hasta 24 horas. Si falla, no se enseña nada y se reintenta sola.
+- **Condiciones:** gratis para webs sin publicidad ni suscripciones, con menos de 10.000 peticiones al día. La licencia (CC BY 4.0) pide citarlo, y Open-Meteo quiere el enlace junto a los datos. Está en la ventana Datos del avatar y, pequeño, al final del detalle. `TIEMPO.cita: false` quita el segundo.
 
 ### El «from …» de las notificaciones
 

@@ -1,7 +1,7 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // Al publicar, .github/workflows/publicar.yml cambia VERSION por la de la app (AAAA.MM.N) y los móviles
 // se actualizan. En local, súbela a mano para probar una actualización.
-const VERSION = '2026-12-22.5';
+const VERSION = '2026-12-22.12';
 const APP = `cdv-app-${VERSION}`;
 
 const ARCHIVOS = [
@@ -10,7 +10,7 @@ const ARCHIVOS = [
   'js/app.js', 'js/ui.js', 'js/datos.js', 'js/vendor/supabase.js', 'js/avisos.js', 'js/identidad.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/novedades.js', 'js/actualizar.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js', 'js/fecha.js',
   'js/fluido.js', 'js/tiras.js', 'js/menu.js', 'js/pendientes.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/excel-hojas.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js', 'js/vistas/multas-mes.js',
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/fotos.js', 'js/fotos.js', 'js/fotos/estilos.js', 'js/fotos/visor.js', 'js/fotos/subir.js', 'css/fotos.css', 'js/vistas/jornadas.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
-  'js/disponibilidad.js', 'js/vistas/disponibilidad.js', 'css/cuotas.css', 'js/cuotas.js', 'js/cuotas/calculos.js', 'js/cuotas/estilos.js', 'js/cuotas/formularios.js', 'js/vistas/cuotas.js',
+  'js/tiempo.js', 'js/disponibilidad.js', 'js/vistas/disponibilidad.js', 'css/cuotas.css', 'js/cuotas.js', 'js/cuotas/calculos.js', 'js/cuotas/estilos.js', 'js/cuotas/formularios.js', 'js/vistas/cuotas.js',
   'css/cumples.css', 'js/cumples.js', 'css/regalos.css', 'js/vistas/regalos.js', 'resources/iconos/escudo-blanco.svg',
   'css/ropa.css', 'js/ropa/calculos.js', 'js/ropa/estilos.js', 'js/ropa/dibujos.js', 'js/ropa/piezas.js', 'js/ropa/formularios.js', 'js/ropa/informe.js', 'resources/fonts/dorsal-cdv.woff2',
   'resources/ropa/camiseta-partido-azul.svg', 'resources/ropa/camiseta-partido-azul-espalda.svg', 'resources/ropa/pantalon-azul-partido.svg', 'resources/ropa/pantalon-blanco-partido.svg', 'resources/ropa/camiseta.svg', 'resources/ropa/camiseta-espalda.svg', 'resources/ropa/medias-azul.svg', 'resources/ropa/medias-rojas.svg', 'resources/ropa/chandal.svg', 'resources/ropa/sudadera.svg', 'resources/ropa/sudadera-espalda.svg', 'resources/ropa/chaqueta.svg', 'resources/ropa/abrigo.svg', 'resources/ropa/abrigo-espalda.svg', 'resources/ropa/mochila.svg', 'resources/ropa/bolsa.svg', 'resources/ropa/otra.svg', 'js/vistas/ropa.js', 'js/vistas/ideas.js', 'js/guia/escenas-ropa.js',

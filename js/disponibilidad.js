@@ -4,12 +4,13 @@
 // fecha, la duración y el lugar. Los gestores leen las de todos: las de los partidos en
 // `estado.disponibilidad` y las de los entrenos en js/entrenos/datos.js.
 // Lo usan Inicio, el partido, la convocatoria, la cuenta y la vista Disponibilidad. Clases con prefijo dsp-; la tarjeta de Inicio es semana-dsp porque .pieza da color a lo que contiene "p-".
-import { estado, jugador, hayTabla, rpcLlave, refrescar, avisar } from './datos.js';
+import { estado, jugador, hayTabla, pedir, rpcLlave, refrescar, avisar } from './datos.js';
 import { bajaEn, MOTIVOS_BAJA, porPlantilla, porFecha } from './calculos.js';
-import { DIAS_DISPONIBILIDAD } from './config.js';
+import { DIAS_DISPONIBILIDAD, ENTRENO_INICIO } from './config.js';
 import { html, icono, hoja, mensaje, aFecha, dia, diaISO, diaLargo, hora } from './ui.js';
 import { miJugador, unido, elegirJugador } from './identidad.js';
 import { nombreEquipo } from './vistas/comunes.js';
+import { miniTiempo, dePartido, deEntreno } from './tiempo.js';
 
 /** clave: [icono, botón, lo que se lee del jugador, lo que se le dice al contestar]. */
 export const ESTADOS = {
@@ -72,6 +73,34 @@ export const misEntrenos = () => mia.entrenos.filter(e => ms(e.fecha) > Date.now
 /** true si a este jugador le falta decir si puede ir al próximo partido. */
 export const meFalta = () => { const p = contesto() && deLaSemana(); return !!p && !miRespuesta(p.id); };
 
+// ---- El próximo entreno, para Inicio -----------------------------------------------
+// El del jugador sale de lo suyo. El gestor puede no ser jugador: se pide solo la fila del próximo,
+// sin cargar toda su sección (js/entrenos/datos.js).
+let delGestor, leido = 0, pidiendo = false; // undefined: aún no se sabe; null: no hay
+async function leerDelGestor() {
+  pidiendo = true;
+  leido = Date.now();
+  try {
+    const [e = null] = await pedir('entrenamientos', t => t.select('id,fecha,duracion,lugar,cancelado')
+      .eq('cancelado', false).gt('fecha', new Date().toISOString()).order('fecha').limit(1));
+    const cambia = JSON.stringify(e) !== JSON.stringify(delGestor);
+    delGestor = e;
+    if (cambia) avisar();
+  } catch { leido = Date.now() - 45_000; /* se reintenta pronto */ } finally { pidiendo = false; }
+}
+/** Al entrar en Inicio: el gestor puede venir de crear, mover o borrar un entreno. */
+export function releerEntreno() { if (estado.esEditor) leido = ultima = 0; }
+
+function proximoEntreno() {
+  if (!ENTRENO_INICIO.activo) return null;
+  if (estado.esEditor && estado.cargado && !pidiendo && Date.now() - leido > 60_000) leerDelGestor();
+  const mio = contesto() ? misEntrenos().find(e => !e.cancelado) : null;
+  let e = mio;
+  if (estado.esEditor && delGestor !== undefined) e = delGestor && (mia.entrenos.find(x => x.id === delGestor.id) ?? delGestor);
+  const falta = e && ms(e.fecha) - Date.now();
+  return falta > 0 && falta < ENTRENO_INICIO.dias * 864e5 ? e : null;
+}
+
 async function responder(clase, id, situacion, nota) {
   const yo = miJugador(), antes = mia, esPartido = clase === 'partido';
   escrituras++;
@@ -119,23 +148,38 @@ export const cuandoEs = v => { const t = semana(v); return `${t[0].toUpperCase()
 export const tres = (clase, id, elegido, que, grande) => html`<span class="dsp-tres ${grande && 'grande'}" role="group" aria-label="${que}">${Object.entries(ESTADOS).map(([k, [i, t]]) =>
   html`<button type="button" class="${k}" data-accion="disponer" data-clase="${clase}" data-id="${id}" data-valor="${k}" aria-pressed="${String(k === elegido)}" aria-label="${t}">${icono(i)}${grande && html`<span>${t}</span>`}</button>`)}</span>`;
 
+const suTiempo = (clase, cosa) => (clase === 'partido' ? dePartido(cosa) : deEntreno(cosa));
 /** Una línea con la fecha y los tres botones. `cosa`: un partido o un entreno de misEntrenos(). */
 function filaMia(clase, cosa) {
   const esPartido = clase === 'partido', [n, mes] = dia(cosa.fecha).split(' '), r = esPartido ? miRespuesta(cosa.id) : cosa;
   const que = esPartido ? nombreEquipo(cosa.rival) : 'Entreno';
   const detalle = [cuandoEs(cosa.fecha), esPartido ? (cosa.local_visitante === 'LOCAL' ? 'en casa' : 'fuera') : cosa.lugar].filter(Boolean).join(' · ');
   return html`<li class="dsp-fila ${cosa.cancelado && 'cancelado'}"><span class="cuando"><strong>${n}</strong><small>${mes}</small></span>
-    <span class="cuerpo"><strong>${que}</strong><small>${detalle}</small>
+    <span class="cuerpo"><strong>${que}</strong><small>${detalle}</small>${miniTiempo(suTiempo(clase, cosa))}
       ${r?.nota && html`<button type="button" class="dsp-nota" data-accion="nota-disponible" data-clase="${clase}" data-id="${cosa.id}">${r.nota}</button>`}</span>
     ${cosa.cancelado ? html`<span class="etiqueta">Suspendido</span>` : tres(clase, cosa.id, r?.estado, `¿Puedes ir? ${que}, ${diaLargo(cosa.fecha)}`)}</li>`;
 }
 export const filasMias = (clase, cosas) => html`<ul class="lista">${cosas.map(c => filaMia(clase, c))}</ul>`;
 
-/** Inicio: el partido y los dos próximos entrenos de la semana, para contestar sin salir. */
+/** Inicio: el próximo entreno. Lleva a su detalle y, si el jugador no ha dicho si va, se lo pide. */
+export function tarjetaEntreno() {
+  cargarMia();
+  const e = proximoEntreno();
+  if (!e) return '';
+  const { titulo, aviso, dicho } = ENTRENO_INICIO, mio = contesto() && mia.entrenos.some(x => x.id === e.id), falta = mio && !e.estado;
+  const cuando = `${diaLargo(e.fecha)}${sinHora(e.fecha) ? '' : `, ${hora(e.fecha)}`}`;
+  return html`<section class="pieza ancha entreno-ini ${falta && 'pendiente'}">
+    <a href="#/${estado.esEditor ? `entreno/${e.id}` : 'entrenos'}">${icono('entrenos')}
+      <span><strong>${titulo}</strong><small>${[cuando, e.lugar].filter(Boolean).join(' · ')}</small>${mio && e.estado && html`<small class="entreno-dicho ${e.estado}">${icono(ESTADOS[e.estado][0])}${dicho[e.estado]}</small>`}</span>${miniTiempo(deEntreno(e))}${icono('siguiente')}</a>
+    ${falta && html`<div class="entreno-pide"><strong>${aviso}</strong>${tres('entreno', e.id, null, `¿Puedes ir al entreno del ${diaLargo(e.fecha)}?`)}</div>`}</section>`;
+}
+
+/** Inicio: el partido de la semana y los entrenos que siguen al de su tarjeta, para contestar sin salir. */
 export function tarjetaSemana() {
   cargarMia();
   if (!contesto()) return '';
-  const p = deLaSemana(), es = misEntrenos().filter(e => cerca(e.fecha) && !e.cancelado).slice(0, 2);
+  const suyo = proximoEntreno()?.id; // ya tiene su tarjeta
+  const p = deLaSemana(), es = misEntrenos().filter(e => cerca(e.fecha) && !e.cancelado).slice(0, 2).filter(e => e.id !== suyo);
   if (!p && !es.length) return '';
   const cosas = [...(p ? [['partido', p]] : []), ...es.map(e => ['entreno', e])].sort((a, b) => ms(a[1].fecha) - ms(b[1].fecha));
   return html`<section class="pieza ancha semana-dsp ${meFalta() && 'pendiente'}"><header class="pieza-fila"><h2 class="pieza-titulo">¿Puedes ir?</h2><a href="#/disponibilidad">Ver todo${icono('siguiente')}</a></header>

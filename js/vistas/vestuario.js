@@ -10,6 +10,7 @@ import { html, icono, vacio, plural, diaLargo, hora, aFecha, mensaje } from '../
 import { cuentaAtras } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
 import { ESTADOS, cargarMia, contesto, misEntrenos, filasMias, accionesDisponibilidad, tres } from '../disponibilidad.js';
+import { lineaTiempo, deEntreno } from '../tiempo.js';
 import { CATEGORIAS } from '../entrenos/catalogo.js';
 import { rotulos } from '../entrenos/datos.js';
 import { pizarraViva, montarVivas } from '../entrenos/viva.js';
@@ -55,6 +56,7 @@ function cartel(e) {
       <p class="vs-cuando">${icono('reloj')}<span>${sinHora(e.fecha) ? 'Hora por confirmar' : `${hora(e.fecha)} – ${hora(new Date(finDe(e)).toISOString())}`}</span>${e.lugar && html`${icono('campo')}<span>${e.lugar}</span>`}</p>
       ${!ahora && cuentaAtras(e.fecha)}
     </div>
+    ${lineaTiempo(deEntreno(e))}
     <div class="vs-pregunta"><p>${r?.estado ? `${ESTADOS[r.estado][1]}. Puedes cambiarlo hasta que empiece.` : '¿Vas? Si no dices nada, cuentan contigo.'}</p>
       ${tres('entreno', e.id, r?.estado, `¿Puedes ir al entreno del ${diaLargo(e.fecha)}?`, true)}
       ${r?.estado && r.estado !== 'SI' && html`<button type="button" class="dsp-nota" data-accion="nota-disponible" data-clase="entreno" data-id="${e.id}">${icono('editar')}<span>${r.nota ?? 'Cuéntales el motivo'}</span></button>`}</div>

@@ -3,6 +3,7 @@ import { listos } from '../entrenos/estilos.js';
 import { estado } from '../datos.js';
 import { html, icono, aFecha, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, aliasCorto } from '../ui.js';
 import { volver } from './comunes.js';
+import { lineaTiempo, deEntreno } from '../tiempo.js';
 import { ico } from '../entrenos/iconos.js';
 import { dibujar } from '../entrenos/campo.js';
 import { CATEGORIAS, INTENSIDAD, cuadrar } from '../entrenos/catalogo.js';
@@ -172,6 +173,7 @@ export default {
           <button type="button" class="en-accion" data-accion="hoja" aria-label="Hoja del entreno en PDF" title="PDF">${ico('pdf')}</button>
           ${estado.esEditor && html`<button type="button" class="en-accion" data-accion="copiar" aria-label="Repetir este entreno otro día" title="Repetir">${ico('copiar')}</button>`}</div>
       </article>
+      ${lineaTiempo(deEntreno(e), 'suelta')}
       ${cuadre(e, bs)}
       <section><header class="titulo-seccion"><h2>Ejercicios</h2><span>${bs.length || ''}</span></header>
         ${bs.length ? html`<ol class="en-bloques">${conHora(e, bs).map(([b, t], i) => filaBloque(b, t, i, quien))}</ol>` : html`<p class="nota">Todavía no hay ejercicios.</p>`}

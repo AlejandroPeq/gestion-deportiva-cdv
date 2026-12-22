@@ -12,7 +12,9 @@ Está pensada sobre todo para el móvil, donde se puede instalar como una app m�
 ## Qué se puede hacer
 
 ### Inicio
-El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria, y un resumen de cómo va el equipo.
+El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria, la previsión del tiempo para la hora del partido y un resumen de cómo va el equipo.
+
+Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https://open-meteo.com/).
 
 ### Plantilla
 - Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada.

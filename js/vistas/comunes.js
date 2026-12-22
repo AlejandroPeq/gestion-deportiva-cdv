@@ -260,7 +260,7 @@ export function enlaceRuta(ruta) {
   return rutaA(m ? `${m[1]},${m[2]}` : t);
 }
 /**
- * Campo de un partido: nombre, dirección y `ruta` para llegar con Google Maps ('' si no se sabe).
+ * Campo de un partido: nombre, dirección, `ruta` para llegar con Google Maps y `punto`, sus coordenadas ('' si no se sabe).
  * Manda js/campos.js; después, las coordenadas de la RFFM y, si no hay, su dirección.
  */
 export function destino(p) {
@@ -273,7 +273,8 @@ export function destino(p) {
   const ruta = propio?.ruta?.trim() ? enlaceRuta(propio.ruta)
     : c?.latitud && c?.longitud ? rutaA(`${c.latitud},${c.longitud}`)
     : deRffm ? rutaA(`${nombre}, ${deRffm}`) : '';
-  return { nombre, direccion: propio?.direccion || deRffm, ruta };
+  const punto = PUNTO.test(propio?.ruta ?? '') ? propio.ruta : c?.latitud && c?.longitud ? `${c.latitud}, ${c.longitud}` : '';
+  return { nombre, direccion: propio?.direccion || deRffm, ruta, punto };
 }
 
 /** Campo para buscar personas. La vista lo conecta con `montarBuscador`. */

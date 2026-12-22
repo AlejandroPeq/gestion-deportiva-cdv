@@ -19,7 +19,7 @@ main.entra .en-tiempos i { animation: en-llena .9s .1s cubic-bezier(.2, .8, .2, 
 /* ---- Agenda ---- */
 .en-cartel { min-height: min(58svh, 500px); }
 .en-cartel .cartel-arriba { position: relative; z-index: 2; pointer-events: none; }
-.en-cartel-texto { margin-top: auto; }
+.en-cartel-texto { margin-top: auto; padding-top: 32px; }
 .en-cartel h2 { font-size: clamp(2.4rem, 11vw, 4.4rem); line-height: .95; letter-spacing: -.05em; text-wrap: balance; text-shadow: 0 2px 30px rgb(4 8 40 / .45); }
 .en-cartel-texto p { margin: 10px 0 0; }
 .en-cartel .en-tiempos { position: relative; height: 10px; margin-top: 18px; }

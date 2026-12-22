@@ -4,7 +4,8 @@ import { estado, config, guardar, eliminar, entrar, salir, cambiarClave, fotoPer
 import { POSICION, DEMARCACION, dorsales, dorsalesActas, porPlantilla, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, esPropio } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
 import { html, plantilla, icono, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
-import { CLUB, HORARIO_RFFM, VERSION_APP } from './config.js';
+import { CLUB, HORARIO_RFFM, TIEMPO, VERSION_APP } from './config.js';
+import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
 import { miJugador, unido, elegirJugador, verMoviles } from './identidad.js';
 import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
@@ -490,6 +491,7 @@ function montarAtajos(form, cerrar) {
 function infoDatos() {
   const leida = config()?.sincronizado_at;
   const movil = estado.actualizado && new Date(estado.actualizado).toISOString();
+  const tiempo = tiempoLeido(), enlace = (web, texto) => html`<a href="${web}" target="_blank" rel="noopener">${texto}</a>`;
   const fila = (titulo, valor, nota) => html`<li><span>${titulo}</span><b>${valor}</b>${nota && html`<small>${nota}</small>`}</li>`;
   hoja({
     titulo: 'Datos de la app', boton: 'Entendido', alEnviar: () => {},
@@ -497,6 +499,7 @@ function infoDatos() {
         ${fila('Última consulta a la RFFM', leida ? `${diaLargo(leida)}, ${hora(leida)}` : 'Aún no se ha consultado', 'Resultados, actas, clasificación y plantilla')}
         ${fila('Próximas consultas', HORARIO_RFFM, 'Si la RFFM corrige un acta, se recoge durante las tres semanas siguientes al partido')}
         ${fila('En este móvil', movil ? `${diaLargo(movil)}, ${hora(movil)}` : 'Cargando…', estado.sinConexion ? 'Sin conexión: son los últimos datos guardados' : 'Se refrescan solos al abrir la app')}
+        ${TIEMPO.activo && fila('El tiempo', enlace(TIEMPO.fuente.web, TIEMPO.fuente.nombre), html`${tiempo ? `Leído el ${diaLargo(tiempo).toLowerCase()}, ${hora(tiempo)}. ` : ''}Previsión redondeada y resumida por la app, con licencia ${enlace(TIEMPO.fuente.licencia, 'CC BY 4.0')}`)}
         ${fila('Versión de la app', VERSION_APP === 'desarrollo' ? 'Copia de tu ordenador, sin publicar' : VERSION_APP)}
       </ul><button type="button" class="boton" data-novedades>${icono('informe')}Ver las novedades</button>`,
     alMontar(form, { cerrar }) {
@@ -562,6 +565,34 @@ export async function formCuenta() {
   });
 }
 
+/** Pone el ojo en cada contraseña de la ventana. Al enviar se tapan: así no quedan a la vista y el navegador ofrece guardarlas. */
+function ponerOjos(form) {
+  const tapar = [...form.querySelectorAll('input[type=password]')].map(clave => {
+    const etiqueta = clave.closest('label');
+    const caja = document.createElement('div');
+    caja.className = 'campo-clave';
+    etiqueta.replaceWith(caja);
+    // El botón va fuera de la etiqueta para que no se mezcle con el nombre del campo.
+    caja.append(etiqueta);
+    caja.insertAdjacentHTML('beforeend', html`<button type="button" aria-pressed="false" aria-label="Ver: ${etiqueta.querySelector('span').textContent}">${icono('ojo')}</button>`);
+    clave.autocapitalize = 'none';
+    clave.spellcheck = false; // a la vista es un texto normal: que el corrector no lo toque ni lo envíe
+    const boton = caja.lastElementChild;
+    const ver = si => {
+      if (si === (clave.type === 'text')) return;
+      const { selectionStart, selectionEnd } = clave;
+      clave.type = si ? 'text' : 'password';
+      clave.setSelectionRange(selectionStart, selectionEnd); // al cambiar de tipo, el cursor se iría al principio
+      boton.setAttribute('aria-pressed', si);
+    };
+    boton.addEventListener('pointerdown', e => e.preventDefault()); // el teclado del móvil no se cierra
+    boton.addEventListener('mousedown', e => e.preventDefault());
+    boton.addEventListener('click', () => ver(clave.type === 'password'));
+    return () => ver(false);
+  });
+  form.addEventListener('submit', () => tapar.forEach(f => f()), { capture: true });
+}
+
 /** Ventana de entrada de los gestores, desde «Gestión administrativa». */
 function formAcceso() {
   hoja({
@@ -569,6 +600,7 @@ function formAcceso() {
     cuerpo: html`<div class="acceso-sello" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="acceso-arco" d="M8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3"/><rect x="6" y="10.500" width="12" height="9.500" rx="2.500"/><path class="acceso-ojo" d="M12 14v2.500"/></svg></div>`,
     alMontar(form) {
       form.querySelector('.error-formulario').before(plantilla('acceso'));
+      ponerOjos(form);
       setTimeout(() => form.querySelector('[name=email]')?.focus({ preventScroll: true }), 450); // tras la animación de entrada
     },
     async alEnviar(d) {
@@ -677,7 +709,7 @@ function formClave() {
   cuerpo.querySelector('[type=email]').value = estado.usuario.email; // para el gestor de contraseñas
   const minimo = cuerpo.querySelector('[name=nueva]').minLength;
   hoja({
-    titulo: 'Cambiar contraseña', boton: 'Cambiar', cuerpo,
+    titulo: 'Cambiar contraseña', boton: 'Cambiar', cuerpo, alMontar: ponerOjos,
     async alEnviar(d) {
       const nueva = d.get('nueva');
       if (nueva.length < minimo) throw new Error(`La contraseña nueva necesita al menos ${minimo} caracteres.`);

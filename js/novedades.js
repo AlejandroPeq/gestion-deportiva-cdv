@@ -23,7 +23,12 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-22', puntos: [
+    { seccion: 'partidos', titulo: 'El tiempo que hará en el partido', texto: 'En Inicio y dentro del partido, en una línea. Tócala y verás qué puede influir (lluvia, viento, campo mojado…) y el detalle hora a hora. Sale desde dos semanas antes.' },
+    { seccion: 'entrenos', titulo: 'Y en cada entreno', texto: 'Cada entreno de las próximas dos semanas lleva su previsión, también en la lista de «¿Puedes ir?».' },
+    { seccion: 'entrenos', titulo: 'Tu próximo entreno, en Inicio', texto: 'Una tarjeta con el día, la hora y el tiempo que hará. Tócala para ver el detalle. Si aún no has dicho si vas, te lo pide ahí mismo.' },
     { seccion: 'app', titulo: 'Una portada con más vida', texto: 'Las partículas ganan profundidad, con polvo azul y rojo flotando alrededor; el balón tiene un borde de luz y el azul se funde más suave con el negro. El botón ahora dice «Experiencia móvil» y tu foto lleva un punto azul cuando la app sabe quién eres.' },
+    { seccion: 'app', titulo: 'Comprueba tu contraseña', texto: 'Toca el ojo para verla mientras la escribes, al entrar y al cambiarla. Y si el email no está bien escrito, te lo dice antes de enviarlo.', gestores: true },
+    { seccion: 'app', titulo: 'El teclado ya no tapa lo que escribes', texto: 'Al escribir en cualquier ventana, esta sube y se queda justo encima del teclado.' },
     { seccion: 'partidos', titulo: 'Las fotos de los partidos', texto: 'En Partidos > Fotos tienes las de todos los partidos, por álbumes. Pásalas a pantalla completa y comparte o guarda la que quieras. Solo las ve el equipo.' },
     { seccion: 'partidos', titulo: 'Sube fotos del partido', texto: 'En un partido ya empezado, toca «Fotos» y elige hasta 30 de una vez. La app las reduce sola y avisa al equipo.', gestores: true },
   ] },

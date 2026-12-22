@@ -21,6 +21,7 @@ import { cerrarMenu, pintarBoton, ponerNumero } from './menu.js';
 import { miJugador } from './identidad.js';
 import { pendientes } from './pendientes.js';
 import { cargarMia } from './disponibilidad.js';
+import { verTiempo } from './tiempo.js';
 import { vigilarVersion } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
 import './avisos.js'; // botón de ajustes y alta de este móvil
@@ -253,6 +254,7 @@ const buscar = (tabla, id) => estado[tabla].find(f => f.id === id);
 
 const COMUNES = {
   'ver-mas': verMas,
+  'ver-tiempo': verTiempo,
   reintentar: () => { estado.sinConexion = false; pintar(); return refrescar(); },
   'nuevo-jugador': () => formulario('formJugador'),
   'editar-jugador': b => formulario('formJugador', buscar('jugadores', b.dataset.id)),

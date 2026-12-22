@@ -14,12 +14,16 @@
 // Para añadir otro campo (por ejemplo, de un amistoso) sin código de la RFFM, quita la línea
 // `rffm` y escribe en `campo` el mismo nombre que tenga el partido.
 
+import { SEDE } from './config.js';
+
 export const CAMPOS = [
   {
-    rffm: 10288947,
-    campo: 'Palomeras Bajas',
-    equipos: 'CD Vallecas (nuestro campo), Españoleto B',
-    ruta: '40.377678, -3.659818', // la RFFM apunta a unos 200 m
+    // Nuestro campo: se cambia en SEDE, en js/config.js. La RFFM apunta a unos 200 m.
+    rffm: SEDE.rffmCampo,
+    campo: SEDE.campo,
+    equipos: 'CD Vallecas, Españoleto B',
+    direccion: SEDE.direccion,
+    ruta: SEDE.punto,
   },
   {
     rffm: 613,

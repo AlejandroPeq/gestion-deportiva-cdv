@@ -5,8 +5,9 @@ import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, n
 import { pideLectura, lecturas } from './lecturas.js';
 import { miJugador } from '../identidad.js';
 import { tipoDe } from '../eventos.js';
-import { tarjetaSemana, accionesDisponibilidad, verTodos, admite, respuestaDe } from '../disponibilidad.js';
+import { tarjetaEntreno, releerEntreno, tarjetaSemana, accionesDisponibilidad, verTodos, admite, respuestaDe } from '../disponibilidad.js';
 import { proximos, falta, PENDIENTE, personas } from '../eventos/calculos.js';
+import { lineaTiempo, dePartido } from '../tiempo.js';
 import { tarjetaCumple, accionesCumple } from '../cumples.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
@@ -22,6 +23,12 @@ function filaConvocatoria(p) {
   }
   if (estado.esEditor) return html`<li><a class="prox-conv" href="#/partido/${p.id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${n ? `Borrador con ${plural(n, 'jugador', 'jugadores')} · sin publicar` : 'Sin publicar · prepárala'}</small></span>${icono('siguiente')}</a></li>`;
   return html`<li class="prox-conv-espera">${icono('plantilla')}<span><strong>Convocatoria</strong><small>Se publicará antes del partido</small></span></li>`;
+}
+
+/** El tiempo, como una fila más de la tarjeta. */
+function filaTiempo(p) {
+  const t = lineaTiempo(dePartido(p));
+  return t && html`<li class="prox-tiempo">${t}</li>`;
 }
 
 /** Próximo partido: rival, horas (la convocatoria destacada) y campo con su dirección. */
@@ -47,6 +54,7 @@ function cartel(p) {
       ? html`<a class="prox-conv prox-ruta" href="${d.ruta}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${sitio} con Google Maps">${icono('mapa')}<span><strong>${sitio}</strong>${d.direccion && html`<small>${d.direccion}</small>`}</span><b class="ir">${icono('ruta')}Ruta</b></a>`
       : html`${icono('mapa')}<span><strong>${sitio}</strong>${d.direccion && html`<small>${d.direccion}</small>`}</span>`}</li>
     ${filaConvocatoria(p)}
+    ${filaTiempo(p)}
   </ul>
   ${cuentaAtras(p.fecha)}
 </article>`;
@@ -97,6 +105,7 @@ export default {
   seccion: 'inicio',
   titulo: () => 'Inicio',
   acciones: { ...accionesDisponibilidad, ...accionesCumple },
+  alEntrar: releerEntreno,
   pintar() {
     if (!estado.jugadores.length && !estado.partidos.length) {
       return vacio('Todo listo para empezar', estado.esEditor
@@ -123,6 +132,7 @@ export default {
     return html`<div class="bento">
       ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}
       ${tarjetaCumple()}
+      ${tarjetaEntreno()}
       ${tarjetaSemana()}
       ${planEquipo()}
       ${faltaCita && html`<div class="pieza ancha aviso-cita"><span class="pieza-fila"><span><span class="pieza-titulo">Falta la hora de convocatoria</span>

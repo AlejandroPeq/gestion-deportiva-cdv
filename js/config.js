@@ -145,8 +145,75 @@ export const MES_INICIO_TEMPORADA = 7;
 export const HORAS_PARTIDO = 3;
 /** Días antes del partido en que la app empieza a pedir a cada jugador si puede ir. */
 export const DIAS_DISPONIBILIDAD = 7;
+/** Tarjeta de Inicio con el próximo entreno. Lleva a su detalle y, a quien no ha dicho si va, se lo pide ahí mismo. */
+export const ENTRENO_INICIO = {
+  activo: true,        // con false no sale y los entrenos quedan solo en «¿Puedes ir?»
+  dias: 14,            // con cuántos días de antelación sale (14 como mucho: más no los recibe el jugador)
+  titulo: 'Próximo entreno',
+  aviso: 'Confirma si vas',                                          // mientras no conteste
+  dicho: { SI: 'Vas', DUDA: 'No sabes si vas', NO: 'No vas' },       // lo que ha contestado
+};
 /** Formación con la que se abre el campo en Alineación: 4-4-2, 4-3-3, 4-2-3-1, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-4-2';
+
+// ---- Sede ------------------------------------------------------------------------
+// El campo del equipo de la app. De aquí salen el tiempo que hará y cómo llegar a los partidos en casa:
+// js/campos.js, con los campos de toda la liga, lo toma de aquí.
+export const SEDE = {
+  rffmEquipo: 2055,                  // código del equipo en la RFFM: rffm.es/fichaequipo/2055
+  rffmCampo: 10288947,               // código del campo en la RFFM
+  campo: 'Palomeras Bajas',          // nombre que se enseña en la app
+  direccion: 'Calle Puerto de Balbarán 18, 28018 Madrid',
+  punto: '40.377678, -3.659818',     // coordenadas: en Google Maps, mantén pulsado el punto y cópialas
+};
+
+// ---- El tiempo -------------------------------------------------------------------
+// La previsión de los partidos y los entrenos, de https://open-meteo.com. No necesita clave: es gratis para
+// webs sin publicidad ni suscripciones, y a cambio pide citarlo. Se cita en Datos (botón del avatar) y con un enlace pequeño al final del detalle.
+export const TIEMPO = {
+  activo: true,            // con false no sale en ningún sitio
+  donde: 'SEDE',           // en los partidos: 'SEDE', siempre la del equipo, o 'CAMPO', el campo donde se juega
+  dias: 14,                // con cuántos días de antelación sale (16 como mucho)
+  fiable: 5,               // a más días que estos se dice que es orientativa
+  refresco: 60,            // minutos que vale antes de volver a pedirla
+  minutosPartido: 120,     // lo que dura un partido, con el descanso
+  margen: 2,               // horas de más, antes y después, en el detalle hora a hora
+  sinHora: [9, 21],        // si aún no hay hora, se mira el día entre estas dos
+  // Lo que puede influir, según las horas en que se juega. Salen los que se cumplan, en este orden.
+  //   dato             lluvia (%), rachas (km/h), grados, siente (sensación) o antes (mm caídos en las 3 horas previas);
+  //                    salta con `desde` (igual o más) o `hasta` (igual o menos)
+  //   cielo            en lugar de dato: el estado del cielo (sol, claros, nubes, niebla, llovizna, lluvia, nieve, tormenta)
+  //   conHora          opcional: si no es desde el principio, añade «desde las 13:00»
+  //   salvo            opcional: no sale si ya ha salido alguno de esos
+  //   icono            uno de js/ui.js
+  //   partido, entreno lo que se dice en cada caso; sin texto, ahí no sale
+  avisosMax: 3,
+  avisos: {
+    tormenta: { cielo: ['tormenta'], conHora: true, icono: 'tormenta', titulo: 'Riesgo de tormenta',
+      partido: 'El árbitro puede parar el partido. Estad atentos por si cambia la hora.', entreno: 'Puede que haya que parar o suspenderlo. Atento a los avisos.' },
+    nieve: { cielo: ['nieve'], conHora: true, icono: 'nieve', titulo: 'Puede nevar',
+      partido: 'El balón frena y cuesta verlo. Sal de casa con tiempo.', entreno: 'Sal de casa con tiempo y abrígate.' },
+    helada: { dato: 'grados', hasta: 1, icono: 'copo', titulo: 'Campo helado',
+      partido: 'Puede resbalar en las zonas de sombra. Alarga el calentamiento y cuida los giros.', entreno: 'Puede resbalar. Calienta bien antes de los cambios de ritmo.' },
+    lluvia: { dato: 'lluvia', desde: 50, conHora: true, icono: 'lluvia', titulo: 'Lluvia',
+      partido: 'El balón corre más y se escapa: pases al pie, tiros rasos y atentos al rechace.', entreno: 'Llévate ropa de agua y una muda seca.' },
+    mojado: { dato: 'antes', desde: 1, salvo: ['lluvia'], icono: 'gota', titulo: 'Campo mojado',
+      partido: 'Habrá llovido poco antes: el balón corre más. Revisa los tacos.', entreno: 'Habrá llovido poco antes. Revisa los tacos.' },
+    viento: { dato: 'rachas', desde: 45, conHora: true, icono: 'viento', titulo: 'Viento fuerte',
+      partido: 'Los balones largos se van. Mejor jugar raso, y ojo en faltas, córners y saques de puerta.', entreno: 'Los balones largos se van: mejor jugar raso.' },
+    calor: { dato: 'siente', desde: 30, icono: 'termometro', titulo: 'Calor',
+      partido: 'Bebe desde antes de empezar y en cada parada. Dosifica: el final se hará largo.', entreno: 'Trae agua de sobra y bebe desde antes de empezar.' },
+    frio: { dato: 'siente', hasta: 4, salvo: ['helada'], icono: 'copo', titulo: 'Frío',
+      partido: 'Alarga el calentamiento. En el banquillo, abrigado y sin quedarte parado.', entreno: 'Ven abrigado y calienta bien.' },
+    niebla: { cielo: ['niebla'], conHora: true, icono: 'niebla', titulo: 'Niebla',
+      partido: 'Se verá peor de lejos: hablad más y jugad en corto.', entreno: 'Se verá peor. Cuidado al venir.' },
+    sol: { cielo: ['sol'], icono: 'sol', titulo: 'Sol de cara',
+      partido: 'Molesta en los balones altos. Tenedlo en cuenta al elegir campo.' },
+  },
+  cita: true,              // el enlace pequeño al final del detalle: Open-Meteo lo pide junto a los datos. Con false, solo en Datos
+  fuente: { nombre: 'Open-Meteo', web: 'https://open-meteo.com/', licencia: 'https://creativecommons.org/licenses/by/4.0/deed.es' },
+  servicio: 'https://api.open-meteo.com', // está repetida en index.html (connect-src): cámbiala también ahí
+};
 
 // ---- Cómo llegar ---------------------------------------------------------------
 /** Cómo se calcula la ruta en Google Maps: driving (coche), transit (transporte público), walking o bicycling. */

@@ -4,6 +4,7 @@ import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
 import { tarjetaPartido, accesoTodos, accionesDisponibilidad } from '../disponibilidad.js';
+import { lineaTiempo, dePartido } from '../tiempo.js';
 import { listos } from '../fotos/estilos.js';
 import { cargarFotos, seccionFotos, accionesFotos } from '../fotos.js';
 
@@ -90,6 +91,7 @@ export default {
         ${convocatoria(p)}
         ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
       </header>
+      ${lineaTiempo(dePartido(p), 'suelta')}
       ${tarjetaPartido(p)}
       ${accesoTodos(p)}
       ${!jugado && (estado.esEditor || !conLecturas) && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${estado.esEditor ? (p.convocatoria_publicada_at ? 'Publicada · citados, hora y lugar' : 'Citados, hora y lugar, y publicarla') : 'Los jugadores citados para este partido'}</small></span>${icono('siguiente')}</a>`}

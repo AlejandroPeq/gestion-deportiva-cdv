@@ -378,8 +378,10 @@ const ACCIONES = [
   ['Botón del avatar', 'Datos', 'todos', 'Cuándo se actualizó cada cosa.', [
     ['cfg', 'Horario y versión', 'HORARIO_RFFM y VERSION_APP, de js/config.js. La versión la pone GitHub al publicar.'],
     ['app', 'Última lectura de la RFFM', 'configuracion.sincronizado_at, que ya estaba leída.'],
+    ['app', 'De dónde sale el tiempo', 'Open-Meteo, con su licencia y la última lectura de este móvil.'],
   ]],
-  ['Botón del avatar', 'Gestión administrativa: entrar', 'gestor', 'Con email y contraseña.', [
+  ['Botón del avatar', 'Gestión administrativa: entrar', 'gestor', 'Con email y contraseña. El ojo la enseña.', [
+    ['app', 'Mira que el email tenga buen formato', 'Es un repaso para evitar erratas (pattern, en index.html). No es lo que protege: eso lo hace Supabase.'],
     ['bd', 'Supabase comprueba la contraseña', 'Los usuarios se crean en Supabase, Authentication. En la app no se puede nadie registrar.'],
     ['bd', 'es_editor() confirma que eres gestor', 'Mira la tabla editores. Sin eso, la sesión se abre pero no puedes cambiar nada.'],
     ['bd', 'Lee lo que solo ven los gestores', 'Bajas y disponibilidad. Los entrenos, al abrir su sección.'],
@@ -446,6 +448,11 @@ const ACCIONES = [
   ['Partidos y convocatoria', '«Ruta»: cómo llegar', 'todos', '', [
     ['cfg', 'Busca tu corrección del campo', 'js/campos.js manda sobre la RFFM. MODO_VIAJE, en js/config.js, dice si vas en coche o andando.'],
     ['ext', 'Abre Google Maps', 'Con las coordenadas o la dirección.'],
+  ]],
+  ['Partidos y convocatoria', 'Ver el tiempo que hará', 'todos', 'En Inicio, en el partido y en cada entreno, desde dos semanas antes.', [
+    ['cfg', 'Mira dónde y cuándo', 'SEDE y TIEMPO, en js/config.js.'],
+    ['ext', 'Open-Meteo da la previsión hora a hora', 'Sin clave. Solo recibe las coordenadas del campo.'],
+    ['app', 'La guarda en el móvil y la enseña', 'Vale una hora (cdv:tiempo:v1). Si no hay red, sale la última de hace menos de un día.'],
   ]],
     ['Partidos y convocatoria', 'Compartir la convocatoria', 'gestor', '', [
     ['app', 'Prepara el texto y abre el menú de compartir', 'WhatsApp, correo… En el ordenador lo copia. No se guarda nada.'],
@@ -576,7 +583,12 @@ const ACCIONES = [
     ['bd', 'Guarda el entreno y sus ejercicios', 'entrenamientos y entrenamiento_ejercicios. Solo los pueden leer los gestores.'],
     ['bd', 'Un disparador lo apunta en la cola', 'Al jugador solo se le dice el día, la hora y el lugar.'], ...ENVIA,
   ]],
-  ['Entrenos', 'Decir si puedo ir al entreno', 'jugador', 'Si no dices nada, cuentan contigo.', [
+  ['Entrenos', 'Ver el próximo entreno en Inicio', 'todos', 'Jugadores identificados y gestores.', [
+    ['cfg', 'Con cuántos días sale y qué dice', 'ENTRENO_INICIO, en js/config.js.'],
+    ['bd', 'Lee el próximo', 'El jugador, con mi_disponibilidad(). El gestor, de entrenamientos.'],
+    ['app', 'Pide confirmar a quien falta', 'Solo a jugadores identificados. Al tocar la tarjeta se abre el detalle.'],
+  ]],
+  ['Entrenos', 'Decir si puedo ir al entreno', 'jugador', 'Desde Inicio o Entrenos. Si no dices nada, cuentan contigo.', [
     LLAVE, ['bd', 'responder_entreno()', 'En disponibilidad_entreno.'], PINTA,
   ]],
   ['Entrenos', 'Pasar lista', 'gestor', '', [
@@ -689,7 +701,10 @@ const CAMBIOS = [
   ['Los días y horas de entreno', 'En la app: Entrenos', ['No hay días fijos: cada entreno se crea con su fecha y su hora. Con «Copiar» repites uno en otro día.', 'El plazo de las multas cuenta los entrenos creados: si no los creas y pasas lista, no avanza.'], 'app', ''],
   ['Los ejercicios y las sesiones tipo', 'js/ejercicios.js', ['Dibuja el ejercicio en la pizarra y usa «Copiar para el catálogo».', 'Pégalo en la lista.'], 'subir', ''],
   ['Cómo llegar a un campo', 'js/campos.js', ['Busca el campo y rellena ruta con las coordenadas de Google Maps.'], 'subir', ''],
+  ['La sede del equipo', 'js/config.js, SEDE', ['campo y direccion: lo que se lee. punto: las coordenadas de Google Maps.', 'rffmCampo y rffmEquipo: los códigos de la RFFM.', 'De aquí salen el tiempo y cómo llegar a los partidos en casa.'], 'subir', ''],
+  ['La previsión del tiempo', 'js/config.js, TIEMPO', ['activo: false la quita. dias: con cuántos de antelación sale (16 como mucho).', 'donde: SEDE, siempre la del equipo, o CAMPO, el campo donde se juega el partido.', 'avisos: lo que puede influir, con cuándo salta y qué se dice en partidos y en entrenos. avisosMax: cuántos salen.', 'cita: el enlace pequeño a Open-Meteo al final del detalle, como piden sus condiciones. Con false se quita. En Datos, en el avatar, sale siempre.'], 'subir', ''],
   ['Cuántos días antes se pregunta si pueden ir', 'js/config.js', ['DIAS_DISPONIBILIDAD.', 'El aviso al móvil sale desde 4 días antes. Se cambia en pedir_disponibilidad_push(), dentro de 1_base_de_datos.sql.'], 'subir', ''],
+  ['La tarjeta del próximo entreno en Inicio', 'js/config.js, ENTRENO_INICIO', ['activo: false la quita. dias: con cuántos de antelación sale (14 como mucho).', 'titulo, aviso y dicho: sus textos.'], 'subir', ''],
   ['La formación de partida', 'js/config.js', ['FORMACION: 4-4-2, 4-3-3, 4-2-3-1, 3-5-2 o 5-3-2.'], 'subir', ''],
   ['Los tipos de evento y sus cargos', 'js/eventos.js', ['Añade una línea en TIPOS o en CARGOS. No quites TECNICO ni ACOMPANANTE.'], 'subir', ''],
   ['Un gestor nuevo', 'Supabase', ['Authentication, Users, Add user: su email y una contraseña.', 'Ponlo en v_gestores de supabase/2_tu_equipo.sql y ejecútalo.', 'Para quitarlo, borra su fila en la tabla editores.'], 'sql', ''],
@@ -736,7 +751,7 @@ const REPLICAR = [
     'En GitHub: Settings, Pages, Source: «GitHub Actions». No subas nada a <code>main</code> hasta el paso 5.',
   ]],
   ['Pon tu equipo en la app', [
-    '<code>js/config.js</code>: CLUB, MARCA y las prendas de ROPA. La camiseta dibujada es la del CDV: usa otro dibujo o fotos.',
+    '<code>js/config.js</code>: CLUB, MARCA, SEDE (tu campo) y las prendas de ROPA. La camiseta dibujada es la del CDV: usa otro dibujo o fotos.',
     '<code>resources/iconos</code>: tus cinco ficheros, con los mismos nombres.',
     '<code>manifest.webmanifest</code> e <code>index.html</code>: el nombre y la descripción.',
     '<code>js/normativa.js</code>, <code>js/cuotas.js</code> y <code>js/ejercicios.js</code>: adáptalos. <code>js/campos.js</code>: quita los campos del otro grupo.',

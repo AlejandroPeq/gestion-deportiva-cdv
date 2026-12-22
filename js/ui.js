@@ -66,6 +66,7 @@ const TRAZOS = {
   tarjeta: 'M9 3.5h9v13H9zM6 8v12.5h8.5',
   ausencia: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21c0-4 3-6.5 7-6.5 1.2 0 2.300.2 3.300.6M16 16l5 5M21 16l-5 5',
   candado: 'M6 10.500h12V20H6zM8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3M12 14v2.500',
+  ojo: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   movil: 'M7 2.5h10v19H7zM11 18.5h2',
   respeto: 'M4 5h16v11h-8l-5 4v-4H4zM12 8v3.5M12 13.5v.1',
   alerta: 'M12 4l9 16H3zM12 10v4M12 17v.2',
@@ -86,6 +87,21 @@ const TRAZOS = {
   ropa: 'M10 6.500a2 2 0 1 1 3 1.700c-.600.400-1 .900-1 1.600v.400L3.600 15.900A1.600 1.600 0 0 0 4.500 19h15a1.600 1.600 0 0 0 .900-3.100L12 10.200',
   idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.600.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z',
   pizarra: 'M3 5h18v13H3zM12 18v3M8 21h8M6.5 8.5l3 3M9.5 8.5l-3 3M16 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 14c2 1 3.5 0 4.5-1.5',
+  // El tiempo (js/tiempo.js).
+  sol: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.700l1.4-1.400',
+  luna: 'M20 14.500A8.500 8.500 0 1 1 9.500 4 6.800 6.800 0 0 0 20 14.500z',
+  claros: 'M6.5 20a3.6 3.6 0 0 1-.3-7.2 4.9 4.9 0 0 1 9.5-1 4.1 4.1 0 0 1-.4 8.2z M12.200 5.700a4 4 0 0 1 6.900 4M15.500 1.500v.9M21.900 7.500h-.9M20.100 3l-.7.7',
+  'claros-noche': 'M6.5 20a3.6 3.6 0 0 1-.3-7.2 4.9 4.9 0 0 1 9.5-1 4.1 4.1 0 0 1-.4 8.2z M13 5.500A5 5 0 0 1 16.500 2a4.200 4.200 0 0 0 5 5.300 5 5 0 0 1-2 3.200',
+  nubes: 'M6.5 20a3.6 3.6 0 0 1-.3-7.2 4.9 4.9 0 0 1 9.5-1 4.1 4.1 0 0 1-.4 8.2z M11.500 5.200a4 4 0 0 1 7.500 1.100 3.400 3.400 0 0 1 1.700 6.200',
+  niebla: 'M7 14.5a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.5-1.1 4.5 4.5 0 0 1-.4 8.9z M5 18h14M8 21.300h8',
+  llovizna: 'M7 14.5a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.5-1.1 4.5 4.5 0 0 1-.4 8.9z M9.500 18l-.8 2.200M15 18l-.8 2.200',
+  lluvia: 'M7 14.5a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.5-1.1 4.5 4.5 0 0 1-.4 8.9z M8.500 17.700l-1.400 3.800M13 17.700l-1.400 3.800M17.500 17.700l-1.400 3.800',
+  nieve: 'M7 14.5a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.5-1.1 4.5 4.5 0 0 1-.4 8.9z M8 18.500v.01M12 21.300v.01M16 18.500v.01',
+  tormenta: 'M7 14.5a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.5-1.1 4.5 4.5 0 0 1-.4 8.9z M12.800 17l-2.600 2.700h3.600L11.200 22.500',
+  viento: 'M3 9h10.500a2.800 2.800 0 1 0-2.700-3.500M3 13h15a2.800 2.800 0 1 1-2.700 3.500M3 17h7.500',
+  gota: 'M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z',
+  copo: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500',
+  termometro: 'M14 14.500V5a2.500 2.500 0 0 0-5 0v9.500a4.200 4.200 0 1 0 5 0zM11.500 9v8M17 6h2.500M17 10h2.500',
 };
 /** El trazo suelto de un icono, para dibujarlo en un lienzo. */
 export const trazo = n => TRAZOS[n];
@@ -221,6 +237,43 @@ export const conVolver = abrir => { volver = { abrir, hasta: Date.now() + 10000 
 /** La ventana que se abre recoge a dónde vuelve su «Atrás» (o null). */
 export const tomarVolver = () => { const v = volver && Date.now() < volver.hasta ? volver.abrir : null; volver = null; return v; };
 
+/**
+ * Al abrirse el teclado del móvil, la ventana se apoya encima de él y el campo en el que se escribe queda a la vista.
+ * El navegador no lo hace siempre solo: el teclado tapa la página sin cambiar su altura, y solo lo cuenta `visualViewport`.
+ */
+function seguirTeclado(d, rueda) {
+  const vista = window.visualViewport;
+  if (!vista) return;
+  const verCampo = () => {
+    const campo = document.activeElement;
+    if (!d.dataset.teclado || !rueda.contains(campo) || !campo.matches('input, textarea, select')) return;
+    const c = (campo.closest('.campo') ?? campo).getBoundingClientRect(), r = rueda.getBoundingClientRect();
+    const arriba = c.top - r.top - 10, abajo = c.bottom - r.bottom + 10;
+    if (arriba < 0 || c.height + 20 > r.height) rueda.scrollTop += arriba;
+    else if (abajo > 0) rueda.scrollTop += abajo;
+  };
+  const ajustar = () => {
+    // Hasta dónde llega la página por abajo, sin contar lo que ya se haya subido la ventana.
+    const css = getComputedStyle(d);
+    const suelo = d.offsetTop + d.offsetHeight + parseFloat(css.marginBottom) + parseFloat(css.bottom);
+    const tapado = vista.scale > 1.01 ? 0 : Math.round(suelo - vista.offsetTop - vista.height); // con zoom no es el teclado
+    if (tapado < 100) { // la barra del navegador, no un teclado
+      delete d.dataset.teclado;
+      d.style.removeProperty('--teclado');
+      d.style.removeProperty('--visible');
+      return;
+    }
+    d.dataset.teclado = vista.height < 260 ? 'justo' : 'si';
+    d.style.setProperty('--teclado', `${tapado}px`);
+    d.style.setProperty('--visible', `${Math.round(vista.height) - 10}px`);
+    verCampo();
+  };
+  vista.addEventListener('resize', ajustar);
+  vista.addEventListener('scroll', ajustar);
+  rueda.addEventListener('focusin', () => setTimeout(verCampo)); // de un campo a otro, con el teclado ya abierto
+  d.addEventListener('close', () => { vista.removeEventListener('resize', ajustar); vista.removeEventListener('scroll', ajustar); });
+}
+
 export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra = '', alMontar, alEnviar }) {
   const atras = tomarVolver();
   const d = document.createElement('dialog');
@@ -252,7 +305,8 @@ export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra
     const malo = form.querySelector('input:invalid, select:invalid, textarea:invalid');
     if (malo) {
       const nombre = malo.closest('label')?.querySelector('span')?.textContent;
-      fallo(`${nombre ? `${nombre}: ` : ''}${malo.validationMessage}`);
+      const { patternMismatch, typeMismatch } = malo.validity; // con formato propio, su texto (data-error) y no el del navegador
+      fallo(`${nombre ? `${nombre}: ` : ''}${((patternMismatch || typeMismatch) && malo.dataset.error) || malo.validationMessage}`);
       return malo.focus();
     }
     ocupado = enviar.disabled = true;
@@ -262,6 +316,7 @@ export function hoja({ titulo, cuerpo, boton = 'Guardar', peligro = false, extra
   });
   ponerSubir(d, d.querySelector('.hoja-cuerpo'));
   d.showModal();
+  seguirTeclado(d, d.querySelector('.hoja-cuerpo'));
   alMontar?.(form, { cerrar, fallo });
   return d;
 }
