@@ -1,7 +1,7 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // Al publicar, .github/workflows/publicar.yml cambia VERSION por la de la app (AAAA.MM.N) y los móviles
 // se actualizan. En local, súbela a mano para probar una actualización.
-const VERSION = '2026-12-22.28';
+const VERSION = '2026-12-22.30';
 const APP = `cdv-app-${VERSION}`;
 
 const ARCHIVOS = [
@@ -14,6 +14,7 @@ const ARCHIVOS = [
   'css/cumples.css', 'js/cumples.js', 'css/regalos.css', 'js/vistas/regalos.js', 'resources/iconos/escudo-blanco.svg',
   'css/ropa.css', 'js/ropa/calculos.js', 'js/ropa/estilos.js', 'js/ropa/dibujos.js', 'js/ropa/piezas.js', 'js/ropa/formularios.js', 'js/ropa/informe.js', 'resources/fonts/dorsal-cdv.woff2',
   'resources/ropa/camiseta-partido-azul.svg', 'resources/ropa/camiseta-partido-azul-espalda.svg', 'resources/maniqui/cuerpo.webp', 'resources/maniqui/camiseta-partido-azul.webp', 'resources/maniqui/camiseta-partido-blanca.webp', 'resources/maniqui/pantalon-azul-partido.webp', 'resources/maniqui/pantalon-blanco-partido.webp', 'resources/maniqui/pantalon-rojo-partido.webp', 'resources/maniqui/medias-azul.webp', 'resources/maniqui/medias-rojas.webp',
+  'resources/ropa/camiseta-portero-rosa.svg', 'resources/maniqui/camiseta-portero-rosa.webp', 'resources/ropa/camiseta-portero-verde.svg', 'resources/maniqui/camiseta-portero-verde.webp', 'resources/ropa/pantalon-portero-rosa.svg', 'resources/maniqui/pantalon-portero-rosa.webp', 'resources/ropa/pantalon-portero-verde.svg', 'resources/maniqui/pantalon-portero-verde.webp', 'resources/ropa/medias-portero-rosas.svg', 'resources/maniqui/medias-portero-rosas.webp', 'resources/ropa/medias-portero-verdes.svg', 'resources/maniqui/medias-portero-verdes.webp', 'resources/maniqui/guantes.webp', 'resources/ropa/camiseta-portero-rosa-espalda.svg', 'resources/ropa/camiseta-portero-verde-espalda.svg',
   'resources/ropa/camiseta-partido-blanca.svg', 'resources/ropa/camiseta-partido-blanca-espalda.svg', 'resources/ropa/pantalon-azul-partido.svg', 'resources/ropa/pantalon-rojo-partido.svg', 'resources/ropa/pantalon-blanco-partido.svg', 'resources/ropa/camiseta.svg', 'resources/ropa/camiseta-espalda.svg', 'resources/ropa/medias-azul.svg', 'resources/ropa/medias-rojas.svg', 'resources/ropa/chandal.svg', 'resources/ropa/sudadera.svg', 'resources/ropa/sudadera-espalda.svg', 'resources/ropa/chaqueta.svg', 'resources/ropa/abrigo.svg', 'resources/ropa/abrigo-espalda.svg', 'resources/ropa/mochila.svg', 'resources/ropa/bolsa.svg', 'resources/ropa/otra.svg', 'js/vistas/ropa.js', 'js/vistas/ideas.js', 'js/guia/escenas-ropa.js',
   'css/eventos.css', 'js/eventos.js', 'js/eventos/calculos.js', 'js/eventos/estilos.js', 'js/eventos/formularios.js', 'js/eventos/informe.js', 'js/vistas/eventos.js', 'js/vistas/evento.js',
   'css/guia.css', 'js/guia.js', 'js/escenas.js', 'js/guia/temas.js', 'js/guia/piezas.js', 'js/guia/escenas-equipo.js', 'js/guia/escenas-datos.js', 'js/guia/escenas-gestores.js', 'js/guia/escenas-entrenos.js', 'js/guia/escenas-cuotas.js', 'js/guia/escenas-estrategia.js', 'resources/iconos/icono-180.png',

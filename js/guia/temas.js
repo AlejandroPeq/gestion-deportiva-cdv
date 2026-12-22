@@ -109,7 +109,7 @@ export const GRUPOS = [
         [3, 'Mira si vas', 'Arriba te dice si estás convocado, con la hora y el lugar de la convocatoria.'],
         [5.4, 'Toca «La he leído»', 'Confirma toda la plantilla, vayas convocado o no. Así se sabe quién falta.'],
       ],
-      notas: [['Qué ropa llevar', 'En la pestaña «Indumentaria», un maniquí lleva puesto lo que hay que ponerse para jugar. En «Lleva también» está lo demás que hay que traer.'], ['Si cambia algo', 'Cuando se publican cambios hay que volver a confirmarla.'], ['¿Te has equivocado?', 'Toca «Desmarcar» en tu tarjeta.']] },
+      notas: [['Qué ropa llevar', 'En la pestaña «Indumentaria», un maniquí lleva puesto lo que hay que ponerse para jugar; arriba cambias entre Jugador y Portero. En «Lleva también» está lo demás que hay que traer.'], ['Si cambia algo', 'Cuando se publican cambios hay que volver a confirmarla.'], ['¿Te has equivocado?', 'Toca «Desmarcar» en tu tarjeta.']] },
     { id: 'multas', icono: 'multas', titulo: 'Multas', resumen: 'Quién debe, plazos y podio', escena: equipo('escenaMultas'),
       pasos: [
         [0, 'Lo que está por cobrar', 'El total del equipo y quién debe qué.'],
@@ -209,7 +209,7 @@ export const GRUPOS = [
         [7.6, 'Mira quién la ha leído', 'Va contando las confirmaciones de toda la plantilla.'],
         [10.2, 'Avisa o compártela', '«Avisar» llega a quien falta por leerla. «Compartir» la manda al grupo con el enlace.'],
       ],
-      notas: [['La indumentaria', 'En la pestaña «Indumentaria», toca el maniquí o las prendas de al lado para cambiar camiseta, pantalón y medias, y abajo marca chándal, sudadera, camiseta de entreno o abrigo. Empieza con la del último partido y se publica con la convocatoria.'], ['Si cambias algo', 'Al publicar los cambios, todos tienen que volver a confirmar.'], ['Retirar o eliminar', '«Guardar borrador» guarda lo elegido sin que lo vean los jugadores. «Retirar» oculta la que ya está publicada sin perder nada. La papelera, al lado de publicar, elimina la convocatoria: borra los convocados, el once, la hora, el lugar y la indumentaria.']] },
+      notas: [['La indumentaria', 'En la pestaña «Indumentaria», toca el maniquí o las prendas de al lado para cambiar camiseta, pantalón y medias, y abajo marca chándal, sudadera, camiseta de entreno o abrigo. En «Portero» eliges la suya: con la camiseta, el pantalón y las medias van a juego. Empieza con la del último partido y se publica con la convocatoria.'], ['Si cambias algo', 'Al publicar los cambios, todos tienen que volver a confirmar.'], ['Retirar o eliminar', '«Guardar borrador» guarda lo elegido sin que lo vean los jugadores. «Retirar» oculta la que ya está publicada sin perder nada. La papelera, al lado de publicar, elimina la convocatoria: borra los convocados, el once, la hora, el lugar y la indumentaria.']] },
     { id: 'once', icono: 'campo', titulo: 'Colocar el once', resumen: 'Formación y posiciones', escena: gestores('escenaOnce'),
       pasos: [
         [0, 'Marca a los titulares', 'En Alineación, elige «Once» y cada uno aparece en el campo.'],

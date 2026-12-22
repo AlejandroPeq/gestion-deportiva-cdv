@@ -22,11 +22,12 @@ const TIPO = { '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/web
 const datos = ruta => `data:${TIPO[extname(ruta)]};base64,${readFileSync(join(RAIZ, ruta)).toString('base64')}`;
 const capas = [['cuerpo', 0]];
 for (const [zona, n] of [['medias', 1], ['pantalon', 2], ['camiseta', 3]]) {
-  for (const c of INDUMENTARIA.zonas[zona]) {
+  for (const c of [...INDUMENTARIA.zonas[zona], ...(INDUMENTARIA.portero?.zonas[zona] ?? [])]) {
     const p = ROPA.prendas[c];
     if (p?.puesta) capas.push([p.puesta.split('/').pop().replace('.webp', ''), n, datos(p.imagen), datos(p.espalda ?? p.imagen)]);
   }
 }
+if (INDUMENTARIA.portero?.guantes) capas.push([INDUMENTARIA.portero.guantes.split('/').pop().replace('.webp', ''), 4]);
 
 // En la página: compila el dibujo y lo pinta por franjas, varias veces con el píxel movido, para que los bordes salgan suaves.
 async function pintar(fuente, ANCHO, ALTO, PASADAS, [, capa, delante, detras]) {

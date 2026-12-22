@@ -1335,12 +1335,18 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 /* Indumentaria (js/indumentaria.js). El maniquí son imágenes del mismo tamaño, una encima de otra. */
 .ind { margin-bottom: 22px; padding: 18px 16px; border-radius: var(--r); background: radial-gradient(85% 60% at 26% 34%, rgb(61 107 255 / .2), transparent), var(--sup); }
 .ind h2 { padding-inline: 4px; }
+/* Jugador o portero: pequeño, dentro de la tarjeta, para que no compita con las pestañas de arriba. */
+.ind-quien { max-width: 440px; margin: 0 auto 16px; }
+.ind-quien .segmentos { padding: 4px; background: rgb(10 11 14 / .45); }
+.ind-quien .segmentos > * { min-height: 40px; font-size: .9rem; }
+.ind-quien .segmentos > [aria-pressed=true] { color: #fff; }
+.ind-quien .segmentos > [aria-pressed=true]::before { background: var(--azul); }
 .ind-cuerpo { display: grid; grid-template-columns: clamp(118px, 100vw - 226px, 190px) minmax(0, 1fr); gap: 10px; max-width: 440px; margin: 4px auto 0; }
 .ind-figura { position: relative; aspect-ratio: 560 / 1428; }
 .ind-figura > * { position: absolute; }
 .ind-capa { inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ind-tocar { left: 0; width: 100%; border-radius: 22px; }
-.ind-tocar.camiseta { top: 20%; height: 32%; } .ind-tocar.pantalon { top: 52%; height: 16%; } .ind-tocar.medias { top: 73%; height: 27%; }
+.ind-tocar.camiseta { top: 18%; height: 32%; } .ind-tocar.pantalon { top: 50%; height: 15%; } .ind-tocar.medias { top: 72%; height: 28%; }
 /* A la altura de cada prenda, su nombre y una línea que lleva a ella. */
 .ind.ver .ind-cuerpo { grid-template-columns: clamp(150px, 100vw - 196px, 210px) minmax(0, 1fr); }
 .ind-zonas { display: grid; grid-template-rows: 51fr 20fr 29fr; }

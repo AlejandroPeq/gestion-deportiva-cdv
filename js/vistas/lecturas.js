@@ -5,7 +5,7 @@
 import { estado, jugador, confirmarLectura, desmarcarLectura, anularLectura } from '../datos.js';
 import { participacionesDe, porPosicion, demarcacion, dorsales } from '../calculos.js';
 import { html, icono, alias, avatar, confirmar, mensaje, hora, dia, diaISO, segmentos } from '../ui.js';
-import { verIndumentaria } from '../indumentaria.js';
+import { verIndumentaria, olvidarQuien, accionQuien } from '../indumentaria.js';
 import { INDUMENTARIA } from '../config.js';
 import { listaPlegable } from './comunes.js';
 import { miJugador, miTecnico, elegirJugador } from '../identidad.js';
@@ -79,7 +79,7 @@ const grupo = (titulo, filas, p, dorsal, abierta) => filas.length > 0 && listaPl
 
 let pestana = 'convocados';
 /** Al entrar en un partido se empieza por los convocados. */
-export const primeraPestana = () => { pestana = 'convocados'; };
+export const primeraPestana = () => { pestana = 'convocados'; olvidarQuien(); };
 /** Los convocados y la indumentaria, cada uno en su pestaña. Sin indumentaria no hacen falta. */
 export const enPestanas = (convocados, ropa) => (ropa ? html`<div class="conv-pestanas">${segmentos('ver-convocatoria', [['convocados', 'Convocados'], ['ropa', INDUMENTARIA.titulo]], pestana, 'Contenido de la convocatoria')}</div>
   <div class="conv-panel" data-panel="convocados" ${pestana !== 'convocados' && 'hidden'}>${convocados}</div>
@@ -103,6 +103,7 @@ export function bloqueLecturas(p, { abierta } = {}) {
 
 /** Acciones para las vistas que muestran el bloque. */
 export const accionesLectura = {
+  ...accionQuien,
   'ver-convocatoria'(b) { // sin repintar: lo que se estaba eligiendo sigue igual
     pestana = b.dataset.valor;
     const caja = b.closest('.conv-pestanas');

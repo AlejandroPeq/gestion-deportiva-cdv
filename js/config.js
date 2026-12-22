@@ -74,6 +74,14 @@ export const ROPA = {
     PANTALON_AZUL: { texto: 'Pantalón Azul Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-azul-partido.svg', puesta: 'resources/maniqui/pantalon-azul-partido.webp' },
     PANTALON_BLANCO: { texto: 'Pantalón Blanco Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-blanco-partido.svg', puesta: 'resources/maniqui/pantalon-blanco-partido.webp' },
     PANTALON_ROJO: { texto: 'Pantalón Rojo Partido', parte: 'inferior', imagen: 'resources/ropa/pantalon-rojo-partido.svg', puesta: 'resources/maniqui/pantalon-rojo-partido.webp', sinPedir: true },
+    PORTERO_ROSA: { texto: 'Camiseta Portero Rosa', parte: 'superior', imagen: 'resources/ropa/camiseta-portero-rosa.svg', puesta: 'resources/maniqui/camiseta-portero-rosa.webp',
+      espalda: 'resources/ropa/camiseta-portero-rosa-espalda.svg', sinPedir: true },
+    PANTALON_PORTERO_ROSA: { texto: 'Pantalón Portero Rosa', parte: 'inferior', imagen: 'resources/ropa/pantalon-portero-rosa.svg', puesta: 'resources/maniqui/pantalon-portero-rosa.webp', sinPedir: true },
+    MEDIAS_PORTERO_ROSAS: { texto: 'Medias Portero Rosas', parte: 'inferior', imagen: 'resources/ropa/medias-portero-rosas.svg', puesta: 'resources/maniqui/medias-portero-rosas.webp', sinPedir: true },
+    PORTERO_VERDE: { texto: 'Camiseta Portero Verde', parte: 'superior', imagen: 'resources/ropa/camiseta-portero-verde.svg', puesta: 'resources/maniqui/camiseta-portero-verde.webp',
+      espalda: 'resources/ropa/camiseta-portero-verde-espalda.svg', sinPedir: true },
+    PANTALON_PORTERO_VERDE: { texto: 'Pantalón Portero Verde', parte: 'inferior', imagen: 'resources/ropa/pantalon-portero-verde.svg', puesta: 'resources/maniqui/pantalon-portero-verde.webp', sinPedir: true },
+    MEDIAS_PORTERO_VERDES: { texto: 'Medias Portero Verdes', parte: 'inferior', imagen: 'resources/ropa/medias-portero-verdes.svg', puesta: 'resources/maniqui/medias-portero-verdes.webp', sinPedir: true },
     CAMISETA: { texto: 'Camiseta', parte: 'superior', imagen: 'resources/ropa/camiseta.svg',
       espalda: 'resources/ropa/camiseta-espalda.svg', dorsal: { x: 50, y: 38, alto: 38, color: '#ffffff', borde: '#111a40' } },
     MEDIAS_AZUL: { texto: 'Medias Azul', parte: 'inferior', imagen: 'resources/ropa/medias-azul.svg', puesta: 'resources/maniqui/medias-azul.webp' },
@@ -92,7 +100,10 @@ export const ROPA = {
 // Lo que elige el gestor al preparar la convocatoria, con las prendas de ROPA (sus claves). La primera de cada zona es
 // la que se propone la primera vez; después, la del último partido.
 //   zonas    lo que se lleva para jugar, puesto en el maniquí: siempre una camiseta, un pantalón y unas medias
-//   ademas   lo que se puede añadir, en este orden. Sale debajo, marcado
+//   portero  opcional: la suya, que se elige aparte. Sus zonas y sus guantes (los lleva siempre). aJuego: al cambiar la
+//            camiseta cambian también el pantalón y las medias que están en su mismo sitio de la lista; luego se puede
+//            tocar cada una. Sin portero, no sale el selector Jugador / Portero y todos van igual
+//   ademas   lo que se puede añadir, en este orden y para todos. Sale debajo, marcado
 //   nombres  opcional: cómo se llama aquí una prenda, si no es como en ROPA
 export const INDUMENTARIA = {
   titulo: 'Indumentaria',
@@ -103,8 +114,19 @@ export const INDUMENTARIA = {
     pantalon: ['PANTALON_AZUL', 'PANTALON_BLANCO', 'PANTALON_ROJO'],
     medias: ['MEDIAS_AZUL', 'MEDIAS_ROJAS'],
   },
+  portero: {
+    guantes: 'resources/maniqui/guantes.webp',
+    aJuego: true,
+    zonas: {
+      camiseta: ['PORTERO_ROSA', 'PORTERO_VERDE'],
+      pantalon: ['PANTALON_PORTERO_ROSA', 'PANTALON_PORTERO_VERDE'],
+      medias: ['MEDIAS_PORTERO_ROSAS', 'MEDIAS_PORTERO_VERDES'],
+    },
+  },
   ademas: ['CHANDAL', 'SUDADERA', 'CAMISETA', 'ABRIGO'],
-  nombres: { CAMISETA: 'Camiseta de entreno', PANTALON_AZUL: 'Pantalón Azul', PANTALON_BLANCO: 'Pantalón Blanco', PANTALON_ROJO: 'Pantalón Rojo' },
+  nombres: { CAMISETA: 'Camiseta de entreno', PANTALON_AZUL: 'Pantalón Azul', PANTALON_BLANCO: 'Pantalón Blanco', PANTALON_ROJO: 'Pantalón Rojo',
+    PORTERO_VERDE: 'Camiseta Verde', PANTALON_PORTERO_VERDE: 'Pantalón Verde', MEDIAS_PORTERO_VERDES: 'Medias Verdes',
+    PORTERO_ROSA: 'Camiseta Rosa', PANTALON_PORTERO_ROSA: 'Pantalón Rosa', MEDIAS_PORTERO_ROSAS: 'Medias Rosas' },
 };
 
 // ---- Regalos de cumpleaños (el campo de regalos de cada cumpleañero) -------------------

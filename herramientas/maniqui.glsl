@@ -5,7 +5,7 @@
 precision highp float;
 uniform vec2 tam, mover;    // tamaño de la imagen y desplazamiento del píxel, para suavizar los bordes
 uniform int cero;           // siempre 0: evita que la tarjeta desenrolle los bucles y tarde en preparar el dibujo
-const int capa = CAPA;      // 0 el cuerpo, 1 las medias, 2 el pantalón, 3 la camiseta
+const int capa = CAPA;      // 0 el cuerpo, 1 las medias, 2 el pantalón, 3 la camiseta, 4 los guantes
 uniform sampler2D delante, detras;
 out vec4 salida;
 
@@ -47,9 +47,9 @@ float abre(float s) { return s < 0. ? .17 : -.66; }
 // ---- Cuerpo ------------------------------------------------------------------------------------
 float cabeza(vec3 p) {
   p -= vec3(0, 1.588, 0); p /= .88; p.xz = gira(-.10) * p.xz; p.yz = gira(.05) * p.yz;
-  float d = huevo(p, vec3(0, .158, -.014), vec3(.082, .096, .102));
-  d = smin(d, huevo(p, vec3(0, .090, .022), vec3(.066, .092, .074)), .07);
-  d = smin(d, huevo(p, vec3(0, .020, .050), vec3(.032, .026, .032)), .06);      // barbilla
+  float d = huevo(p, vec3(0, .146, -.010), vec3(.090, .092, .102));
+  d = smin(d, huevo(p, vec3(0, .096, .018), vec3(.075, .078, .078)), .07);
+  d = smin(d, huevo(p, vec3(0, .036, .044), vec3(.040, .026, .036)), .06);      // barbilla
   d = smin(d, huevo(p, vec3(0, .100, .082), vec3(.016, .046, .020)), .05);      // el eje de la cara, apenas
   vec3 q = vec3(abs(p.x), p.yz);
   return smax(d, -huevo(q, vec3(.044, .118, .135), vec3(.040, .024, .045)), .06) * .88; // las cuencas, insinuadas
@@ -78,11 +78,15 @@ float brazo(vec3 p, float s) {
   b = encaja(encaja(b, p, c, .032), p, m, .021);
   return min(min(min(d, a), b), min(bola(p, c, .032), bola(p, m, .021)));
 }
-float mano(vec3 p, float s) {
+vec3 enMano(vec3 p, float s) { // en las medidas de la mano: x, hacia el muslo; y, hacia los dedos; z, hacia el pulgar
   vec3 m = muneca(s), y = normalize(muneca(s) - codo(s) + vec3(0, -.06, -.02)), z = normalize(vec3(-s * .42, 0, 1.)), x;
   z = normalize(z - y * dot(z, y)); x = cross(y, z) * s;           // x: del dorso a la palma; y: hacia los dedos; z: hacia el pulgar
   p = (p - m) / .93; p = vec3(dot(p, x), dot(p, y), dot(p, z));
-  float lado = dot(x, vec3(-s, 0, 0)) > 0. ? 1. : -1.; p.x *= lado; // +x siempre hacia el muslo
+  p.x *= dot(x, vec3(-s, 0, 0)) > 0. ? 1. : -1.;
+  return p;
+}
+float mano(vec3 p, float s) {
+  p = enMano(p, s);
   float d = huevo(p, vec3(.002, .052, .002), vec3(.0165, .046, .040));
   d = smin(d, hueso(p, vec3(0, .018, 0), vec3(.001, .070, .004), .019, .017), .02);
   for (int i = 0; i < 4; i++) {
@@ -256,9 +260,28 @@ float camiseta(vec3 p) {
   return smax(d, -e, .004) * .62;
 }
 
+// ---- Guantes de portero -------------------------------------------------------------------------
+float guantes(vec3 p) {
+  float s = p.x < 0. ? -1. : 1.; vec3 m = muneca(s), arriba = normalize(codo(s) - m), q = enMano(p, s);
+  float d = mano(p, s) - .0068;
+  float puno = hueso(p, m + arriba * .040, m - arriba * .020, .0375, .0330);
+  puno = smax(puno, dot(p - m, arriba) - .046, .004);
+  puno -= .0018 * smoothstep(.016, .013, abs(dot(p - m, arriba) - .012)); // la cinta de la muñeca
+  d = smin(d, puno, .012);
+  return (d + .0010 * smoothstep(.0016, 0., abs(q.y - .080)) * step(q.x, 0.)) * .9;
+}
+vec3 colorGuantes(vec3 p) {
+  float s = p.x < 0. ? -1. : 1.; vec3 m = muneca(s), q = enMano(p, s); float a = dot(p - m, normalize(codo(s) - m));
+  const vec3 BLANCO = vec3(.93, .95, 1.), AZUL = vec3(.239, .42, 1.), NOCHE = vec3(.09, .13, .33);
+  if (abs(a - .012) < .015) return AZUL;
+  if (a > .0) return NOCHE;
+  if (q.y > .040 && q.y < .080 && q.x < .012 && abs(q.z - .002) < .031) return AZUL; // el refuerzo del dorso
+  return BLANCO;
+}
+
 // ---- Todo junto --------------------------------------------------------------------------------
 float botas(vec3 p) { return min(bota(p, -1.), bota(p, 1.)); }
-float escena(vec3 p) { return min(min(min(cuerpo(p, false), medias(p)), botas(p)), min(pantalon(p), camiseta(p))); }
+float escena(vec3 p) { float d = min(min(min(cuerpo(p, false), medias(p)), botas(p)), min(pantalon(p), camiseta(p))); return capa == 4 ? min(d, guantes(p)) : d; }
 /** Lo que se ve en esta capa. x: distancia; y: 1 si es la prenda (o la bota, en el cuerpo), 0 si el cuerpo. El cuerpo tapado no cuenta. */
 vec2 visible(vec3 p) {
   if (capa == 0) { float c = cuerpo(p, true), b = botas(p); return b < c ? vec2(b, 1.) : vec2(c, 0.); }
@@ -266,6 +289,7 @@ vec2 visible(vec3 p) {
   resto = min(brazo(p, s), mano(p, s));
   if (capa == 1) { prenda = medias(p); resto = min(resto, botas(p)); }
   else if (capa == 2) { prenda = pantalon(p); resto = min(resto, max(pierna(p, s), p.y - .70)); }
+  else if (capa == 4) { prenda = guantes(p); resto = min(pantalon(p), min(pierna(p, s), pecho(p))); }
   else { prenda = camiseta(p); resto = min(resto, min(cabeza(p), cuello(p))); }
   return prenda < resto ? vec2(prenda, 1.) : vec2(resto, 0.);
 }
@@ -300,6 +324,7 @@ vec3 telaCamiseta(vec3 p) {
   }
   vec2 ab = talle(p.y); float an = atan(p.x / ab.x, p.z / ab.y);
   bool atras = abs(an) > PI / 2.; if (atras) an = sign(an) * PI - an;
+  else { float f = p.x / ab.x; an = mix(asin(clamp(f, -1., 1.)), an, smoothstep(.66, .90, abs(f))); } // que el bulto del pecho no tuerza el escudo ni las letras
   // por delante, el dibujo sin estirar; los costados se reparten las franjas del borde
   float lado = abs(an), x = 100. + sign(an) * (lado < 1.07 ? 39. * lado : 41.7 + 6.6 * (lado - 1.07) / .501), y = 35.5 + (1.472 - p.y) / (1.472 - FALDON) * 137.;
   y = max(y, 28. + max(abs(x - 100.) - 18., 0.) * .28 + 1.5); y = min(y, 176.);
@@ -351,6 +376,7 @@ void main() {
   if (capa == 1) { color = lineal(telaMedias(p)); brillo = .05; dureza = 10.; }
   if (capa == 2) { color = lineal(telaPantalon(p)); brillo = .13; dureza = 16.; }
   if (capa == 3) { color = lineal(telaCamiseta(p)); brillo = .10; dureza = 14.; }
+  if (capa == 4) { color = lineal(colorGuantes(p)); brillo = .12; dureza = 16.; }
   vec3 x = vec3(cos(GIRO), 0, 0), z; mat2 g = gira(GIRO);
   vec3 l1 = vec3(-.52, .72, .72), l2 = vec3(.85, .15, .55), l3 = vec3(.75, .45, -.85), l4 = vec3(-.9, .2, -.75);
   l1.xz = g * l1.xz; l2.xz = g * l2.xz; l3.xz = g * l3.xz; l4.xz = g * l4.xz;
