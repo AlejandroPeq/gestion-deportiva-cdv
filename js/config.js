@@ -100,6 +100,8 @@ export const REGALOS = {
   diasDespues: 2,
   mensaje: 280,
   escudo: { imagen: 'resources/iconos/escudo-blanco.svg', opacidad: .55 },
+  // Lo que comparte quien cumple con «Invitar al equipo» ({enlace} = la dirección de su campo).
+  invitar: '¡Es mi cumple! 🎁 Déjame un regalo con un mensaje en mi campo: {enlace}',
   envoltorios: [
     ['Azul', '#3d6bff', '#ffffff', '#8fb4ff'],
     ['Blanco', '#ffffff', '#3d6bff', '#dfe6ff'],

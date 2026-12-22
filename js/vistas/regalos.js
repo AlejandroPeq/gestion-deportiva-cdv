@@ -4,7 +4,7 @@
 // Lo que hay en la base de datos solo se lee con campo_regalos(): quién lo dejó, qué había dentro y el mensaje no
 // salen hasta que se abre (el mensaje, solo para quien cumple). Estilos en css/regalos.css, clases rg-.
 import { estado, jugador, rpc, rpcLlave, avisar } from '../datos.js';
-import { html, icono, hoja, avatar, alias, aliasCorto, mensaje, vacio, entregar, plural } from '../ui.js';
+import { html, icono, hoja, avatar, alias, aliasCorto, mensaje, vacio, entregar, plural, compartirTexto } from '../ui.js';
 import { miJugador, unido, elegirJugador } from '../identidad.js';
 import { volver } from './comunes.js';
 import { temporadaRegalos, diaCumple, confeti } from '../cumples.js';
@@ -378,7 +378,7 @@ function regaloEnCampo(r, i, j) {
 function estadoTexto(j) {
   const n = lista.length, abiertos = lista.filter(r => r.abierto_at).length;
   if (esMio()) {
-    if (!n) return temp.abierta ? `Aún no hay regalos. Tus compañeros tienen hasta ${plural(REGALOS.diasDespues, 'día', 'días')} después de tu cumple.` : 'Este año no te dejaron regalos.';
+    if (!n) return temp.abierta ? `Aquí te dejan regalos tus compañeros (tú no puedes dejarte uno). Tienen hasta ${plural(REGALOS.diasDespues, 'día', 'días')} después de tu cumple: invítales para que no se les pase.` : 'Este año no te dejaron regalos.';
     if (!seAbren()) return `${plural(n, 'regalo te espera', 'regalos te esperan')}. Se abren el día de tu cumple: ${temp.faltan === 1 ? 'mañana' : `faltan ${temp.faltan} días`}.`;
     return abiertos === n ? '¡Los has abierto todos! Guarda el recuerdo.' : `Toca un regalo para abrirlo. ${abiertos ? `Llevas ${abiertos} de ${n}.` : ''}`;
   }
@@ -423,6 +423,7 @@ export default {
         ${puedeDejar && mia() && !colocar && html`<button type="button" class="boton" data-accion="colocar">${icono('campo')}Cambiar de sitio</button>`}
         ${colocar && html`<button type="button" class="boton" data-accion="no-colocar">Cancelar</button>`}
         ${mio && seAbren() && sinAbrir().length > 0 && html`<button type="button" class="boton principal" data-accion="abrir-uno">${icono('regalo')}Abrir ${sinAbrir().length === n ? 'el primero' : 'el siguiente'}</button>`}
+        ${mio && temp.abierta && html`<button type="button" class="boton ${!n && 'principal'}" data-accion="invitar">${icono('compartir')}Invitar al equipo</button>`}
         ${mio && abiertos > 0 && html`<button type="button" class="boton ${abiertos === n && 'principal'}" data-accion="recuerdo">${icono('descargar')}Guardar el recuerdo</button>`}
       </div>`;
   },
@@ -449,6 +450,10 @@ export default {
     });
   },
   acciones: {
+    async invitar() {
+      const enlace = new URL(`#/regalos/${id}`, location.href.split('#')[0]).href;
+      try { await compartirTexto(REGALOS.invitar.replace('{enlace}', enlace)); } catch (e) { mensaje(e.message, { error: true }); }
+    },
     async colocar() {
       const j = jugador(id);
       if (!await quienSoy(j)) return;

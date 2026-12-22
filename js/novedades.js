@@ -29,7 +29,7 @@ export const NOVEDADES = [
   ] },
   { fecha: '2026-12-21', puntos: [
     { seccion: 'plantilla', titulo: 'Regalos de cumpleaños', texto: 'Los días antes de un cumple, deja un regalo con un mensaje en su campo: tú eliges el envoltorio, qué hay dentro y dónde ponerlo.' },
-    { seccion: 'plantilla', titulo: 'Abre tus regalos', texto: 'Desde el día de tu cumple, cuando quieras. Uno a uno, con su mensaje, y al final guarda el recuerdo como imagen.' },
+    { seccion: 'plantilla', titulo: 'Abre tus regalos', texto: 'Desde el día de tu cumple, cuando quieras. Uno a uno, con su mensaje, y al final guarda el recuerdo como imagen. Y con «Invitar al equipo» compartes tu campo.' },
     { seccion: 'app', titulo: 'Te avisamos de todo lo nuevo', texto: 'Entrenos, jugadas, ideas, pedidos de ropa, cuotas y amistosos: en cuanto se crean, te llega al móvil. En los avisos eliges cuáles quieres.' },
     { seccion: 'app', titulo: 'Activa los avisos en tu móvil', texto: 'Decir quién eres no basta: hay que activarlos y dar permiso. Si te falta, la app te lo ofrece.' },
     { seccion: 'app', titulo: 'Quién recibe los avisos', texto: 'En «Móviles de los jugadores» ves quién los tiene activados y quién no.', gestores: true },

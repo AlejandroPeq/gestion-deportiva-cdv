@@ -71,7 +71,7 @@ export const GRUPOS = [
         [7, 'Felicita con un toque', 'Al abrir la app sale su ventana. Toca «Felicitar» y tu cara aparece entre los que le han felicitado.'],
       ],
       notas: [['Déjale un regalo en su campo', 'Unos días antes: elige envoltorio, qué hay dentro y un mensaje, y ponlo donde quieras del campo. Solo lo lee él al abrirlo.'],
-        ['Abre los tuyos cuando quieras', 'Desde el día de tu cumple, uno a uno. Al final, «Guardar el recuerdo» hace una imagen con todos los mensajes.'],
+        ['Abre los tuyos cuando quieras', 'Desde el día de tu cumple, uno a uno. Al final, «Guardar el recuerdo» hace una imagen con todos los mensajes. Con «Invitar al equipo» mandas tu campo por WhatsApp para que te dejen el suyo.'],
         ['También desde Inicio y su ficha', 'Ese día, Inicio y la ficha del jugador lo celebran. Tienes hasta dos días después para felicitarle.'],
         ['¿No quieres el aviso?', 'Quita «Cumpleaños» en los ajustes de avisos.'],
         ['Los gestores', 'Pueden poner o corregir la fecha de cualquiera con el lápiz de su ficha.']] },
