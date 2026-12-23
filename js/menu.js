@@ -1,6 +1,6 @@
 // Menú de abajo. En móvil es una sola fila: un botón con la sección actual, que abre un panel con todas,
-// y las pestañas de esa sección al lado. En ordenador salen todas las secciones. Los enlaces están en
-// index.html y los estilos en css/app.css (común y ordenador) y css/menu-fila.css (móvil).
+// y las pestañas de esa sección al lado. En ordenador y tablet salen todas, a un lado. Los enlaces están en
+// index.html y los estilos en css/app.css (común), css/menu-fila.css (móvil) y css/escritorio.css (ordenador y tablet).
 
 const boton = document.querySelector('.secciones'), nav = document.querySelector('.navegacion');
 const abierto = () => document.body.classList.contains('menu-abierto');

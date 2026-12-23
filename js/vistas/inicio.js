@@ -1,14 +1,16 @@
-import { estado, config } from '../datos.js';
+import { estado, config, persona } from '../datos.js';
 import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, deLiga, esPropio, sinHora } from '../calculos.js';
 import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
 import { pideLectura, lecturas } from './lecturas.js';
 import { miJugador, miPersona } from '../identidad.js';
 import { tipoDe } from '../eventos.js';
-import { tarjetaEntreno, releerEntreno, tarjetaSemana, accionesDisponibilidad, verTodos, admite, respuestaDe } from '../disponibilidad.js';
+import { tarjetaEntreno, releerEntreno, tarjetaSemana, accionesDisponibilidad, verTodos, admite, respuestaDe, repaso, cuantos } from '../disponibilidad.js';
 import { proximos, falta, PENDIENTE, personas } from '../eventos/calculos.js';
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { tarjetaCumple, accionesCumple } from '../cumples.js';
+import { tiraActivos } from '../activos.js';
+import { escritorio } from '../escritorio.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
 const mismoSitio = (a, b) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
@@ -74,7 +76,7 @@ function planEquipo() {
 /** Último partido. */
 function ultimo(p, b) {
   const [a, z] = equipos(p);
-  return html`<a class="pieza ancha" href="#/partido/${p.id}"><span class="pieza-fila"><span class="pieza-titulo">Último partido</span>${!esPropio(p) && racha(b.racha)}</span>
+  return html`<a class="pieza ancha ini-ultimo" href="#/partido/${p.id}"><span class="pieza-fila"><span class="pieza-titulo">Último partido</span>${!esPropio(p) && racha(b.racha)}</span>
     <span class="duelo"><span>${a[0]}</span><strong>${a[1]}<i>-</i>${z[1]}</strong><span>${z[0]}</span></span>
     <span class="pieza-pie prox-fecha">${diaLargo(p.fecha)} · ${etiquetaPartido(p)}</span></a>`;
 }
@@ -99,6 +101,22 @@ function casaFuera(ps) {
     <span class="cf-leyenda"><b class="V"></b>Victoria<b class="E"></b>Empate<b class="D"></b>Derrota</span></span>
     ${fila('En casa', r.filter(p => p.local_visitante === 'LOCAL'))}
     ${fila('Fuera', r.filter(p => p.local_visitante !== 'LOCAL'))}</a>`;
+}
+
+/** Ordenador y tablet: lo que le queda al gestor para el próximo partido, a un clic y con su estado. */
+function paraPreparar(p) {
+  const citados = participacionesDe(estado, p.id), once = citados.filter(x => x.titular).length, fuera = `partido/${p.id}`;
+  const fila = (ruta, dibujo, titulo, texto, chapa, hecho) => html`<li><a href="#/${fuera}/${ruta}">${icono(dibujo)}<span><strong>${titulo}</strong><small>${texto}</small></span><b class="${hecho && 'hecho'}">${chapa}</b>${icono('siguiente')}</a></li>`;
+  const r = verTodos() && admite(p) && cuantos(repaso(p)), publicada = !!p.convocatoria_publicada_at;
+  return html`<section class="ini-preparar"><h2>Para preparar</h2><ul>
+    ${fila('convocatoria', 'plantilla', 'Convocatoria', citados.length ? plural(citados.length, 'convocado') : 'Sin convocados', publicada ? 'Publicada' : 'Sin publicar', publicada)}
+    ${fila('alineacion', 'campo', 'Alineación', once ? `${once} de 11 titulares` : 'Once por elegir', once === 11 ? 'Hecha' : 'Pendiente', once === 11)}
+    ${r && fila('disponibilidad', 'hecho', 'Disponibilidad', `${plural(r.SI, 'puede', 'pueden')} · ${plural(r.NO, 'no puede', 'no pueden')}`, r.FALTA ? `${r.FALTA} sin responder` : 'Completa', !r.FALTA)}</ul></section>`;
+}
+/** Ordenador y tablet: el saludo, donde en el móvil no hay sitio. */
+function saludo() {
+  const yo = persona(miPersona());
+  return html`<header class="ini-saludo"><h1>${yo ? `Hola, ${aliasCorto(yo)}` : 'Hola'}</h1><p>${diaLargo(new Date().toISOString())}</p></header>`;
 }
 
 export default {
@@ -129,19 +147,21 @@ export default {
     const puntos5 = b.racha.reduce((t, p) => t + { V: 3, E: 1, D: 0 }[resultado(p)], 0);
     const faltaCita = sig && estado.esEditor && !sig.hora_convocatoria;
 
-    return html`<div class="bento">
+    // En ordenador y tablet, lo que hay que hacer va en su propia columna, siempre a la vista.
+    const lado = escritorio(), contestar = html`${tarjetaEntreno()}
+      ${tarjetaSemana()}
+      ${planEquipo()}`, casa = b.pj > 0 && casaFuera(liga);
+    return html`${lado && saludo()}${tiraActivos()}${lado && html`<aside class="ini-lado">${sig && estado.esEditor && paraPreparar(sig)}${contestar}${casa}</aside>`}<div class="bento">
       ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}
       ${tarjetaCumple()}
-      ${tarjetaEntreno()}
-      ${tarjetaSemana()}
-      ${planEquipo()}
+      ${!lado && contestar}
       ${faltaCita && html`<div class="pieza ancha aviso-cita"><span class="pieza-fila"><span><span class="pieza-titulo">Falta la hora de convocatoria</span>
         <span class="pieza-pie">${nombreEquipo(sig.rival)} · ${diaLargo(sig.fecha)}</span></span>
         <a class="boton mini" href="#/partido/${sig.id}/convocatoria">Ponerla</a></span></div>`}
       ${bloqueados.length > 0 && html`<a class="pieza ancha roja" href="#/multas"><span class="pieza-fila"><span><span class="pieza-titulo">No convocables hasta que paguen</span>
         <strong class="pieza-nombres">${bloqueados.map(m => alias(m.jugador)).join(', ')}</strong></span><span class="montón">${bloqueados.slice(0, 3).map(m => avatar(m.jugador))}</span></span></a>`}
       ${ult && ultimo(ult, b)}
-      ${b.pj > 0 && casaFuera(liga)}
+      ${!lado && casa}
       <a class="pieza clara" href="#/multas">${caja(pendiente, cobrado, deudas.length ? `${plural(deudas.length, 'jugador', 'jugadores')} por pagar` : 'Nadie debe nada')}</a>
       ${puesto && html`<a class="pieza puesto-liga" href="#/clasificacion"><span class="pieza-titulo">Clasificación</span>
         <strong class="pieza-cifra">${puesto.posicion}<sup>º</sup></strong><span class="pieza-pie">${plural(puesto.puntos, 'punto')}</span></a>`}

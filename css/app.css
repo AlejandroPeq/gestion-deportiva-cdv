@@ -587,7 +587,8 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 .subir { --sobre: 0px; position: fixed; z-index: 9; right: var(--margen); bottom: calc(var(--nav) + var(--abajo) + 8px + var(--sobre)); display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--tinta); box-shadow: 0 8px 28px rgb(0 0 0 / .55); transition: opacity .25s, translate .5s var(--muelle), scale .45s var(--muelle); }
 .subir[inert] { opacity: 0; translate: 0 20px; scale: .6; }
 .subir:active { scale: .9; }
-body:has(.flotante, .barra-guardar) .subir { --sobre: 70px; }
+body:has(.flotante) .subir { --sobre: 70px; }
+body:has(.barra-guardar) .subir { --sobre: 62px; }
 /* En las ventanas: sobre los botones del pie. En la guía, abajo del todo. */
 body dialog.hoja > .subir { position: absolute; right: 18px; bottom: calc(96px + var(--abajo)); }
 .segmentos { display: flex; gap: 2px; padding: 5px; border-radius: 99px; background: var(--sup); }
@@ -604,7 +605,7 @@ body dialog.hoja > .subir { position: absolute; right: 18px; bottom: calc(96px +
 .segmentos.mini > * { min-height: 40px; min-width: 48px; padding: 0 8px; font-size: .85rem; }
 
 /* ---- Hojas y formularios ---- */
-.hoja { width: 100%; max-width: 560px; max-height: 94dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 36px 36px 0 0; background: var(--sup); color: var(--texto); overflow: hidden; }
+.hoja { width: 100%; max-width: 560px; max-height: 94dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 36px 36px 0 0; background: var(--sup); color: var(--texto); overflow: hidden; overflow: clip; } /* clip: con hidden, el foco en una casilla oculta puede desplazar la ventana entera y dejarla en negro */
 /* Con el teclado del móvil abierto, la ventana se apoya en él (js/ui.js, seguirTeclado). */
 .hoja[data-teclado] { bottom: var(--teclado); }
 .hoja[data-teclado], .hoja[data-teclado] form { max-height: var(--visible); }
@@ -717,7 +718,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .conmutador-roja { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 99px; background: var(--sup-2); font-weight: 500; }
 .conmutador-roja[aria-pressed=true] { background: var(--mal); color: var(--tinta); }
 .barra-guardar { position: sticky; bottom: calc(var(--nav) + var(--abajo) + 8px); z-index: 8; }
-.barra-guardar .boton { height: 60px; }
 .barra-guardar .boton:disabled { opacity: 1; background: var(--sup-2); color: var(--suave); }
 
 /* ---- Vacíos y carga ---- */
@@ -737,9 +737,17 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* De la cabecera solo queda el avatar, que abre la cuenta como en el resto de la app. */
 .en-portada .cabecera { position: fixed; inset: 0 0 auto; justify-content: flex-end; min-height: 0; padding: calc(20px + env(safe-area-inset-top, 0px)) 22px 0; background: none; pointer-events: none; }
 .en-portada .cabecera::after, .en-portada :is(.marca, .temporada) { display: none; }
-.en-portada #cuenta, .en-portada #cuenta img { width: 52px; height: 52px; } .en-portada #cuenta { pointer-events: auto; background: rgb(6 7 9 / .45); box-shadow: 0 0 0 2px rgb(255 255 255 / .3), 0 6px 22px rgb(0 0 0 / .35); transition: scale .45s var(--muelle), box-shadow .3s; }
-/* Avatar de la portada: aro blanco translúcido y, si este móvil ya sabe quién eres (o hay sesión), un punto azul de «tu perfil». */
-.en-portada #cuenta.identificado::before { content: ''; position: absolute; right: 1px; bottom: 1px; z-index: 1; width: 13px; height: 13px; border-radius: 50%; background: var(--azul); box-shadow: 0 0 0 2.5px #fff; }
+.en-portada #cuenta, .en-portada #cuenta img { width: 52px; height: 52px; } .en-portada #cuenta { pointer-events: auto; color: #fff; background: rgb(6 7 9 / .45); box-shadow: 0 0 0 2px rgb(255 255 255 / .3), 0 6px 22px rgb(0 0 0 / .35); transition: scale .45s var(--muelle), box-shadow .3s; }
+/* Avatar de la portada: aro blanco translúcido y, encajado en un corte de la foto, si la app sabe quién eres (js/app.js). */
+.sello-quien { display: none; }
+.en-portada .sello-quien { position: absolute; left: 45px; top: 45px; z-index: 1; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; translate: -50% -50%; box-shadow: inset 0 0 0 1.6px rgb(255 255 255 / .9); }
+.en-portada .identificado .sello-quien { background: var(--sello); box-shadow: none; }
+.sello-quien .icono { width: 10px; height: 10px; color: var(--tinta); stroke-width: 3.6; }
+/* El corte: el fondo del botón pasa a ::before para poder recortarlo sin cortar el check ni el número de pendientes. */
+.en-portada #cuenta:has(.sello-quien) { background: none; box-shadow: none; }
+.en-portada #cuenta:has(.sello-quien)::before { content: ''; grid-area: 1 / 1; width: 52px; height: 52px; border-radius: 50%; background: rgb(6 7 9 / .5); }
+.en-portada #cuenta:has(.sello-quien) > img, .en-portada #cuenta:has(.sello-quien)::before { -webkit-mask: radial-gradient(circle 10px at 45px 45px, #0000 96%, #000); mask: radial-gradient(circle 10px at 45px 45px, #0000 96%, #000); }
+.en-portada #cuenta > .icono { z-index: 1; } .en-portada #cuenta > img { z-index: 2; } .en-portada #cuenta > .por-hacer { z-index: 3; }
 .en-portada #cuenta:active { scale: .92; }
 @media (hover: hover) { .en-portada #cuenta:hover { scale: 1.06; box-shadow: 0 0 0 2px rgb(255 255 255 / .7), 0 0 24px color-mix(in srgb, var(--azul) 55%, transparent); } } .en-portada #cuenta .por-hacer i { box-shadow: 0 0 0 2px #fff; }
 .en-portada main { max-width: none; padding: 0; }
@@ -1274,6 +1282,32 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 .prox-conv-pendiente { color: var(--cielo); font-weight: 500; }
 .conv-titulo { margin-bottom: 4px; }
 .conv-partido { color: var(--suave); margin-bottom: 16px; }
+/* Progreso de la convocatoria: el círculo y, al tocarlo, los pasos. */
+.conv-progreso { position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%; transition: scale .45s var(--muelle); }
+.conv-progreso:active { scale: .92; }
+.conv-progreso > svg { display: block; width: 100%; rotate: -90deg; }
+.conv-progreso circle { fill: none; stroke: var(--sup-3); stroke-width: 4; }
+.conv-progreso circle + circle { stroke: var(--azul); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: var(--hasta); }
+.conv-progreso[style*="--hasta:100"] circle + circle { stroke: none; }
+.conv-progreso > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .84rem; font-weight: 500; }
+.conv-progreso.completo circle { fill: var(--azul); } .conv-progreso .icono { width: 22px; height: 22px; }
+.conv-pasos { display: grid; grid-template-rows: 0fr; opacity: 0; }
+.conv-pasos.abiertos { grid-template-rows: 1fr; opacity: 1; }
+.conv-pasos > div { min-height: 0; overflow: hidden; }
+.conv-pasos p { padding: 12px 4px 8px; font-weight: 500; }
+.conv-pasos ul { margin-bottom: 16px; padding: 4px 0; border-radius: 22px; background: var(--sup); }
+.conv-pasos li button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 56px; padding: 8px 14px; text-align: left; }
+.conv-pasos li button > span:not(.oculto) { flex: 1; min-width: 0; line-height: 1.3; }
+.conv-pasos strong { display: block; font-weight: 500; } .conv-pasos small { display: block; color: var(--suave); font-size: .84rem; }
+.conv-pasos .conv-check { width: 24px; height: 24px; }
+.conv-pasos .hecho .conv-check { box-shadow: none; background: var(--azul); color: #fff; }
+.conv-pasos button > .icono { flex: none; width: 16px; height: 16px; color: var(--suave); }
+.conv-atajos { scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: no-preference) {
+  .conv-progreso circle + circle { animation: conv-avanza .7s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes conv-avanza { from { stroke-dashoffset: var(--desde); } }
+  .conv-pasos { transition: grid-template-rows .42s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+}
 .conv-cita { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 18px; margin-bottom: 22px; padding: 18px 20px; border-radius: var(--r); background: linear-gradient(135deg, #1b2a6b, #0e1430 70%); }
 .conv-cita-hora { display: grid; line-height: 1; }
 .conv-cita-hora small { color: #c9d4ff; font-size: .78rem; margin-bottom: 4px; }
@@ -1311,20 +1345,20 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 .conv-barra .boton { flex: 1; }
 .conv-barra .boton:not(.principal) { flex: 0 0 auto; padding-inline: 18px; background: var(--sup-2); }
 .conv-barra .boton.principal .icono { width: 18px; height: 18px; }
-.conv-barra .conv-eliminar:not(.principal) { flex: 0 0 60px; padding: 0; color: var(--mal); }
+.conv-barra .conv-eliminar:not(.principal) { flex: 0 0 52px; padding: 0; color: var(--mal); }
 .conv-eliminar .icono { width: 21px; height: 21px; }
+.con-borrador .corto { display: none; }
 /* «Guardar borrador» es largo: en el móvil se ajusta para que los tres botones quepan en una línea. */
 @media (max-width: 480px) {
   .con-borrador { gap: 6px; }
-  .con-borrador .boton { padding-inline: 10px; font-size: .92rem; white-space: nowrap; }
+  .con-borrador .boton { padding-inline: 10px; white-space: nowrap; }
   .con-borrador .boton:not(.principal) { padding-inline: 13px; }
-  .con-borrador .conv-eliminar:not(.principal) { flex-basis: 52px; padding: 0; }
+  .con-borrador .conv-eliminar:not(.principal) { padding: 0; }
   .con-borrador .boton.principal .icono { display: none; }
 }
 @media (max-width: 359px) {
-  .con-borrador { gap: 5px; }
-  .con-borrador .boton { padding-inline: 7px; font-size: .84rem; }
-  .con-borrador .boton:not(.principal, .conv-eliminar) { padding-inline: 8px; }
+  .con-borrador .largo { display: none; } .con-borrador .corto { display: inline; }
+  .con-borrador .boton:not(.principal, .conv-eliminar) { padding-inline: 18px; }
   .conv-titulo h1 { font-size: 2.2rem; }
 }
 @media (max-width: 359px) { .conv-barra:not(.con-borrador) .boton { padding-inline: 12px; } .conv-barra .boton.principal .icono { display: none; } }
@@ -1335,12 +1369,18 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 /* Indumentaria (js/indumentaria.js). El maniquí son imágenes del mismo tamaño, una encima de otra. */
 .ind { margin-bottom: 22px; padding: 18px 16px; border-radius: var(--r); background: radial-gradient(85% 60% at 26% 34%, rgb(61 107 255 / .2), transparent), var(--sup); }
 .ind h2 { padding-inline: 4px; }
-/* Jugador o portero: pequeño, dentro de la tarjeta, para que no compita con las pestañas de arriba. */
-.ind-quien { max-width: 440px; margin: 0 auto 16px; }
-.ind-quien .segmentos { padding: 4px; background: rgb(10 11 14 / .45); }
-.ind-quien .segmentos > * { min-height: 40px; font-size: .9rem; }
-.ind-quien .segmentos > [aria-pressed=true] { color: #fff; }
-.ind-quien .segmentos > [aria-pressed=true]::before { background: var(--azul); }
+/* Jugador y portero juntos: el que se mira, delante; el otro asoma detrás y se toca para que se cambien el sitio. */
+.ind-escena { --cerca: translate(-9%, 0); --lejos: translate(32%, -5%) scale(.78); position: relative; align-self: start; aspect-ratio: 560 / 1428; margin-top: 30px; }
+.ind-puesto { position: absolute; inset: 0; }
+.ind-puesto.delante { transform: var(--cerca); }
+.ind-puesto.detras { transform: var(--lejos); opacity: .62; filter: saturate(.8) brightness(.72); }
+.ind-puesto .ind-tocar { width: 82%; }
+.ind-nombre { position: absolute; left: 41%; bottom: 97.5%; translate: -50% 0; font-weight: 500; }
+.ind-cambiar { position: absolute; left: 76%; width: 36%; top: -2%; height: 80%; }
+.ind-cambiar span { position: absolute; left: 0; bottom: calc(100% - 26px); display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px 5px 11px; border-radius: 99px; background: rgb(61 107 255 / .22); color: #dbe4ff; font-size: .84rem; white-space: nowrap; transition: scale .2s var(--muelle), background .2s; }
+.ind-cambiar .icono { width: 15px; height: 15px; rotate: 90deg; }
+.ind-cambiar:active span { scale: .94; background: var(--azul); }
+.ind-escena:has(.ind-cambiar:is(:hover, :focus-visible)) .detras { opacity: .85; }
 .ind-cuerpo { display: grid; grid-template-columns: clamp(118px, 100vw - 226px, 190px) minmax(0, 1fr); gap: 10px; max-width: 440px; margin: 4px auto 0; }
 .ind-figura { position: relative; aspect-ratio: 560 / 1428; }
 .ind-figura > * { position: absolute; }
@@ -1354,12 +1394,26 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 .ind-zonas li.camiseta { margin-top: clamp(20px, 100vw - 326px, 64px); }
 .ind-zonas li::before { content: ''; position: absolute; left: -12px; top: .62em; width: 20px; height: 1px; background: var(--cielo); opacity: .55; }
 .ind-zonas strong { line-height: 1.25; text-wrap: balance; }
+/* Con dos maniquís no hay línea: señalaría al de detrás. */
+.ind-escena + .ind-zonas { margin-top: 30px; }
+.ind-escena + .ind-zonas li::before { content: none; }
 .ind-opciones { display: flex; gap: 6px; }
 .ind-opciones button, .ind-foto { display: grid; place-items: center; border-radius: 16px; background: var(--sup-2); transition: box-shadow .2s, background .2s, scale .2s var(--muelle); }
 .ind-opciones button { flex: 0 1 50px; min-width: 0; height: 50px; }
 .ind-opciones img { width: 80%; max-width: 40px; height: auto; }
 .ind-opciones button:active, button.ind-ficha:active .ind-foto { scale: .94; }
 .ind-opciones [aria-pressed=true], .ind-ficha.marcada .ind-foto { background: rgb(61 107 255 / .2); box-shadow: inset 0 0 0 2px var(--azul); }
+/* Las de repuesto, por si acaso: marca discontinua, para no confundirlas con las que se llevan puestas. */
+.ind-opciones .otra, .ind-ficha.otra .ind-foto { background: rgb(61 107 255 / .12); box-shadow: none; outline: 2px dashed var(--cielo); outline-offset: -2px; }
+.ind-ficha.otra { color: var(--texto); }
+.anadiendo .ind-opciones button:not(:disabled, .otra) { outline: 1.5px dashed rgb(255 255 255 / .28); outline-offset: -2px; }
+.anadiendo .ind-opciones button:disabled { opacity: .45; }
+.ind-porsi { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 440px; min-height: 44px; margin: 14px auto 0; }
+body:has(.anadiendo) .subir { display: none; }
+.ind-porsi p { flex: 1; margin: 0; padding-left: 4px; color: var(--cielo); font-size: .84rem; line-height: 1.25; }
+.ind-porsi button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px 0 13px; border-radius: 99px; background: var(--sup-2); font-size: .9rem; white-space: nowrap; }
+.ind-porsi button[aria-pressed=true] { background: var(--azul); color: #fff; }
+.ind-porsi .icono { width: 16px; height: 16px; }
 .ind-ademas { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linea); }
 .ind-ademas h3 { margin-bottom: 10px; padding-inline: 4px; font-size: 1rem; font-weight: 500; }
 .ind-fichas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -1369,9 +1423,16 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 .ind-foto img { width: 78%; height: auto; }
 .ind-marca { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--azul); color: #fff; box-shadow: 0 0 0 3px var(--sup); }
 .ind-marca .icono { width: 14px; height: 14px; }
-@media (max-width: 350px) { .ind-zonas { grid-template-rows: auto; align-content: start; gap: 14px; } }
+@media (max-width: 350px) { .ind-zonas { grid-template-rows: auto; align-content: start; gap: 14px; } .ind-escena + .ind-zonas { margin-top: 44px; } }
 @media (min-width: 700px) { .ind-ademas { max-width: 420px; margin-inline: auto; } .ind h2 { max-width: 420px; margin-inline: auto; } }
 @media (prefers-reduced-motion: no-preference) {
+  .ind-puesto { transition: opacity .25s; }
+  .relevo .delante { animation: ind-delante .6s var(--muelle); }
+  .relevo .detras { animation: ind-detras .6s cubic-bezier(.3, .7, .3, 1); }
+  .relevo :is(.ind-nombre, .ind-cambiar span) { animation: ind-nombre .35s .2s both; }
+  @keyframes ind-delante { from { transform: var(--lejos); opacity: .62; filter: saturate(.8) brightness(.72); } }
+  @keyframes ind-detras { from { transform: var(--cerca); opacity: 1; filter: none; } }
+  @keyframes ind-nombre { from { opacity: 0; } }
   .ind-capa.nueva { animation: ind-poner .5s var(--muelle); }
   @keyframes ind-poner { from { opacity: 0; transform: translateY(-10px) scale(1.05); } }
 }
@@ -1439,7 +1500,8 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .info-datos li { display: grid; gap: 2px; padding: 14px 16px; border-radius: 20px; background: var(--sup-2); }
 .info-datos span { color: var(--suave); font-size: .85rem; } .info-datos b { font-weight: 500; } .info-datos small { font-size: .8rem; line-height: 1.35; }
 .atajos .atajo-guia { grid-column: 1 / -1; background: linear-gradient(120deg, #2f5bf0, #1b2a6b); } .atajo-guia span { flex: 1; } .atajo-guia small { color: #dfe6ff; } .atajo-guia .icono { background: rgb(255 255 255 / .16); color: #fff; } .atajo-guia .icono:last-child { width: 20px; padding: 0; background: none; }
-.atajos .atajo-yo { grid-column: 1 / -1; } .atajo-yo .avatar { width: 40px; height: 40px; flex: none; }
+.atajos .atajo-yo { grid-column: 1 / -1; } /* Las filas a todo el ancho acaban en la misma flecha, a la derecha. */
+.atajos :is(.atajo-yo, .entera) span:not(.avatar) { flex: 1; } .atajos :is(.atajo-yo, .entera) span ~ .icono { flex: none; width: 20px; padding: 0; background: none; color: var(--suave); } .atajo-yo .avatar { width: 40px; height: 40px; flex: none; }
 /* Campos: sin controles del navegador, con el estilo de la app. */
 .campo input[type=number] { appearance: textfield; -moz-appearance: textfield; }
 .campo input[type=number]::-webkit-inner-spin-button, .campo input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1554,6 +1616,23 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .soy-fijo { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 22px; background: var(--sup-2); }
 .soy-fijo > span:not(.avatar) { flex: 1; min-width: 0; } .soy-fijo strong, .soy-fijo small { display: block; }
 .soy-fijo .icono { flex: none; color: var(--cielo); }
+button.soy-fijo { width: 100%; min-height: 54px; text-align: left; font-size: 16px; }
+.soy-fijo > .avatar { width: 40px; height: 40px; } .soy-fijo small { color: var(--suave); font-size: .84rem; }
+.per-actual { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--azul); color: #fff; } .per-actual .icono { width: 15px; height: 15px; }
+button.con-cuenta { height: auto; margin-bottom: 16px; line-height: 1.3; } .cuentas .cuerpo { overflow-wrap: anywhere; }
+.con-cuenta .icono:last-child { width: 18px; height: 18px; color: var(--suave); } .con-cuenta strong { font-weight: 500; }
+.hoja-cuerpo:has([data-lista][hidden]) .con-cuenta { display: none; } .zona-pin .boton { width: 100%; margin-top: 12px; }
+/* La lista para elegir a una persona (js/personas.js). La ventana no cambia de alto al buscar ni al pasar de pestaña. */
+.hoja form:has([data-lista]:not([hidden])) { height: 88dvh; }
+.quien:has([data-lista]:not([hidden])) ~ .una-vez, .hoja footer:not(:has(> :not([hidden]))) { display: none; }
+.hoja form:has([data-lista]:not([hidden])) .hoja-cuerpo { flex: 1; align-content: start; }
+.personas .buscador { position: sticky; top: -10px; z-index: 2; max-width: none; margin-inline: -22px; padding: 10px 22px; background: var(--sup); }
+.personas .buscador input { background: var(--sup-2); } .personas .buscador > .icono { left: 40px; } .personas .buscador button { right: 28px; }
+.personas .segmentos { margin: 4px 0 14px; background: var(--sup-2); }
+.per-lista { display: grid; gap: 20px; } .per-lista h3 { display: flex; justify-content: space-between; margin-bottom: 2px; color: var(--cielo); font-size: .92rem; font-weight: 500; } .per-lista h3 span { color: var(--suave); }
+.per-lista .fila { width: 100%; text-align: left; } .per-lista small { color: var(--suave); font-size: .84rem; } .per-lista .numero { font-size: 1.25rem; font-weight: 500; }
+.per-cara { position: relative; flex: none; } .per-cara i { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sup-2); box-shadow: 0 0 0 2px var(--sup); color: var(--cielo); } .per-cara .icono { width: 13px; height: 13px; }
+.en-otro .avatar { opacity: .5; } .en-otro strong { color: var(--suave); } .per-lista .per-otro { color: var(--cielo); }
 /* PIN del jugador (js/identidad.js): un campo invisible encima de seis casillas; las dos últimas, opcionales */
 .zona-pin:empty { display: none; } .zona-pin { display: grid; gap: 14px; }
 .zona-pin:has(.una-vez) ~ .una-vez { display: none; } /* si ya está en otro móvil, sobra el aviso general */

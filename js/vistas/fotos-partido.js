@@ -4,7 +4,7 @@ import { FOTOS } from '../config.js';
 import { estado, partido, avisar } from '../datos.js';
 import { html, icono, vacio, plural, dia, mensaje, confirmar } from '../ui.js';
 import { volver, nombreEquipo } from './comunes.js';
-import { cargarFotos, situacion, errorFotos, fotosDe, portadaDe, foto, accionesFotos, eliminarFoto, ordenarFotos } from '../fotos.js';
+import { cargarFotos, situacion, errorFotos, fotosDe, portadaDe, hueco, avisoLleno, foto, accionesFotos, eliminarFoto, ordenarFotos } from '../fotos.js';
 
 await listos;
 
@@ -17,6 +17,11 @@ const guardarOrden = ids => ordenarFotos(id, ids);
 /** Quita de la selección las que ya no están. */
 const limpiar = fotos => { const hay = new Set(fotos.map(f => f.id)); for (const x of elegidas) if (!hay.has(x)) elegidas.delete(x); };
 
+/** «3 de 4 fotos»; si ya había más de las que se permiten, «6 fotos, máximo 4». */
+const cuantas = n => {
+  const max = FOTOS.porPartido;
+  return max && n <= max ? html`<b>${n}</b> de ${max} fotos` : html`<b>${n}</b> ${n === 1 ? 'foto' : 'fotos'}${max > 0 && `, máximo ${max}`}`;
+};
 const ficha = (f, i, fotos) => {
   const elegida = elegidas.has(f.id), portada = f === portadaDe(fotos);
   return html`<button type="button" class="fo-ficha" data-accion="elegir-foto" data-id="${f.id}" aria-pressed="${String(elegida)}" style="--c:${f.color}"
@@ -67,8 +72,9 @@ export default {
     const fotos = fotosDe(id), como = situacion();
     limpiar(fotos);
     return html`<div class="fo-gestion">${atras}
-      <header class="titulo-vista"><h1>${FOTOS.textos.titulo}</h1>${como === 'listas' && html`<button type="button" class="boton principal" data-accion="subir-fotos" data-partido="${id}">${icono('mas')}Añadir</button>`}</header>
-      <p class="fo-resumen">${nombreEquipo(p.rival)} · ${dia(p.fecha)}${fotos.length > 0 && html` · <b>${fotos.length}</b> ${fotos.length === 1 ? 'foto' : 'fotos'}`}</p>
+      <header class="titulo-vista"><h1>${FOTOS.textos.titulo}</h1>${como === 'listas' && hueco(id) > 0 && html`<button type="button" class="boton principal" data-accion="subir-fotos" data-partido="${id}">${icono('mas')}Añadir</button>`}</header>
+      <p class="fo-resumen">${nombreEquipo(p.rival)} · ${dia(p.fecha)}${como === 'listas' && html` · ${cuantas(fotos.length)}`}</p>
+      ${como === 'listas' && !hueco(id) && html`<p class="fo-tope">${avisoLleno(id)}</p>`}
       ${como === 'cargando' ? html`<div class="cargando"><i></i><i></i><i></i></div>`
         : como === 'error' ? vacio('No se han podido cargar', errorFotos(), html`<button type="button" class="boton principal" data-accion="reintentar-fotos">Reintentar</button>`)
         : !fotos.length ? vacio(FOTOS.textos.vacia[0], 'Toca «Añadir» para subir las primeras.')

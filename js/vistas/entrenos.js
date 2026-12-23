@@ -8,7 +8,7 @@ import { lineaTiempo, miniTiempo, deEntreno } from '../tiempo.js';
 import { ico } from '../entrenos/iconos.js';
 import { dibujar, sanear } from '../entrenos/campo.js';
 import { CATEGORIAS, CATALOGO } from '../entrenos/catalogo.js';
-import { datos, cargar, puedeVer, bloquesDe, sumaMinutos, porFecha, finDe, asistentes } from '../entrenos/datos.js';
+import { datos, cargar, puedeVer, bloquesDe, sumaMinutos, porFecha, finDe, asistentes, excusado } from '../entrenos/datos.js';
 import { respectoPartido } from '../entrenos/formularios.js';
 
 await listos;
@@ -114,18 +114,21 @@ function balance() {
   const bloques = lista.flatMap(e => bloquesDe(e.id));
   const minutos = sumaMinutos(bloques);
   const porCat = Object.keys(CATEGORIAS).map(k => [k, sumaMinutos(bloques.filter(b => b.categoria === k))]).filter(([, m]) => m).sort((a, b) => b[1] - a[1]);
-  // Asistencia: cuenta desde el primer entreno de cada jugador en la temporada.
+  // Asistencia: cuenta desde el primer entreno de cada jugador en la temporada. Los que se pierde o hace aparte por lesión o enfermedad no le restan.
   const filas = new Map();
   lista.forEach(e => asistentes(e).forEach(a => {
-    const f = filas.get(a.jugador.id) ?? { jugador: a.jugador, vino: 0, total: 0, margen: 0, ejercicios: 0 };
-    f.total++;
-    if (a.estado === 'VIENE') f.vino++;
-    if (a.estado === 'MARGEN') f.margen++;
+    const f = filas.get(a.jugador.id) ?? { jugador: a.jugador, vino: 0, total: 0, margen: 0, lesion: 0, aparte: 0, ejercicios: 0 };
+    if (excusado(a)) { f.lesion++; if (a.estado === 'MARGEN') f.aparte++; } else {
+      f.total++;
+      if (a.estado === 'VIENE') f.vino++;
+      if (a.estado === 'MARGEN') f.margen++;
+    }
     filas.set(a.jugador.id, f);
   }));
   bloques.forEach(b => (b.jugadores ?? []).forEach(id => { const f = filas.get(id); if (f) f.ejercicios += b.minutos; }));
-  const ranking = [...filas.values()].filter(f => f.jugador.activo).sort((a, b) => b.vino / b.total - a.vino / a.total || porPlantilla(a.jugador, b.jugador));
-  const media = ranking.length ? Math.round(ranking.reduce((t, f) => t + f.vino / f.total, 0) / ranking.length * 100) : 0;
+  const parte = f => (f.total ? f.vino / f.total : -1); // -1: de baja en todos, sin porcentaje y al final
+  const ranking = [...filas.values()].filter(f => f.jugador.activo).sort((a, b) => parte(b) - parte(a) || porPlantilla(a.jugador, b.jugador));
+  const conDato = ranking.filter(f => f.total), media = conDato.length ? Math.round(conDato.reduce((t, f) => t + parte(f), 0) / conDato.length * 100) : 0;
   // Carga semanal: minutos × intensidad, las ocho últimas semanas con entreno.
   const semanas = new Map();
   lista.forEach(e => { const k = lunes(diaISO(aFecha(e.fecha))); semanas.set(k, (semanas.get(k) ?? 0) + bloquesDe(e.id).reduce((t, b) => t + b.minutos * b.intensidad, 0)); });
@@ -139,8 +142,8 @@ function balance() {
       <ol class="en-carga">${ultimas.map(([k, v]) => html`<li><span style="--h:${v / tope}"><b>${v}</b></span><small>${dia(k)}</small></li>`)}</ol></section>`}
     <section class="panel"><h2>Asistencia</h2>
       <ul class="en-asistencia">${ranking.map(f => html`<li><a href="#/jugador/${f.jugador.id}">${avatar(f.jugador, 'mini')}<span class="cuerpo"><strong>${alias(f.jugador)}</strong>
-        <small>${f.vino} de ${f.total}${f.margen ? ` · ${f.margen} al margen` : ''}${f.ejercicios ? ` · ${f.ejercicios} min en pizarra` : ''}</small></span>
-        <span class="en-barra"><i style="width:${f.vino / f.total * 100}%"></i></span><b>${Math.round(f.vino / f.total * 100)}%</b></a></li>`)}</ul></section>`;
+        <small>${f.total ? `${f.vino} de ${f.total}` : 'De baja'}${f.lesion ? ` · ${f.total ? `${f.lesion} de baja` : plural(f.lesion, 'entreno')}${f.aparte ? ` (${f.aparte} aparte)` : ''}` : ''}${f.margen ? ` · ${f.margen} al margen` : ''}${f.ejercicios ? ` · ${f.ejercicios} min en pizarra` : ''}</small></span>
+        <span class="en-barra"><i style="width:${Math.max(0, parte(f)) * 100}%"></i></span><b>${f.total ? `${Math.round(parte(f) * 100)}%` : '–'}</b></a></li>`)}</ul></section>`;
 }
 
 export default {

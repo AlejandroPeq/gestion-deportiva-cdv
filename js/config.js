@@ -36,6 +36,7 @@ export const MARCA = {
 // Los colores salen de MARCA (color y acento). Las proporciones van de 0 (nada) a 1 (todas).
 export const PORTADA = {
   entrar: 'Experiencia móvil', // el botón; antes era «Entrar»
+  entrarGrande: 'Entrar',      // el mismo botón, en ordenador y tablet
   particulas: {
     movil: 9000,       // cuántas en el móvil; si el móvil va justo, la app dibuja menos sola
     ordenador: 20000,  // y en pantallas grandes
@@ -102,7 +103,9 @@ export const ROPA = {
 //   zonas    lo que se lleva para jugar, puesto en el maniquí: siempre una camiseta, un pantalón y unas medias
 //   portero  opcional: la suya, que se elige aparte. Sus zonas y sus guantes (los lleva siempre). aJuego: al cambiar la
 //            camiseta cambian también el pantalón y las medias que están en su mismo sitio de la lista; luego se puede
-//            tocar cada una. Sin portero, no sale el selector Jugador / Portero y todos van igual
+//            tocar cada una. Sin portero, no sale el segundo maniquí y todos van igual
+//   porSiAcaso  opcional: zonas en las que, si hay dudas, se pueden pedir prendas de repuesto. Es excepcional: no pasan a
+//            la siguiente convocatoria. Vacío, no sale el botón
 //   ademas   lo que se puede añadir, en este orden y para todos. Sale debajo, marcado
 //   nombres  opcional: cómo se llama aquí una prenda, si no es como en ROPA
 export const INDUMENTARIA = {
@@ -123,10 +126,24 @@ export const INDUMENTARIA = {
       medias: ['MEDIAS_PORTERO_ROSAS', 'MEDIAS_PORTERO_VERDES'],
     },
   },
+  porSiAcaso: ['camiseta', 'pantalon', 'medias'],
+  tituloPorSi: 'Trae también, por si acaso',
   ademas: ['CHANDAL', 'SUDADERA', 'CAMISETA', 'ABRIGO'],
   nombres: { CAMISETA: 'Camiseta de entreno', PANTALON_AZUL: 'Pantalón Azul', PANTALON_BLANCO: 'Pantalón Blanco', PANTALON_ROJO: 'Pantalón Rojo',
     PORTERO_VERDE: 'Camiseta Verde', PANTALON_PORTERO_VERDE: 'Pantalón Verde', MEDIAS_PORTERO_VERDES: 'Medias Verdes',
     PORTERO_ROSA: 'Camiseta Rosa', PANTALON_PORTERO_ROSA: 'Pantalón Rosa', MEDIAS_PORTERO_ROSAS: 'Medias Rosas' },
+};
+
+// ---- Progreso de la convocatoria ------------------------------------------------------
+// El círculo que ve el gestor mientras la prepara. Solo informa: se puede publicar aunque falte algo.
+//   convocados  con cuántos se da por hecho ese paso; hasta llegar, el círculo avanza con cada uno. Si hay menos
+//           disponibles en la plantilla, basta con ellos. No es un tope: se puede convocar a más
+//   pasos   los que cuentan, en este orden, con su nombre. Quitar uno de la lista lo quita del círculo:
+//           hora (la de la convocatoria), lugar (el escrito o, si no, el campo del partido), convocados
+//           e indumentaria (el gestor la ha visto o la ha cambiado)
+export const PROGRESO_CONVOCATORIA = {
+  convocados: 18,
+  pasos: { hora: 'Hora', lugar: 'Lugar', convocados: 'Convocados', indumentaria: 'Indumentaria' },
 };
 
 // ---- Regalos de cumpleaños (el campo de regalos de cada cumpleañero) -------------------
@@ -169,6 +186,7 @@ export const REGALOS = {
 // ---- Fotos de los partidos (Partidos > Fotos) ---------------------------------------
 // Quién las ve no se cambia aquí: lo decide fotos_partidos(), en supabase/1_base_de_datos.sql.
 export const FOTOS = {
+  porPartido: 4,   // máximo de fotos de cada partido; 0, sin límite. Si alguno ya tiene más, no se borra ninguna
   porTanda: 30,    // cuántas se pueden elegir de una vez; con muchas más, un móvil modesto se queda sin memoria
   grande: 1600,    // píxeles del lado mayor de la foto a pantalla completa
   mini: 640,       // y de su copia para los mosaicos
@@ -184,6 +202,7 @@ export const FOTOS = {
     permiso: 'Las ven los jugadores identificados y los gestores. Si sale algún menor, asegúrate de tener permiso de su familia.', // al subir
     sinIdentificar: ['Solo para el equipo', 'Di quién eres y verás las fotos de todos los partidos.'],
     ordenar: 'Mantén pulsada una foto y arrástrala para cambiarla de sitio. Toca una o varias para ver qué puedes hacer.', // al gestionarlas
+    completo: 'Este partido ya tiene todas sus fotos. Para poner otra, cambia una o elimínala.', // al llegar a porPartido
     vacia: ['Aún no hay fotos', 'Aparecerán aquí en cuanto los gestores suban las primeras.'],
     vaciaGestor: ['Aún no hay fotos', 'Entra en un partido ya empezado y toca «Fotos» para subir las primeras.'],
   },
@@ -207,10 +226,37 @@ export const RECORTE = {
 // Va con Supabase Realtime, sin guardar nada: al cerrar la app o dejarla en segundo plano, se apaga solo.
 export const PRESENCIA = {
   activo: true,            // con false no hay halo ni se abre la conexión
-  color: '#3ddc97',        // el verde. Es el único de la app: así no se confunde con otra marca
+  color: '#3ddc97',        // el verde. Solo lo usan el halo y el check de la portada: así no se confunde con otra marca
   ven: 'IDENTIFICADOS',    // quién ve los halos: 'IDENTIFICADOS' (quien ha dicho quién es, y los gestores) o 'TODOS'
   margen: 20,              // segundos que dura al salir, para que no parpadee si solo se mira otra app un momento
   canal: 'en-la-app',      // nombre del canal en Supabase. Dos equipos con la misma base de datos necesitan uno cada uno
+};
+
+// ---- El check del avatar, en la portada ----
+// Con check: la app sabe quién eres. Un círculo vacío: aún no lo has dicho.
+export const SELLO_PORTADA = {
+  activo: true,            // con false el avatar sale sin él
+  color: PRESENCIA.color,  // el del check
+};
+
+// ---- La lista para elegir a una persona: «¿Quién eres?», multas, bajas y «Viene con» ----
+// Jugadores por línea y cuerpo técnico por cargo (js/personas.js). El orden dentro de cada línea es ORDEN_POSICIONES.
+export const LISTA_PERSONAS = {
+  buscador: true,          // con false no sale el campo de buscar
+  dorsal: true,            // el número, a la derecha de cada jugador
+  enOtroMovil: 'En otro móvil',   // bajo el nombre, con el candado: lo recupera su dueño con su PIN
+  conUsuario: 'Usuario editor',   // lo mismo, si esa persona entra con su correo: ni móvil ni PIN
+};
+
+// ---- Mensajes entre quienes están en la app ------------------------------------------------
+// De uno a uno, entre dos personas que tengan la app abierta. No se guardan: al cerrar la app desaparecen (js/activos.js).
+// Necesita PRESENCIA.activo. Aquí va lo que se ve. Lo que manda lo cambian los gestores en la app (su cuenta, «Mensajes»), porque lo hace
+// cumplir el servidor: encenderlos o apagarlos, si escriben todos o solo los gestores, el límite de mensajes y quién es mayor de edad.
+export const CHAT = {
+  activo: true,            // con false esta app no los usa. Para apagarlos en todos los móviles al momento, desde la app
+  entrada: 'INICIO',       // dónde se ve quién está: 'INICIO' (tira de fotos), 'CABECERA' (botón arriba, en todas las pantallas) o '' (en ningún sitio)
+  largo: 300,              // letras de cada mensaje. El servidor admite 500 como mucho
+  aviso: 'Estos mensajes no se guardan. Al cerrar la app desaparecen.', // al empezar cada conversación
 };
 
 // ---- Temporada y partidos ----------------------------------------------------
@@ -227,6 +273,13 @@ export const ENTRENO_INICIO = {
   titulo: 'Próximo entreno',
   aviso: 'Confirma si vas',                                          // mientras no conteste
   dicho: { SI: 'Vas', DUDA: 'No sabes si vas', NO: 'No vas' },       // lo que ha contestado
+};
+/** Bajas con las que se puede ir al entreno a trabajar aparte. Salen sin marcar y, si no van, no les baja la asistencia. */
+export const BAJA_ENTRENA = {
+  motivos: ['LESION', 'ENFERMEDAD'], // se puede añadir otro de MOTIVOS_BAJA (js/calculos.js); con [] no hay ninguno
+  aparte: 'Aparte',        // en Asistencia, bajo su foto: va, pero no hace los ejercicios
+  dice: 'Quiere ir',       // lo ha dicho él y falta marcarlo
+  nota: 'Toca a un lesionado o enfermo si va a entrenar aparte.',
 };
 /** Formación con la que se abre el campo en Alineación: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-2-3-1';
@@ -327,6 +380,11 @@ export const ORDEN_POSICIONES = ['POR', 'LD', 'DCD', 'DFC', 'DCI', 'LI', 'MCD', 
 // ---- Cómo llegar ---------------------------------------------------------------
 /** Cómo se calcula la ruta en Google Maps: driving (coche), transit (transporte público), walking o bicycling. */
 export const MODO_VIAJE = 'driving';
+/** Campo de un partido creado en la app. Si no está en js/campos.js ni en la RFFM, la ruta sale de lo que se escriba. */
+export const CAMPO_PARTIDO = {
+  ejemplo: 'Opcional',
+  nota: 'Elige uno de la lista o escribe su dirección. También valen unas coordenadas o el enlace de Compartir de Google Maps, con el nombre del campo delante. De ahí sale «Cómo llegar».',
+};
 
 // ---- RFFM --------------------------------------------------------------------------
 /** Cuándo se consulta la RFFM. Es solo el texto de la ayuda: el horario real está en la base de datos (cron, en supabase/1_base_de_datos.sql). */

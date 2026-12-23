@@ -51,6 +51,7 @@ css/
   ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
   menu-fila.css         Menú del móvil: una fila, con el botón de secciones
+  escritorio.css        Ordenador y tablet: menú lateral y pantallas en columnas. El móvil no la aplica
 js/
   app.js                Arranque, rutas, menú y acciones comunes
   config.js             CONFIGURACIÓN: club, marca, temporada y conexión
@@ -58,6 +59,7 @@ js/
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
   menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
+  escritorio.js         Si la pantalla es de ordenador o tablet, para lo que cambia de contenido
   ui.js                 Plantillas, iconos, formatos, ventanas y mensajes
   marca.js              Cambia los azules de la app por el color de la marca
   graficos.js           Gráficos en SVG
@@ -65,6 +67,7 @@ js/
   tiras.js              Selectores de opciones: centra la elegida y desliza su marca
   formularios.js, fecha.js      Altas, ediciones y selector de fecha y hora
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
+  personas.js                   La lista para elegir a una persona («¿Quién eres?», multas, bajas, «Viene con»): pestañas, líneas y buscador (`LISTA_PERSONAS`)
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
   tiempo.js             Previsión de Open-Meteo para partidos y entrenos: lectura, copia y línea desplegable
   recortes.js, recortes-tarea.js   Fotos de los jugadores sin su fondo: quién las pide y quién las recorta
@@ -75,6 +78,7 @@ js/
   excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
   presencia.js          Quién tiene la app abierta: el halo verde de los avatares (Supabase Realtime)
+  activos.js, charla.js, charla-gestores.js   Mensajes entre activos: tira de Inicio y envío, ventana de la conversación y ajustes de los gestores
   pendientes.js, cumples.js     Lo que le queda por hacer al jugador, y cumpleaños (su campo de regalos: vistas/regalos.js)
   papel.js              Hoja blanca de los PDF para imprimir
   vendor/supabase.js    Librería de Supabase, dentro de la app: no depende de otra web
@@ -93,7 +97,7 @@ supabase/               Solo en local: no se sube a GitHub
   1_base_de_datos.sql   TODA la base de datos. Se puede repetir sin perder datos
   2_tu_equipo.sql       Lo que cambia de un equipo a otro
   3_comprobar.sql       ¿Está todo bien? Solo lee
-  functions/            sync-rffm y enviar-push
+  functions/            sync-rffm, enviar-push y enviar-mensaje
   historico/            Los SQL por partes de antes. No se vuelven a ejecutar
 docs/
   MANUAL.html           Manual visual
@@ -109,7 +113,9 @@ Para cambiar el orden del menú basta con editar `index.html`.
 
 **Club** es una sección con tres pestañas: Cuotas, Ropa e Ideas. En el menú es el enlace `#/cuotas` con el escudo, y las tres vistas comparten `seccion: 'cuotas'` y las pestañas `PESTANAS_CLUB` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
 
-En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`). En ordenador salen siempre todas las secciones.
+En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
+
+En ordenador y tablet (desde 744 px de ancho y 500 de alto) el aspecto es otro y está todo en `css/escritorio.css`, que el móvil no aplica: menú lateral, pestañas arriba y pantallas de trabajo en columnas. Los cortes son 744 (tablet de pie), 1000 (tablet tumbada), 1200 (menú con nombres) y 1360 (convocatoria en cuatro columnas). Lo que además cambia de contenido pregunta a `js/escritorio.js`: `escritorio()` y `amplia()`. Al girar la tablet, `js/app.js` repinta. Para retocar solo el ordenador, basta con esos dos ficheros.
 
 Los números azules del menú, del avatar y de las cajitas de la cuenta son lo que le queda por hacer al jugador de ese móvil. Salen todos de `js/pendientes.js`: para avisar de algo nuevo, se añade ahí con su sección.
 
@@ -152,8 +158,9 @@ Las ventanas con campos se abren con `hoja()` de `js/ui.js`, que ya sube la vent
 - **Leer:** cualquiera puede leer lo público. Las bajas, los entrenos y la disponibilidad, solo los gestores. Los borradores (convocatorias y eventos sin publicar), también.
 - **Fotos de los partidos:** la lista la da `fotos_partidos()` a los gestores y a quien demuestra con su llave que es un jugador. Los ficheros están en un almacén público con nombres que no se pueden adivinar: quien reciba la dirección de una foto puede abrirla.
 - **Escribir:** solo los usuarios de la tabla `editores`.
-- **Los jugadores no tienen cuenta.** Su móvil guarda una llave y la base de datos, su huella. Todo lo que hacen pasa por funciones que la comprueban (`comprobar_llave()`), y solo pueden cambiar lo suyo. Un PIN sirve para pasar el jugador a otro móvil.
+- **Los jugadores no tienen cuenta.** Su móvil guarda una llave y la base de datos, su huella. Todo lo que hacen pasa por funciones que la comprueban (`comprobar_llave()`), y solo pueden cambiar lo suyo. Un PIN sirve para pasar el jugador a otro móvil. Para cambiarlo hay que saber el actual (`cambiar_pin()`): la llave sola no basta.
 - **El cuerpo técnico se identifica igual**, con la misma llave y el mismo PIN, y no da permisos de gestor: se puede ser las dos cosas en un móvil. No son jugadores: cada fila lleva `jugador_id` o `tecnico_id` (`de_jugador` o `de_tecnico` en felicitaciones y regalos). Las funciones que pueden usar tienen una segunda versión con `p_tecnico` en lugar de `p_jugador`; las que no la tienen son solo de jugadores (convocatoria, disponibilidad, votos de eventos, ropa, foto y nacimiento). En la app su id es `t` y su número: `miJugador()` da solo jugadores, `miTecnico()` solo técnicos y `miPersona()` el que sea; `persona()`, `dueno()` y `quienEs()` están en `js/datos.js`.
+- **Los gestores se identifican con su cuenta**, sin llave ni PIN y en todos sus dispositivos. `editores.jugador_id` o `editores.tecnico_id` dice quién es cada uno. Lo elige una vez (`vincular_cuenta()`); después solo lo cambia otro gestor (`corregir_cuenta()`). `comprobar_llave()` acepta la llave del móvil o la sesión de esa cuenta: es el único sitio donde se mira, así que una función nueva que la llame ya sirve para los dos. `enviar-mensaje` llama con la clave del servidor y le pasa la cuenta ya comprobada (`p_cuenta`). En la app, `estado.cuenta` manda sobre la llave del móvil (`porCuenta()`, en `js/identidad.js`). Al unir la cuenta, un disparador (`soltar_movil_cuenta()`) borra el móvil con PIN de esa persona. Los móviles se sueltan con `desbloquear_movil()` y no borrando la fila: PostgREST pide siempre la clave de lo que borra, y la de `jugador_moviles` es la huella, que no se puede leer.
 - **En `1_base_de_datos.sql`** los permisos se dan por listas, al final: lo que no está en una lista queda cerrado. Al crear una tabla o una función hay que añadirla a la suya.
 
 `leerTodo()`, en `js/datos.js`, lee solo las columnas de `COLUMNAS`. Si falta una tabla o una columna que no sea básica, la app sigue y esa parte queda vacía.
@@ -189,10 +196,12 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js`, `RECORTE` | Fotos de los jugadores sin su fondo. Ver «Las fotos de los jugadores, sin fondo» |
 | `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
 | `js/config.js`, `PRESENCIA` | El halo de quien está en la app: apagarlo, color, quién lo ve y cuánto dura al salir. Ver «Quién está en la app» |
+| `js/config.js`, `CHAT` | Los mensajes entre activos: dónde se ve quién está (`entrada`: `INICIO`, `CABECERA` o nada), letras por mensaje y texto del aviso. Lo que manda (encendido, quién escribe, límites y mayores de edad) se cambia en la app. Ver «Mensajes entre activos» |
 | `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
 | `js/config.js`, `PIZARRA` | Tamaño de las fichas en cada campo, del material y del nombre, y radio que responde al dedo. Lo aplica `js/entrenos/campo.js` al dibujar: no se guarda con el ejercicio |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
-| `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena |
+| `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena. Orden en `destino()`: este fichero, coordenadas de la RFFM, su dirección y, en los partidos creados en la app, lo escrito en el campo (`sitioEscrito()`) |
+| `js/config.js`, `CAMPO_PARTIDO` | Ayuda del campo al crear un amistoso o un partido de copa |
 | `js/ejercicios.js` | Catálogo de ejercicios, tipos de trabajo, sesiones tipo y duraciones |
 | `js/eventos.js` | Tipos de evento, grupos de los menús y plazo para responder |
 | `js/cuotas.js` | Cuota que se propone al crear una |
@@ -213,7 +222,7 @@ Dos avisos:
 | Dónde | Qué se cambia |
 | --- | --- |
 | Tabla `configuracion`, con `supabase/2_tu_equipo.sql` | Temporada, competición, grupo y equipo de la RFFM. El nombre del grupo, que sale en la cabecera, lo pone la sincronización. `web_url`: dirección de la web publicada, de donde `enviar-push` lee `avisos.json` |
-| Tabla `editores`, con `supabase/2_tu_equipo.sql` | Quién puede editar |
+| Tabla `editores`, con `supabase/2_tu_equipo.sql` | Quién puede editar. Quién es cada uno en el equipo se elige en la app |
 | **Edge Functions > Secrets** | Claves de los avisos: `VAPID_PUBLICA`, `VAPID_PRIVADA` y, opcional, `VAPID_CONTACTO` |
 
 ### Textos de los avisos
@@ -261,8 +270,23 @@ Un halo verde rodea el avatar y el cromo de quien tiene la app abierta en ese mo
 - **Con otros anillos:** el halo es un `outline`; los anillos de cada pantalla son `box-shadow`. Si uno va pegado a la foto y dice algo, se pone `--halo-sep` con su grosor para que el halo salga por fuera.
 - **Conexión:** una por móvil, solo con la app delante. Al dejarla en segundo plano se cierra, y a los demás se les apaga el halo pasados `PRESENCIA.margen` segundos.
 - **Quién lo ve:** con `ven: 'IDENTIFICADOS'`, quien ha dicho quién es y los gestores. Un gestor sin identificar lo ve, pero él no sale.
+- **Con qué nombre:** solo sale con el suyo quien el servidor ha confirmado en esa visita (`confirmado()`, en `js/identidad.js`). Un móvil puede recordar un nombre que ya se ha liberado.
+- **Al probar en un navegador automático**, hay que cortar también los WebSocket (en Playwright, `routeWebSocket`). Si no, la persona de prueba sale conectada en la app real.
 - **Límite:** el canal es público, como la clave de la app. Alguien con conocimientos técnicos podría leer quién está conectado o hacerse pasar por otro. Por el canal solo va el id, y no se usa para dar permisos.
 - **Supabase:** necesita «Allow public access» en Realtime > Settings, que viene activado. El plan gratuito da 200 conexiones a la vez y 2 millones de mensajes al mes.
+
+### Mensajes entre activos
+
+De uno a uno, entre dos personas con la app abierta. El texto no se guarda en ninguna tabla ni en los registros: vive en la memoria de los dos móviles hasta que se cierra la app.
+
+- **Camino de un mensaje:** la app llama a la Edge Function `enviar-mensaje` con la llave del móvil o la sesión del gestor. La función pide permiso a `autorizar_mensaje()` y, si vale, lo emite por Realtime (HTTP, `/realtime/v1/api/broadcast`) al buzón del otro. No se usa `realtime.send` desde SQL porque guarda los mensajes unos días.
+- **El buzón** es un canal con un nombre que no se puede adivinar: sale de la llave del móvil (`miBuzon()`, en `js/datos.js`, y el mismo cálculo en `autorizar_mensaje()`). Solo lo conocen ese móvil y el servidor. El de un gestor sale de `editores.buzon` y es el mismo en todos sus dispositivos. El «Le ha llegado» vuelve por otro canal al azar, uno por visita. Los dos van por la conexión de `js/presencia.js` (`conConexion()`).
+- **Mayores de edad:** `puede_chatear()` exige que un gestor haya confirmado la fecha (`chat_mayores`) y que hoy tenga 18 años cumplidos. Sin fecha o sin confirmar, no se puede escribir ni recibir. Si la fecha cambia, la confirmación deja de valer, salvo que la cambie un gestor. A nadie se le dice el motivo: `mi_chat()` solo devuelve a quién se puede escribir.
+- **Fecha de nacimiento:** el jugador la pone una vez (`poner_mi_nacimiento`). Cambiarla o quitarla, solo un gestor.
+- **Ajustes:** columnas `chat_...` de `configuracion`. Se cambian en la app, en la cuenta del gestor, «Mensajes». Por defecto: activados, escriben todos, 100 al día y 10 por minuto. `chat_uso` guarda solo la cuenta de cada uno.
+- **Solo gestores:** escribe quien tiene sesión de gestor y ha elegido su nombre. Su mensaje lleva un pase firmado, de 12 horas, con el que el otro puede responderle. Se quita con `chat_responden`.
+- **Silenciar y bloquear** se guardan en cada móvil. A un bloqueado le sale «No le ha llegado».
+- **Límites:** no va cifrado de extremo a extremo y el otro puede hacer una captura. La edad es la de quien ha elegido el nombre: si alguien se elige con el nombre de otro, se ve en «Móviles del equipo».
 
 ### El tiempo
 

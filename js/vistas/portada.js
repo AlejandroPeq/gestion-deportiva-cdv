@@ -2,6 +2,7 @@
 // para no reiniciar la animación.
 import { estado, persona } from '../datos.js';
 import { CLUB, MARCA, PORTADA } from '../config.js';
+import { escritorio } from '../escritorio.js';
 import { enjambre } from '../particulas.js';
 import { partidosTemporada, proximo, jugados, sinHora } from '../calculos.js';
 import { html, plantilla, dia, hora, aliasCorto } from '../ui.js';
@@ -49,7 +50,8 @@ export default {
       el.querySelector('.cubierta-club').innerHTML = html`${CLUB.nombre.split(' ').map(p => html`<span><b>${p[0]}</b><i>${p.slice(1)}</i></span>`)}`;
     }
     const entrar = el.querySelector('[data-entrar] span');
-    if (PORTADA.entrar && entrar.textContent !== PORTADA.entrar) entrar.textContent = PORTADA.entrar;
+    const texto = (escritorio() && PORTADA.entrarGrande) || PORTADA.entrar;
+    if (texto && entrar.textContent !== texto) entrar.textContent = texto;
     this.actualizar(el);
     el.querySelector('[data-entrar]').addEventListener('click', e => {
       if (!motor || e.ctrlKey || e.metaKey) return;

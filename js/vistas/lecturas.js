@@ -80,8 +80,8 @@ const grupo = (titulo, filas, p, dorsal, abierta) => filas.length > 0 && listaPl
 let pestana = 'convocados';
 /** Al entrar en un partido se empieza por los convocados. */
 export const primeraPestana = () => { pestana = 'convocados'; olvidarQuien(); };
-/** Los convocados y la indumentaria, cada uno en su pestaña. Sin indumentaria no hacen falta. */
-export const enPestanas = (convocados, ropa) => (ropa ? html`<div class="conv-pestanas">${segmentos('ver-convocatoria', [['convocados', 'Convocados'], ['ropa', INDUMENTARIA.titulo]], pestana, 'Contenido de la convocatoria')}</div>
+/** Los convocados y la indumentaria, cada uno en su pestaña. Sin indumentaria no hacen falta. `n`: cuántos van, al elegirlos. */
+export const enPestanas = (convocados, ropa, n) => (ropa ? html`<div class="conv-pestanas">${segmentos('ver-convocatoria', [['convocados', n === undefined ? 'Convocados' : `Convocados · ${n}`], ['ropa', INDUMENTARIA.titulo]], pestana, 'Contenido de la convocatoria')}</div>
   <div class="conv-panel" data-panel="convocados" ${pestana !== 'convocados' && 'hidden'}>${convocados}</div>
   <div class="conv-panel" data-panel="ropa" ${pestana !== 'ropa' && 'hidden'}>${ropa}</div>` : convocados);
 

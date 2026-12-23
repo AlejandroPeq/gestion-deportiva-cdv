@@ -2,6 +2,7 @@
 import { estado, guardar, eliminar, refrescar, fijarOpcion, jugador, guardarInvitado, quitarInvitado, guardarRespuesta, guardarAcompanante } from '../datos.js';
 import { html, icono, hoja, confirmar, mensaje, alias, aFecha, diaISO, diaLargo, hora, plural, paraCampo, sinTildes, compartirTexto } from '../ui.js';
 import { campoFecha, montarFechas, fijarFecha } from '../fecha.js';
+import { campoPersona, montarCampoPersona } from '../personas.js';
 import { TIPOS, CARGOS, GRUPOS, LIMITE, tipoDe } from '../eventos.js';
 import * as ev from './calculos.js';
 
@@ -283,7 +284,7 @@ export function formInvitado(e, i) {
       ${nuevo && html`<div class="avisos-grupo" data-si="TECNICO" hidden>${staff.map(m => html`<label class="interruptor"><span>${alias(m)}</span><input type="checkbox" name="tecnico" value="${m.id}" ${yaVan.has(m.id) && 'checked'}></label>`)}</div>`}
       <div class="ev-ficha" data-si="persona">
         ${!tecnico && campo('Nombre', html`<input name="nombre" maxlength="60" autocomplete="off" list="ev-conocidos" value="${i?.nombre}"><datalist id="ev-conocidos">${conocidos.map(n => html`<option value="${n}"></option>`)}</datalist>`)}
-        ${nuevo && html`<div data-si="ACOMPANANTE" hidden>${campo('Viene con', html`<select name="de"><option value="">Nadie en concreto</option>${van.map(a => html`<option value="${a.jugador_id}">${alias(a.jugador)}</option>`)}</select>`)}</div>`}
+        ${nuevo && html`<div data-si="ACOMPANANTE" hidden>${campoPersona('de', 'Viene con')}</div>`}
         ${i?.de_jugador && html`<p class="ev-nota">Viene con ${alias(jugador(i.de_jugador))}.</p>`}
         ${selectPlatos(grupos, i?.platos)}
         ${interruptor('paga', 'Paga su parte', i?.paga ?? true)}
@@ -297,6 +298,7 @@ export function formInvitado(e, i) {
         form.elements.pagado.closest('label').hidden = !form.elements.paga.checked;
       };
       cargo?.addEventListener('change', pinta);
+      if (nuevo) montarCampoPersona(form, 'de', { titulo: '¿Con quién viene?', pista: 'Nadie en concreto', opcional: true, jugadores: van.map(a => a.jugador).filter(Boolean), nadie: 'Saldrán los jugadores que se apunten.' });
       form.elements.paga.addEventListener('change', pinta);
       pinta();
       form.querySelector('[data-quitar]')?.addEventListener('click', async () => {

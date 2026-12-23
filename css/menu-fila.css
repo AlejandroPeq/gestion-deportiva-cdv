@@ -1,8 +1,8 @@
 /* Menú de una sola fila, en móvil: un botón con la sección actual y, al lado, sus pestañas.
-   El botón abre un panel con todas las secciones. En ordenador manda css/app.css. */
+   El botón abre un panel con todas las secciones. En ordenador y tablet manda css/escritorio.css. */
 .secciones, .velo-menu { display: none; }
 
-@media (max-width: 899px) {
+@media (max-width: 743px), (max-width: 899px) and (max-height: 499.98px) { /* también el móvil tumbado */
   body.menu-fila.con-pestanas { --nav: 80px; }
   body.menu-fila .muelle { left: max(12px, 50% - 200px); translate: none; display: flex; align-items: center; gap: 4px; width: max-content; max-width: min(100% - 24px, 400px); background: none; box-shadow: none; } /* sin pestañas queda solo el botón, sin fondo detrás */
   body.menu-fila.con-pestanas .muelle { width: 100%; background: #1d2028; box-shadow: 0 -8px 44px rgb(0 0 0 / .6); }

@@ -10,20 +10,28 @@
 // llevar nada más que de quién se trata.
 import { PRESENCIA } from './config.js';
 import { estado, alCambiar, conexion } from './datos.js';
-import { miPersona } from './identidad.js';
+import { miPersona, confirmado } from './identidad.js';
 import { claveDe } from './ui.js';
 
 const estilo = document.createElement('style');
+const conectados = []; // lo que usa la misma conexión: conConexion()
 const dentro = new Map(); // quién -> hasta cuándo se le ve dentro; Infinity mientras siga conectado
-let reloj = 0;
+let reloj = 0, lista = false, listaAntes = false; // lista: ya se sabe quién está
+/** Ids de quienes tienen la app abierta, solo gente del equipo. Al cambiar se lanza en window el evento 'cdv:dentro'. */
+export const quienesDentro = () => [...estado.jugadores, ...estado.cuerpo_tecnico].map(claveDe).filter(id => dentro.has(id));
+export const presenciaLista = () => lista;
+/** Para usar la misma conexión (js/activos.js): { abrir(cliente, quien), cerrar() }. Hay una sola por móvil. */
+export const conConexion = c => conectados.push(c);
 
 /** Escribe la regla con los que están dentro. Solo gente del equipo, venga lo que venga por el canal. */
 function pintar() {
   const ahora = Date.now();
   dentro.forEach((hasta, id) => { if (hasta <= ahora) dentro.delete(id); });
-  const quienes = [...estado.jugadores, ...estado.cuerpo_tecnico].map(claveDe).filter(id => dentro.has(id));
+  const quienes = quienesDentro();
   const regla = quienes.length ? `:is(${quienes.map(id => `[data-quien="${CSS.escape(id)}"]`).join(',')}) { --halo: ${PRESENCIA.color}; }` : '';
-  if (estilo.textContent !== regla) estilo.textContent = regla;
+  const cambia = estilo.textContent !== regla;
+  if (cambia) estilo.textContent = regla;
+  if (cambia || lista !== listaAntes) { listaAntes = lista; dispatchEvent(new Event('cdv:dentro')); }
   clearTimeout(reloj);
   const siguiente = Math.min(...dentro.values());
   if (siguiente < Infinity) reloj = setTimeout(pintar, siguiente - ahora + 50);
@@ -44,12 +52,16 @@ let trabajando = false, otraVez = false;
 /** A nombre de quién hay que estar en el canal: su id, '' para mirar sin salir, o null para no estar. */
 function debe() {
   if (document.hidden || !estado.cargado) return null;
-  return miPersona() ?? (estado.esEditor || PRESENCIA.ven === 'TODOS' ? '' : null);
+  // Solo sale con su nombre cuando el servidor confirma que es suyo: este móvil puede recordar uno que ya se ha liberado.
+  if (miPersona()) return confirmado() ? miPersona() : null;
+  return (estado.esEditor || PRESENCIA.ven === 'TODOS' ? '' : null);
 }
 
 async function cerrar() {
   const c = canal, tiempoReal = (await conexion()).realtime;
   canal = como = null;
+  lista = false;
+  conectados.forEach(x => x.cerrar());
   c.unsubscribe().catch(() => {}); // el aviso de salida se manda ya; no se espera la respuesta
   c.teardown();
   await tiempoReal.disconnect(); // sin conexión abierta no se gasta batería
@@ -62,13 +74,14 @@ async function abrir(quien) {
   const c = cliente.channel(PRESENCIA.canal, { config: { presence: { enabled: true, ...(quien && { key: quien }) } } });
   canal = c;
   como = quien;
-  c.on('presence', { event: 'sync' }, () => { if (c === canal) poner(Object.keys(c.presenceState())); });
+  c.on('presence', { event: 'sync' }, () => { if (c === canal) { lista = true; poner(Object.keys(c.presenceState())); } });
   // Si se corta la red, la librería vuelve a entrar sola y pasa otra vez por SUBSCRIBED.
   c.subscribe(situacion => {
     if (c !== canal) return;
-    if (situacion !== 'SUBSCRIBED') poner([]);
+    if (situacion !== 'SUBSCRIBED') { lista = false; poner([]); }
     else if (quien) c.track({}).catch(() => {});
   });
+  conectados.forEach(x => x.abrir(cliente, quien));
 }
 
 /** Deja la conexión como debe estar. Se puede llamar cuantas veces haga falta: va de una en una. */

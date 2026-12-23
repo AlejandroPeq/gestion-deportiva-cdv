@@ -1,16 +1,16 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // Al publicar, .github/workflows/publicar.yml cambia VERSION por la de la app (AAAA.MM.N) y los móviles
 // se actualizan. En local, súbela a mano para probar una actualización.
-const VERSION = '2026-12-22.30';
+const VERSION = '2026-12-23.7';
 const APP = `cdv-app-${VERSION}`;
 
 const ARCHIVOS = [
-  './', 'css/app.css', 'css/menu-fila.css', 'manifest.webmanifest', 'resources/iconos/icono.svg', 'resources/iconos/icono-192.png',
+  './', 'css/app.css', 'css/menu-fila.css', 'css/escritorio.css', 'manifest.webmanifest', 'resources/iconos/icono.svg', 'resources/iconos/icono-192.png',
   'resources/fonts/google-sans-latin.woff2', 'resources/fonts/google-sans-latin-ext.woff2',
-  'js/app.js', 'js/ui.js', 'js/recortes.js', 'js/recortes-tarea.js', 'js/datos.js', 'js/vendor/supabase.js', 'js/avisos.js', 'js/identidad.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/novedades.js', 'js/actualizar.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js', 'js/fecha.js',
-  'js/fluido.js', 'js/tiras.js', 'js/menu.js', 'js/pendientes.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/excel-hojas.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js', 'js/vistas/multas-mes.js',
+  'js/app.js', 'js/ui.js', 'js/recortes.js', 'js/recortes-tarea.js', 'js/datos.js', 'js/vendor/supabase.js', 'js/avisos.js', 'js/identidad.js', 'js/personas.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/novedades.js', 'js/actualizar.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js', 'js/fecha.js',
+  'js/fluido.js', 'js/tiras.js', 'js/menu.js', 'js/escritorio.js', 'js/pendientes.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/excel-hojas.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js', 'js/vistas/multas-mes.js',
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/fotos.js', 'js/fotos.js', 'js/fotos/estilos.js', 'js/fotos/visor.js', 'js/fotos/subir.js', 'js/fotos/preparar.js', 'js/fotos/recortar.js', 'js/vistas/fotos-partido.js', 'css/fotos.css', 'js/vistas/jornadas.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
-  'js/indumentaria.js', 'js/tiempo.js', 'js/presencia.js', 'js/disponibilidad.js', 'js/vistas/disponibilidad.js', 'css/cuotas.css', 'js/cuotas.js', 'js/cuotas/calculos.js', 'js/cuotas/estilos.js', 'js/cuotas/formularios.js', 'js/vistas/cuotas.js',
+  'js/indumentaria.js', 'js/tiempo.js', 'js/presencia.js', 'js/activos.js', 'js/charla.js', 'js/charla-gestores.js', 'css/charla.css', 'js/disponibilidad.js', 'js/vistas/disponibilidad.js', 'css/cuotas.css', 'js/cuotas.js', 'js/cuotas/calculos.js', 'js/cuotas/estilos.js', 'js/cuotas/formularios.js', 'js/vistas/cuotas.js',
   'css/cumples.css', 'js/cumples.js', 'css/regalos.css', 'js/vistas/regalos.js', 'resources/iconos/escudo-blanco.svg',
   'css/ropa.css', 'js/ropa/calculos.js', 'js/ropa/estilos.js', 'js/ropa/dibujos.js', 'js/ropa/piezas.js', 'js/ropa/formularios.js', 'js/ropa/informe.js', 'resources/fonts/dorsal-cdv.woff2',
   'resources/ropa/camiseta-partido-azul.svg', 'resources/ropa/camiseta-partido-azul-espalda.svg', 'resources/maniqui/cuerpo.webp', 'resources/maniqui/camiseta-partido-azul.webp', 'resources/maniqui/camiseta-partido-blanca.webp', 'resources/maniqui/pantalon-azul-partido.webp', 'resources/maniqui/pantalon-blanco-partido.webp', 'resources/maniqui/pantalon-rojo-partido.webp', 'resources/maniqui/medias-azul.webp', 'resources/maniqui/medias-rojas.webp',

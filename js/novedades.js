@@ -22,7 +22,21 @@ export const SECCIONES = {
 };
 
 export const NOVEDADES = [
+  { fecha: '2026-12-23', puntos: [
+    { seccion: 'partidos', titulo: 'Cómo llegar, también en los amistosos', texto: 'Al crear el partido, escribe la dirección del campo o pega su enlace de Google Maps, y saldrá el botón de la ruta.', gestores: true },
+    { seccion: 'app', titulo: 'Nueva en ordenador y tablet', texto: 'El menú está siempre a la izquierda y cada pantalla aprovecha todo el ancho. En el móvil no cambia nada.' },
+    { seccion: 'app', titulo: 'Tu mesa de trabajo', texto: 'En el ordenador, Inicio te dice qué falta por preparar. La convocatoria sale entera, con la ropa al lado; la alineación, con el campo tumbado junto a la lista; el entreno, con el plan y la asistencia a la vez, y la pizarra, a lo grande.', gestores: true },
+    { seccion: 'app', titulo: 'Con tu cuenta ya eres tú', texto: 'Di quién eres una sola vez al entrar con tu correo. Desde entonces la app te reconoce en todos tus dispositivos, sin PIN: felicitas, votas, escribes y recibes tus avisos. En «Móviles del equipo» puedes corregir quién es otro gestor.', gestores: true },
+    { seccion: 'app', titulo: 'Tu PIN, más protegido', texto: 'Para cambiarlo hay que escribir antes el actual. Así nadie puede poner otro aunque coja tu móvil. Si lo has olvidado, un gestor te desbloquea.' },
+    { seccion: 'app', titulo: 'Un check te dice si eres tú', texto: 'En la portada, tu foto lleva un check verde si la app sabe quién eres. Si ves un círculo vacío, toca la foto y elige tu nombre.' },
+  ] },
   { fecha: '2026-12-22', puntos: [
+    { seccion: 'entrenos', titulo: 'Lesionados y enfermos también pueden ir', texto: 'En Asistencia, toca a quien esté de baja por lesión o enfermedad si va a entrenar aparte: queda «aparte» y no entra en los ejercicios. Los entrenos que se pierde por eso ya no le bajan la asistencia.', gestores: true },
+    { seccion: 'app', titulo: 'Escribe a quien está en la app', texto: 'En Inicio ves quién la tiene abierta ahora. Toca su foto y mándale un mensaje. No se guardan: al cerrar la app desaparecen. Solo para mayores de edad, y un gestor tiene que activártelo.' },
+    { seccion: 'app', titulo: 'Tú decides cómo son los mensajes', texto: 'En tu cuenta, «Mensajes»: enciéndelos o apágalos, elige si escriben todos o solo los gestores y pon el límite al día. Antes de nada, confirma ahí quién es mayor de edad: hasta entonces nadie puede escribir.', gestores: true },
+    { seccion: 'app', titulo: 'Tu fecha de nacimiento, una sola vez', texto: 'La pones tú en tu cuenta y, a partir de ahí, solo la puede cambiar un gestor.' },
+    { seccion: 'app', titulo: 'Encuéntrate antes en «¿Quién eres?»', texto: 'Los jugadores salen por líneas, con foto y dorsal, y el cuerpo técnico, en su pestaña. También puedes buscar por nombre, apodo o cargo.' },
+    { seccion: 'multas', titulo: 'Elige a la persona con su foto', texto: 'Al poner una multa, apuntar una baja o decir con quién viene un acompañante, sale el mismo listado con buscador que en «¿Quién eres?».', gestores: true },
     { seccion: 'app', titulo: 'El cuerpo técnico también dice quién es', texto: 'Entrenadores y delegados están en «¿Quién eres?», con su PIN. Pueden felicitar, dejar regalos, apuntarse a los eventos, votar ideas, ver las fotos, los entrenos y la estrategia, y recibir avisos de sus multas.' },
     { seccion: 'app', titulo: 'Felicita también como gestor', texto: 'Elige tu nombre en tu cuenta, sin cerrar la sesión, y podrás felicitar y participar con tu nombre. En «Móviles del equipo» ves quién lo ha hecho.', gestores: true },
     { seccion: 'entrenos', titulo: 'Fichas más pequeñas en la pizarra', texto: 'Los jugadores y el material ocupan menos, a la medida de cada campo, y caben más en el área. También en los ejercicios que ya tenías. Se cogen igual de fácil con el dedo.', gestores: true },
@@ -34,7 +48,9 @@ export const NOVEDADES = [
     { seccion: 'plantilla', titulo: 'Sancionados por tarjetas', texto: 'La doble amarilla cuenta como roja y la app calcula quién se pierde el siguiente partido, por doble amarilla o por llegar a 5. Lo verás en su ficha.' },
     { seccion: 'partidos', titulo: 'La sanción, al convocar', texto: 'El sancionado por tarjetas sale como no disponible, con el motivo. Con una roja directa, apunta en su ficha una baja por sanción cuando la RFFM diga los partidos.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Cuántas amarillas te quedan', texto: 'En Datos y en cada ficha, las que lleva cada uno hacia las 5. Después de la sanción, o de una doble amarilla, se empieza de cero.' },
-    { seccion: 'partidos', titulo: 'La indumentaria del portero', texto: 'En la convocatoria, cambia entre Jugador y Portero para ver lo que lleva cada uno. Si eres portero, se abre por la tuya.' },
+    { seccion: 'partidos', titulo: 'La indumentaria del portero', texto: 'En la convocatoria, jugador y portero salen juntos: toca al de detrás para verlo delante. Si eres portero, se abre por la tuya.' },
+    { seccion: 'partidos', titulo: 'Lo que falta para convocar', texto: 'Al preparar la convocatoria, un círculo junto al título avanza con la hora, el lugar, los convocados y la indumentaria. Tócalo para ver lo que falta e ir a cada paso.', gestores: true },
+    { seccion: 'partidos', titulo: 'Más ropa, por si acaso', texto: 'Si hay dudas con el color, toca «Añadir por si acaso» y marca las camisetas, los pantalones o las medias de repuesto. Vale solo para esa convocatoria.', gestores: true },
     { seccion: 'partidos', titulo: 'Elige también la del portero', texto: 'Rosa o verde fosforito: al tocar la camiseta, el pantalón y las medias van a juego, y luego puedes cambiar cada prenda.', gestores: true },
     { seccion: 'partidos', titulo: 'Qué ropa llevar', texto: 'La convocatoria enseña la indumentaria puesta en un maniquí, en su propia pestaña: camiseta, pantalón y medias, y si hay que llevar chándal, sudadera, camiseta de entreno o abrigo.' },
     { seccion: 'partidos', titulo: 'Elige la indumentaria', texto: 'Al preparar la convocatoria, toca cada prenda para cambiarla y añade lo que haga falta. Empieza con la del último partido.', gestores: true },
@@ -47,7 +63,7 @@ export const NOVEDADES = [
     { seccion: 'app', titulo: 'Comprueba tu contraseña', texto: 'Toca el ojo para verla mientras la escribes, al entrar y al cambiarla. Y si el email no está bien escrito, te lo dice antes de enviarlo.', gestores: true },
     { seccion: 'app', titulo: 'El teclado ya no tapa lo que escribes', texto: 'Al escribir en cualquier ventana, esta sube y se queda justo encima del teclado.' },
     { seccion: 'partidos', titulo: 'Las fotos de los partidos', texto: 'En Partidos > Fotos tienes las de todos los partidos, por álbumes. Pásalas a pantalla completa y comparte o guarda la que quieras. Solo las ve el equipo.' },
-    { seccion: 'partidos', titulo: 'Sube fotos del partido', texto: 'En un partido ya empezado, toca «Fotos» y elige hasta 30 de una vez. La app las reduce sola y avisa al equipo.', gestores: true },
+    { seccion: 'partidos', titulo: 'Sube fotos del partido', texto: 'En un partido ya empezado, toca «Fotos» y elige las 4 mejores. La app las reduce sola y avisa al equipo.', gestores: true },
   ] },
   { fecha: '2026-12-21', puntos: [
     { seccion: 'plantilla', titulo: 'Regalos de cumpleaños', texto: 'Los días antes de un cumple, deja un regalo con un mensaje en su campo: tú eliges el envoltorio, qué hay dentro y dónde ponerlo.' },

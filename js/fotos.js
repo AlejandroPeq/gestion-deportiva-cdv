@@ -40,6 +40,16 @@ const todas = () => (datos.de === quien() ? datos.fotos : []);
 /** Fotos de un partido: en el orden elegido por un gestor y, detrás, las subidas después. */
 export const fotosDe = partidoId => todas().filter(f => f.partido_id === partidoId);
 
+/** Cuántas fotos más caben en un partido (FOTOS.porPartido). */
+export const hueco = partidoId => (FOTOS.porPartido ? Math.max(0, FOTOS.porPartido - fotosDe(partidoId).length) : Infinity);
+/** Qué hacer cuando no cabe ninguna más. Si ya había de sobra, eliminar una no basta. */
+export function avisoLleno(partidoId) {
+  const sobran = fotosDe(partidoId).length - FOTOS.porPartido;
+  return sobran > 0 ? `Caben ${FOTOS.porPartido} por partido y este ya tenía más. Se quedan todas, pero para añadir otra hay que eliminar ${sobran + 1}.` : FOTOS.textos.completo;
+}
+/** Vuelve a leer la lista y espera: puede que otro gestor acabe de subir alguna. */
+export async function ponerAlDia() { await enCurso; cargarFotos(true); await enCurso; }
+
 /** La portada del álbum: la primera si alguien las ha ordenado; si no, la primera apaisada, que llena mejor el ancho. */
 export const portadaDe = fotos => (fotos[0]?.orden != null ? fotos[0] : fotos.find(f => proporcion(f) >= 1.2) ?? fotos[0]);
 

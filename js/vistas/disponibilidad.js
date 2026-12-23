@@ -48,10 +48,10 @@ function deLosEntrenos() {
   entrenos?.cargar();
   const es = entrenos?.datos.entrenamientos.filter(e => !e.cancelado && new Date(e.fecha) > Date.now()).sort(entrenos.porFecha).slice(0, 4) ?? [];
   return es.length > 0 && html`<section class="panel dsp-lista"><h2>Próximos entrenos</h2><ul class="lista">${es.map(e => {
-    const xs = entrenos.asistentes(e), [n, mes] = dia(e.fecha).split(' '), vienen = xs.filter(a => a.estado === 'VIENE');
-    const DUDA = vienen.filter(a => a.aviso?.estado === 'DUDA').length, c = { SI: vienen.length - DUDA, DUDA, NO: xs.length - vienen.length, FALTA: 0 };
+    const xs = entrenos.asistentes(e), [n, mes] = dia(e.fecha).split(' '), vienen = xs.filter(a => a.estado === 'VIENE'), margen = xs.filter(a => a.estado === 'MARGEN').length;
+    const DUDA = vienen.filter(a => a.aviso?.estado === 'DUDA').length, c = { SI: vienen.length - DUDA, DUDA, NO: xs.length - vienen.length - margen, FALTA: 0 };
     return html`<li><a class="fila" href="#/entreno/${e.id}/asistencia"><span class="cuando"><strong>${n}</strong><small>${mes}</small></span>
-      <span class="cuerpo"><strong>${e.titulo}</strong><small>${cuandoEs(e.fecha)} · ${plural(vienen.length, 'viene', 'vienen')}${DUDA > 0 && `, ${DUDA} con dudas`}${c.NO > 0 && ` · ${c.NO} no`}</small>${barra(c)}</span>${icono('siguiente')}</a></li>`;
+      <span class="cuerpo"><strong>${e.titulo}</strong><small>${cuandoEs(e.fecha)} · ${plural(vienen.length, 'viene', 'vienen')}${DUDA > 0 && `, ${DUDA} con dudas`}${margen > 0 && ` · ${margen} al margen`}${c.NO > 0 && ` · ${c.NO} no`}</small>${barra(c)}</span>${icono('siguiente')}</a></li>`;
   })}</ul></section>`;
 }
 function formRespuesta(p, j) {

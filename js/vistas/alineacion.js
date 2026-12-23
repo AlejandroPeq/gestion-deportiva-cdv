@@ -3,6 +3,7 @@
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
 import { porPosicion, impedimentos, dorsales, FORMACIONES, huecoLibre, colocarOnce } from '../calculos.js';
 import { FORMACION } from '../config.js';
+import { amplia } from '../escritorio.js';
 import { html, icono, alias, vacio, mensaje, fichas, confirmar } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
 
@@ -74,19 +75,23 @@ function actualizarBarra(el) {
 function montarCampo(el) {
   const tablero = el.querySelector('.campo-futbol');
   if (!tablero) return;
+  const tumbado = tablero.matches('.tumbado');
   const mover = (ficha, x, y) => {
     const v = borrador.get(ficha.dataset.jugador);
     v.pos_x = redondear(limitar(x, 6, 94));
     v.pos_y = redondear(limitar(y, 5, 93));
-    ficha.style.left = `${v.pos_x}%`;
-    ficha.style.top = `${v.pos_y}%`;
+    ficha.style.left = `${tumbado ? redondear(100 - v.pos_y) : v.pos_x}%`;
+    ficha.style.top = `${tumbado ? v.pos_x : v.pos_y}%`;
     actualizarBarra(el);
   };
   tablero.addEventListener('pointerdown', e => {
     const ficha = e.target.closest('.ficha');
     if (!ficha || e.button) return;
     const caja = tablero.getBoundingClientRect();
-    const enCampo = ev => [(ev.clientX - caja.left) / caja.width * 100, (ev.clientY - caja.top) / caja.height * 100];
+    const enCampo = ev => {
+      const x = (ev.clientX - caja.left) / caja.width * 100, y = (ev.clientY - caja.top) / caja.height * 100;
+      return tumbado ? [y, 100 - x] : [x, y];
+    };
     const v = borrador.get(ficha.dataset.jugador);
     // Se conserva la distancia entre el dedo y el centro para que la ficha no salte.
     const [x0, y0] = enCampo(e);
@@ -104,7 +109,8 @@ function montarCampo(el) {
     if (!d || !ficha) return;
     e.preventDefault();
     const v = borrador.get(ficha.dataset.jugador);
-    mover(ficha, v.pos_x + d[0], v.pos_y + d[1]);
+    const [x, y] = tumbado ? [d[1], -d[0]] : d; // la flecha manda en la pantalla
+    mover(ficha, v.pos_x + x, v.pos_y + y);
   });
 }
 
@@ -135,7 +141,7 @@ export default {
       <div class="columnas editor">
         <section><header class="titulo-seccion"><h2>Once</h2><span>${once.length} de ${MAX_TITULARES}</span></header>
           ${fichas('formacion', FORMACIONES.map(f => [f, f]), formacion, 'Formación')}
-          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y, datos: jugado ? { ...v, asistencias: asistencias.get(k) } : {} })), true)}
+          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y, datos: jugado ? { ...v, asistencias: asistencias.get(k) } : {} })), true, amplia())}
           <p class="nota">${once.length ? sugerido ? 'El acta no dice dónde jugó cada uno: están puestos según su posición habitual. Arrástralos si hace falta y guarda.' : 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p></section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
           ${jugado && once.some(([, v]) => !v.minutos) && html`<button type="button" class="boton ancho" data-accion="noventa">Poner 90 minutos a los titulares</button>`}

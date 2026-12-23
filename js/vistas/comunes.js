@@ -2,7 +2,7 @@
 import { estado, campoRffm } from '../datos.js';
 import { CLUB, FOTOS, MODO_VIAJE } from '../config.js';
 import { CAMPOS } from '../campos.js';
-import { fueraDePlazo, bloquea, resultado, multado, total, agrupar, expulsado } from '../calculos.js';
+import { fueraDePlazo, bloquea, resultado, multado, total, agrupar, expulsado, esPropio } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono, segmentos, sinTildes } from '../ui.js';
 import { colocarTiras } from '../tiras.js';
@@ -19,7 +19,7 @@ export const equipos = p => (p.local_visitante === 'LOCAL'
 export const etiquetaPartido = p => [COMPETICION[p.competicion], p.jornada && `Jornada ${p.jornada}`].filter(Boolean).join(' · ');
 /** Etiqueta de los partidos que no son de liga: Amistoso o Copa. */
 export const tipoPartido = p => p.competicion !== 'LIGA' && html`<span class="tipo-partido">${COMPETICION[p.competicion]}</span>`;
-export const lugar = p => p.campo || (p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera');
+export const lugar = p => sitioEscrito(p.campo).nombre || (p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera');
 
 /** Resultado publicado antes de la fecha del partido: la RFFM lo ha adjudicado (rival retirado...). */
 export const adjudicado = p => p.estado === 'JUGADO' && aFecha(p.fecha) > Date.now();
@@ -100,9 +100,11 @@ const enPalabras = d => [d.goles > 0 && plural(d.goles, 'gol', 'goles'), d.asist
   d.amarillas > 0 && plural(d.amarillas, 'amarilla'), expulsado(d) && 'roja'].filter(Boolean).join(', ');
 
 /** Campo de fútbol con jugadores. `fichas`: [{ jugador, dorsal, x, y, datos }]; `datos`: { goles, asistencias, amarillas, roja } del partido. */
-export const campo = (fichas, editable = false) => html`<div class="campo-futbol ${editable && 'editable'}">
-  <svg viewBox="0 0 68 88" aria-hidden="true"><path d="M2 2h64v84H2zM2 44h64M34 53a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 2v13h38V2M25 2v5h18V2M15 86V73h38v13M25 86v-5h18v5"/></svg>
-  ${fichas.map(({ jugador: j, dorsal, x, y, datos = {} }) => {
+/** `tumbado`: atacando hacia la derecha, para pantallas anchas. Las posiciones se guardan siempre de pie. */
+export const campo = (fichas, editable = false, tumbado = false) => html`<div class="campo-futbol ${editable && 'editable'} ${tumbado && 'tumbado'}">
+  <svg viewBox="${tumbado ? '0 0 88 68' : '0 0 68 88'}" aria-hidden="true"><path ${tumbado && html`transform="rotate(90) translate(0 -88)"`} d="M2 2h64v84H2zM2 44h64M34 53a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 2v13h38V2M25 2v5h18V2M15 86V73h38v13M25 86v-5h18v5"/></svg>
+  ${fichas.map(({ jugador: j, dorsal, x: a, y: b, datos = {} }) => {
+    const [x, y] = tumbado ? [100 - b, a] : [a, b];
     const dentro = html`<b class="${tono(j)}">${dorsal ?? '–'}</b><span>${aliasCorto(j)}</span>${insignias(datos)}`;
     const nombre = [alias(j), enPalabras(datos)].filter(Boolean).join(': ');
     return editable
@@ -260,20 +262,33 @@ export function enlaceRuta(ruta) {
   return rutaA(m ? `${m[1]},${m[2]}` : t);
 }
 /**
+ * Lo que un gestor escribe como campo: un nombre, una dirección, unas coordenadas o un enlace de Google Maps, solos o
+ * detrás del nombre («La Mina https://maps.app.goo.gl/...»). `nombre` es lo que se enseña: nunca el enlace ni los números.
+ */
+export function sitioEscrito(texto) {
+  const t = (texto ?? '').trim();
+  const enlace = t.match(/https?:\/\/\S+/i)?.[0], m = !enlace && t.match(/\(?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\)?/);
+  const punto = m ? `${m[1]}, ${m[2]}` : '', quitar = enlace ?? m?.[0];
+  const nombre = quitar ? t.replace(quitar, ' ').replace(/^[\s,:;·-]+|[\s,:;·-]+$/g, '') : t;
+  return { nombre, ruta: t && enlaceRuta(enlace ?? (punto || t)), punto };
+}
+/**
  * Campo de un partido: nombre, dirección, `ruta` para llegar con Google Maps y `punto`, sus coordenadas ('' si no se sabe).
- * Manda js/campos.js; después, las coordenadas de la RFFM y, si no hay, su dirección.
+ * Manda js/campos.js; después, las coordenadas de la RFFM y, si no hay, su dirección. En los partidos creados en la app,
+ * lo último es lo que se escribió en su campo.
  */
 export function destino(p) {
   const c = campoRffm(p.rffm_campo);
   const igual = t => sinTildes(t ?? '').trim();
   const propio = CAMPOS.find(x => x.rffm != null && x.rffm === p.rffm_campo)
     ?? (p.rffm_campo == null && p.campo ? CAMPOS.find(x => igual(x.campo) === igual(p.campo)) : null);
-  const nombre = propio?.campo || capitalizar(c?.nombre ?? p.campo ?? '');
+  const escrito = sitioEscrito(p.campo), mano = esPropio(p);
+  const nombre = propio?.campo || capitalizar(c?.nombre ?? escrito.nombre);
   const deRffm = c?.direccion ? [capitalizar(c.direccion), c.localidad].filter(Boolean).join(', ') : '';
   const ruta = propio?.ruta?.trim() ? enlaceRuta(propio.ruta)
     : c?.latitud && c?.longitud ? rutaA(`${c.latitud},${c.longitud}`)
-    : deRffm ? rutaA(`${nombre}, ${deRffm}`) : '';
-  const punto = PUNTO.test(propio?.ruta ?? '') ? propio.ruta : c?.latitud && c?.longitud ? `${c.latitud}, ${c.longitud}` : '';
+    : deRffm ? rutaA(`${nombre}, ${deRffm}`) : mano ? escrito.ruta : '';
+  const punto = PUNTO.test(propio?.ruta ?? '') ? propio.ruta : c?.latitud && c?.longitud ? `${c.latitud}, ${c.longitud}` : mano && !deRffm ? escrito.punto : '';
   return { nombre, direccion: propio?.direccion || deRffm, ruta, punto };
 }
 

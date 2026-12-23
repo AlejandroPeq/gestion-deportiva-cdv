@@ -1,3 +1,4 @@
+import { amplia } from '../escritorio.js';
 import { estado, partido, jugador } from '../datos.js';
 import { participacionesDe, porPuesto, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio, sinHora, expulsado } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer } from '../ui.js';
@@ -72,7 +73,7 @@ export default {
     const [local, visitante] = equipos(p);
     if (pestana.id !== id) pestana = { id, v: 'once' };
     const paneles = [
-      ['once', 'Once', once.length > 0 && html`${campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })))}
+      ['once', 'Once', once.length > 0 && html`${campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia())}
         ${formacion && html`<p class="nota">Colocación orientativa, según la posición de cada uno.</p>`}`],
       ['titulares', 'Titulares', ul(once)],
       ['suplentes', once.length ? 'Suplentes' : 'Convocados', !conLecturas && ul(suplentes)],

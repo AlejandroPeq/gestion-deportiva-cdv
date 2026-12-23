@@ -304,24 +304,29 @@ export const accionesCumple = { 'ver-cumple'(b) { verCumples(b.dataset.id); } };
 // ---- Tu cumpleaños, desde tu cuenta -------------------------------------------------------
 /** La fila de tu cuenta: tu fecha o una invitación a ponerla. */
 export const filaMiCumple = j => html`<button type="button" class="cumple-mio" data-mi-cumple>${icono('tarta')}
-  <span><b>Tu cumpleaños</b><small>${j.fecha_nacimiento ? `${diaCumple(j)} · ${faltan(j.fecha_nacimiento) === 0 ? '¡es hoy!' : `faltan ${plural(faltan(j.fecha_nacimiento), 'día')}`}` : 'Añádelo y el equipo te felicitará'}</small></span>${icono('editar')}</button>`;
+  <span><b>Tu cumpleaños</b><small>${j.fecha_nacimiento ? `${diaCumple(j)} · ${faltan(j.fecha_nacimiento) === 0 ? '¡es hoy!' : `faltan ${plural(faltan(j.fecha_nacimiento), 'día')}`}` : 'Añádelo y el equipo te felicitará'}</small></span>${icono(j.fecha_nacimiento ? 'candado' : 'editar')}</button>`;
 
 const hace = anosAtras => { const d = new Date(); d.setFullYear(d.getFullYear() - anosAtras); return diaISO(d); };
-/** Ventana para poner, cambiar o quitar tu fecha de nacimiento. */
+/** Ventana para poner tu fecha de nacimiento. Una vez puesta solo la cambia un gestor, también en la base de datos: de ella depende quién puede chatear. */
 export function formMiCumple(j) {
+  if (j.fecha_nacimiento) {
+    hoja({
+      titulo: 'Tu cumpleaños', boton: 'Entendido', alEnviar() {},
+      cuerpo: html`<div class="cumple-tarta">${tarta()}</div><p><strong>${diaCumple(j)} de ${j.fecha_nacimiento.slice(0, 4)}</strong></p>
+        <p>Sale en tu ficha y, el día de tu cumple, al equipo le llega un aviso para felicitarte. Si está mal, pide a un gestor que la corrija.</p>`,
+      alMontar(form) { montarEscenas(form); },
+    });
+    return;
+  }
   hoja({
     titulo: 'Tu cumpleaños', boton: 'Guardar',
-    extra: j.fecha_nacimiento && html`<button type="button" class="boton discreto-peligro" data-quitar-cumple>Quitar</button>`,
     cuerpo: html`<div class="cumple-tarta">${tarta()}</div>
       <p>Sale en tu ficha y, el día de tu cumple, al equipo le llega un aviso para felicitarte.</p>
-      ${campoFecha({ nombre: 'fecha', etiqueta: 'Fecha de nacimiento', valor: j.fecha_nacimiento ?? '', min: '1940-01-01', max: hace(14) })}`,
-    alMontar(form, { cerrar, fallo }) {
+      <p>Ponla bien: después solo la puede cambiar un gestor.</p>
+      ${campoFecha({ nombre: 'fecha', etiqueta: 'Fecha de nacimiento', valor: '', min: '1940-01-01', max: hace(14) })}`,
+    alMontar(form) {
       montarFechas(form);
       montarEscenas(form);
-      form.querySelector('[data-quitar-cumple]')?.addEventListener('click', async e => {
-        e.target.disabled = true;
-        try { await miNacimiento(j.id, null); cerrar(); mensaje('Fecha quitada'); } catch (err) { fallo(err.message); e.target.disabled = false; }
-      });
     },
     async alEnviar(d) {
       if (!d.get('fecha')) throw new Error('Elige el día en que naciste.');

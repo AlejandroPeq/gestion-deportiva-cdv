@@ -9,13 +9,19 @@
 // Decir que eres del cuerpo técnico no da permisos: editar sigue siendo cosa del usuario gestor, y se
 // puede ser las dos cosas en el mismo móvil.
 //
-// Se elige una sola vez: la base de datos une el nombre a este móvil y
+// Los gestores no usan nada de lo de abajo: unen su cuenta a su nombre una vez (vincular_cuenta) y, con la sesión abierta, son
+// esa persona en todos sus dispositivos, sin llave ni PIN. Al unirla se suelta el móvil con PIN que tuviera ese nombre.
+// Si el móvil era de otra persona, esa vuelve al cerrar la sesión.
+//
+// Los demás: se elige una sola vez: la base de datos une el nombre a este móvil y
 // ningún otro puede elegirlo. Al elegirse, se crea un PIN: si el
 // móvil pierde sus datos o cambia de móvil, elige su nombre, mete el PIN y lo recupera él solo.
 // Si olvida el PIN, un gestor lo desbloquea, desde la ficha o desde su cuenta, y pone otro.
-import { estado, persona, esTecnico, hayTecnicos, movil as cogido, tablaLeida, alCambiar, reclamarJugador, recuperarJugador, ponerPin, desbloquearJugador, movilesConAvisos } from './datos.js';
-import { porPlantilla, cuerpoActivo, funcionTecnico } from './calculos.js';
+import { LISTA_PERSONAS } from './config.js';
+import { estado, persona, esTecnico, hayTecnicos, movil as cogido, tablaLeida, alCambiar, reclamarJugador, recuperarJugador, ponerPin, desbloquearJugador, movilesConAvisos, vincularCuenta, cuentasGestores, corregirCuenta, conUsuario, mirarCuenta } from './datos.js';
+import { porPlantilla, cuerpoActivo } from './calculos.js';
 import { html, icono, hoja, avatar, alias, dia, mensaje, confirmar } from './ui.js';
+import { montarPersonas, abrirPersonas, detallePersona } from './personas.js';
 
 const GUARDADO = 'cdv:jugador', DESDE = 'cdv:jugador:desde', LUEGO = 'cdv:pin:luego';
 const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -23,15 +29,31 @@ const anotar = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.r
 let actual = leer(GUARDADO);
 let desde = leer(DESDE); // cuándo lo unió la base de datos; vacío si aún no lo ha hecho
 
+const existe = id => (id && (!estado.cargado || persona(id)) ? id : null);
+/** Quién es por su cuenta de gestor, o null. */
+export const porCuenta = () => existe(estado.cuenta?.persona);
+/** Un gestor que aún no ha dicho quién es (y la base de datos lo admite). */
+export const cuentaSinNombre = () => estado.esEditor && !!estado.cuenta && !estado.cuenta.persona;
 /** Id de quien usa este móvil, o null si no se ha dicho o ya no existe. */
-export const miPersona = () => (actual && (!estado.cargado || persona(actual)) ? actual : null);
-export const miJugador = () => (esTecnico(actual) ? null : miPersona());
-export const miTecnico = () => (esTecnico(actual) ? miPersona() : null);
-/** true si quien usa este móvil ya está unido a él */
-export const unido = () => !actual || !!desde;
+export const miPersona = () => porCuenta() ?? existe(actual);
+export const miJugador = () => (esTecnico(miPersona()) ? null : miPersona());
+export const miTecnico = () => (esTecnico(miPersona()) ? miPersona() : null);
+/** true si quien usa este móvil ya está unido a él, o entra con su cuenta */
+export const unido = () => !!porCuenta() || !actual || !!desde;
 const fijo = () => !!miPersona();
-/** Unido a otro móvil (no a este). */
-const deOtro = id => !!cogido(id) && id !== actual;
+/** true si el servidor ha dicho en esta visita que ese nombre es de este móvil o de esta sesión. Lo guardado en el móvil no basta. */
+export function confirmado() {
+  if (porCuenta()) return estado.esEditor;
+  const fila = tablaLeida('jugador_moviles') && desde && cogido(actual);
+  return !!fila && Date.parse(fila.reclamado_at) === Date.parse(desde);
+}
+/** Entra con su usuario de gestor: ni se elige aquí ni tiene que meter un PIN. */
+const conSuUsuario = id => id !== actual && conUsuario(id);
+/** Ya es de alguien: unido a otro móvil (no a este) o a una cuenta de gestor. */
+const deOtro = id => (!!cogido(id) && id !== actual) || conSuUsuario(id);
+/** No se puede elegir ni con un PIN. */
+const cerrado = id => conSuUsuario(id) || (deOtro(id) && !cogido(id).pin_at);
+const porQueCerrado = id => (conSuUsuario(id) ? `${alias(persona(id))} entra con su usuario editor. Si eres tú, inicia sesión con tu correo.` : `${alias(persona(id))} ya está en otro móvil. Pide a un gestor que lo desbloquee.`);
 
 function poner(id, cuando = null) {
   actual = id || null;
@@ -83,8 +105,18 @@ export const pinesDe = d => ({ pin: d.get('pin') ?? undefined, repetido: d.get('
 
 /** Lo que va bajo la lista según a quién se elija. */
 function zonaPin(id) {
-  if (!id || (id === actual && unido())) return '';
+  if (!id || (id === actual && unido() && !cuentaSinNombre())) return '';
   const fila = cogido(id);
+  if (conSuUsuario(id)) {
+    return estado.usuario ? html`<p class="una-vez">${icono('candado')}<span>Este nombre ya es de otro usuario editor. Si es un error, corrígelo en «Móviles del equipo».</span></p>`
+      : html`<p class="una-vez">${icono('candado')}<span>Entra con su usuario editor, sin PIN y en cualquier dispositivo. Si eres tú, inicia sesión con tu correo.</span></p>
+        <button type="button" class="boton" data-con-cuenta>Entrar con mi correo</button>`;
+  }
+  if (cuentaSinNombre()) {
+    if (!deOtro(id) && !fila?.pin_at) return '';
+    return fila.pin_at ? html`<p class="una-vez">${icono('candado')}<span>Este nombre ya tiene PIN. Para saber que eres tú, mételo. Después ya no te hará falta: ese móvil se suelta y entras siempre con tu correo.</span></p>${cajasPin('pin', 'Tu PIN')}`
+      : html`<p class="una-vez">${icono('candado')}<span>Este nombre ya está en un móvil y no tiene PIN. Si eres tú, pide a otro gestor que te una desde «Móviles del equipo».</span></p>`;
+  }
   if (deOtro(id) && !fila.pin_at) {
     return html`<p class="una-vez">${icono('candado')}<span>Ya está en otro móvil y no tiene PIN. Si eres tú, pide a un gestor que lo desbloquee.</span></p>`;
   }
@@ -98,19 +130,22 @@ function zonaPin(id) {
 /** Revisa lo elegido antes de mandarlo, sin esperas (los avisos piden permiso justo después). */
 export function revisarEleccion(d) {
   const id = d.get('jugador');
-  if (!id || (id === actual && unido())) return;
+  if (!id || (id === actual && unido() && !cuentaSinNombre())) return;
   const { pin, repetido } = pinesDe(d);
-  if (deOtro(id) && !cogido(id).pin_at) throw new Error(`${alias(persona(id))} ya está en otro móvil. Pide a un gestor que lo desbloquee.`);
-  validarPin(pin, deOtro(id) ? undefined : repetido ?? '');
+  if (conSuUsuario(id)) throw new Error(porQueCerrado(id));
+  if (cuentaSinNombre() && !deOtro(id) && !cogido(id)?.pin_at) return; // con su cuenta no hace falta PIN, salvo que ese nombre ya tenga uno
+  if (cerrado(id)) throw new Error(porQueCerrado(id));
+  validarPin(pin, deOtro(id) || cuentaSinNombre() ? undefined : repetido ?? '');
 }
 
 /** Elige quién usa este móvil, con su PIN. Falla si está en otro y el PIN no vale. */
 export async function ponerJugador(id, { pin, repetido } = {}) {
-  if ((id || null) === actual && unido()) return;
+  if ((id || null) === actual && unido() && !cuentaSinNombre()) return;
+  if (cuentaSinNombre()) { if (id) await vincularCuenta(id, pin); return; }
   if (!id) return poner(id);
   let cuando;
   if (deOtro(id)) {
-    if (!cogido(id).pin_at) throw new Error(`${alias(persona(id))} ya está en otro móvil. Pide a un gestor que lo desbloquee.`);
+    if (cerrado(id)) throw new Error(porQueCerrado(id));
     validarPin(pin);
     cuando = await recuperarJugador(id, pin);
   } else {
@@ -126,14 +161,16 @@ function ventanaPin({ cambiar = false } = {}) {
   let hecho = false;
   hoja({
     titulo: cambiar ? 'Cambia tu PIN' : 'Crea tu PIN', boton: 'Guardar PIN',
-    cuerpo: html`<p>${cambiar ? 'El anterior deja de valer.' : 'Si cambias de móvil o se borran los datos de la app, con tu PIN vuelves a entrar con tu nombre sin pedírselo a nadie.'}</p>
+    cuerpo: html`<p>${cambiar ? 'Escribe el que tienes ahora y, después, el nuevo. Si no lo recuerdas, pide a un gestor que te desbloquee.' : 'Si cambias de móvil o se borran los datos de la app, con tu PIN vuelves a entrar con tu nombre sin pedírselo a nadie.'}</p>
+      ${cambiar && cajasPin('pin0', 'PIN actual')}
       <div class="pin-par">${cajasPin('pin', cambiar ? 'PIN nuevo' : 'Tu PIN')}${cajasPin('pin2', 'Repítelo')}</div>
       <p class="pin-ayuda">De 4 a 6 cifras. No se lo digas a nadie.</p>`,
-    alMontar(form) { montarPin(form); form.elements.pin.focus(); },
+    alMontar(form) { montarPin(form); (form.elements.pin0 ?? form.elements.pin).focus(); },
     async alEnviar(d) {
-      const { pin, repetido } = pinesDe(d);
+      const { pin, repetido } = pinesDe(d), antes = d.get('pin0') ?? undefined;
+      if (cambiar && !/^\d{4,6}$/.test(antes)) throw new Error('Escribe tu PIN actual.');
       validarPin(pin, repetido);
-      await ponerPin(actual, pin);
+      await ponerPin(actual, pin, antes);
       hecho = true;
       anotar(LUEGO, null);
       mensaje(cambiar ? 'PIN cambiado' : 'PIN guardado');
@@ -143,7 +180,7 @@ function ventanaPin({ cambiar = false } = {}) {
 
 // Quien se unió antes de que existiera el PIN: se le pide una vez y, si lo deja, otra a los tres días.
 let pedido = false;
-const faltaPin = () => !!desde && cogido(actual) && !cogido(actual).pin_at;
+const faltaPin = () => !porCuenta() && !!desde && cogido(actual) && !cogido(actual).pin_at;
 function pedirPin() {
   if (pedido || !faltaPin() || Date.now() - (Number(leer(LUEGO)) || 0) < 3 * 864e5) return;
   pedido = true;
@@ -160,7 +197,11 @@ async function revisar() {
   const fila = cogido(actual);
   if (desde) {
     if (fila && Date.parse(fila.reclamado_at) === Date.parse(desde)) return pedirPin();
+    const editor = conUsuario(actual); // ahora entra con su cuenta, quizá con esta misma sesión
     poner(null);
+    if (porCuenta()) return; // entra con su cuenta: lo de este móvil no le afecta
+    if (editor && estado.usuario) return mirarCuenta();
+    if (editor) return mensaje('Tu nombre entra ahora con tu usuario editor. Inicia sesión con tu correo.');
     return mensaje(fila ? 'Tu nombre se ha pasado a otro móvil. Si no has sido tú, habla con un gestor.' : 'Un gestor ha desbloqueado tu nombre. Vuelve a elegir quién eres.');
   }
   // Lo eligió antes de que existiera el bloqueo: se une ahora. Sin red, se prueba en la siguiente lectura.
@@ -171,36 +212,82 @@ async function revisar() {
 }
 alCambiar(revisar);
 
+// ---- La cuenta de un gestor ------------------------------------------------------------
+let deCuenta = estado.cuenta?.persona ?? null;
+alCambiar(() => { // entra, sale o la ha corregido otro gestor
+  const ahora = estado.cuenta?.persona ?? null;
+  if (ahora !== deCuenta) { deCuenta = ahora; dispatchEvent(new Event('cdv:jugador')); }
+  preguntarCuenta();
+});
+// La primera vez que entra se le pregunta quién es, una sola vez en cada dispositivo. Si lo cierra, lo elige cuando quiera desde su cuenta.
+const PREGUNTADO = 'cdv:cuenta:nadie';
+let preguntando = false;
+const tocaPreguntar = () => cuentaSinNombre() && estado.cargado && estado.jugadores.length > 0 && leer(PREGUNTADO) !== estado.cuenta.usuario;
+function preguntarCuenta() {
+  if (preguntando || !tocaPreguntar()) return;
+  preguntando = true;
+  setTimeout(() => {
+    preguntando = false;
+    if (document.hidden || document.querySelector('dialog[open]')) return preguntarCuenta(); // con otra ventana abierta, en cuanto se cierre
+    if (!tocaPreguntar()) return;
+    anotar(PREGUNTADO, estado.cuenta.usuario);
+    elegirJugador();
+  }, 1200);
+}
+
 // ---- Elegir ---------------------------------------------------------------------------
-const nombre = j => (j.apodo ? `${j.apodo} (${j.nombre})` : j.nombre);
 const esIPhoneSinInstalar = /iPhone|iPad|iPod/.test(navigator.userAgent) && navigator.standalone === false;
 /** Lo que hay que saber antes de elegir. */
-export const avisoUnaVez = () => !miPersona() && html`<p class="una-vez">${icono('candado')}<span>Solo se elige una vez y queda unido a este móvil. Si cambias de móvil, lo recuperas con tu PIN.${esIPhoneSinInstalar && ' En el iPhone, la app instalada en la pantalla de inicio va aparte: allí entra con tu PIN.'}</span></p>`;
+export const avisoUnaVez = () => cuentaSinNombre() ? !miPersona() && html`<p class="una-vez">${icono('usuario')}<span>Queda unido a tu cuenta de gestor y vale en todos tus dispositivos, sin PIN.</span></p>` : !miPersona() && html`<p class="una-vez">${icono('candado')}<span>Solo se elige una vez y queda unido a este móvil. Si cambias de móvil, lo recuperas con tu PIN.${esIPhoneSinInstalar && ' En el iPhone, la app instalada en la pantalla de inicio va aparte: allí entra con tu PIN.'}</span></p>`;
 
 /**
- * Desplegable con la plantilla activa y el cuerpo técnico, para incluirlo en otra hoja. Con `soloJugadores`,
- * sin él. Si ya está elegido, se ve pero no se cambia. La hoja que lo use llama a montarJugador(form) y pasa sus datos a revisarEleccion y ponerJugador.
+ * Campo para decir quién eres, para incluirlo en otra hoja. Con `vacia` es un botón con ese texto que abre la lista
+ * en su ventana; sin él, la lista está a la vista. Si ya está elegido, se ve pero no se cambia. La hoja que lo use llama
+ * a montarJugador(form), escucha 'change' en form.elements.jugador y pasa sus datos a revisarEleccion y ponerJugador.
+ * `preguntar`: aunque el móvil ya sea de alguien, para que un gestor confirme si es él.
  */
-export function campoJugador(vacia = 'Elige tu nombre', soloJugadores = false) {
+export function campoJugador(vacia = '', preguntar = false) {
   const id = miPersona(), yo = persona(id);
-  if (fijo()) {
-    const ayuda = cogido(id)?.pin_at ? 'Si cambias de móvil, lo recuperas con tu PIN' : 'Para cambiarlo, habla con un gestor';
-    return html`<div class="campo"><span>Eres</span><div class="soy-fijo">${avatar(yo)}<span><strong>${alias(yo)}</strong><small>${ayuda}</small></span>${icono('candado')}</div><input type="hidden" name="jugador" value="${id}"></div>`;
+  if (fijo() && !preguntar) {
+    const ayuda = porCuenta() ? 'Con tu cuenta de gestor, en todos tus dispositivos' : cogido(id)?.pin_at ? 'Si cambias de móvil, lo recuperas con tu PIN' : 'Para cambiarlo, habla con un gestor';
+    return html`<div class="campo"><span>Eres</span><div class="soy-fijo">${avatar(yo)}<span><strong>${alias(yo)}</strong><small>${ayuda}</small></span>${icono(porCuenta() ? 'hecho' : 'candado')}</div><input type="hidden" name="jugador" value="${id}"></div>`;
   }
-  const opcion = (clave, texto) => html`<option value="${clave}">${texto}${deOtro(clave) && ', en otro móvil'}</option>`;
-  const jugadores = estado.jugadores.filter(j => j.activo).sort(porPlantilla).map(j => opcion(j.id, nombre(j)));
-  const cuerpo = soloJugadores || !hayTecnicos() ? [] : cuerpoActivo(estado).map(m => opcion(`t${m.id}`, `${nombre(m)} · ${funcionTecnico(m)}`));
-  return html`<label class="campo"><span>¿Quién eres?</span><select name="jugador">
-    <option value="">${vacia}</option>${cuerpo.length ? html`<optgroup label="Jugadores">${jugadores}</optgroup><optgroup label="Cuerpo técnico">${cuerpo}</optgroup>` : jugadores}</select></label>
+  return html`<div class="quien" data-elegir-quien="${vacia}"><input type="hidden" name="jugador" value="${preguntar && id}"><div data-elegido></div>${!vacia && html`<div class="personas" data-lista></div>`}</div>
     <div class="zona-pin" data-zona-pin></div>`;
 }
-/** Enseña bajo la lista lo que pide el nombre elegido: crear su PIN o meterlo. */
-export function montarJugador(form) {
-  const select = form.querySelector('select[name=jugador]');
-  if (!select) return;
-  const zona = form.querySelector('[data-zona-pin]');
-  const ver = () => { zona.innerHTML = html`${zonaPin(select.value)}`.toString(); montarPin(form); };
-  select.addEventListener('change', ver);
+/** Pone en marcha el campo: la lista, la persona elegida y, debajo, lo que pide (crear su PIN o meterlo). */
+export function montarJugador(form, { soloJugadores = false } = {}) {
+  const caja = form.querySelector('[data-elegir-quien]');
+  if (!caja) return;
+  const campo = form.elements.jugador, zona = form.querySelector('[data-zona-pin]'), elegido = caja.querySelector('[data-elegido]'), lista = caja.querySelector('[data-lista]');
+  const vacia = caja.dataset.elegirQuien, opciones = { soloJugadores, enOtro: id => deOtro(id) && (conSuUsuario(id) ? LISTA_PERSONAS.conUsuario : LISTA_PERSONAS.enOtroMovil) };
+  const ver = () => {
+    const p = persona(campo.value);
+    elegido.innerHTML = html`${p ? html`<div class="soy-fijo">${avatar(p)}<span><strong>${alias(p)}</strong><small>${detallePersona(p)}</small></span><button type="button" class="boton mini" data-cambiar>Cambiar</button></div>`
+      : vacia && html`<div class="campo"><span>¿Quién eres?</span><button type="button" class="soy-fijo" data-cambiar><span>${vacia}</span>${icono('abajo')}</button></div>`}`.toString();
+    if (lista) lista.hidden = !!p;
+    zona.innerHTML = html`${zonaPin(campo.value)}`.toString();
+    montarPin(form);
+  };
+  const poner = id => {
+    campo.value = id;
+    ver();
+    campo.dispatchEvent(new Event('change', { bubbles: true }));
+    form.querySelector('.hoja-cuerpo').scrollTop = 0;
+    (zona.querySelector('input') ?? elegido.querySelector('button'))?.focus({ preventScroll: true }); // la fila tocada ya no está
+  };
+  // «Entrar con mi correo»: arriba de la lista y al tocar a quien ya tiene usuario.
+  form.addEventListener('click', e => {
+    if (!e.target.closest('[data-con-cuenta]')) return;
+    form.closest('dialog').close();
+    import('./formularios.js').then(m => m.formAcceso()).catch(() => mensaje('No hay conexión.', { error: true }));
+  });
+  if (lista) montarPersonas(lista, { ...opciones, alElegir: poner });
+  elegido.addEventListener('click', e => {
+    if (!e.target.closest('[data-cambiar]')) return;
+    if (lista) { poner(''); lista.querySelector('button, input')?.focus({ preventScroll: true }); return; }
+    abrirPersonas({ ...opciones, titulo: '¿Quién eres?', vacia, actual: campo.value, alElegir: poner });
+  });
   ver();
 }
 
@@ -210,26 +297,37 @@ export function montarJugador(form) {
  */
 export const elegirJugador = ({ texto = 'Para felicitar a los compañeros, apuntarte a los eventos y recibir tus avisos.', soloJugadores = false } = {}) => new Promise(resolver => {
   if (soloJugadores && miTecnico()) { mensaje('Esto es solo para los jugadores.'); resolver(null); return; }
-  const ya = fijo();
+  const solo = soloJugadores, cuenta = cuentaSinNombre(); // un gestor que lo dice por primera vez: puede ser cualquiera de la lista
+  const ya = fijo() && !cuenta;
   const tienePin = ya && !!cogido(actual)?.pin_at;
+  if (cuenta) { soloJugadores = false; texto = 'Elige tu nombre una sola vez. Queda unido a tu cuenta de gestor y la app sabrá que eres tú en todos tus dispositivos, sin PIN.'; }
   hoja({
-    titulo: ya ? 'Este móvil es tuyo' : '¿Quién eres?', boton: ya ? 'Entendido' : 'Soy yo',
-    extra: ya && html`<button type="button" class="boton" data-cambiar-pin>${tienePin ? 'Cambiar PIN' : 'Crear PIN'}</button>`,
-    cuerpo: html`${!ya && html`<p>${texto}</p>`}${campoJugador(undefined, soloJugadores)}${avisoUnaVez()}`,
+    titulo: porCuenta() ? 'Eres tú' : ya ? 'Este móvil es tuyo' : '¿Quién eres?', boton: ya ? 'Entendido' : 'Soy yo',
+    extra: ya && !porCuenta() && html`<button type="button" class="boton" data-cambiar-pin>${tienePin ? 'Cambiar PIN' : 'Crear PIN'}</button>`,
+    cuerpo: html`${!ya && html`<p>${texto}</p>`}
+      ${!ya && !estado.usuario && html`<button type="button" class="soy-fijo con-cuenta" data-con-cuenta>${icono('usuario')}<span><strong>¿Eres gestor?</strong><small>Entra con tu correo y no necesitas PIN</small></span>${icono('siguiente')}</button>`}
+      ${campoJugador('', cuenta)}${porCuenta() ? html`<p class="nota">Si no eres tú, otro gestor puede cambiarlo en «Móviles del equipo».</p>` : !cuenta && avisoUnaVez()}`,
     alMontar(form, { cerrar }) {
       form.querySelector('[data-cambiar-pin]')?.addEventListener('click', () => { cerrar(); ventanaPin({ cambiar: tienePin }); });
       if (ya) return;
-      montarJugador(form);
+      montarJugador(form, { soloJugadores });
       const boton = form.querySelector('[data-enviar]');
-      form.elements.jugador.addEventListener('change', e => {
-        const id = e.target.value, j = persona(id);
-        boton.textContent = !j ? 'Soy yo' : deOtro(id) && cogido(id).pin_at ? 'Pasarlo a este móvil' : `Soy ${alias(j)}`;
-      });
+      const verBoton = () => {
+        const id = form.elements.jugador.value, j = persona(id);
+        boton.hidden = !j || cerrado(id); // hasta que se elige, se toca un nombre. En otro móvil y sin PIN, solo puede un gestor
+        if (j) boton.textContent = deOtro(id) && !cuenta ? 'Pasarlo a este móvil' : `Soy ${alias(j)}`;
+      };
+      form.elements.jugador.addEventListener('change', verBoton);
+      verBoton();
     },
     async alEnviar(d) {
       if (!d.get('jugador')) throw new Error('Elige tu nombre en la lista.');
-      if (!ya) { revisarEleccion(d); await ponerJugador(d.get('jugador'), pinesDe(d)); }
-      resolver(miPersona());
+      if (!ya) {
+        revisarEleccion(d);
+        if (cuenta) { await vincularCuenta(d.get('jugador'), pinesDe(d).pin); mensaje(`Eres ${alias(persona(miPersona()))} en todos tus dispositivos`); }
+        else await ponerJugador(d.get('jugador'), pinesDe(d));
+      }
+      resolver(solo && miTecnico() ? null : miPersona());
     },
   }).addEventListener('close', () => resolver(null));
 });
@@ -253,17 +351,30 @@ export function verMoviles() {
   const jugadores = estado.jugadores.filter(j => j.activo || cogido(j.id)).sort(porPlantilla).map(j => j.id);
   const cuerpoTecnico = hayTecnicos() ? cuerpoActivo(estado).map(m => `t${m.id}`) : [], todos = [...jugadores, ...cuerpoTecnico];
   let conAvisos = null; // hasta que se lee no se dice nada de los avisos
+  let cuentas = []; // las de los gestores, con quién es cada una
+  const conCuenta = id => cuentas.some(c => c.persona === id);
   const avisos = id => (!conAvisos ? '' : !conAvisos.has(id) ? ' · Sin avisos' : conAvisos.get(id) ? ' · Con avisos' : ' · Con avisos, sin los suyos');
-  const detalle = id => (!cogido(id) ? 'Sin elegir' : `Desde el ${dia(cogido(id).reclamado_at)}${cogido(id).pin_at ? ' · Con PIN' : ' · Sin PIN'}${avisos(id)}`);
+  const detalle = id => (conCuenta(id) ? `${LISTA_PERSONAS.conUsuario}${avisos(id)}` : !cogido(id) ? 'Sin elegir' : `Desde el ${dia(cogido(id).reclamado_at)}${cogido(id).pin_at ? ' · Con PIN' : ' · Sin PIN'}${avisos(id)}`);
   const fila = id => html`<li class="fila">${avatar(persona(id))}<span class="cuerpo"><strong>${alias(persona(id))}</strong><small>${detalle(id)}</small></span>
-    ${cogido(id) && html`<button type="button" class="boton mini" data-soltar="${id}" aria-label="Desbloquear a ${alias(persona(id))}">Desbloquear</button>`}</li>`;
-  const cuerpo = () => html`<p>${todos.filter(cogido).length} de ${todos.length} ya han elegido quién son. Quien cambia de móvil lo recupera con su PIN. Desbloquea a quien lo haya olvidado o se haya equivocado.${conAvisos && ' «Sin avisos»: ha dicho quién es, pero le falta activarlos en su móvil.'}</p><ul class="lista compacta">${jugadores.map(fila)}</ul>
-    ${cuerpoTecnico.length > 0 && html`<h3>Cuerpo técnico</h3><ul class="lista compacta">${cuerpoTecnico.map(fila)}</ul>`}`;
+    ${cogido(id) && !conCuenta(id) && html`<button type="button" class="boton mini" data-soltar="${id}" aria-label="Desbloquear a ${alias(persona(id))}">Desbloquear</button>`}</li>`;
+  const filaCuenta = c => { const p = persona(c.persona); return html`<li class="fila">${p ? avatar(p) : html`<span class="avatar">${icono('usuario')}</span>`}<span class="cuerpo"><strong>${p ? alias(p) : c.nombre}</strong><small>${p ? c.nombre : 'Aún no ha dicho quién es'}${c.mia && ' · Tu cuenta'}</small></span>
+    ${!c.mia && html`<button type="button" class="boton mini" data-de-gestor="${c.cuenta}" aria-label="${p ? 'Cambiar' : 'Decir'} quién es ${c.nombre}">${p ? 'Cambiar' : 'Elegir'}</button>`}</li>`; };
+  const cuerpo = () => html`<p>${todos.filter(id => cogido(id) || conCuenta(id)).length} de ${todos.length} ya han elegido quién son. Quien cambia de móvil lo recupera con su PIN. Desbloquea a quien lo haya olvidado o se haya equivocado: su móvil y su PIN se borran y su nombre queda libre.${conAvisos && ' «Sin avisos»: ha dicho quién es, pero le falta activarlos en su móvil.'}</p><ul class="lista compacta">${jugadores.map(fila)}</ul>
+    ${cuerpoTecnico.length > 0 && html`<h3>Cuerpo técnico</h3><ul class="lista compacta">${cuerpoTecnico.map(fila)}</ul>`}
+    ${cuentas.length > 0 && html`<h3>Cuentas de gestor</h3><p>Entran con su correo y son esa persona en todos sus dispositivos, sin móvil ni PIN. Si ese nombre tenía un móvil con PIN, se suelta al unirlo. La tuya solo la puede cambiar otro gestor.</p><ul class="lista compacta cuentas">${cuentas.map(filaCuenta)}</ul>`}`;
   hoja({
     titulo: 'Móviles del equipo', boton: 'Hecho', alEnviar() {}, cuerpo: html`<div data-moviles>${cuerpo()}</div>`,
     alMontar(form, { fallo }) {
-      movilesConAvisos().then(m => { conAvisos = m; form.querySelector('[data-moviles]').innerHTML = cuerpo().toString(); }).catch(() => {});
+      const pintar = () => { form.querySelector('[data-moviles]').innerHTML = cuerpo().toString(); };
+      const leerCuentas = () => estado.cuenta && cuentasGestores().then(c => { cuentas = c; pintar(); }).catch(() => {});
+      movilesConAvisos().then(m => { conAvisos = m; pintar(); }).catch(() => {});
+      leerCuentas();
       form.addEventListener('click', async e => {
+        const c = cuentas.find(x => x.cuenta === e.target.closest('[data-de-gestor]')?.dataset.deGestor);
+        if (c) return abrirPersonas({ titulo: `¿Quién es ${c.nombre}?`, vacia: 'Nadie de la lista', actual: c.persona ?? '', async alElegir(id) {
+          if (id === (c.persona ?? '')) return;
+          try { await corregirCuenta(c.cuenta, id); await leerCuentas(); mensaje(id ? `${c.nombre} es ${alias(persona(id))}` : `${c.nombre} ya no está unido a nadie`); } catch (err) { fallo(err.message); }
+        } });
         const b = e.target.closest('[data-soltar]');
         if (!b) return;
         try { if (await desbloquear(b.dataset.soltar)) form.querySelector('[data-moviles]').innerHTML = cuerpo().toString(); } catch (err) { fallo(err.message); }

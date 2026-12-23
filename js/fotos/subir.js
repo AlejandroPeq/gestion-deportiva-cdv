@@ -3,7 +3,7 @@ import { FOTOS } from '../config.js';
 import { partido, urlFotoPartido } from '../datos.js';
 import { html, hoja, icono, mensaje, plural } from '../ui.js';
 import { nombreEquipo } from '../vistas/comunes.js';
-import { subirFoto, cambiarFoto } from '../fotos.js';
+import { subirFoto, cambiarFoto, fotosDe, hueco, avisoLleno, ponerAlDia } from '../fotos.js';
 import { preparar } from './preparar.js';
 import { abrirRecorte } from './recortar.js';
 
@@ -20,7 +20,10 @@ function pedirFicheros(multiple, alElegir) {
   campo.click();
 }
 /** Con las fotos elegidas se abre la ventana para revisarlas y subirlas. */
-export const elegirFotos = partidoId => pedirFicheros(true, fs => revisar(partidoId, fs));
+export function elegirFotos(partidoId) {
+  if (!hueco(partidoId)) return mensaje(avisoLleno(partidoId));
+  pedirFicheros(true, fs => revisar(partidoId, fs));
+}
 
 /** Pone otra foto en el sitio de `f`. Se puede recortar antes de guardarla. */
 export const elegirOtra = f => pedirFicheros(false, ([fichero]) => abrirRecorte(fichero, {
@@ -48,12 +51,15 @@ function revisar(partidoId, elegidos) {
   const sobran = elegidos.length - FOTOS.porTanda;
   // Por fecha del fichero: así la galería cuenta el partido en orden.
   const fotos = elegidos.slice(0, FOTOS.porTanda).sort((a, b) => a.lastModified - b.lastModified).map(fichero => ({ fichero, estado: 'preparando' }));
-  let cerrada = false, form, enviar, cuadricula, estadoTexto;
+  let cerrada = false, form, enviar, cuadricula, estadoTexto, tope;
   const quedan = () => fotos.filter(f => f.estado === 'lista');
   const pintar = () => {
     const preparando = fotos.filter(f => f.estado === 'preparando').length, listas = quedan().length;
-    enviar.disabled = preparando > 0 || !listas;
-    enviar.textContent = preparando ? 'Preparando…' : listas ? `Subir ${plural(listas, 'foto')}` : 'Subir';
+    const caben = hueco(partidoId), demas = Math.max(0, listas + preparando - caben);
+    tope.hidden = !demas;
+    if (demas) tope.textContent = caben ? `${fotosDe(partidoId).length ? `Solo ${caben === 1 ? 'cabe 1 foto' : `caben ${caben} fotos`} más en este partido` : `En cada partido ${caben === 1 ? 'cabe 1 foto' : `caben ${caben} fotos`}`}. Quita ${demas === 1 ? 'la que menos te guste' : `las ${demas} que menos te gusten`}.` : avisoLleno(partidoId);
+    enviar.disabled = preparando > 0 || !listas || demas > 0;
+    enviar.textContent = preparando ? 'Preparando…' : demas ? `Quita ${plural(demas, 'foto')} para subir` : listas ? `Subir ${plural(listas, 'foto')}` : 'Subir';
     const suma = de => quedan().reduce((s, f) => s + de(f), 0), antes = suma(f => f.fichero.size), peso = suma(f => f.datos.grande.size + f.datos.mini.size);
     estadoTexto.textContent = preparando ? `Preparando ${fotos.length - preparando + 1} de ${fotos.length}`
       : listas ? `${plural(listas, 'foto lista', 'fotos listas')} · ${antes > peso * 1.2 ? `de ${megas(antes)} a ${megas(peso)}` : megas(peso)}` : 'No queda ninguna foto por subir';
@@ -81,15 +87,17 @@ function revisar(partidoId, elegidos) {
   const ventana = hoja({
     titulo: 'Subir fotos', boton: 'Subir',
     cuerpo: html`<p class="fo-destino">${nombreEquipo(partido(partidoId)?.rival)}<span data-cuenta-fotos role="status"></span></p>
+      <p class="fo-tope" role="status" hidden></p>
       <div class="fo-elegidas"></div>
       <p class="encuadre-ayuda">Toca una foto para recortarla o girarla.</p>
-      ${sobran > 0 && html`<p class="encuadre-ayuda">Van de ${FOTOS.porTanda} en ${FOTOS.porTanda}. Quedan ${sobran} para la siguiente tanda.</p>`}
+      ${sobran > 0 && html`<p class="encuadre-ayuda">Has elegido ${elegidos.length}. Aquí están las ${FOTOS.porTanda} primeras.</p>`}
       <p class="fo-quien">${icono('candado')}<span>${FOTOS.textos.permiso}</span></p>`,
     alMontar(f) {
       form = f;
       enviar = form.querySelector('[data-enviar]');
       cuadricula = form.querySelector('.fo-elegidas');
       estadoTexto = form.querySelector('[data-cuenta-fotos]');
+      tope = form.querySelector('.fo-tope');
       for (const x of fotos) {
         x.el = Object.assign(document.createElement('div'), { className: 'fo-elegida' });
         x.el.innerHTML = html`<span></span><button type="button" class="fo-tocar" aria-label="Recortar esta foto">${icono('recortar')}</button><button type="button" class="fo-quitar" aria-label="Quitar esta foto">${icono('cerrar')}</button>`;
@@ -103,6 +111,12 @@ function revisar(partidoId, elegidos) {
     async alEnviar() {
       const tanda = quedan(), total = tanda.length;
       cuadricula.inert = true;
+      await ponerAlDia();
+      if (total > hueco(partidoId)) {
+        cuadricula.inert = false;
+        setTimeout(pintar);
+        throw new Error('Otro gestor acaba de subir fotos a este partido y ya no caben todas.');
+      }
       let hechas = 0;
       try {
         // De una en una: se guardan en orden y, si se corta la conexión, no se pierde lo ya subido.

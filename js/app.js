@@ -12,19 +12,21 @@
 //   desmontar()          opcional, al salir de la vista
 import { estado, config, persona, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
 import { temporadas } from './calculos.js';
-import { CLUB } from './config.js';
+import { SELLO_PORTADA, CLUB } from './config.js';
 import { aplicarMarca } from './marca.js';
 import { latir, verMas, nombreEquipo } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
 import { medirTiras, colocarTiras } from './tiras.js';
 import { cerrarMenu, pintarBoton, ponerNumero } from './menu.js';
-import { miPersona } from './identidad.js';
+import { miPersona, unido } from './identidad.js';
+import './escritorio.js'; // avisa con cdv:pantalla cuando cambia el sitio que hay
 import { pendientes } from './pendientes.js';
 import { cargarMia } from './disponibilidad.js';
 import { verTiempo } from './tiempo.js';
 import { vigilarVersion } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
 import { vigilarPresencia } from './presencia.js';
+import './activos.js'; // la tira de Inicio, los mensajes y su aviso
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, plantilla, icono, imgFoto, claveDe, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
 
@@ -132,11 +134,21 @@ function pintarMarco() {
   }
   cuenta.dataset.quien = claveDe(yo) ?? ''; // su halo (js/presencia.js)
   cuenta.classList.toggle('activo', estado.esEditor);
-  cuenta.classList.toggle('identificado', !!(yo || estado.usuario)); // la portada lo marca con un punto azul
+  // En la portada, encajado en la foto: un check si la app sabe quién eres; un círculo vacío si aún no lo has dicho.
+  const soy = !!miPersona() && unido();
+  let sello = cuenta.querySelector('.sello-quien');
+  if (SELLO_PORTADA.activo && (!sello || cuenta.classList.contains('identificado') !== soy)) {
+    if (!sello) { sello = document.createElement('span'); sello.className = 'sello-quien'; cuenta.append(sello); }
+    sello.style.setProperty('--sello', SELLO_PORTADA.color);
+    sello.innerHTML = soy ? icono('hecho').toString() : '';
+  }
+  cuenta.classList.toggle('identificado', soy);
+  const quien = persona(miPersona());
+  cuenta.parentElement.dataset.nombre = quien ? alias(quien) : estado.usuario ? 'Tu cuenta' : 'Entrar'; // junto a la foto, en ordenador
   cargarMia();
   const n = pendientes().length; // el mismo número que el menú; también se ve en la portada
   ponerNumero(cuenta, n);
-  cuenta.setAttribute('aria-label', `${estado.usuario ? 'Tu cuenta' : `${yo ? `Tu app, ${alias(yo)}` : 'Gestión del equipo'}`}${n ? `. Tienes ${n} ${n === 1 ? 'pendiente' : 'pendientes'}` : ''}`);
+  cuenta.setAttribute('aria-label', `${estado.usuario ? 'Tu cuenta' : `${yo ? `Tu app, ${alias(yo)}` : 'Gestión del equipo'}`}. ${soy ? 'Identificado' : 'Sin identificar'}${n ? `. Tienes ${n} ${n === 1 ? 'pendiente' : 'pendientes'}` : ''}`);
   const aviso = $('aviso');
   aviso.hidden = !(estado.sinConexion && estado.cargado);
   if (!aviso.hidden) {
@@ -227,6 +239,8 @@ async function navegar() {
     vista = modulo.default;
     cerrarMenu(true);
     document.body.classList.toggle('en-portada', !!vista.completa);
+    // La pantalla en la que se está, sin identificadores (partido-convocatoria): css/escritorio.css compone cada una.
+    document.body.dataset.vista = ruta.split('/').filter(x => /^[a-z]+$/.test(x)).join('-') || 'portada';
     params = patron.exec(ruta).slice(1);
     rutaActual = ruta;
     vista.alEntrar?.(params);
@@ -312,6 +326,7 @@ $('saltar').addEventListener('click', e => { e.preventDefault(); el.focus(); });
 // ---- Arranque ---------------------------------------------------------------
 alCambiar(() => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); });
 addEventListener('cdv:jugador', () => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); }); // «¿Quién eres?» desde la cuenta
+addEventListener('cdv:pantalla', () => { if (!vista?.sucio?.()) pintar(); pintarMenu(); }); // se gira la tablet o se estira la ventana
 addEventListener('hashchange', navegar);
 addEventListener('online', refrescar);
 addEventListener('empieza', () => { if (!vista?.sucio?.()) pintar(); refrescar(); }); // empieza el partido: ya se ve el once

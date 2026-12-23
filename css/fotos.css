@@ -83,6 +83,8 @@
 .fo-quien { display: flex; gap: 10px; color: var(--suave); font-size: .88rem; }
 .fo-quien .icono { width: 18px; height: 18px; margin-top: 1px; }
 
+.fo-tope { padding: 13px 18px; border-radius: 20px; background: var(--sup-2); color: var(--aviso); font-size: .92rem; text-wrap: pretty; }
+.fo-resumen + .fo-tope { margin: -4px 0 16px; background: var(--sup); }
 .fo-ayuda { margin-top: 8px; text-wrap: pretty; }
 
 /* ---- Gestionar las de un partido ---- */

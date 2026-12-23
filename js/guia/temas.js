@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO } from '../config.js';
+import { CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -17,23 +17,25 @@ export const GRUPOS = [
   { nombre: 'Para empezar', temas: [
     { id: 'moverse', icono: 'inicio', titulo: 'Moverte por la app', resumen: 'El menú, las pestañas y tu cuenta', escena: equipo('escenaMoverse'),
       pasos: [
-        [0, 'El menú, siempre abajo', 'El botón blanco es la sección en la que estás. Tócalo y salen todas.'],
+        [0, 'En el móvil, el menú está abajo', 'El botón blanco es la sección en la que estás. Tócalo y salen todas.'],
         [5.6, 'Las pestañas de la sección', 'Están al lado del botón, y la azul es la que estás viendo.'],
         [9.2, 'Volver arriba', 'Al bajar aparece una flecha: un toque y vuelves al principio.'],
         [11.8, 'Tu cuenta', 'El círculo de arriba a la derecha: quién eres, lo que tienes pendiente, tus avisos y esta guía.'],
       ],
-      notas: [['Un número azul en el menú', 'Es lo que tienes pendiente: confirmar una convocatoria, decir si puedes ir, un evento, una multa o una cuota. Al abrir el menú ves en qué sección está.'], ['Sin conexión', 'La app se abre igual y enseña los últimos datos guardados. Arriba te avisa de que no hay red.']] },
+      notas: [['Un número azul en el menú', 'Es lo que tienes pendiente: confirmar una convocatoria, decir si puedes ir, un evento, una multa o una cuota. Al abrir el menú ves en qué sección está.'], ['En ordenador y tablet', 'El menú está siempre a la izquierda, con todas las secciones, y las pestañas, arriba. Tu cuenta es el círculo de abajo a la izquierda.'], ['Sin conexión', 'La app se abre igual y enseña los últimos datos guardados. Arriba te avisa de que no hay red.']] },
     { id: 'quien', icono: 'usuario', titulo: 'Di quién eres', resumen: 'Tu nombre, tu PIN y tu foto', escena: equipo('escenaQuien'),
       pasos: [
-        [0, 'Busca tu nombre', 'En tu cuenta, toca «¿Quién eres?» y elígete en la lista.'],
+        [0, 'Busca tu nombre', 'En tu cuenta, toca «¿Quién eres?». Los jugadores están por líneas y el cuerpo técnico, en su pestaña. También puedes buscar.'],
         [4, 'Crea tu PIN', 'De 4 a 6 cifras. Tu nombre queda unido a este móvil y nadie más puede usarlo.'],
         [6.8, 'Ya puedes participar', 'Confirmas convocatorias, votas en los eventos y recibes tus avisos.'],
         [9.4, 'Pon tu foto', 'Toca la cámara en tu cuenta. Es la que sale en tu cromo. Si el fondo es liso, la app lo quita sola.'],
       ],
       notas: [['¿Cambias de móvil o se borran los datos?', 'Elige tu nombre y mete tu PIN: pasa a ese móvil sin pedírselo a nadie. Tus votos y confirmaciones no se pierden.'],
-        ['¿Olvidaste el PIN?', 'Pide a un gestor que te desbloquee y crea uno nuevo al elegirte. Lo cambias cuando quieras en tu cuenta.'],
-        ['¿Eres del cuerpo técnico?', 'También estás en la lista, detrás de los jugadores. Puedes felicitar, dejar regalos, apuntarte a los eventos, votar ideas y ver las fotos, los entrenos y la estrategia. Confirmar la convocatoria, decir si vas y la ropa son cosa de los jugadores. Tu foto la pone un gestor.'],
-        ['¿También eres gestor?', 'Elige tu nombre en tu cuenta sin cerrar la sesión. Decir quién eres no da permiso para editar: eso es cosa de tu usuario.'],
+        ['El check de la portada', 'En tu foto, verde: la app sabe quién eres. Un círculo vacío: aún no lo has dicho; toca la foto y elige tu nombre.'],
+        ['¿Tu nombre tiene un candado?', 'Ya está en otro móvil. Si es tuyo, tócalo y mete tu PIN. Si no has sido tú, díselo a un gestor. Si pone «Usuario editor», esa persona entra con su correo y no hay PIN que meter.'],
+        ['¿Olvidaste el PIN?', 'Pide a un gestor que te desbloquee y crea uno nuevo al elegirte. Si lo recuerdas, lo cambias tú en tu cuenta: te pide el actual.'],
+        ['¿Eres del cuerpo técnico?', 'Si tienes usuario de gestor, entra con tu correo y no necesitas PIN. Si no, estás en la lista, en la pestaña «Cuerpo técnico». Puedes felicitar, dejar regalos, apuntarte a los eventos, votar ideas y ver las fotos, los entrenos y la estrategia. Confirmar la convocatoria, decir si vas y la ropa son cosa de los jugadores. Tu foto la pone un gestor.'],
+        ['¿También eres gestor?', 'Entra con tu correo y di quién eres una sola vez. Vale en todos tus dispositivos, sin PIN. Al cerrar la sesión, ese dispositivo deja de reconocerte.'],
         ['¿No eres del equipo?', 'Puedes ver toda la información sin elegir a nadie.']] },
     { id: 'instalar', icono: 'movil', titulo: 'Ponla en tu móvil', resumen: 'Como una app más, con su icono', escena: equipo('escenaInstalar'),
       pasos: [
@@ -69,9 +71,19 @@ export const GRUPOS = [
       ],
       notas: [['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.'],
         ...(PRESENCIA.activo ? [['El halo verde', `Rodea la foto de quien tiene la app abierta en ese momento, en todas las pantallas, y se apaga solo al salir.${PRESENCIA.ven === 'TODOS' ? '' : ' Lo ven quienes han dicho quién son y los gestores.'}`]] : [])] },
+    ...(PRESENCIA.activo && CHAT.activo && CHAT.entrada ? [{ id: 'mensajes', icono: 'charla', titulo: 'Mensajes', resumen: 'Escribe a quien está en la app', escena: equipo('escenaMensajes'),
+      pasos: [
+        [0, 'Mira quién está', CHAT.entrada === 'CABECERA' ? 'El número de arriba dice cuántos tienen la app abierta. Tócalo para ver quiénes son.' : 'En Inicio, arriba, salen las fotos de quienes tienen la app abierta en ese momento.'],
+        [2.6, 'Toca su foto y escríbele', 'Es solo entre vosotros dos. Debajo de tu mensaje pone si le ha llegado.'],
+        [7.6, 'Si te escriben, te sale arriba', 'Estés en la pantalla que estés. Toca «Responder» para abrir la conversación.'],
+      ],
+      notas: [['No se guardan', 'Ni en tu móvil ni en ningún otro sitio. Al cerrar la app desaparecen. Ten en cuenta que el otro puede hacer una captura.'],
+        ['Si no te deja escribir', 'Al tocar la foto se abre su ficha. Los mensajes son solo para mayores de edad y un gestor los activa a cada uno. También puede apagarlos o dejar que escriban solo los gestores.'],
+        ['Silenciar o bloquear', 'En los tres puntos de la conversación. Silenciado, te llegan sin aviso. Bloqueado, no puede escribirte y no se le dice.'],
+        ['Hay un límite', 'De mensajes al día y por minuto, para que nadie se pase. Lo ponen los gestores.']] }] : []),
     { id: 'cumples', icono: 'tarta', titulo: 'Cumpleaños', resumen: 'Felicita, deja regalos y abre los tuyos', escena: equipo('escenaCumple'),
       pasos: [
-        [0, 'Pon tu cumpleaños', 'En tu cuenta, toca «Tu cumpleaños» y elige el día. Sale en tu ficha.'],
+        [0, 'Pon tu cumpleaños', 'En tu cuenta, toca «Tu cumpleaños» y elige el día. Sale en tu ficha. Ponlo bien: después solo lo cambia un gestor.'],
         [4.6, 'Ese día llega un aviso', 'A las 9:00, a todo el equipo. Tú recibes el tuyo, con felicitación incluida.'],
         [7, 'Felicita con un toque', 'Al abrir la app sale su ventana. Toca «Felicitar» y tu cara aparece entre los que le han felicitado.'],
       ],
@@ -109,7 +121,7 @@ export const GRUPOS = [
         [3, 'Mira si vas', 'Arriba te dice si estás convocado, con la hora y el lugar de la convocatoria.'],
         [5.4, 'Toca «La he leído»', 'Confirma toda la plantilla, vayas convocado o no. Así se sabe quién falta.'],
       ],
-      notas: [['Qué ropa llevar', 'En la pestaña «Indumentaria», un maniquí lleva puesto lo que hay que ponerse para jugar; arriba cambias entre Jugador y Portero. En «Lleva también» está lo demás que hay que traer.'], ['Si cambia algo', 'Cuando se publican cambios hay que volver a confirmarla.'], ['¿Te has equivocado?', 'Toca «Desmarcar» en tu tarjeta.']] },
+      notas: [['Qué ropa llevar', 'En la pestaña «Indumentaria», un maniquí lleva puesto lo que hay que ponerse para jugar. Detrás asoma el del portero: tócalo y se cambian el sitio. Si debajo sale «Trae también, por si acaso», mete también esas prendas. En «Lleva también» está lo demás que hay que traer.'], ['Si cambia algo', 'Cuando se publican cambios hay que volver a confirmarla.'], ['¿Te has equivocado?', 'Toca «Desmarcar» en tu tarjeta.']] },
     { id: 'multas', icono: 'multas', titulo: 'Multas', resumen: 'Quién debe, plazos y podio', escena: equipo('escenaMultas'),
       pasos: [
         [0, 'Lo que está por cobrar', 'El total del equipo y quién debe qué.'],
@@ -175,7 +187,12 @@ export const GRUPOS = [
         [5.3, 'Móviles del equipo', 'Jugadores y cuerpo técnico. Quien cambia de móvil se recupera con su PIN. Desbloquea a quien lo olvide o se haya equivocado al elegirse.'],
         [7.1, 'Exportar a Excel', 'Todo lo del equipo, con una hoja por apartado: plantilla, partidos, multas, cuotas, eventos, entrenos… La primera dice qué hay en cada una y qué ven solo los gestores.'],
         [8.7, 'Contraseña', 'Cámbiala cuando quieras.'],
-      ] },
+      ],
+      notas: [['¿Quién eres?', 'La primera vez que entras, la app te lo pregunta. Tu nombre queda unido a tu cuenta y vale en todos tus dispositivos, sin PIN. Si ya lo tenías en un móvil, mete su PIN esa vez. Si no estás en la lista, dilo y no vuelve a preguntar.'],
+        ['¿Un gestor se ha equivocado de nombre?', 'En «Móviles del equipo», al final, están las cuentas de gestor y quién es cada una. Puedes cambiar la de los demás. La tuya la tiene que cambiar otro gestor.'],
+        ['Mensajes: quién es mayor de edad', 'En «Mensajes», «Mayores de edad» tienes a todos con su fecha. Con «Marcar los que tienen fecha» los confirmas de una vez; a los demás, ponles la fecha y se marcan solos. Hasta que no lo hagas, nadie puede escribir. A los menores se les activa solo el día que cumplen 18.'],
+        ['Mensajes: cómo funcionan', 'En la misma ventana los enciendes o los apagas, eliges si escriben todos o solo los gestores, si se les puede responder, y cuántos mensajes puede enviar cada uno. Para escribir tú, di antes quién eres.'],
+        ['La fecha de nacimiento', 'Cada jugador la pone una vez. Cambiarla o quitarla es cosa tuya, desde su ficha. Si la pones tú, queda confirmada.']] },
     { id: 'gestion-plantilla', icono: 'plantilla', titulo: 'Fichas y bajas', resumen: 'Dorsal, posición, foto y lesiones', escena: gestores('escenaGestionPlantilla'),
       pasos: [
         [0, 'Completa la ficha', 'Con el lápiz pones la foto, el apodo y el dorsal. La posición se elige tocando el campo: central izquierdo o derecho, pivote, interior, mediapunta, extremo...'],
@@ -199,7 +216,8 @@ export const GRUPOS = [
         [6.6, 'Ya está en el calendario', 'Con su etiqueta. Desde ahí convocas y colocas el once, como en cualquier partido.'],
         [9.4, 'Pon el resultado', 'Después de jugarlo, entra en el partido y tócalo. Luego puedes apuntar minutos, goles y tarjetas.'],
       ],
-      notas: [['Sube fotos de cualquier partido', `Desde que empieza, dentro del partido tienes el botón «Fotos». Elige hasta ${FOTOS.porTanda} a la vez: se reducen solas y se avisa al equipo. Antes de subirlas, toca una para recortarla o girarla.`], ['Ordena y cambia las que ya hay', 'Con fotos subidas, «Fotos» abre las de ese partido. Mantén pulsada una y arrástrala para cambiarla de sitio: la primera es la portada. Toca una o varias para cambiarlas, recortarlas o eliminarlas.'],
+      notas: [['Sube fotos de cualquier partido', `Desde que empieza, dentro del partido tienes el botón «Fotos». ${FOTOS.porPartido ? `Caben ${FOTOS.porPartido} por partido: elige las mejores. Se` : 'Se'} reducen solas y se avisa al equipo. Antes de subirlas, toca una para recortarla o girarla.`], ['Ordena y cambia las que ya hay', 'Con fotos subidas, «Fotos» abre las de ese partido. Mantén pulsada una y arrástrala para cambiarla de sitio: la primera es la portada. Toca una o varias para cambiarlas, recortarlas o eliminarlas.'],
+        ['Un campo que no está en la lista', 'Escribe su dirección, o su nombre seguido del enlace de Compartir de Google Maps. Con eso sale «Cómo llegar», y el enlace no se ve en la app.'],
         ['No cuenta para la liga', 'Los amistosos no suman puntos ni entran en las estadísticas de los jugadores. Se consultan aparte, en Datos.'],
         ['Editar o eliminar', 'Desde el propio partido, en «Editar partido». Si lo eliminas, sus multas se conservan.']] },
     { id: 'convocar', icono: 'campana', titulo: 'Preparar la convocatoria', resumen: 'Convocar, publicar y avisar', escena: gestores('escenaConvocar'),
@@ -209,14 +227,14 @@ export const GRUPOS = [
         [7.6, 'Mira quién la ha leído', 'Va contando las confirmaciones de toda la plantilla.'],
         [10.2, 'Avisa o compártela', '«Avisar» llega a quien falta por leerla. «Compartir» la manda al grupo con el enlace.'],
       ],
-      notas: [['La indumentaria', 'En la pestaña «Indumentaria», toca el maniquí o las prendas de al lado para cambiar camiseta, pantalón y medias, y abajo marca chándal, sudadera, camiseta de entreno o abrigo. En «Portero» eliges la suya: con la camiseta, el pantalón y las medias van a juego. Empieza con la del último partido y se publica con la convocatoria.'], ['Si cambias algo', 'Al publicar los cambios, todos tienen que volver a confirmar.'], ['Retirar o eliminar', '«Guardar borrador» guarda lo elegido sin que lo vean los jugadores. «Retirar» oculta la que ya está publicada sin perder nada. La papelera, al lado de publicar, elimina la convocatoria: borra los convocados, el once, la hora, el lugar y la indumentaria.']] },
+      notas: [['Qué falta', 'El círculo junto al título avanza según preparas la convocatoria. Tócalo para ver los pasos y ve a cada uno desde ahí. Los convocados se completan con 18 o, si hay menos disponibles, con todos ellos; puedes marcar a más. La indumentaria cuenta cuando la abres, porque viene propuesta del último partido. Solo te orienta: puedes publicar aunque falte algo.'], ['En ordenador y tablet', 'Los convocados y la indumentaria salen a la vez, sin pestañas. En una pantalla ancha, cada línea tiene su columna. Los botones de guardar y publicar están arriba a la derecha.'], ['La indumentaria', 'En la pestaña «Indumentaria», toca el maniquí o las prendas de al lado para cambiar camiseta, pantalón y medias, y abajo marca chándal, sudadera, camiseta de entreno o abrigo. Toca al portero, detrás, para elegir la suya: con la camiseta, el pantalón y las medias van a juego. Si dudas con el color, toca «Añadir por si acaso», marca las prendas de repuesto y pulsa «Listo»: vale solo para ese partido. Empieza con la del último partido y se publica con la convocatoria.'], ['Si cambias algo', 'Al publicar los cambios, todos tienen que volver a confirmar.'], ['Retirar o eliminar', '«Guardar borrador» guarda lo elegido sin que lo vean los jugadores. «Retirar» oculta la que ya está publicada sin perder nada. La papelera, al lado de publicar, elimina la convocatoria: borra los convocados, el once, la hora, el lugar y la indumentaria.']] },
     { id: 'once', icono: 'campo', titulo: 'Colocar el once', resumen: 'Formación y posiciones', escena: gestores('escenaOnce'),
       pasos: [
         [0, 'Marca a los titulares', 'En Alineación, elige «Once» y cada uno aparece en el campo.'],
         [4.8, 'Cambia la formación', 'Al tocar otra, se recolocan todos solos.'],
         [7.7, 'Ajusta y guarda', 'Arrastra a quien quieras. El once se ve en el partido desde la hora de inicio.'],
       ],
-      notas: [['Con el acta', 'Los titulares salen ya puestos según su posición habitual. Solo hay que retocar si alguno jugó en otro sitio.']] },
+      notas: [['En ordenador y tablet', 'El campo y la lista de jugadores salen juntos. Con la pantalla en horizontal, el campo está tumbado y se ataca hacia la derecha. También puedes elegir un jugador y moverlo con las flechas del teclado.'], ['Con el acta', 'Los titulares salen ya puestos según su posición habitual. Solo hay que retocar si alguno jugó en otro sitio.']] },
     { id: 'apuntar', icono: 'estadisticas', titulo: 'Apuntar datos del partido', resumen: 'En directo, hasta que llega el acta', escena: datos('escenaOrigen'),
       pasos: [
         [0, 'Durante el partido', 'En el botón Datos, elige qué apuntas y toca al jugador para sumarle uno.'],
@@ -233,7 +251,7 @@ export const GRUPOS = [
       ] },
     { id: 'poner-multa', icono: 'multas', titulo: 'Poner y cobrar multas', resumen: 'Importes, pagos y recargos', escena: gestores('escenaPonerMulta'),
       pasos: [
-        [0, 'Pon la multa', 'Elige a quién y el motivo: el importe sale de la normativa.'],
+        [0, 'Pon la multa', 'Elige a quién en la lista, con su buscador, y el motivo: el importe sale de la normativa.'],
         [5.3, 'Cóbrala', 'Un toque en «Cobrar» y queda pagada. Si te equivocas, puedes deshacerlo.'],
         [8.6, 'Aplica el recargo', 'La app avisa de las que siguen sin pagar tras dos entrenos o partidos a los que fue el jugador, y las duplica todas a la vez.'],
       ],
@@ -273,7 +291,7 @@ export const GRUPOS = [
         [3.6, 'Ordénalo', 'Arrastra el asa de cada ejercicio. Cada uno muestra la hora a la que empieza.'],
         [5.7, 'Cuadra el tiempo', 'Con − y + cambias los minutos. Si no coinciden con la duración, un botón los ajusta.'],
       ],
-      notas: [['El plan, según el partido', 'La app propone recuperación el día después y previa el día antes.'], ['Añadir y quitar', '«Añadir ejercicio» abre tu biblioteca y el catálogo, y puedes elegir varios a la vez. Con la papelera quitas uno.'],
+      notas: [['En el ordenador', 'El plan sale a la izquierda y la asistencia y la carga, a la derecha: lo cuadras todo sin cambiar de pestaña. En una tablet, igual si la pones en horizontal.'], ['El plan, según el partido', 'La app propone recuperación el día después y previa el día antes.'], ['Añadir y quitar', '«Añadir ejercicio» abre tu biblioteca y el catálogo, y puedes elegir varios a la vez. Con la papelera quitas uno.'],
         ['Repetir y suspender', '«Repetir» copia el entreno a otro día, con sus pizarras. En «Editar» puedes suspenderlo o borrarlo.']] },
     { id: 'compartir-jugadas', icono: 'compartir', titulo: 'Compartir jugadas', resumen: 'La estrategia, en el móvil de cada jugador', escena: estrategia('escenaCompartir'),
       pasos: [
@@ -291,7 +309,7 @@ export const GRUPOS = [
         [4.4, 'Dibuja las flechas', 'Elige el tipo y dibuja con el dedo desde la pieza.'],
         [6.8, 'Dale al play', 'Cada pieza va a donde apunta su flecha. «3D» la inclina, como desde la grada.'],
       ],
-      notas: [['Mover y cambiar', 'Arrastra una pieza para moverla: salen guías para alinearla. Tócala para cambiar su peto o su número, o para girarla.'], ['Varias fases', 'Con «+» creas la siguiente: las piezas empiezan donde acabó la anterior.'],
+      notas: [['En el ordenador', 'Las herramientas están a la izquierda, a la vista, y el campo ocupa todo el alto. En una tablet, igual si la pones en horizontal.'], ['Mover y cambiar', 'Arrastra una pieza para moverla: salen guías para alinearla. Tócala para cambiar su peto o su número, o para girarla.'], ['Varias fases', 'Con «+» creas la siguiente: las piezas empiezan donde acabó la anterior.'],
         ['Deshacer y guardar', 'Las flechas de arriba deshacen y rehacen. Si sales sin guardar, la app te avisa.'], ['Compartir', 'En Campo, «Imagen» saca una foto de la pizarra y «Guardar en mis ejercicios» la deja en tu biblioteca.']] },
     { id: 'reparto', icono: 'usuario', titulo: 'Repartir jugadores', resumen: 'Quién viene y dónde juega', escena: entrenos('escenaJugadores'),
       pasos: [
@@ -299,7 +317,7 @@ export const GRUPOS = [
         [1.6, 'Reparte', 'Llena las fichas libres respetando los puestos y con equipos equilibrados.'],
         [5.7, 'Mezcla', 'Rehace los equipos con la misma gente.'],
       ],
-      notas: [['Las bajas', 'Salen ya como «no viene», con su motivo.'], ['Uno a uno', 'En la pizarra, toca un jugador y luego su ficha. Se pasa solo al siguiente.'], ['Todos a la vez', 'Desde Asistencia, «Repartir» lo hace en todos los ejercicios, y la app avisa de quién se queda fuera.']] },
+      notas: [['Las bajas', 'Salen ya como «no viene», con su motivo.'], ['Lesionados y enfermos', 'Si va a entrenar aparte, tócalo: queda «aparte» y no entra en los ejercicios. Con otro toque, entrena con el grupo. Si él dice que va, lo lees bajo su foto, pero no cuenta hasta que lo marcas. Los entrenos que se pierde por la lesión o la enfermedad no le bajan la asistencia.'], ['Uno a uno', 'En la pizarra, toca un jugador y luego su ficha. Se pasa solo al siguiente.'], ['Todos a la vez', 'Desde Asistencia, «Repartir» lo hace en todos los ejercicios, y la app avisa de quién se queda fuera.']] },
     { id: 'al-campo', icono: 'reloj', titulo: 'En el campo', resumen: 'Tu móvil, de cronómetro', escena: entrenos('escenaCampo'),
       pasos: [
         [0, 'Cuenta atrás', 'Toca «Al campo». Cada ejercicio tiene su reloj, con pausa, un minuto más y paso al siguiente.'],

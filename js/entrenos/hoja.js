@@ -77,7 +77,7 @@ async function dibujarHoja(e, escudo) {
 
   // Asistencia al final.
   const lista = asistentes(e), grupos = [['Vienen', 'VIENE'], ['Al margen', 'MARGEN'], ['No vienen', 'FALTA']]
-    .map(([n, k]) => [n, lista.filter(a => a.estado === k).map(a => aliasCorto(a.jugador) + (a.baja && k === 'FALTA' ? ` (${a.baja.toLowerCase()})` : ''))]).filter(([, l]) => l.length);
+    .map(([n, k]) => [n, lista.filter(a => a.estado === k).map(a => aliasCorto(a.jugador) + (a.baja && k !== 'VIENE' ? ` (${a.baja.toLowerCase()})` : ''))]).filter(([, l]) => l.length);
   const bloquesAsist = grupos.map(([n, l]) => [n, lineas(l.join(', '), UTIL - 100, 9)]);
   const altoAsist = 30 + bloquesAsist.reduce((s, [, l]) => s + l.length * 12 + 8, 0);
   if (y + altoAsist > FIN) { nuevaPagina(); y = cabecera(e, escudo); }

@@ -4,6 +4,8 @@ import { estado } from '../datos.js';
 import { html, icono, aFecha, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, aliasCorto } from '../ui.js';
 import { volver } from './comunes.js';
 import { lineaTiempo, deEntreno } from '../tiempo.js';
+import { BAJA_ENTRENA } from '../config.js';
+import { amplia } from '../escritorio.js';
 import { ico } from '../entrenos/iconos.js';
 import { dibujar } from '../entrenos/campo.js';
 import { CATEGORIAS, INTENSIDAD, cuadrar } from '../entrenos/catalogo.js';
@@ -17,6 +19,15 @@ await listos;
 const formulario = (n, ...a) => import('../entrenos/formularios.js').then(m => m[n](...a));
 const SIGUIENTE = { VIENE: 'MARGEN', MARGEN: 'FALTA', FALTA: 'VIENE' };
 const ESTADO = { VIENE: 'Viene', MARGEN: 'Al margen', FALTA: 'No viene' };
+// A un lesionado o enfermo, el primer toque lo pone aparte, que es lo normal.
+const siguiente = a => (a.aparte ? { FALTA: 'MARGEN', MARGEN: 'VIENE', VIENE: 'FALTA' } : SIGUIENTE)[a.estado];
+const diceQueVa = a => a.aparte && !a.marcado && a.aviso?.estado === 'SI';
+/** Lo que se lee bajo su foto. El lesionado o enfermo lleva siempre el icono de su baja. */
+function situacion(a) {
+  if (a.aparte) return html`${icono(a.motivo)}${{ VIENE: ESTADO.VIENE, MARGEN: BAJA_ENTRENA.aparte, FALTA: diceQueVa(a) ? BAJA_ENTRENA.dice : a.baja }[a.estado]}`;
+  if (a.baja && a.estado === 'FALTA') return html`${a.baja}`;
+  return html`${(!a.marcado && { NO: 'No puede', DUDA: 'Duda' }[a.aviso?.estado]) || ESTADO[a.estado]}`;
+}
 let id = null, pestana = null, pidiendo = false;
 
 const conHora = (e, bs) => { let t = aFecha(e.fecha).getTime(); return bs.map(b => { const r = [b, t]; t += b.minutos * 6e4; return r; }); };
@@ -54,9 +65,9 @@ function asistencia(e, bs) {
   bs.forEach(b => (b.jugadores ?? []).forEach(j => libres.delete(j)));
   const fichasLibres = bs.some(b => b.tablero && tableroDe(b).piezas.some(p => p.t === 'j' && !p.j));
   return html`<section class="panel en-lista-asistencia"><header class="titulo-seccion"><h2>Asistencia</h2><span>${n('VIENE')} de ${lista.length}</span></header>
-    <p class="panel-nota"><s></s>Toca para cambiar: viene, al margen o no viene. Las bajas salen marcadas.</p>
-    <ul class="en-caras">${lista.map(a => html`<li><button type="button" class="en-cara ${a.estado}" data-accion="asistencia" data-id="${a.jugador.id}" data-valor="${a.estado}" ${!estado.esEditor && 'disabled'} aria-label="${aliasCorto(a.jugador)}: ${ESTADO[a.estado]}${a.baja ? `, de baja por ${a.baja.toLowerCase()}` : ''}">
-      ${avatar(a.jugador, 'mini')}<span>${aliasCorto(a.jugador)}</span><small>${a.baja && a.estado === 'FALTA' ? a.baja : !a.marcado && a.aviso && a.aviso.estado !== 'SI' ? { NO: 'No puede', DUDA: 'Duda' }[a.aviso.estado] : ESTADO[a.estado]}</small></button></li>`)}</ul>
+    <p class="panel-nota"><s></s>Toca para cambiar: viene, al margen o no viene. Las bajas salen como «no viene».${lista.some(a => a.aparte) && ` ${BAJA_ENTRENA.nota}`}</p>
+    <ul class="en-caras">${lista.map(a => html`<li><button type="button" class="en-cara ${a.estado} ${a.aparte && 'aparte'}" data-accion="asistencia" data-id="${a.jugador.id}" ${!estado.esEditor && 'disabled'} aria-label="${aliasCorto(a.jugador)}: ${ESTADO[a.estado]}${a.baja ? `, de baja por ${a.baja.toLowerCase()}` : ''}${diceQueVa(a) ? ', dice que va' : ''}">
+      ${avatar(a.jugador, 'mini')}<span>${aliasCorto(a.jugador)}</span><small>${situacion(a)}</small></button></li>`)}</ul>
     ${dicen.length > 0 && html`<div class="en-dicen"><h3>Han avisado</h3><ul class="lista compacta">${dicen.map(a => html`<li class="fila">${avatar(a.jugador, 'mini')}<span class="cuerpo"><strong>${aliasCorto(a.jugador)}</strong><small>${a.aviso.nota ?? 'Sin motivo'}</small></span><span class="dsp-mini ${a.aviso.estado}">${icono(a.aviso.estado === 'NO' ? 'cerrar' : 'duda')}${a.aviso.estado === 'NO' ? 'No puede' : 'Duda'}</span></li>`)}</ul></div>`}
     ${libres.size > 0 && bs.length > 0 && html`<div class="en-sin-sitio"><p><strong>${plural(libres.size, 'jugador', 'jugadores')} sin ejercicio asignado</strong><small>${[...libres].map(j => aliasCorto(estado.jugadores.find(x => x.id === j))).join(', ')}</small></p>
       ${estado.esEditor && fichasLibres && html`<button type="button" class="boton mini" data-accion="repartir-todo">${ico('repartir')}Repartir</button>`}</div>`}</section>`;
@@ -142,8 +153,8 @@ function montarOrden(el) {
 
 export default {
   seccion: 'entrenos',
-  // Plan, asistencia y resumen en pestañas, como el resto de secciones.
-  pestanas: ([e]) => [[`entreno/${e}`, 'Plan'], [`entreno/${e}/asistencia`, 'Asistencia'], [`entreno/${e}/resumen`, 'Resumen']],
+  // Plan, asistencia y resumen en pestañas, como el resto de secciones. En ordenador salen a la vez y no hacen falta.
+  pestanas: ([e]) => amplia() ? null : [[`entreno/${e}`, 'Plan'], [`entreno/${e}/asistencia`, 'Asistencia'], [`entreno/${e}/resumen`, 'Resumen']],
   titulo: () => entreno(id)?.titulo ?? 'Entreno',
   alEntrar([e, p]) { if (e !== id) pidiendo = false; id = e; pestana = p ?? null; },
   desmontar: () => { vaciarCola(); },
@@ -158,8 +169,8 @@ export default {
     const arriba = atras();
     // En Asistencia y Resumen basta una cabecera corta: el cartel grande es del plan.
     const corta = html`<header class="en-titulo ${e.cancelado && 'cancelado'}"><small>${diaLargo(e.fecha)} · ${hora(e.fecha)} – ${hhmm(finDe(e))}</small><h1>${e.titulo}</h1></header>`;
-    if (pestana === 'asistencia') return html`${arriba}${corta}${asistencia(e, bs)}`;
-    if (pestana === 'resumen') return html`${arriba}${corta}${resumen(e, bs, lugarTexto)}${carga(bs)}${valoracion(e)}`;
+    if (pestana === 'asistencia' && !amplia()) return html`${arriba}${corta}${asistencia(e, bs)}`;
+    if (pestana === 'resumen' && !amplia()) return html`${arriba}${corta}${resumen(e, bs, lugarTexto)}${carga(bs)}${valoracion(e)}`;
     return html`
       ${arriba}
       <article class="en-cabeza ${e.cancelado && 'cancelado'}">
@@ -177,7 +188,8 @@ export default {
       ${cuadre(e, bs)}
       <section><header class="titulo-seccion"><h2>Ejercicios</h2><span>${bs.length || ''}</span></header>
         ${bs.length ? html`<ol class="en-bloques">${conHora(e, bs).map(([b, t], i) => filaBloque(b, t, i, quien))}</ol>` : html`<p class="nota">Todavía no hay ejercicios.</p>`}
-        ${estado.esEditor && html`<button type="button" class="boton ancho en-anadir" data-accion="anadir">${icono('mas')}Añadir ejercicio</button>`}</section>`;
+        ${estado.esEditor && html`<button type="button" class="boton ancho en-anadir" data-accion="anadir">${icono('mas')}Añadir ejercicio</button>`}</section>
+      ${amplia() && html`<aside class="en-lateral">${asistencia(e, bs)}${carga(bs)}${valoracion(e)}</aside>`}`;
   },
   montar: montarOrden,
   acciones: {
@@ -193,9 +205,9 @@ export default {
       mensaje(`Minutos ajustados a ${e.duracion}`);
     },
     async asistencia(b) {
-      const nuevo = SIGUIENTE[b.dataset.valor];
-      b.className = `en-cara ${nuevo}`; // se ve al momento
-      b.querySelector('small').textContent = ESTADO[nuevo];
+      const a = asistentes(entreno(id)).find(x => x.jugador.id === b.dataset.id), nuevo = siguiente(a);
+      b.classList.replace(a.estado, nuevo); // se ve al momento
+      b.querySelector('small').innerHTML = situacion({ ...a, estado: nuevo, marcado: true }).toString();
       await marcar(id, b.dataset.id, nuevo);
     },
     async 'repartir-todo'() {

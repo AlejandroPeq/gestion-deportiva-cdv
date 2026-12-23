@@ -7,7 +7,7 @@ Está pensada sobre todo para el móvil, donde se puede instalar como una app m�
 ## Quién la usa
 
 - **Jugadores y visitantes:** consultan toda la información sin necesidad de cuenta. Cada jugador elige quién es para confirmar las convocatorias, votar en los eventos y recibir sus avisos. Lo elige una sola vez y queda unido a su móvil: nadie más puede usarlo. Si cambia de móvil, lo recupera con su PIN; si lo ha olvidado, un gestor lo desbloquea. Desde ese móvil también puede poner su propia foto.
-- **Gestores del equipo:** entran con su usuario y pueden editar jugadores y partidos, preparar convocatorias y alineaciones, poner y cobrar multas y apuntar bajas.
+- **Gestores del equipo:** entran con su usuario, dicen una vez quién son en el equipo y quedan identificados en todos sus dispositivos, sin PIN. Pueden editar jugadores y partidos, preparar convocatorias y alineaciones, poner y cobrar multas y apuntar bajas.
 
 ## Qué se puede hacer
 

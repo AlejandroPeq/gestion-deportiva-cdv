@@ -1,0 +1,68 @@
+/* Mensajes entre quienes están en la app (js/activos.js, js/charla.js y js/charla-gestores.js).
+   El verde es solo de «activo»: PRESENCIA.color, en js/config.js. */
+
+/* ---- Tira de Inicio ----. El hueco mide lo mismo con gente y sin ella: así no salta lo de debajo. */
+.tira-activos { min-height: 114px; margin-bottom: 20px; }
+.tira-activos p { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 500; line-height: 1.2; }
+.tira-activos p small { margin-left: auto; font-size: .84rem; font-weight: 400; color: var(--suave); }
+:is(.tira-activos p, .activos-boton) > i { width: 9px; height: 9px; border-radius: 50%; background: var(--sup-3); }
+:is(.tira-activos p, .activos-boton) > i.viva { background: var(--activo); }
+.tira-activos ul { display: flex; gap: 6px; margin: 0 calc(var(--margen) * -1); padding: 4px var(--margen) 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.tira-activos li { flex: none; }
+.tira-activos li button { position: relative; display: grid; justify-items: center; gap: 8px; width: 68px; font-size: .84rem; line-height: 1.2; color: var(--suave); }
+.tira-activos li button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tira-activos .avatar { --halo-sep: 2px; width: 54px; height: 54px; }
+.tira-activos .ido .avatar { opacity: .45; }
+.tira-solo { display: flex; align-items: center; gap: 14px; padding: 4px 0 0 7px; font-size: .84rem; color: var(--suave); }
+
+.charla-numero { position: absolute; top: -4px; right: 2px; }
+.charla-numero i { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--azul); color: #fff; font-size: .78rem; font-style: normal; font-weight: 500; box-shadow: 0 0 0 3px var(--fondo); }
+
+/* ---- Botón de la cabecera (CHAT.entrada: 'CABECERA') ---- */
+.activos-boton { position: relative; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 15px; border-radius: 99px; background: var(--sup); font-weight: 500; }
+.con-activos .marca-larga { display: none; } .con-activos .marca-corta { display: inline; }
+.activos-lista .fila { width: 100%; text-align: left; } .activos-lista .avatar { --halo-sep: 2px; width: 48px; height: 48px; }
+.activos-escribir { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sup-2); }
+.activos-escribir .charla-numero, .activos-boton .charla-numero { top: -6px; right: -4px; }
+.activos-escribir .charla-numero i { box-shadow: 0 0 0 3px var(--sup); }
+
+/* ---- La conversación ---- */
+dialog.charla, .charla form { height: 88dvh; }
+dialog.charla[data-teclado], .charla[data-teclado] form { height: var(--visible); }
+.charla header { justify-content: flex-start; padding-left: 18px; }
+.charla header .avatar { --halo-sep: 2px; }
+.charla-quien { flex: 1; min-width: 0; } .charla-quien strong { display: block; overflow: hidden; font-size: 1.2rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.charla-quien small { display: block; font-size: .84rem; line-height: 1.3; color: var(--suave); } .charla.esta .charla-quien small { color: var(--activo); }
+.charla-rueda { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: 10px 18px 14px; }
+.charla-rueda::before { content: ''; margin-top: auto; } /* los mensajes, abajo; con muchos, se puede subir hasta el primero */
+.charla-nota { align-self: center; max-width: 30ch; margin: 6px 0 14px; font-size: .84rem; line-height: 1.35; text-align: center; color: var(--suave); }
+.charla ul { display: grid; gap: 6px; }
+.charla li { display: grid; justify-items: start; gap: 4px; } .charla li.mio { justify-items: end; } .charla li.mio + li:not(.mio), .charla li:not(.mio) + li.mio { margin-top: 8px; }
+.charla li p { max-width: 78%; padding: 11px 16px; border-radius: 22px; background: var(--sup-2); line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.charla li.mio p { background: var(--azul); color: #fff; }
+.charla li small { padding-right: 6px; font-size: .84rem; text-align: right; color: var(--suave); } .charla li small.mal { color: var(--mal); }
+.charla li small button { padding: 4px 6px; color: var(--texto); font-weight: 500; }
+.charla footer { align-items: flex-end; gap: 10px; padding: 10px 16px calc(18px + var(--abajo)); }
+.charla textarea { flex: 1; min-width: 0; min-height: 50px; padding: 12px 20px; border: 2px solid transparent; border-radius: 25px; background: var(--sup-2); font-size: 16px; line-height: 1.35; resize: none; scrollbar-width: none; }
+.charla textarea:focus { border-color: var(--cielo); outline: none; } .charla textarea::placeholder { color: #8d93a1; } .charla textarea:disabled { opacity: .7; }
+.charla-enviar { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 50%; background: #fff; color: var(--tinta); transition: opacity .2s; } .charla-enviar:disabled { opacity: .35; }
+.charla-opciones button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 72px; text-align: left; } .charla-opciones li + li { border-top: 1px solid var(--linea); }
+.charla-opciones .icono { flex: none; color: var(--cielo); } .charla-opciones strong { display: block; font-weight: 500; } .charla-opciones small { font-size: .84rem; color: var(--suave); }
+
+/* ---- Aviso de un mensaje ---- */
+.charla-aviso { position: fixed; z-index: 40; inset: calc(12px + env(safe-area-inset-top, 0px)) 12px auto; display: flex; align-items: center; gap: 14px; width: auto; max-width: 560px; margin: 0 auto; padding: 12px 14px; border: 0; border-radius: 28px; background: #fff; color: var(--tinta); text-align: left; box-shadow: 0 14px 44px rgb(0 0 0 / .65); animation: charla-baja .5s var(--muelle); }
+.charla-aviso > span:nth-child(2) { flex: 1; min-width: 0; } .charla-aviso strong { display: block; font-weight: 500; line-height: 1.25; }
+.charla-aviso small { display: block; overflow: hidden; font-size: .84rem; line-height: 1.3; color: #4a5170; text-overflow: ellipsis; white-space: nowrap; }
+.charla-aviso .boton { background: var(--azul); color: #fff; }
+@keyframes charla-baja { from { translate: 0 -120%; } }
+@media (prefers-reduced-motion: reduce) { .charla-aviso { animation: none; } }
+
+/* ---- Gestores ---- */
+.charla-ajustes { display: grid; gap: 18px; } .charla-ajustes[hidden] { display: none; }
+.charla-ayuda { font-size: .84rem; line-height: 1.35; color: var(--suave); }
+body dialog.hoja:has(.edades) > .subir { display: none; } /* caía justo encima de los círculos */
+.edades .fila { align-items: center; } .edades input[type=date] { display: block; width: 100%; max-width: 190px; min-height: 44px; margin-top: 6px; padding: 0 14px; border: 2px solid transparent; border-radius: 16px; background: var(--sup-2); font-size: 16px; color: var(--texto); color-scheme: dark; }
+.edades input[type=date]:focus { border-color: var(--cielo); outline: none; }
+.edad-marca { position: relative; display: grid; place-items: center; flex: none; width: 48px; height: 48px; cursor: pointer; } .edad-marca input { position: absolute; inset: 0; opacity: 0; }
+.edad-marca i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sup-2); color: transparent; transition: background .2s; } .edad-marca i .icono { width: 18px; height: 18px; }
+.edad-marca :checked + i { background: var(--azul); color: #fff; } .edad-marca :disabled + i { opacity: .4; } .edad-marca :focus-visible + i { outline: 2px solid var(--cielo); outline-offset: 2px; }

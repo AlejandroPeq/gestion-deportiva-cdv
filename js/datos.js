@@ -13,7 +13,7 @@ const COLUMNAS = {
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
   // Datos de la RFFM (los escribe la sincronización semanal, ver supabase/1_base_de_datos.sql)
-  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades',
+  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades,chat_activo,chat_escriben,chat_responden,chat_dia,chat_minuto',
   clasificacion: 'id,temporada,rffm_grupo,jornada,posicion,rffm_equipo,equipo,escudo_url,pj,pg,pe,pp,gf,gc,puntos,puntos_sancion,racha,actualizado_at',
   goleadores: 'id,temporada,rffm_equipo,rffm_jugador,jugador_id,nombre,partidos,goles,goles_penalti',
   cuerpo_tecnico: 'id,rffm_equipo,rffm_codigo,cargo,funcion,nombre,orden,apodo,foto_url,funcion_manual,activo',
@@ -35,6 +35,8 @@ const COLUMNAS = {
   evento_invitados: 'id,evento_id,cargo,nombre,de_jugador,tecnico_id,platos,paga,pagado,created_at', 
   // Quién está ya elegido en un móvil (un jugador o alguien del cuerpo técnico) y cuándo puso su PIN
   jugador_moviles: 'jugador_id,tecnico_id,reclamado_at,pin_at',
+  // Quién entra con su usuario de gestor: solo quién es, sin su correo
+  editores: 'jugador_id,tecnico_id,vinculado_at',
   // Quién puede ir a cada partido. Solo lo leen los editores; cada jugador, lo suyo (js/disponibilidad.js).
   disponibilidad: 'id,partido_id,jugador_id,estado,nota,por_gestor,respondido_at',
   // Cuotas
@@ -54,7 +56,7 @@ const COLUMNAS = {
   ropa_personal_lineas: 'id,personal_id,tipo,nombre,talla,cantidad,dorsal,precio',
 };
 // Clave de cada tabla (las de la RFFM sin id usan el código de la RFFM).
-const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'reclamado_at', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo' };
+const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'reclamado_at', editores: 'vinculado_at', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo' };
 const clave = t => CLAVE[t] ?? 'id';
 // Datos privados: solo los leen los gestores, y a los demás ni se les piden.
 const DE_GESTORES = new Set(['bajas', 'disponibilidad']);
@@ -76,8 +78,20 @@ export const estado = {
   ...Object.fromEntries(TABLAS.map(t => [t, []])), // una lista de filas por tabla: estado.jugadores, estado.partidos...
   cargado: false, sinConexion: false, actualizado: null,
   usuario: null, esEditor: false,
+  cuenta: null, // con sesión de gestor: { usuario, persona, buzon }. persona: quién es en el equipo, o null si aún no lo ha dicho
   temporada: temporadaDe(diaISO()),
 };
+
+// Quién es la cuenta de gestor de esta sesión. Se recuerda para saberlo desde el primer momento, antes de que responda el servidor.
+const CUENTA = 'cdv:cuenta';
+try { if (Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k))) estado.cuenta = JSON.parse(localStorage.getItem(CUENTA)); } catch { /* sin almacenamiento */ }
+function ponerCuenta(c) {
+  if (JSON.stringify(c) === JSON.stringify(estado.cuenta)) return;
+  estado.cuenta = c;
+  try { c ? localStorage.setItem(CUENTA, JSON.stringify(c)) : localStorage.removeItem(CUENTA); } catch { /* solo dura esta visita */ }
+  avisar();
+}
+const deCuenta = d => ({ usuario: estado.usuario.id, persona: dueno(d), buzon: d.buzon });
 
 const oyentes = new Set();
 export const alCambiar = f => oyentes.add(f);
@@ -147,6 +161,7 @@ async function supabase() {
   cliente = modulo.createClient(SUPABASE_URL, SUPABASE_CLAVE);
   cliente.auth.onAuthStateChange((_, sesion) => {
     const usuario = sesion?.user ?? null;
+    if (estado.cuenta && estado.cuenta.usuario !== usuario?.id) setTimeout(() => { if (estado.cuenta?.usuario !== estado.usuario?.id) ponerCuenta(null); });
     if (usuario?.id === estado.usuario?.id) return;
     estado.usuario = usuario;
     // Fuera del callback: dentro no se pueden hacer llamadas al cliente.
@@ -164,8 +179,15 @@ async function supabase() {
 async function comprobarEditor() {
   const antes = estado.esEditor;
   if (estado.usuario) {
-    const { data, error } = await cliente.rpc('es_editor');
-    if (!error) estado.esEditor = data === true;
+    const quien = estado.usuario.id;
+    let { data, error } = await cliente.rpc('mi_cuenta'), cuenta = !error && data;
+    // Una base de datos sin las cuentas unidas: los gestores siguen con la llave del móvil, como los demás.
+    if (error?.code === 'PGRST202') ({ data, error } = await cliente.rpc('es_editor'));
+    if (quien !== estado.usuario?.id) return; // ha salido mientras tanto
+    if (!error) {
+      estado.esEditor = !!data;
+      ponerCuenta(cuenta ? deCuenta(cuenta) : null);
+    }
     if (!error && !estado.esEditor) entrenosPrivados(false);
   } else estado.esEditor = false;
   if (!estado.esEditor) DE_GESTORES.forEach(t => { estado[t] = []; }); // datos privados: fuera en cuanto no hay editor
@@ -210,7 +232,10 @@ export async function rpc(nombre, args) {
 // ---- Llave de este móvil --------------------------------
 // Un secreto que se crea una vez y no sale de aquí salvo para demostrar de quién es este móvil.
 const LLAVE = 'cdv:llave';
+const llaveSiHay = () => { try { return localStorage.getItem(LLAVE) ?? ''; } catch { return ''; } };
+/** La de este móvil. Un gestor unido a su nombre no la necesita, porque vale su sesión: solo se da si ya la había. */
 function llave() {
+  if (estado.cuenta?.persona) return llaveSiHay();
   try {
     let l = localStorage.getItem(LLAVE);
     if (!l) {
@@ -220,13 +245,74 @@ function llave() {
     return l;
   } catch { throw new Error('Este navegador no deja guardar quién eres. Sal del modo privado y prueba otra vez.'); }
 }
-/** Como rpc(), con la llave de este móvil: para todo lo que hace un jugador. */
+/** Como rpc(), con la llave de este móvil (o la sesión del gestor, que va sola): para todo lo que hace un jugador. */
 export async function rpcLlave(nombre, args) {
   try { return await rpc(nombre, { ...args, p_llave: llave() }); } catch (e) {
-    if (e.codigo === 'CDV02') refrescar();
+    if (e.codigo === 'CDV02') alDiaDeQuien();
     throw e;
   }
 }
+/** El servidor dice que este móvil ya no es de quien cree: se vuelve a mirar. */
+function alDiaDeQuien() {
+  refrescar();
+  if (estado.usuario) comprobarEditor();
+}
+/** Un gestor une su cuenta a su nombre, una sola vez. `pin`: solo si ese nombre ya está en otro móvil. */
+export async function vincularCuenta(id, pin) {
+  const r = await rpc('vincular_cuenta', { p_jugador: null, p_tecnico: null, ...quienEs(id), p_pin: pin ?? null, p_llave: llaveSiHay() });
+  if (r?.error) throw new Error(r.error); // PIN incorrecto o en espera: el intento ya ha contado
+  ponerCuenta(deCuenta(r));
+  refrescar();
+}
+/** Gestores: todas las cuentas. [{ cuenta, nombre, persona, mia }] */
+/** Vuelve a mirar quién es esta sesión: puede haberla unido otro gestor. */
+export const mirarCuenta = () => (estado.usuario ? comprobarEditor() : null);
+export const cuentasGestores = async () => (await rpc('cuentas_gestores')).map(c => ({ ...c, persona: dueno(c) }));
+/** Gestores: dice quién es la cuenta de otro, o la deja sin nadie (`id` vacío). */
+export async function corregirCuenta(cuenta, id) {
+  await rpc('corregir_cuenta', { p_cuenta: cuenta, p_jugador: null, p_tecnico: null, ...(id && quienEs(id)) });
+  refrescar();
+}
+/** Entra con su usuario de gestor, y no es quien tiene abierta esta sesión. */
+export const conUsuario = id => estado.cuenta?.persona !== id && estado.editores.some(e => dueno(e) === id);
+// ---- Mensajes entre activos (js/activos.js) ---------------------
+const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), b => b.toString(16).padStart(2, '0')).join('');
+/**
+ * El canal por el que llegan los mensajes a este móvil. Sale de su llave: solo lo conocen él y el servidor (autorizar_mensaje).
+ * El de un gestor, de su cuenta: es el mismo en todos sus dispositivos.
+ */
+export const miBuzon = async () => `buzon:${await sha(`buzon:${estado.cuenta?.persona ? estado.cuenta.buzon : await sha(llave())}`)}`;
+/** { activo, yo, con }: si hay mensajes, si puedo usarlos y a quién puedo escribir. */
+export const miChat = id => rpcLlave('mi_chat', quienEs(id));
+/** Entrega un mensaje por la función enviar-mensaje, que no lo guarda. Devuelve { quedan }: los que le quedan hoy. */
+export async function enviarMensaje(m) {
+  let r;
+  try {
+    // Con la sesión de gestor, si la hay: el servidor mira si lo es.
+    const token = estado.usuario && (await (await supabase()).auth.getSession()).data.session?.access_token;
+    r = await fetch(`${SUPABASE_URL}/functions/v1/enviar-mensaje`, {
+      method: 'POST', headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+      body: JSON.stringify({ ...m, llave: llave() }),
+    });
+  } catch { throw new Error('No hay conexión.'); }
+  const d = await r.json().catch(() => ({}));
+  if (d.codigo === 'CDV02') alDiaDeQuien();
+  if (!r.ok) throw new Error(d.error ?? 'No se ha podido enviar. Prueba otra vez.');
+  return d;
+}
+/** Le dice a quien me ha escrito que su mensaje ha llegado, por el canal al azar que venía en él. */
+export async function acusarRecibo(acuse, id) {
+  if (!/^[0-9a-f]{32}$/.test(acuse)) return;
+  await fetch(`${SUPABASE_URL}/realtime/v1/api/broadcast`, {
+    method: 'POST', headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [{ topic: `acuse:${acuse}`, event: 'recibido', payload: { id }, private: false }] }),
+  });
+}
+/** Gestores: ids de quienes tienen confirmado que son mayores de edad. */
+export const edadesChat = () => rpc('edades_chat');
+/** Gestores: confirma o retira a varios de una vez. [{ jugador, fecha, ok } | { tecnico, ok }]. Devuelve como edadesChat(). */
+export const confirmarEdades = cambios => rpc('confirmar_edades', { p_cambios: cambios });
+
 /** El móvil de alguien, si ya lo ha elegido. */
 export const movil = id => estado.jugador_moviles.find(m => dueno(m) === id);
 /** Gestores: quién tiene los avisos activados. Map de id a si también recibe los personales. */
@@ -248,14 +334,15 @@ export async function recuperarJugador(id, pin) {
   ponerMovil(id, { ...deQuien(id), ...r });
   return r.reclamado_at;
 }
-/** Quien usa este móvil pone o cambia su PIN. */
-export async function ponerPin(id, pin) {
-  const pin_at = await rpcLlave('poner_pin', { ...quienEs(id), p_pin: pin });
-  ponerMovil(id, { ...movil(id), pin_at });
+/** Quien usa este móvil crea su PIN, o lo cambia si sabe el actual: el servidor no lo cambia sin él. */
+export async function ponerPin(id, pin, actual) {
+  const r = await rpcLlave('poner_pin', { ...quienEs(id), p_pin: pin, ...(actual && { p_actual: actual }) });
+  if (r?.error) throw new Error(r.error); // PIN incorrecto o en espera: el intento ya ha contado
+  ponerMovil(id, { ...movil(id), pin_at: r?.pin_at ?? r });
 }
 /** Un gestor deja libre a alguien para que se elija en otro móvil. */
 export async function desbloquearJugador(id) {
-  await pedir('jugador_moviles', t => t.delete().eq(...columnaDe(id)).select('reclamado_at').single());
+  await rpc('desbloquear_movil', { p_jugador: null, p_tecnico: null, ...quienEs(id) }); // si ya estaba libre, también vale
   ponerMovil(id, null);
 }
 function ponerMovil(id, fila) {
@@ -644,7 +731,7 @@ async function vaciarFotosPartido(id) {
   if (data?.length) await borrarFotosPartido(data.map(f => `${id}/${f.name}`));
 }
 // ---- Cumpleaños ---------------------------------------------
-/** El propio jugador pone (o quita, con null) su fecha de nacimiento, con la llave de su móvil. */
+/** El propio jugador pone su fecha de nacimiento, con la llave de su móvil. Una vez: cambiarla es cosa de un gestor. */
 export async function miNacimiento(id, fecha) {
   const f = await rpcLlave('poner_mi_nacimiento', { p_jugador: id, p_fecha: fecha || null });
   escrituras++;
@@ -801,6 +888,7 @@ export async function salir() {
   await (await supabase()).auth.signOut({ scope: 'local' });
   estado.usuario = null;
   estado.esEditor = false;
+  ponerCuenta(null);
   entrenosPrivados(false);
   avisar();
 }

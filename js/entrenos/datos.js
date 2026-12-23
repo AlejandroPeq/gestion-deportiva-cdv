@@ -2,6 +2,7 @@
 // los leen los editores y solo se piden al entrar en la sección, así no pesan a los demás.
 import { estado, pedir, avisar, rpc, entrenosPrivados } from '../datos.js';
 import { bajaEn, MOTIVOS_BAJA, porPlantilla, dorsales } from '../calculos.js';
+import { BAJA_ENTRENA } from '../config.js';
 import { aFecha, diaISO, mensaje, aliasCorto } from '../ui.js';
 import { sanear, copia } from './campo.js';
 
@@ -102,8 +103,10 @@ export const porFecha = (a, b) => aFecha(a.fecha) - aFecha(b.fecha);
 export const finDe = e => aFecha(e.fecha).getTime() + e.duracion * 6e4;
 
 /**
- * Situación de cada jugador en una sesión: [{ jugador, estado, baja, marcado, aviso }].
+ * Situación de cada jugador en una sesión: [{ jugador, estado, baja, motivo, aparte, marcado, aviso }].
  * Manda lo que marca el gestor; después, la baja y lo que ha dicho el jugador (`aviso`). Si no hay nada, viene.
+ * `aparte`: su baja le deja ir a recuperarse (BAJA_ENTRENA). Aunque diga que va, no cuenta hasta que se le marca, igual que
+ * en la base de datos (va_a_entreno), que lleva con esto el plazo de las multas.
  */
 export function asistentes(e) {
   const marcas = new Map(datos.entrenamiento_asistencia.filter(a => a.entrenamiento_id === e.id).map(a => [a.jugador_id, a.estado]));
@@ -111,9 +114,11 @@ export function asistentes(e) {
   const dia = diaISO(aFecha(e.fecha));
   return estado.jugadores.filter(j => j.activo || marcas.has(j.id)).sort(porPlantilla).map(j => {
     const baja = bajaEn(estado, j.id, dia), aviso = avisos.get(j.id);
-    return { jugador: j, estado: marcas.get(j.id) ?? (baja || aviso?.estado === 'NO' ? 'FALTA' : 'VIENE'), baja: baja && MOTIVOS_BAJA[baja.motivo], marcado: marcas.has(j.id), aviso };
+    return { jugador: j, estado: marcas.get(j.id) ?? (baja || aviso?.estado === 'NO' ? 'FALTA' : 'VIENE'), baja: baja && MOTIVOS_BAJA[baja.motivo], motivo: baja?.motivo, aparte: !!baja && BAJA_ENTRENA.motivos.includes(baja.motivo), marcado: marcas.has(j.id), aviso };
   });
 }
+/** Lesionado o enfermo que no entrenó con el grupo: ese día no cuenta en su porcentaje de asistencia. */
+export const excusado = a => a.aparte && a.estado !== 'VIENE';
 export const disponibles = e => asistentes(e).filter(a => a.estado === 'VIENE').map(a => a.jugador);
 
 /** Cómo se rotula un jugador real en la pizarra. */

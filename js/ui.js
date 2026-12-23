@@ -92,6 +92,10 @@ const TRAZOS = {
   ropa: 'M10 6.500a2 2 0 1 1 3 1.700c-.600.400-1 .900-1 1.600v.400L3.600 15.900A1.600 1.600 0 0 0 4.500 19h15a1.600 1.600 0 0 0 .900-3.100L12 10.200',
   idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.600.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z',
   pizarra: 'M3 5h18v13H3zM12 18v3M8 21h8M6.5 8.5l3 3M9.5 8.5l-3 3M16 14.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 14c2 1 3.5 0 4.5-1.5',
+  // Los mensajes entre activos (js/charla.js).
+  charla: 'M4 5h16v11h-8l-5 4v-4H4z',
+  mudo: 'M6 16.500V11a6 6 0 0 1 9.500-4.900M18 11v5.500l1.500 2h-11M10 21h4M4 4l16 16',
+  veto: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.700 5.700l12.600 12.600',
   // El tiempo (js/tiempo.js).
   sol: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.700l1.4-1.400',
   luna: 'M20 14.500A8.500 8.500 0 1 1 9.500 4 6.800 6.800 0 0 0 20 14.500z',
@@ -254,7 +258,7 @@ export const tomarVolver = () => { const v = volver && Date.now() < volver.hasta
  * Al abrirse el teclado del móvil, la ventana se apoya encima de él y el campo en el que se escribe queda a la vista.
  * El navegador no lo hace siempre solo: el teclado tapa la página sin cambiar su altura, y solo lo cuenta `visualViewport`.
  */
-function seguirTeclado(d, rueda) {
+export function seguirTeclado(d, rueda) {
   const vista = window.visualViewport;
   if (!vista) return;
   const verCampo = () => {

@@ -151,6 +151,8 @@ main.entra .en-carga span { animation: en-crece .8s .1s var(--muelle) backwards;
 .en-cara .avatar { width: 38px; height: 38px; box-shadow: 0 0 0 2px var(--sup-2), 0 0 0 4px var(--anillo, transparent); }
 .en-cara span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 500; }
 .en-cara small { font-size: .7rem; }
+.en-cara small .icono { width: 11px; height: 11px; margin-right: 2px; vertical-align: -1.5px; }
+.en-cara.aparte small { white-space: nowrap; }
 .en-dicen { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
 .en-dicen h3 { font-size: 1rem; font-weight: 500; }
 .en-cara.VIENE { --anillo: var(--cielo); }
@@ -158,6 +160,7 @@ main.entra .en-carga span { animation: en-crece .8s .1s var(--muelle) backwards;
 .en-cara.MARGEN { --anillo: var(--cielo); }
 .en-cara.MARGEN small { color: var(--cielo); }
 .en-cara.FALTA { background: transparent; opacity: .55; }
+.en-cara.FALTA.aparte { opacity: 1; } /* lesionado o enfermo: puede ir a recuperarse, así que no parece bloqueado */
 .en-cara.FALTA .avatar { --av: linear-gradient(140deg, #6b6b6b, #3c3c3c); } .en-cara.FALTA .avatar img { filter: grayscale(1); } /* gris la foto, no su halo */
 .en-sin-sitio { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 20px; background: var(--sup-2); }
 .en-sin-sitio p { flex: 1; min-width: 0; display: grid; }

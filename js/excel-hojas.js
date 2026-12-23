@@ -12,7 +12,7 @@ import { CARGOS, tipoDe } from './eventos.js';
 import * as ev from './eventos/calculos.js';
 import { pagosDe, suma } from './cuotas/calculos.js';
 import { TIPOS, ESTADOS as ESTADOS_ROPA, ESTADOS_IDEA, TEMAS, ESTADOS_PERSONAL, prenda as prendaRopa, pedido as pedidoRopa, tallaDe, recuento, votosDe } from './ropa/calculos.js';
-import { datos as entrenos, bloquesDe, sumaMinutos, finDe, asistentes as enEntreno } from './entrenos/datos.js';
+import { datos as entrenos, bloquesDe, sumaMinutos, finDe, asistentes as enEntreno, excusado } from './entrenos/datos.js';
 import { CATEGORIAS, INTENSIDAD } from './ejercicios.js';
 
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
@@ -153,11 +153,12 @@ export function hojas() {
   const pasadas = sesiones.filter(s => !s.cancelado && finDe(s) <= ahora);
   const enPizarra = new Map();
   pasadas.forEach(s => s.bloques.forEach(b => (b.jugadores ?? []).forEach(id => { const k = `${s.temporada} ${id}`; enPizarra.set(k, (enPizarra.get(k) ?? 0) + b.minutos); })));
-  const asistencia = agrupar(pasadas.flatMap(s => s.gente.map(a => ({ jugador: a.jugador, estado: a.estado, temporada: s.temporada }))), a => `${a.temporada} ${a.jugador.id}`)
-    .map(([k, l]) => ({ ...l[0], n: l.length, vino: l.filter(a => a.estado === 'VIENE').length, margen: l.filter(a => a.estado === 'MARGEN').length, minutos: enPizarra.get(k) ?? 0 }))
-    .sort((a, b) => recientes(a, b) || b.vino / b.n - a.vino / a.n || porNombre(a, b));
-  hoja('Asistencia por jugador', 'Entrenos ya hechos: a cuántos fue cada uno', asistencia, [['Temporada', a => a.temporada], ...elJugador, ['Entrenos', a => a.n], ['Vino', a => a.vino], ['Al margen', a => a.margen], ['No vino', a => a.n - a.vino - a.margen],
-    ['% de asistencia', a => Math.round(a.vino / a.n * 100)], ['Minutos en pizarra', a => a.minutos]], deEntrenos);
+  const asistencia = agrupar(pasadas.flatMap(s => s.gente.map(a => ({ jugador: a.jugador, estado: a.estado, excusado: excusado(a), temporada: s.temporada }))), a => `${a.temporada} ${a.jugador.id}`)
+    .map(([k, l]) => ({ ...l[0], n: l.length, vino: l.filter(a => a.estado === 'VIENE').length, margen: l.filter(a => a.estado === 'MARGEN').length, lesion: l.filter(a => a.excusado).length, minutos: enPizarra.get(k) ?? 0 }))
+    .map(a => ({ ...a, parte: a.n > a.lesion ? a.vino / (a.n - a.lesion) : null })) // los de la lesión o enfermedad no restan
+    .sort((a, b) => recientes(a, b) || (b.parte ?? -1) - (a.parte ?? -1) || porNombre(a, b));
+  hoja('Asistencia por jugador', 'Entrenos ya hechos: a cuántos fue cada uno', asistencia, [['Temporada', a => a.temporada], ...elJugador, ['Entrenos', a => a.n], ['Vino', a => a.vino], ['Al margen', a => a.margen], ['No vino', a => a.n - a.vino - a.margen], ['Lesión o enfermedad (no cuentan en el %)', a => a.lesion],
+    ['% de asistencia', a => (a.parte == null ? null : Math.round(a.parte * 100))], ['Minutos en pizarra', a => a.minutos]], deEntrenos);
   const deEjercicio = [['Ejercicio', b => b.nombre], ['Tipo', b => CATEGORIAS[b.categoria]?.[0] ?? b.categoria], ['Minutos', b => b.minutos], ['Intensidad', b => INTENSIDAD[b.intensidad] ?? b.intensidad], ['Descripción', b => b.descripcion]];
   hoja('Ejercicios de entrenos', 'Lo que se hizo en cada sesión', sesiones.flatMap(s => s.bloques.map((b, i) => ({ ...b, sesion: s, puesto: i + 1 }))), [...elEntreno, ['Orden', b => b.puesto], ...deEjercicio,
     ['Jugadores en la pizarra', b => (b.jugadores ?? []).map(id => alias(jugadores.get(id))).join(', ')]], deEntrenos);
