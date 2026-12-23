@@ -261,13 +261,33 @@ export const DEL_ACTA = [
   { campo: 'roja', texto: 'Rojas', tarjeta: 'roja', uno: 'una roja', max: 1 },
 ];
 
-/** Totales por jugador en los partidos jugados que se pasen. */
+export const esPortero = j => j?.posicion === 'POR';
+const jugo = x => x.minutos > 0 || x.titular;
+/**
+ * Goles que encajó un portero en un partido, con `x` su participación. Ni la app ni el acta que se guarda tienen el minuto de los
+ * goles del rival, así que solo son seguros si no recibió ninguno el equipo o si estuvo él solo todo el partido.
+ * undefined: no jugó. null: no se sabe, porque jugó otro portero o él se fue antes del final.
+ */
+export function encajadosDe(e, p, x) {
+  if (!x || !jugo(x)) return undefined;
+  if (p.goles_contra === 0) return 0;
+  const solo = !(x.minuto_salida < 90 && x.minuto_salida != null)
+    && !participacionesDe(e, p.id).some(o => o.jugador_id !== x.jugador_id && jugo(o) && esPortero(buscar(e, o.jugador_id)));
+  return solo ? p.goles_contra : null;
+}
+/** Los de una temporada: `encajados` (null si no hay ningún partido que contar) y `sinSaber`, los partidos que se quedan fuera. */
+function totalEncajados(e, partidos, filas) {
+  const n = filas.map(x => encajadosDe(e, partidos.get(x.partido_id), x)).filter(v => v !== undefined), seguros = n.filter(v => v !== null);
+  return { encajados: seguros.length ? seguros.reduce((a, b) => a + b, 0) : null, sinSaber: n.length - seguros.length };
+}
+
+/** Totales por jugador en los partidos jugados que se pasen. Los porteros llevan además `encajados` y `sinSaber`. */
 export function estadisticas(e, ps) {
-  const ids = new Set(jugados(ps).map(p => p.id));
+  const ids = new Map(jugados(ps).map(p => [p.id, p]));
   return agrupar(e.participaciones.filter(p => p.convocado && ids.has(p.partido_id)), 'jugador_id').map(([id, f]) => ({
-    jugador: buscar(e, id),
+    jugador: buscar(e, id), ...(esPortero(buscar(e, id)) && totalEncajados(e, ids, f)),
     convocatorias: f.length,
-    partidos: f.filter(p => p.minutos > 0 || p.titular).length,
+    partidos: f.filter(jugo).length,
     titular: f.filter(p => p.titular).length,
     suplente: f.filter(p => !p.titular).length, // convocado sin ser titular (como lo cuenta la RFFM)
     minutos: suma(f, 'minutos'), goles: suma(f, 'goles'),

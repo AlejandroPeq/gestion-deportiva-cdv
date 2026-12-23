@@ -78,11 +78,11 @@ export const huecosAmarillas = ({ van, tope }) => html`${Array.from({ length: to
 
 /**
  * Minutos de cada partido del equipo. `puntos`: [{ etiqueta, texto, x }], con `x`
- * la participación del jugador o null si no fue convocado.
+ * la participación del jugador o null si no fue convocado, y `bola` los goles que van sobre la barra.
  */
-export const barrasMinutos = (puntos, elegido) => html`<div class="minutero" tabindex="-1"><ol>${puntos.map(({ etiqueta, texto, x }, i) => html`<li>
+export const barrasMinutos = (puntos, elegido) => html`<div class="minutero" tabindex="-1"><ol>${puntos.map(({ etiqueta, texto, x, bola }, i) => html`<li>
   <button type="button" data-accion="ver-minutos" data-valor="${i}" aria-pressed="${String(i === elegido)}" aria-label="${texto}">
-    <span class="minutero-col">${x?.goles > 0 && html`<b class="minutero-gol">${x.goles}</b>`}
+    <span class="minutero-col">${bola > 0 && html`<b class="minutero-gol">${bola}</b>`}
       <i class="${!x ? 'fuera' : x.titular ? 'titular' : 'suplente'}" style="height:${x ? Math.max(Math.min(x.minutos, 90) / 90 * 100, 4) : 4}%"></i></span>
     <span class="minutero-tarjetas">${x?.amarillas > 0 && html`<i class="tarjeta amarilla"></i>`}${expulsado(x) && html`<i class="tarjeta roja"></i>`}</span>
     <small>${etiqueta}</small></button></li>`)}</ol></div>`;

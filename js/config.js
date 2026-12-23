@@ -420,6 +420,17 @@ export const PIZARRA = {
   toque: 7,        // radio que responde al dedo alrededor de cada pieza, aunque se vea más pequeña
 };
 
+// ---- Porteros ------------------------------------------------------------------------
+// En su cromo y en su ficha, los goles que han encajado en vez de los que han marcado. Los calcula encajadosDe(), en js/calculos.js.
+export const PORTEROS = {
+  corto: 'Encajados',            // en el cromo
+  largo: 'Goles encajados',      // en su ficha
+  uno: 'gol encajado', varios: 'goles encajados', // en cada partido
+  ninguno: 'Sin encajar',
+  sinSaber: 'Goles encajados, sin confirmar', // el partido en el que no se sabe cuántos fueron suyos
+  nota: { uno: 'sin contar un partido en el que no se sabe cuántos fueron suyos.', varios: 'sin contar # partidos en los que no se sabe cuántos fueron suyos.' },
+};
+
 // ---- Sanciones por tarjetas ----------------------------------------------------------
 // Las tarjetas llegan en las actas de la RFFM y la app calcula quién no puede jugar. Reglamento Disciplinario de la RFFM:
 // artículo 40 (doble amarilla y cinco amarillas) y 54 (se cumple en los siguientes partidos de la misma competición).

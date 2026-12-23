@@ -1,5 +1,5 @@
 import { estado, jugador, esTecnico } from '../datos.js';
-import { oficiales, demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas, expulsado, proximasSanciones, cicloAmarillas } from '../calculos.js';
+import { oficiales, demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas, expulsado, proximasSanciones, cicloAmarillas, esPortero, encajadosDe } from '../calculos.js';
 import { html, icono, alias, vacio, dia, diaISO, plural } from '../ui.js';
 import { bloque, verBloque, deslizarBloque, volver, nombreEquipo, equipos, marcaResultado, listaLarga, listaMultas, resumenMultas } from './comunes.js';
 import { desbloquear, filaMovil } from '../identidad.js';
@@ -7,6 +7,7 @@ import { cromo, inclinar } from './cromo.js';
 import { marcasDe, puedoVer, esDeGestor, temporadaDeEntreno } from '../asistencia.js';
 import { persona as asistenciaDe } from '../asistencia-piezas.js';
 import { anillo, leyenda, comparativa, barrasMinutos, huecosAmarillas } from '../graficos.js';
+import { PORTEROS } from '../config.js';
 import { avisoFicha, accionesCumple, diaCumple, esHoy } from '../cumples.js';
 
 /** Periodo de una baja en texto: "Del 3 dic al 10 ene" o "Desde el 3 dic". */
@@ -26,16 +27,19 @@ let pestana = { id: null, v: PESTANA }; // se recuerda al volver de un partido, 
 let puntos = []; // partidos del gráfico de minutos, para el detalle al tocar una barra
 
 const marcador = p => equipos(p).map(([, g]) => g).join('-');
-const logros = x => [x?.goles > 0 && plural(x.goles, 'gol', 'goles'), ...APUNTES.map(a => x?.[a.campo] > 0 && plural(x[a.campo], ...a.frase)),
+/** Lo que encajó un portero en un partido. Nada si no jugó. */
+const encajo = n => (n === undefined ? '' : n === null ? PORTEROS.sinSaber : n ? plural(n, PORTEROS.uno, PORTEROS.varios) : PORTEROS.ninguno);
+const logros = (x, encajados) => [encajo(encajados), x?.goles > 0 && plural(x.goles, 'gol', 'goles'), ...APUNTES.map(a => x?.[a.campo] > 0 && plural(x[a.campo], ...a.frase)),
   x?.amarillas > 0 && plural(x.amarillas, 'amarilla'), expulsado(x) && 'roja'].filter(Boolean).join(' · ');
 
-const detalle = ({ p, x }) => html`<a class="fila" href="#/partido/${p.id}">${marcaResultado(p)}<span class="cuerpo"><strong>${nombreEquipo(p.rival)} <span class="detalle-marcador">${marcador(p)}</span></strong>
-  <small>${[p.jornada && `Jornada ${p.jornada}`, dia(p.fecha), papel(x)].filter(Boolean).join(' · ')}</small>${logros(x) && html`<small class="detalle-logros">${logros(x)}</small>`}</span>
+const detalle = ({ p, x, encajados }) => html`<a class="fila" href="#/partido/${p.id}">${marcaResultado(p)}<span class="cuerpo"><strong>${nombreEquipo(p.rival)} <span class="detalle-marcador">${marcador(p)}</span></strong>
+  <small>${[p.jornada && `Jornada ${p.jornada}`, dia(p.fecha), papel(x)].filter(Boolean).join(' · ')}</small>${logros(x, encajados) && html`<small class="detalle-logros">${logros(x, encajados)}</small>`}</span>
   <span class="importe"><strong>${x ? `${x.minutos}′` : '–'}</strong></span></a>`;
 
 /** Filas de la comparación con los compañeros convocados alguna vez. Sin las que nadie ha sumado. */
 function frenteAlEquipo(s, todos) {
-  return [['Minutos', x => x.minutos, '′'], ['Partidos', x => x.partidos, ''], ['Goles', x => x.goles, ''], ['Asistencias', x => x.asistencias, ''], ['Disparos', x => x.tiros, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
+  // Los encajados no se comparan: los demás no paran.
+  return [['Minutos', x => x.minutos, '′'], ['Partidos', x => x.partidos, ''], ...(esPortero(s.jugador) ? [] : [['Goles', x => x.goles, '']]), ['Asistencias', x => x.asistencias, ''], ['Disparos', x => x.tiros, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
     .map(([texto, f, unidad]) => {
       const valores = todos.map(f), valor = f(s), media = valores.reduce((a, b) => a + b, 0) / valores.length;
       return { texto, unidad, valor, max: Math.max(...valores), media, mediaTexto: unidad ? Math.round(media) : media.toFixed(1).replace('.', ',').replace(',0', ''),
@@ -46,11 +50,12 @@ function frenteAlEquipo(s, todos) {
 /** Contenido de las pestañas Partidos y Estadísticas. */
 function graficos(id, ps, todos) {
   const s = todos.find(x => x.jugador?.id === id);
-  const jugadosT = jugados(ps);
+  const jugadosT = jugados(ps), portero = esPortero(jugador(id));
   puntos = jugadosT.map(p => {
     const x = participacionesDe(estado, p.id).find(y => y.jugador_id === id) ?? null;
-    return { p, x, etiqueta: p.jornada ? `J${p.jornada}` : dia(p.fecha).split(' ')[0],
-      texto: [nombreEquipo(p.rival), papel(x), x && `${x.minutos} minutos`, logros(x)].filter(Boolean).join(', ') };
+    const encajados = portero ? encajadosDe(estado, p, x) : undefined;
+    return { p, x, encajados, bola: portero ? encajados : x?.goles, etiqueta: p.jornada ? `J${p.jornada}` : dia(p.fecha).split(' ')[0],
+      texto: [nombreEquipo(p.rival), papel(x), x && `${x.minutos} minutos`, logros(x, encajados)].filter(Boolean).join(', ') };
   });
   if (!s) return { estadisticas: html`<p class="nota">Todavía no ha ido convocado en la temporada ${estado.temporada}.</p>` };
 
@@ -65,7 +70,7 @@ function graficos(id, ps, todos) {
   const suyos = puntos.filter(({ x }, i) => x && i !== ultimo).reverse().map(y => html`<li>${detalle(y)}</li>`);
   return { partidos: html`
     <section><h2>Minutos por partido</h2>
-      ${leyenda([{ texto: 'Titular', color: AZUL }, { texto: 'Suplente', color: CLARO }, { texto: 'Sin convocar', color: GRIS }, ...(s.goles ? [{ texto: 'Goles', color: '#fff' }] : []), ...(s.amarillas ? [{ texto: 'Amarillas', color: 'var(--amarilla)' }] : [])])}
+      ${leyenda([{ texto: 'Titular', color: AZUL }, { texto: 'Suplente', color: CLARO }, { texto: 'Sin convocar', color: GRIS }, ...((portero ? s.encajados : s.goles) ? [{ texto: portero ? PORTEROS.largo : 'Goles', color: '#fff' }] : []), ...(s.amarillas ? [{ texto: 'Amarillas', color: 'var(--amarilla)' }] : [])])}
       ${barrasMinutos(puntos, ultimo)}
       <div class="detalle" data-detalle aria-live="polite">${detalle(puntos[ultimo])}</div></section>
     ${suyos.length > 0 && listaLarga({ clave: `partidos-${id}`, primeros: '', resto: html`<ul class="lista">${suyos}</ul>`, texto: `Ver ${suyos.length === 1 ? 'el partido anterior' : `sus ${suyos.length} partidos anteriores`}` })}`,
@@ -76,11 +81,12 @@ function graficos(id, ps, todos) {
         ${leyenda([{ texto: 'Jugados', valor: `${s.minutos}′`, color: AZUL }, { texto: 'Sin jugar', valor: `${Math.max(posibles - s.minutos, 0)}′`, color: GRIS }])}
         ${s.partidos > 0 && html`<p class="panel-pie">${Math.round(s.minutos / s.partidos)}′ de media por partido</p>`}</section>
     </div>
-    ${(s.goles > 0 || APUNTES.some(a => s[a.campo] > 0) || s.amarillas > 0 || s.rojas > 0) && html`<section><h2>Su juego</h2><ul class="su-juego nueve">
-      ${casilla('gol', s.goles, 'Goles')}${casilla(APUNTES[0].icono, s[APUNTES[0].campo], APUNTES[0].texto)}
+    ${((portero && s.partidos > 0) || s.goles > 0 || APUNTES.some(a => s[a.campo] > 0) || s.amarillas > 0 || s.rojas > 0) && html`<section><h2>Su juego</h2><ul class="su-juego nueve">
+      ${portero ? casilla('POR', s.encajados ?? '–', PORTEROS.largo) : casilla('gol', s.goles, 'Goles')}${casilla(APUNTES[0].icono, s[APUNTES[0].campo], APUNTES[0].texto)}
       <li class="su-tarjetas ${!s.amarillas && !s.rojas && 'cero'}" aria-label="${plural(s.amarillas, 'amarilla')} y ${plural(s.rojas, 'roja')}"><span class="su-tarjetas-iconos" aria-hidden="true"><i class="tarjeta amarilla"></i><i class="tarjeta roja"></i></span>
         <b aria-hidden="true">${s.amarillas}<small>·</small>${s.rojas}</b><span aria-hidden="true">Tarjetas</span></li>
       ${APUNTES.slice(1).map(a => casilla(a.icono, s[a.campo], a.texto))}</ul>
+      ${s.sinSaber > 0 && html`<p class="panel-pie">${PORTEROS.largo}: ${s.sinSaber === 1 ? PORTEROS.nota.uno : PORTEROS.nota.varios.replace('#', s.sinSaber)}</p>`}
       ${s.amarillas > 0 && html`<p class="su-ciclo"><span aria-hidden="true">${huecosAmarillas(ciclo)}</span>${ciclo.texto}</p>`}</section>`}
     <section><h2>Frente al equipo</h2><p class="panel-nota"><s></s>Media de los ${todos.length} jugadores convocados esta temporada</p>${comparativa(frenteAlEquipo(s, todos))}</section>
     ${conEl.length > 0 && html`<section><h2>El equipo, cuando juega</h2>

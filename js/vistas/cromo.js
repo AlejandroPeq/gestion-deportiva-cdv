@@ -1,9 +1,9 @@
 // Cromo del jugador: la carta de la plantilla y la cabecera de su ficha.
 // La silueta sale del escudo del club. Todo se mide en `cqw` (ancho del propio
 // cromo), así que se ve igual a cualquier tamaño.
-import { DEMARCACION, demarcacion, funcionTecnico } from '../calculos.js';
+import { DEMARCACION, demarcacion, funcionTecnico, esPortero } from '../calculos.js';
 import { html, icono, imgFoto, tono, partirNombre, marcaDe } from '../ui.js';
-import { MARCA } from '../config.js';
+import { MARCA, PORTEROS } from '../config.js';
 
 // Sin foto: una silueta, como un cromo por descubrir.
 const SILUETA = html`<svg class="cromo-silueta" viewBox="0 0 200 220" aria-hidden="true"><path d="M100 14c22 0 35 15 35 39 5 0 5 14-1 18-2 13-8 22-15 29v18c5 10 20 14 39 20 24 8 33 24 38 82H4c5-58 14-74 38-82 19-6 34-10 39-20v-18c-7-7-13-16-15-29-6-4-6-18-1-18 0-24 13-39 35-39z"/><path d="M76 126c4 13 13 20 24 20s20-7 24-20M36 172l-5 48M164 172l5 48"/></svg>`;
@@ -26,7 +26,7 @@ export function cromo(j, s, dorsal) {
     </span>
     <span class="cromo-nombre" style="--letras:${Math.max(grande.length, 7)}"><strong>${grande}</strong>${pequeno && html`<small>${pequeno}</small>`}</span>
     <span class="cromo-datos">
-      ${cifra('Partidos', s?.partidos ?? 0)}${cifra('Goles', s?.goles ?? 0)}
+      ${cifra('Partidos', s?.partidos ?? 0)}${esPortero(j) ? cifra(PORTEROS.corto, s?.encajados ?? '–') : cifra('Goles', s?.goles ?? 0)}
       ${cifra('Titular', s?.titular ?? 0)}${cifra('Asist.', s?.asistencias ?? 0)}
       ${cifra('Minutos', s?.minutos ?? 0)}${cifra('Tarjetas', html`${s?.amarillas ?? 0}<i class="tarjeta amarilla"></i>${s?.rojas ?? 0}<i class="tarjeta roja"></i>`)}
     </span>
