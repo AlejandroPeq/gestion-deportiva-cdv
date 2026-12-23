@@ -72,6 +72,7 @@ js/
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
   personas.js                   La lista para elegir a una persona («¿Quién eres?», multas, bajas, «Viene con»): pestañas, líneas y buscador (`LISTA_PERSONAS`)
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
+  lista.js              Pasar lista en un entreno y en un partido, con sus multas (css/lista.css)
   asistencia.js, asistencia-piezas.js   Asistencia a los entrenos hechos: de dónde sale, cálculos y gráficos (la pestaña Entrenos de Datos, la ficha y Balance)
   tiempo.js             Previsión de Open-Meteo para partidos y entrenos: lectura, copia y línea desplegable
   recortes.js, recortes-tarea.js   Fotos de los jugadores sin su fondo: quién las pide y quién las recorta
@@ -252,8 +253,11 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 `js/asistencia.js` da las marcas y las cuentas; `js/asistencia-piezas.js`, los gráficos; `js/vistas/asistencia.js`, la pestaña «Entrenos» de Datos, en Equipo y en Jugadores (`panelEntrenos()`; la dirección `#/estadisticas/entrenos` lleva a ella); `js/entrenos/agenda.js`, la cronología, la lista y el mes de Entrenos. Los motivos y los límites están en `ASISTENCIA` (`js/config.js`).
 
 - **Quién ve qué:** los gestores, todo, leído de las tablas. Un jugador, solo lo suyo, con `mi_asistencia()` y la llave de su móvil. Nadie recibe los datos de otro.
-- **Columnas:** `entrenamiento_asistencia.motivo` (por qué faltó) y `tarde` (llegó tarde). Al cambiar la situación se borran solas. Sin ellas en la base de datos, la app sigue funcionando y esconde «Retrasos» y «Motivos».
-- **La multa del retraso:** todo lo que se marca pasa por `pasar_lista()`. Si el retraso es nuevo, pone la multa `TARDE` con la fecha del entreno y el importe de `js/normativa.js`, y la une al entreno con `sanciones.entrenamiento_id`. No la pone si ya hay una de retraso ese día, si la lista es del Excel o si el jugador no está en activo. Al quitar el retraso la borra solo si sigue sin pagar y sin cambios. No es un disparador: así, ni cargar un Excel ni repetir el SQL ponen multas. El aviso y los recargos son los de cualquier multa. Se apaga en `ASISTENCIA.retraso`.
+- **Columnas:** `entrenamiento_asistencia.motivo` (por qué faltó) y `tarde` (llegó tarde). Al cambiar la situación se borran solas. Sin ellas en la base de datos, la app sigue funcionando y solo deja marcar quién viene.
+- **Pasar lista:** `js/lista.js`, la misma lista en el entreno (`seccionEntreno()`) y en el partido (`seccionPartido()`, solo gestores y con la convocatoria publicada). Todo se guarda con `marcar_asistencia()`, en `entrenamiento_asistencia` o en `partido_asistencia`. La del partido va aparte de `participaciones` porque el motivo es privado y porque el acta de la RFFM quita a quien no fue.
+- **La multa:** la app propone la que toca y el gestor la cambia o la quita debajo del nombre. Las opciones y los importes salen de `js/normativa.js`, según sea entreno o partido. Van solas la primera de «llegar tarde» y las de `ASISTENCIA.multaPorMotivo`. La base de datos la pone con `sanciones.de_lista`, y la cambia o la quita al corregir la lista si sigue sin pagar, sin recargos y sin editar. No la pone si ya hay otra de la misma clase ese día, si es juvenil o si no está en activo. No es un disparador: ni cargar un Excel ni repetir el SQL ponen multas.
+- **Plazo de pago:** un convocado al que se marca que no fue no suma esa quedada (`va_a_partido()`).
+- **`pasar_lista()`** es la función anterior. Solo queda para los móviles que aún no se han actualizado.
 - **`entrenamientos.lista_cerrada`:** solo cuentan los que tienen fila. La llevan los entrenos cargados del Excel, para que quien aún no estaba en el equipo no salga como que vino.
 - **Porcentaje:** asistencias entre entrenos que cuentan. Lesión y enfermedad (`BAJA_ENTRENA.motivos`) no cuentan.
 - **Carga del Excel:** `supabase/entrenos_excel_2026-12-23.sql`, y para quitarla, el mismo nombre con `_deshacer`.

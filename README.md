@@ -25,6 +25,7 @@ Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https:
 
 ### Partidos
 - Calendario, resultados y clasificación del grupo, con distintas formas de verlos.
+- Con la convocatoria publicada, los gestores pasan lista en el partido igual que en un entreno: retrasos, ausencias, motivos y sus multas, con los importes de partido.
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
 - Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.
 - Los amistosos llevan su etiqueta y no cuentan para los puntos ni para las estadísticas de los jugadores: se consultan aparte, en Datos.
@@ -72,7 +73,7 @@ Acompañantes, cuerpo técnico, dirección y otros cargos tienen cada uno su reg
 ### Entrenos (solo gestores)
 Un espacio privado para preparar los entrenamientos. No lo ve nadie más que los gestores.
 - **Agenda:** el próximo entreno, la semana con los partidos marcados y la lista de entrenos. Un entreno nuevo se crea eligiendo fecha, duración (de 15 a 240 minutos) y un plan tipo (intensidad, táctica, previa, recuperación o en blanco). Los ejercicios salen ya repartidos en el tiempo y se pueden ajustar.
-- **Plan de la sesión** (pestañas Plan, Asistencia y Resumen): ejercicios en orden con su hora de inicio, minutos e intensidad. Se reordenan arrastrando, y un botón ajusta los minutos a la duración. También incluye la asistencia (viene, al margen o no viene, con las bajas ya marcadas), la carga del día y la valoración al terminar.
+- **Plan de la sesión** (pestañas Plan, Asistencia y Resumen): ejercicios en orden con su hora de inicio, minutos e intensidad. Se reordenan arrastrando, y un botón ajusta los minutos a la duración. También incluye la asistencia en una sola lista (quién viene, quién llega tarde, por qué se falta y la multa que toca, que se pone sola), un botón para poner otras multas, la carga del día y la valoración al terminar.
 - **Pizarra:** campo completo, medio campo, área o espacio libre. Tiene fichas con petos de colores, material (conos, picas, vallas, escaleras, miniporterías…), zonas, textos y flechas de carrera, pase, conducción y tiro. Cada ejercicio puede tener varias fases que se animan, también en vista 3D. Se puede deshacer y exportar como imagen.
 - **Jugadores en los ejercicios:** desde un entreno, la pizarra coloca a los que vienen ese día en las fichas, uno a uno o con un reparto automático por puestos y equipos equilibrados.
 - **Biblioteca:** 19 ejercicios de catálogo y los ejercicios propios, para reutilizarlos en cualquier entreno.
@@ -100,7 +101,7 @@ El calendario, los resultados, la clasificación, los goleadores y las actas lle
 
 ## Reglas de las multas
 
-- Se paga en las dos quedadas (entreno o partido) a las que vaya el jugador después de la multa. Si no, en la 3.ª los gestores aplican un recargo que duplica el importe, y en la 4.ª otro. Si tampoco paga entonces, no es convocable hasta que pague. Solo cuentan las quedadas a las que fue: lo dicen la asistencia de los entrenos y las convocatorias.
+- Se paga en las dos quedadas (entreno o partido) a las que vaya el jugador después de la multa. Si no, en la 3.ª los gestores aplican un recargo que duplica el importe, y en la 4.ª otro. Si tampoco paga entonces, no es convocable hasta que pague. Solo cuentan las quedadas a las que fue: lo dicen la asistencia de los entrenos, las convocatorias y la lista de cada partido.
 - Las deudas se mantienen de una temporada a otra. Los podios son de cada temporada, que empieza el 1 de julio.
 
 ## Cómo está hecha

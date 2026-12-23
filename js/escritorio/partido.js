@@ -8,6 +8,7 @@ import { bloqueLecturas, accionesLectura, pideLectura } from '../vistas/lecturas
 import { banquillo } from '../vistas/partido.js';
 import { tarjetaPartido, accionesDisponibilidad, verTodos, admite, repaso, cuantos, barra } from '../disponibilidad.js';
 import { lineaTiempo, dePartido } from '../tiempo.js';
+import { seccionPartido, accionesPartido } from '../lista.js';
 import { cargarFotos, situacion, fotosDe, seccionFotos, accionesFotos } from '../fotos.js';
 import { amplia } from '../escritorio.js';
 import { panel, tabla, montarMaestro } from './piezas.js';
@@ -63,15 +64,15 @@ export function detalle(id) {
     { c: 'min', t: 'Min', largo: 'Minutos', num: true, v: x => x.minutos }, n('g', 'G', 'Goles', 'goles'), n('a', 'A', 'Asistencias', 'asistencias'),
     { c: 't', t: 'Tarj.', largo: 'Tarjetas', num: true, v: x => (x.amarillas ?? 0) + (expulsado(x) ? 3 : 0), h: x => html`<span class="m-tarjetas">${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla"></i>`)}${expulsado(x) && html`<i class="tarjeta roja"></i>`}${!x.amarillas && !expulsado(x) && '–'}</span>` }] });
   return html`${volver('partidos', 'Partidos')}${cartel(p)}${botones(p, antes, lista.length > 0)}
-    ${antes ? html`<div class="m-partes"><div>${tarjetaPartido(p)}${conLecturas ? bloqueLecturas(p, { abierta: true }) : lista.length ? citados(lista) : panel({ titulo: 'Convocados' }, html`<p class="m-aviso">${estado.esEditor ? 'Todavía no has elegido a nadie. Prepárala en Convocatoria.' : 'Todavía no se ha publicado la lista.'}</p>`)}</div>
+    ${antes ? html`<div class="m-partes"><div>${tarjetaPartido(p)}${seccionPartido(p)}${conLecturas ? bloqueLecturas(p, { abierta: true }) : lista.length ? citados(lista) : panel({ titulo: 'Convocados' }, html`<p class="m-aviso">${estado.esEditor ? 'Todavía no has elegido a nadie. Prepárala en Convocatoria.' : 'Todavía no se ha publicado la lista.'}</p>`)}</div>
         <div>${r && panel({ titulo: 'Disponibilidad', ruta: `partido/${id}/disponibilidad`, enlace: 'Ver todos' }, html`<ul class="m-datos"><li><b>${r.SI}</b>Pueden</li><li><b>${r.DUDA}</b>Dudan</li><li><b>${r.NO}</b>No pueden</li><li><b>${r.FALTA}</b>Sin responder</li></ul><div class="m-hueco">${barra(r)}</div>`)}${lineaTiempo(dePartido(p), 'suelta')}${rival(p)}</div></div>`
       : !lista.length ? vacio('Sin jugadores', estado.esEditor ? 'Elígelos en Alineación o espera al acta de la RFFM.' : 'Aparecerán con el acta de la RFFM.')
       : html`<div class="m-partes jugado"><div>${once.length > 0 && panel({ titulo: 'El once', lado: formacion && html`<small>Colocación orientativa</small>`, clase: 'once' }, campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia()))}
           ${tecnicos && panel({ titulo: 'En el banquillo' }, tecnicos)}${multas.length > 0 && panel({ titulo: 'Multas', n: multas.length, lado: html`<small>${euros(multas.reduce((t, m) => t + Number(m.importe_total), 0))}</small>` }, html`<ul class="lista">${multas.map(m => filaMulta(m, true))}</ul>`)}${rival(p)}</div>
-        <div>${jugadores(lista)}</div></div>`}
+        <div>${seccionPartido(p)}${jugadores(lista)}</div></div>`}
     ${seccionFotos(id)}`;
 }
-export const accionesDetalle = { ...accionesLectura, ...accionesDisponibilidad, ...accionesFotos };
+export const accionesDetalle = { ...accionesPartido, ...accionesLectura, ...accionesDisponibilidad, ...accionesFotos };
 
 export default () => ({
   acciones: accionesDetalle,

@@ -316,18 +316,18 @@ export const GRUPOS = [
         ['Deshacer y guardar', 'Las flechas de arriba deshacen y rehacen. Si sales sin guardar, la app te avisa.'], ['Compartir', 'En Campo, «Imagen» saca una foto de la pizarra y «Guardar en mis ejercicios» la deja en tu biblioteca.']] },
     { id: 'reparto', icono: 'usuario', titulo: 'Repartir jugadores', resumen: 'Quién viene y dónde juega', escena: entrenos('escenaJugadores'),
       pasos: [
-        [0, 'Solo los que vienen', 'Se marcan en Asistencia, con un toque: viene, al margen o no viene.'],
+        [0, 'Solo los que vienen', 'Se cuenta con todos. En Asistencia marcas, con un toque, a quien llega tarde o no viene.'],
         [1.6, 'Reparte', 'Llena las fichas libres respetando los puestos y con equipos equilibrados.'],
         [5.7, 'Mezcla', 'Rehace los equipos con la misma gente.'],
       ],
-      notas: [['Las bajas', 'Salen ya como «no viene», con su motivo.'], ['Lesionados y enfermos', 'Si va a entrenar aparte, tócalo: queda «aparte» y no entra en los ejercicios. Con otro toque, entrena con el grupo. Si él dice que va, lo lees bajo su foto, pero no cuenta hasta que lo marcas. Los entrenos que se pierde por la lesión o la enfermedad no le bajan la asistencia.'], ['Uno a uno', 'En la pizarra, toca un jugador y luego su ficha. Se pasa solo al siguiente.'], ['Todos a la vez', 'Desde Asistencia, «Repartir» lo hace en todos los ejercicios, y la app avisa de quién se queda fuera.']] },
+      notas: [['Las bajas', 'Salen ya como «no viene», con su motivo.'], ['Lesionados y enfermos', 'Si va a entrenar aparte, toca su botón del cono: queda «aparte» y no entra en los ejercicios. Con el primer botón, entrena con el grupo. Si él dice que va, lo lees bajo su nombre, pero no cuenta hasta que lo marcas. Los entrenos que se pierde por la lesión o la enfermedad no le bajan la asistencia.'], ['Uno a uno', 'En la pizarra, toca un jugador y luego su ficha. Se pasa solo al siguiente.'], ['Todos a la vez', 'Desde Asistencia, «Repartir» lo hace en todos los ejercicios, y la app avisa de quién se queda fuera.']] },
     { id: 'asistencia', icono: 'partidos', titulo: 'Calendario y asistencia', resumen: 'Quién vino, quién no y por qué', escena: entrenos('escenaAsistencia'),
       pasos: [
         [0, 'Todos los entrenos', 'En Agenda, elige cronología, lista o mes. Cada día hecho lleva cuántos vinieron, con un azul más vivo si hubo más asistencia. Toca un día vacío para crear uno.'],
-        [4.1, 'Retrasos y motivos', 'En la asistencia de cada entreno, marca quién llegó tarde y por qué faltó cada uno.'],
+        [4.1, 'Una sola lista', 'Toca el reloj si llegó tarde o la equis si no vino. Debajo eliges el motivo y la multa, con su importe.'],
         [8.7, 'Los gráficos', 'En Datos, la pestaña Entrenos: en Equipo, lo de todos; en Jugadores, cada uno y el ranking. También está en su ficha.'],
       ],
-      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['El retraso pone su multa', 'Con la fecha del entreno y el importe de la normativa. Si avisó o llegó más de 30 minutos tarde, toca «Cambiar» en el mensaje. Al quitar el retraso se va también la multa, salvo que esté pagada o alguien la haya cambiado. Los entrenos antiguos no ponen multas.'],
+      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['La multa se pone sola', 'Al marcar un retraso, o una falta sin justificar, con el importe de la normativa. Debajo la cambias por otra o la quitas. Si corriges la lista, la multa se va con ella, salvo que esté pagada o alguien la haya editado.'], ['Igual en los partidos', 'Con la convocatoria publicada, el partido tiene la misma lista con los convocados. Los importes son los de partido, que son otros.'], ['Otra multa', 'Por el móvil o la ropa: toca un nombre y «Otra multa», o el botón «Multa» del entreno.'],
         ['Qué ve cada jugador', 'Solo su asistencia y sus motivos. Los de los demás los ven solo los gestores.'], ['Sin apuntar', 'En los entrenos antiguos, quien no estaba en la lista de ese día no cuenta. Tócalo en Asistencia para añadirlo.']] },
     { id: 'al-campo', icono: 'reloj', titulo: 'En el campo', resumen: 'Tu móvil, de cronómetro', escena: entrenos('escenaCampo'),
       pasos: [

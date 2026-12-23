@@ -284,7 +284,7 @@ export function formMulta(s, previo = {}) {
   const partidos = [...estado.partidos].sort(porFecha).reverse();
   const ultimo = partidos.find(p => aFecha(p.fecha) <= Date.now());
   const ini = s ?? {
-    jugador_id: previo.jugador_id, partido_id: previo.partido_id ?? null, fecha: diaISO(),
+    jugador_id: previo.jugador_id, partido_id: previo.partido_id ?? null, fecha: previo.fecha ?? diaISO(),
     contexto: previo.partido_id ? 'PARTIDO' : 'ENTRENAMIENTO', recargos: 0, sancion_deportiva: 'NINGUNA', pagada: false,
   };
   if (!s && previo.partido_id) ini.fecha = diaISO(aFecha(partidos.find(p => p.id === previo.partido_id).fecha));

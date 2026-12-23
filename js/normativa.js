@@ -64,4 +64,7 @@ export const MOTIVOS = {
   ROJA: 'Roja',
 };
 
+/** Lo que hay que guardar de una multa que se pone al pasar lista (js/lista.js). Sin motivo, ninguna. */
+export const deNorma = (contexto, motivo) => { const n = NORMATIVA[contexto][motivo]; return { p_multa: n ? motivo : null, p_importe: n?.importe ?? null, p_deportiva: n?.deportiva ?? null }; };
+
 export const textoMotivo = s => NORMATIVA[s.contexto]?.[s.motivo]?.texto ?? MOTIVOS[s.motivo] ?? s.motivo;

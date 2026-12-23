@@ -255,7 +255,6 @@ body .dt-carrera h2 { font-size: 2.2rem; } body .dt-carrera .fichas button { min
 
 /* ---- Entreno ---- */
 @media (min-width: 1000px) {
-  body .en-lateral .en-caras { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 4px !important; } body .en-lateral .en-cara { padding: 5px 1px !important; border-radius: 12px; } body .en-lateral .en-cara .avatar { width: 34px; height: 34px; }
   body .en-lateral .panel { padding: 14px !important; } body .en-lateral .en-leyenda { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; } body .en-lateral .en-leyenda li { min-height: 30px; font-size: .88rem; } body .en-lateral .en-leyenda small { display: none; } body .en-lateral .panel-pie { display: none; }
 }
 body[data-vista=entrenos-ejercicios] main > .buscador { max-width: 340px; }

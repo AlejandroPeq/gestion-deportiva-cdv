@@ -7,9 +7,10 @@ import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
 import { tarjetaPartido, accesoTodos, accionesDisponibilidad } from '../disponibilidad.js';
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { listos } from '../fotos/estilos.js';
+import { listos as lista, seccionPartido, accionesPartido, reiniciar } from '../lista.js';
 import { cargarFotos, situacion, fotosDe, seccionFotos, accionesFotos } from '../fotos.js';
 
-await listos;
+await Promise.all([listos, lista]);
 
 // Hasta la hora de inicio lo importante es la convocatoria y quién la ha leído;
 // desde entonces (y con el partido jugado) se ve el once en el campo.
@@ -46,7 +47,9 @@ let pestana = { id: null, v: 'once' }; // se recuerda al volver de una ficha, pe
 export default {
   seccion: 'partidos',
   titulo: ([id]) => nombreEquipo(partido(id)?.rival) || 'Partido',
+  alEntrar: reiniciar,
   acciones: {
+    ...accionesPartido,
     ...accionesLectura,
     ...accionesDisponibilidad,
     ...accionesFotos,
@@ -103,6 +106,7 @@ export default {
           : html`<a href="#/partido/${id}/fotos">${icono('camara')}Fotos</a>`)}</div>
         ${esPropio(p) && html`<button type="button" class="conv-once editar-propio" data-accion="editar-partido-propio" data-id="${id}">${icono('editar')}<span><strong>${jugado || antes ? 'Editar partido' : 'Poner el resultado'}</strong><small>Rival, fecha, campo y resultado</small></span>${icono('siguiente')}</button>`}
         ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}`}
+      ${seccionPartido(p)}
       ${conLecturas && bloqueLecturas(p)}
       ${!lista.length && vacio('Sin convocatoria', estado.esEditor ? 'Prepara la convocatoria y publícala; el once se coloca el día del partido en Alineación.' : 'Todavía no se ha publicado la lista.')}
       ${paneles.length === 1 && html`<header class="titulo-seccion"><h2>${paneles[0][1]}</h2></header>`}

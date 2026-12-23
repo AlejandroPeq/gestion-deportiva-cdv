@@ -10,7 +10,7 @@ const COLUMNAS = {
   jugadores: 'id,nombre,apodo,dorsal,posicion,fecha_nacimiento,foto_url,activo,posicion_detalle,juvenil',
   partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at,indumentaria',
   // quedadas, recargos_debidos y no_convocable los calcula la base de datos: el plazo de pago.
-  sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,quedadas,recargos_debidos,no_convocable',
+  sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,entrenamiento_id,de_lista,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
   // Datos de la RFFM (los escribe la sincronización semanal, ver supabase/1_base_de_datos.sql)
   configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades,chat_activo,chat_escriben,chat_responden,chat_dia,chat_minuto',
@@ -39,6 +39,8 @@ const COLUMNAS = {
   editores: 'jugador_id,tecnico_id,vinculado_at',
   // Quién puede ir a cada partido. Solo lo leen los editores; cada jugador, lo suyo (js/disponibilidad.js).
   disponibilidad: 'id,partido_id,jugador_id,estado,nota,por_gestor,respondido_at',
+  // La lista de los convocados el día del partido (js/lista.js). Solo la ven los editores.
+  partido_asistencia: 'id,partido_id,jugador_id,estado,motivo,tarde',
   // Cuotas
   cuotas: 'id,concepto,importe,fecha',
   cuota_pagos: 'id,cuota_id,jugador_id,importe,pagado,fecha_pago',
@@ -59,7 +61,7 @@ const COLUMNAS = {
 const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'reclamado_at', editores: 'vinculado_at', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo' };
 const clave = t => CLAVE[t] ?? 'id';
 // Datos privados: solo los leen los gestores, y a los demás ni se les piden.
-const DE_GESTORES = new Set(['bajas', 'disponibilidad']);
+const DE_GESTORES = new Set(['bajas', 'disponibilidad', 'partido_asistencia']);
 const TABLAS = Object.keys(COLUMNAS);
 // Sin las básicas (jugadores, partidos, sanciones y participaciones) no hay app. Las demás pueden faltar: la parte
 // de la app que las usa se queda vacía, y el resto funciona igual.
@@ -427,10 +429,13 @@ export async function guardar(tabla, { id, ...campos }) {
   return fila;
 }
 
-/** Refleja la multa que ha puesto o quitado la base de datos al pasar lista (js/entrenos/datos.js). */
+/** Refleja la multa que ha puesto o quitado la base de datos al pasar lista (js/lista.js). */
 export function multaDeLista({ multa, quitada }) {
   if (multa || quitada) aplicar('sanciones', multa ? [multa] : [], quitada ? [quitada] : []);
 }
+
+/** Refleja lo que se ha marcado de un convocado. */
+export const apuntarEnPartido = fila => aplicar('partido_asistencia', [fila]);
 
 export async function eliminar(tabla, id) {
   // Sin permiso la base de datos no da error, simplemente no borra nada: por eso single().

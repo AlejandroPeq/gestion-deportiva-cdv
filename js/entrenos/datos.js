@@ -2,8 +2,8 @@
 // los leen los editores y solo se piden al entrar en la sección, así no pesan a los demás.
 import { estado, pedir, avisar, rpc, entrenosPrivados, multaDeLista } from '../datos.js';
 import { bajaEn, MOTIVOS_BAJA, porPlantilla, dorsales } from '../calculos.js';
-import { ASISTENCIA, BAJA_ENTRENA } from '../config.js';
-import { NORMATIVA } from '../normativa.js';
+import { BAJA_ENTRENA } from '../config.js';
+import { deNorma } from '../normativa.js';
 import { excusada } from '../asistencia.js';
 import { aFecha, diaISO, mensaje, aliasCorto } from '../ui.js';
 import { sanear, copia } from './campo.js';
@@ -209,26 +209,26 @@ export async function copiarEntreno(e, campos) {
   await traerTableros(e.id);
   return crearEntreno({ duracion: e.duracion, titulo: e.titulo, objetivo: e.objetivo, lugar: e.lugar, ...campos }, bloquesDe(e.id));
 }
-/** Lo que cuesta llegar tarde a este entreno, o null si no pone multa. Los del Excel no: sus multas ya se cargaron aparte. */
-export const multaRetraso = e => (ASISTENCIA.retraso.multa && e && !e.lista_cerrada ? NORMATIVA.ENTRENAMIENTO.TARDE?.importe ?? null : null);
 /**
- * `motivo` (si falta) y `tarde` (si viene) se quitan solos al cambiar de situación.
- * La base de datos pone la multa del retraso, o la retira. Devuelve { multa, quitada, ya, sigue }: qué ha pasado con ella.
+ * `motivo` (si falta) y `tarde` (si viene) se quitan solos al cambiar de situación. `multa`: el motivo de js/normativa.js que le toca, o null.
+ * La base de datos la pone, la cambia o la retira. Devuelve { multa, quitada, ya, sigue }: qué ha pasado con ella.
  */
-export async function marcar(entrenoId, jugadorId, situacion, { motivo = null, tarde = false } = {}) {
+export async function marcar(entrenoId, jugadorId, situacion, { motivo = null, tarde = false, multa = null } = {}) {
   const suya = a => a.entrenamiento_id === entrenoId && a.jugador_id === jugadorId;
+  const suyo = { p_entreno: entrenoId, p_jugador: jugadorId, p_estado: situacion, p_motivo: motivo, p_tarde: tarde };
+  const hecho = ({ asistencia, ...r }) => { multaDeLista(r); poner('entrenamiento_asistencia', [asistencia], suya); return r; };
+  const siFalta = e => { if (e.codigo !== 'PGRST202') throw e; }; // la base de datos no tiene esa función: sin poner al día
+  try { return hecho(await rpc('marcar_asistencia', { ...suyo, p_partido: null, ...deNorma('ENTRENAMIENTO', multa) })); } catch (e) { siFalta(e); }
+  // La versión anterior solo sabe poner la multa de «Llegar tarde».
   try {
-    const { asistencia, ...r } = await rpc('pasar_lista', { p_entreno: entrenoId, p_jugador: jugadorId, p_estado: situacion, p_motivo: motivo, p_tarde: tarde, p_importe: multaRetraso(entreno(entrenoId)) });
-    multaDeLista(r);
-    poner('entrenamiento_asistencia', [asistencia], suya);
-    return r;
-  } catch (e) { if (e.codigo !== 'PGRST202') throw e; }
-  // Base de datos sin poner al día: se apunta como antes, sin multa.
+    const r = hecho(await rpc('pasar_lista', { ...suyo, p_importe: multa === 'TARDE' ? deNorma('ENTRENAMIENTO', multa).p_importe : null }));
+    return { ...r, sinPoner: !!multa && !r.multa && !r.ya };
+  } catch (e) { siFalta(e); }
   const [fila] = await pedir('entrenamiento_asistencia', t => t.upsert({ entrenamiento_id: entrenoId, jugador_id: jugadorId, estado: situacion, ...(completo && { motivo, tarde }) }, { onConflict: 'entrenamiento_id,jugador_id' })
     .select(COLUMNAS.entrenamiento_asistencia));
   if (!fila) throw new Error('No se ha guardado: tu usuario no tiene permiso de edición.');
   poner('entrenamiento_asistencia', [fila], suya);
-  return { sinPoner: tarde };
+  return { sinPoner: !!multa };
 }
 
 // ---- Orden y minutos: se ven al instante y se envían juntos al parar de tocar ------

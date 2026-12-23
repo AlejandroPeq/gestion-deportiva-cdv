@@ -203,9 +203,6 @@ body .en-cabeza h1 { margin-top: 20px; font-size: 2.6rem; }
   body:is([data-vista=entreno], [data-vista=entreno-asistencia], [data-vista=entreno-resumen]) .en-acciones .boton.principal { flex: none; padding: 0 24px; }
   body:is([data-vista=entreno], [data-vista=entreno-asistencia], [data-vista=entreno-resumen]) main > .en-lateral { grid-area: 2 / 3 / span 3; display: grid; gap: 14px; position: sticky; top: 22px; }
   body:is([data-vista=entreno], [data-vista=entreno-asistencia], [data-vista=entreno-resumen]) .en-lateral .panel { margin: 0; padding: 18px; }
-  body:is([data-vista=entreno], [data-vista=entreno-asistencia], [data-vista=entreno-resumen]) .en-lateral .en-caras { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  body:is([data-vista=entreno], [data-vista=entreno-asistencia], [data-vista=entreno-resumen]) .en-lateral .en-cara { padding: 7px 2px; }
-  body:is([data-vista=entreno], [data-vista=entreno-asistencia], [data-vista=entreno-resumen]) .en-lateral .en-cara:not(:disabled):hover { background: var(--sup-3); }
   body .en-bloque:hover { background: var(--sup-2); }
   body .en-bloque .en-paso { background: var(--fondo); }
 

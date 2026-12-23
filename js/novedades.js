@@ -23,12 +23,13 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-23', puntos: [
+    { seccion: 'entrenos', titulo: 'La asistencia, en una sola lista', texto: 'Quién viene, retrasos y motivos, sin cambiar de pestaña. Toca el reloj o la equis de cada jugador y elige debajo el motivo y la multa.', gestores: true },
+    { seccion: 'partidos', titulo: 'Pasa lista también en los partidos', texto: 'Con la convocatoria publicada, cada partido tiene su lista de convocados, igual que un entreno. El retraso pone solo la multa de partido: 2 €, 3 € o 5 €, según cuánto tarde.', gestores: true },
+    { seccion: 'multas', titulo: 'Pon multas desde el entreno', texto: 'Cada entreno lleva su botón «Multa», como los partidos, y la lista de las que se han puesto ese día.', gestores: true },
     { seccion: 'app', titulo: 'Elige qué va en el Excel', texto: 'En Tu cuenta, «Exportar datos a Excel» abre una ventana: marca las hojas que quieres y elige el formato. «Como tus Excel» saca las multas, la recaudación y la asistencia a los entrenos como las plantillas del club, una hoja por mes.', gestores: true },
     { seccion: 'entrenos', titulo: 'Edita la pizarra desde la jugada', texto: 'En Estrategia, cada jugada lleva su botón «Editar», y dentro lo tienes justo debajo de la pizarra. En el editor, los botones se ven mejor.', gestores: true },
     { seccion: 'app', titulo: 'Tu foto, nítida en el iPhone', texto: 'Con la app instalada, el iPhone difuminaba la parte de arriba y tu foto se veía borrosa. Ahora queda por debajo.' },
-    { seccion: 'multas', titulo: 'El retraso pone su multa', texto: 'Al apuntar en un entreno que alguien llegó tarde, se le pone sola la multa de ese día. Si te equivocas, quita el retraso y se va con él. Los retrasos de antes no ponen nada.', gestores: true },
     { seccion: 'entrenos', titulo: 'Todos los entrenos, en calendario', texto: 'En Agenda, elige cronología, lista o mes, como en Partidos. Cada entreno dice cuántos vinieron.', gestores: true },
-    { seccion: 'entrenos', titulo: 'Quién llegó tarde y por qué se falta', texto: 'En la asistencia de cada entreno, cambia a «Retrasos» o a «Motivos» y toca a cada jugador.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Los entrenos, en gráficos', texto: 'En Datos, la pestaña Entrenos. En Equipo, cuántos vienen, cada mes y por qué se falta. En Jugadores, cada uno y el ranking.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Tu asistencia a los entrenos', texto: 'En Datos, Jugadores, la pestaña Entrenos: tu porcentaje, tu racha y cada día. Solo la ves tú y los gestores.' },
     { seccion: 'app', titulo: 'Quién está, si quieres verlo', texto: 'En tu cuenta puedes quitar de Inicio las fotos de quién está en la app. En su lugar queda un punto verde junto a tu foto con cuántos hay. Si te escriben, sale de él la cara de quien lo hace.' },

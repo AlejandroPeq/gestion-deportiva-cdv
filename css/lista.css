@@ -1,0 +1,44 @@
+/* Pasar lista (js/lista.js): la misma en los entrenos y en los partidos. */
+.pl-panel { margin: 8px 0 18px; }
+.pl-panel > .titulo-seccion { align-items: flex-start; margin-bottom: 14px; } .pl-panel h2 { margin: 0; color: var(--texto); }
+.pl-panel > .titulo-seccion > span { min-width: 0; } .pl-panel > .titulo-seccion small { display: block; margin-top: 2px; }
+.pl-panel > .titulo-seccion .boton { flex: none; } .pl-panel > .titulo-seccion .boton .icono { width: 18px; height: 18px; }
+.pl-panel > .panel-nota { margin: 0 0 10px; }
+.pl-plegar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 40px); margin: -20px -20px 0; padding: 18px 20px; border-radius: var(--r); text-align: left; }
+.pl-plegar small { display: block; margin-top: 2px; } .pl-plegar .icono { color: var(--suave); transition: rotate .25s; } .pl-plegar[aria-expanded=true] .icono { rotate: 180deg; }
+.pl-panel.plegada .pl-plegar { margin-bottom: -20px; }
+
+.pl-lista { margin: 0 -8px -8px; }
+.pl-fila { border-radius: 20px; }
+.pl-fila + .pl-fila { margin-top: 2px; }
+.pl-fila.abierta { margin-block: 6px; background: var(--sup-2); }
+.pl-linea { display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
+.pl-quien { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; min-height: 44px; text-align: left; }
+.pl-quien:disabled { opacity: 1; }
+.pl-quien .avatar { width: 38px; height: 38px; flex: none; font-size: .78rem; }
+.pl-quien .cuerpo { min-width: 0; } .pl-quien :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-quien strong { line-height: 1.25; } .pl-quien small { font-size: .82rem; line-height: 1.3; } .pl-quien small b { color: var(--texto); }
+.pl-fila.TARDE small { color: var(--amarilla); } .pl-fila.FALTA .pl-quien small { color: var(--mal); }
+.pl-fila.FALTA:not(.abierta) :is(.avatar img, strong) { opacity: .6; }
+
+.pl-botones { display: flex; flex: none; padding: 2px; border-radius: 99px; background: var(--fondo); }
+.pl-botones button { display: grid; place-items: center; width: 44px; height: 40px; border-radius: 99px; color: #7d849c; transition: background .15s, color .15s; }
+.pl-botones .icono { width: 19px; height: 19px; }
+.pl-botones button[aria-pressed=true] { color: #fff; background: var(--azul); }
+.pl-botones .TARDE[aria-pressed=true] { color: var(--tinta); background: var(--amarilla); }
+.pl-botones .MARGEN[aria-pressed=true] { color: var(--tinta); background: var(--cielo); }
+.pl-botones .FALTA[aria-pressed=true] { color: var(--tinta); background: var(--mal); }
+
+.pl-detalle { display: grid; gap: 14px; padding: 6px 12px 12px; }
+.pl-grupo h3 { margin-bottom: 7px; color: var(--suave); font-size: .82rem; font-weight: 500; }
+.pl-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-op { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px; border-radius: 99px; background: var(--sup-3); font-size: .9rem; }
+.pl-op .icono { width: 16px; height: 16px; color: var(--cielo); } .pl-op b { color: var(--cielo); }
+.pl-op[aria-pressed=true] { background: #fff; color: var(--tinta); } .pl-op[aria-pressed=true] :is(.icono, b) { color: inherit; }
+.pl-pista { margin-top: 8px; color: var(--suave); font-size: .82rem; line-height: 1.35; } .pl-detalle > .pl-pista { margin: 0; }
+.pl-pie { display: flex; flex-wrap: wrap; gap: 0 18px; padding-top: 4px; border-top: 1px solid var(--linea); }
+.pl-enlace { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--cielo); font-size: .9rem; font-weight: 500; } .pl-enlace .icono { width: 17px; height: 17px; }
+@media (max-width: 359px) { .pl-botones button { width: 38px; } .pl-quien { gap: 8px; } }
+@media (hover: hover) { .pl-botones button:not([aria-pressed=true], :disabled):hover { color: var(--texto); } .pl-op:not([aria-pressed=true]):hover { background: #434a5e; } }
+/* En ordenador, la lista abierta no estrecha la columna de al lado */
+@media (min-width: 1160px) { body .m-partes.jugado:has(.pl-panel:not(.plegada)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }

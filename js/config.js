@@ -293,12 +293,16 @@ export const ASISTENCIA = {
     ESTUDIOS: ['Estudios', 'ESTUDIOS'], CLASES: ['Clases', 'informe'], VACACIONES: ['Vacaciones', 'VACACIONES'], PERMISO: ['Permiso', 'disponible'], OTRO: ['Otro', 'OTRO'],
   },
   sinMotivo: 'Sin motivo',
-  // Al apuntar un retraso se pone sola la multa de «Llegar tarde» en entreno, con el importe de js/normativa.js.
-  retraso: {
-    multa: true,           // false: el retraso queda apuntado, sin multa
-    nota: 'Toca a quien llegó tarde. Se le pone sola la multa de {importe}.',
-    sinMulta: 'Toca a quien llegó tarde. Es solo un dato: no pone multa.', // con multa: false y en los entrenos del Excel
+  // Al marcar un retraso se pone sola la primera multa por llegar tarde de js/normativa.js, distinta en entrenos y en partidos.
+  retraso: { multa: true }, // false: el retraso queda apuntado, sin multa. Se puede poner después con un toque
+  // Motivos de ausencia que ponen multa solos, y cuál en cada sitio. El gestor la puede cambiar o quitar en el momento.
+  multaPorMotivo: { INJUSTIFICADA: { ENTRENAMIENTO: 'AUSENCIA_SIN_AVISO', PARTIDO: 'AUSENCIA_AVISO' } },
+  // Cómo se llama cada multa al pasar lista. Cuáles hay y cuánto cuestan sale de js/normativa.js.
+  multas: {
+    ENTRENAMIENTO: { TARDE: 'Tarde sin avisar', TARDE_30: 'Más de 30 min', AUSENCIA_AVISO: 'Avisó con menos de 2 h', AUSENCIA_SIN_AVISO: 'No avisó' },
+    PARTIDO: { TARDE: 'Tarde', TARDE_15: 'Más de 15 min', TARDE_30: 'Más de 30 min', AUSENCIA_AVISO: 'No avisó 12 h antes' },
   },
+  pistas: { ENTRENAMIENTO: { TARDE: 'Si avisó de que llegaba tarde, elige «Sin multa».' } }, // debajo de esas multas
   minimo: 5,               // entrenos que hacen falta para salir en los rankings
   vista: 'mes',            // cómo se abre Entrenos: 'linea' (cronología), 'lista' o 'mes'
   lejos: 6,                // meses que se puede avanzar en el calendario para crear entrenos
