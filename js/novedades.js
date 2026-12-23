@@ -23,6 +23,10 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-23', puntos: [
+    { seccion: 'cuotas', titulo: 'La ropa de entrenamiento', texto: 'Ya puedes pedir la camiseta y la sudadera rojas de entrenamiento y el pantalón del chándal, dibujados como los de verdad. También salen en «Lleva también» de la convocatoria, con la Sudadera Chándal y el abrigo.' },
+    { seccion: 'partidos', titulo: 'Corrige un partido de liga', texto: 'En el partido, «Editar» cambia la fecha, la hora, el campo y su dirección. Manda sobre la RFFM, y puedes volver a sus datos cuando quieras.', gestores: true },
+    { seccion: 'partidos', titulo: 'La convocatoria, con los demás botones', texto: 'Está en el cartel del partido, junto a Alineación, Datos, Multa, Fotos y Editar. Lleva una marca cuando está publicada.', gestores: true },
+    { seccion: 'entrenos', titulo: 'Motivos y multas, en orden', texto: 'Al pasar lista, en entrenos y partidos, los motivos salen en cuadrícula y las multas en una fila, de menos a más.', gestores: true },
     { seccion: 'app', titulo: 'Tu temporada, en un minuto', texto: 'Al acabar la primera vuelta y al acabar la liga sale en Inicio tu resumen: minutos, goles, tu mejor partido, tu socio en el campo y el apodo que te has ganado. Al final, tu carta especial con tu media, para compartirla.' },
     { seccion: 'app', titulo: 'Mira antes el resumen de cada jugador', texto: 'En tu cuenta, «Tu temporada: vista previa». Elige jugador y edición, y verás también qué días sale.', gestores: true },
     { seccion: 'entrenos', titulo: 'La asistencia, en una sola lista', texto: 'Quién viene, retrasos y motivos, sin cambiar de pestaña. Toca el reloj o la equis de cada jugador y elige debajo el motivo y la multa.', gestores: true },
@@ -34,7 +38,6 @@ export const NOVEDADES = [
     { seccion: 'multas', titulo: 'Pon multas desde el entreno', texto: '«Multa» está entre las opciones del entreno, arriba, como en los partidos. En Asistencia ves las que se han puesto ese día.', gestores: true },
     { seccion: 'app', titulo: 'Elige qué va en el Excel', texto: 'En Tu cuenta, «Exportar datos a Excel» abre una ventana: marca las hojas que quieres y elige el formato. «Como tus Excel» saca las multas, la recaudación y la asistencia a los entrenos como las plantillas del club, una hoja por mes.', gestores: true },
     { seccion: 'entrenos', titulo: 'Edita la pizarra desde la jugada', texto: 'En Estrategia, cada jugada lleva su botón «Editar», y dentro lo tienes justo debajo de la pizarra. En el editor, los botones se ven mejor.', gestores: true },
-    { seccion: 'app', titulo: 'Tu foto, nítida en el iPhone', texto: 'Con la app instalada, el iPhone difuminaba la parte de arriba y tu foto se veía borrosa. Ahora queda por debajo.' },
     { seccion: 'entrenos', titulo: 'Todos los entrenos, en calendario', texto: 'En Agenda, elige cronología, lista o mes, como en Partidos. Cada entreno dice cuántos vinieron.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Los entrenos, en gráficos', texto: 'En Datos, la pestaña Entrenos. En Equipo, cuántos vienen, cada mes y por qué se falta. En Jugadores, cada uno y el ranking.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Tu asistencia a los entrenos', texto: 'En Datos, Jugadores, la pestaña Entrenos: tu porcentaje, tu racha y cada día. Solo la ves tú y los gestores.' },

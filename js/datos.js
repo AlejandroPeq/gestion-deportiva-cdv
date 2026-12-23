@@ -8,7 +8,7 @@ const CLAVE_CACHE = 'cdv:datos:v2';
 const PAGINA = 1000; // máximo de filas por respuesta de Supabase
 const COLUMNAS = {
   jugadores: 'id,nombre,apodo,dorsal,posicion,fecha_nacimiento,foto_url,activo,posicion_detalle,juvenil',
-  partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at,indumentaria',
+  partidos: 'id,temporada,fecha,jornada,rival,local_visitante,competicion,goles_favor,goles_contra,campo,estado,rffm_acta,hora_convocatoria,lugar_convocatoria,rffm_campo,convocatoria_publicada_at,indumentaria,campo_manual,direccion_manual,fecha_manual,fecha_rffm',
   // quedadas, recargos_debidos y no_convocable los calcula la base de datos: el plazo de pago.
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,entrenamiento_id,de_lista,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
@@ -457,6 +457,8 @@ export async function guardarConvocatoria(filas, quitar) {
   }
 }
 
+/** true si la base de datos guarda lo que un gestor cambia de un partido de liga (campo, dirección y fecha). */
+export const sePuedeCorregir = () => ['campo_manual', 'direccion_manual', 'fecha_manual', 'fecha_rffm'].every(c => COLUMNAS.partidos.split(',').includes(c));
 /** Si hay algo que eliminar: citados, hora, lugar, indumentaria o publicación. */
 export const hayConvocatoria = p => !!(p.hora_convocatoria || p.lugar_convocatoria || p.indumentaria || p.convocatoria_publicada_at)
   || estado.participaciones.some(x => x.partido_id === p.id);

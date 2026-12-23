@@ -158,9 +158,9 @@ export function escenaAsistencia() {
     return `${caja(121, y - 11, 62, 22, { r: 11, f: P.NOCHE })}${cara(24, y, 9, g)}${texto(38, y - 1, P.GENTE[g], { t: 8.5 })}${tarde ? `${P.entre(t, 0, 4.9, estado('Viene', 0, P.AZUL))}${P.entre(t, 4.9, null, estado('Tarde · 1 €', 1, P.AZUL))}`
       : falta ? `${P.entre(t, 0, 6.1, estado('Viene', 0, P.AZUL))}${P.entre(t, 6.1, 7.4, estado('No viene', 2, P.AZUL))}${P.entre(t, 7.4, null, estado('Trabajo', 2, P.AZUL))}` : estado('Viene', 0, P.AZUL)}${[0, 1, 2].map(n => dibujo(y, n)).join('')}`;
   }).join('');
-  const motivos = [['LESION', 'Lesión'], ['TRABAJO', 'Trabajo'], ['ESTUDIOS', 'Estudios'], ['VACACIONES', 'Vacaciones']].map(([k, s], i) => {
-    const x = 54 + (i % 2) * 92, y = 166 + Math.floor(i / 2) * 28, b = `${caja(x - 42, y - 11, 84, 22, { r: 11 })}${ico(k, x - 28, y, 11, P.CIELO)}${texto(x - 16, y + 3, s, { t: 8 })}`;
-    return i === 1 ? pulsa(t, x, y, 7.3, b) : b;
+  const motivos = [['LESION', 'Lesión'], ['ENFERMEDAD', 'Enfermedad'], ['TRABAJO', 'Trabajo'], ['ESTUDIOS', 'Estudios'], ['VACACIONES', 'Vacaciones'], ['OTRO', 'Otro']].map(([k, s], i) => {
+    const x = 41 + (i % 3) * 59, y = 168 + Math.floor(i / 3) * 35, b = `${caja(x - 27, y - 15, 54, 31, { r: 9 })}${ico(k, x, y - 5, 11, P.CIELO)}${texto(x, y + 10, s, { t: 7, ancla: 'middle' })}`;
+    return i === 2 ? pulsa(t, x, y, 7.3, b) : b;
   }).join('');
   const lista = `${texto(12, 54, 'Asistencia', { t: 16, peso: 600 })}${gente}${P.entre(t, 6.1, null, motivos)}`;
   // 3. Datos: cuántos vienen, entreno a entreno.
@@ -170,6 +170,6 @@ export function escenaAsistencia() {
   }).join('')}${aparece(t, 10.3, boton(107, 86, 44, '23 de 23', { h: 15, t: 7.5 }))}`;
   return movil(t, `${pantalla(t, 0, 3.8, mes)}${pantalla(t, 4.1, 8.4, lista)}${pantalla(t, 8.7, null, datos)}${tapa}${cabecera()}`, {
     texto: 'El calendario con cuántos vinieron, el motivo de cada ausencia y los gráficos', foto: 2.6,
-    mano: [[[0, [240, 200]], [2.6, [240, 200]], [3.3, dia(8)], [3.8, dia(8)], [4.7, [152, 108]], [5.1, [152, 108]], [5.8, [172, 136]], [6.2, [172, 136]], [7.1, [146, 166]], [7.5, [146, 166]], [8.4, [240, 230]]], [3.4, 4.8, 6, 7.3]],
+    mano: [[[0, [240, 200]], [2.6, [240, 200]], [3.3, dia(8)], [3.8, dia(8)], [4.7, [152, 108]], [5.1, [152, 108]], [5.8, [172, 136]], [6.2, [172, 136]], [7.1, [159, 168]], [7.5, [159, 168]], [8.4, [240, 230]]], [3.4, 4.8, 6, 7.3]],
   });
 }

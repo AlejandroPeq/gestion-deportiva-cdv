@@ -209,7 +209,8 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
 | `js/config.js`, `PIZARRA` | Tamaño de las fichas en cada campo, del material y del nombre, y radio que responde al dedo. Lo aplica `js/entrenos/campo.js` al dibujar: no se guarda con el ejercicio |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
-| `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena. Orden en `destino()`: este fichero, coordenadas de la RFFM, su dirección y, en los partidos creados en la app, lo escrito en el campo (`sitioEscrito()`) |
+| `js/config.js`, `CORREGIR_PARTIDO` | Textos de «Editar» en un partido de liga. Se guarda en `partidos.campo_manual`, `direccion_manual` y `fecha_manual`; `sincronizar_rffm()` respeta la fecha y deja la suya en `fecha_rffm` |
+| `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena. Orden en `destino()`: lo que haya corregido un gestor en ese partido, este fichero, coordenadas de la RFFM, su dirección y, en los partidos creados en la app, lo escrito en el campo (`sitioEscrito()`) |
 | `js/config.js`, `CAMPO_PARTIDO` | Ayuda del campo al crear un amistoso o un partido de copa |
 | `js/ejercicios.js` | Catálogo de ejercicios, tipos de trabajo, sesiones tipo y duraciones |
 | `js/eventos.js` | Tipos de evento, grupos de los menús y plazo para responder |
@@ -339,7 +340,7 @@ No lo pone la app. En iPhone, iOS añade debajo del título de toda notificació
 - **Un equipo por instalación.** Cada equipo necesita su proyecto de Supabase y su web.
 - **Horario de España.** Las tareas y los avisos usan la hora de Madrid.
 - **El horario de lectura está en dos sitios:** el real en `supabase/1_base_de_datos.sql`, apartado 9, y el texto que se enseña en `HORARIO_RFFM`, de `js/config.js`.
-- **Franja borrosa arriba en iPhone:** desde iOS 26, en la app instalada, el iPhone difumina la zona de la hora y unos 20 px más. No se puede quitar desde la web sin que todos reinstalen el icono. Lo que vaya arriba del todo se separa con `var(--arriba-seguro)` (`css/app.css`), no con `env(safe-area-inset-top)`.
+- **Franja borrosa arriba en iPhone:** desde iOS 26, en la app instalada, el iPhone difumina la zona de la hora y unos 20 px más, y puede tocar la cabecera. Es cosa del sistema. Bajar la cabecera lo evitaba, pero se descartó: se queda en su sitio. La otra vía, sin probar, es quitar `apple-mobile-web-app-status-bar-style` de `index.html`, y obliga a reinstalar el icono.
 - **Avisos en iPhone:** hace falta iOS 16.4 o posterior y tener la app en la pantalla de inicio.
 - **Los datos públicos lo son de verdad:** cualquiera con la dirección ve la plantilla, los partidos y las multas.
 

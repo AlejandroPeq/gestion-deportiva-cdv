@@ -30,6 +30,7 @@ Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https:
 - Con la convocatoria publicada, los gestores pasan lista en el partido igual que en un entreno: retrasos, ausencias, motivos y sus multas, con los importes de partido. En los dos, el cuerpo técnico va al final de la lista, con sus multas.
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
 - Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.
+- En los de liga, los gestores pueden corregir la fecha, la hora, el campo y su dirección. Lo suyo manda sobre la RFFM hasta que vuelvan a los datos oficiales.
 - Los amistosos llevan su etiqueta y no cuentan para los puntos ni para las estadísticas de los jugadores: se consultan aparte, en Datos.
 - Los gestores suben fotos desde cada partido y todas quedan en una galería, con un álbum por partido. Pueden recortarlas, cambiarlas, ordenarlas y eliminarlas. Solo las ven los gestores y quien ha dicho quién es.
 - En «¿Quién eres?» están los jugadores y el cuerpo técnico. Quien es del cuerpo técnico puede felicitar, dejar regalos, apuntarse a los eventos y votar ideas, sea o no gestor.

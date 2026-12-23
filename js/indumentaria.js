@@ -27,7 +27,7 @@ export const seGuarda = p => 'indumentaria' in p;
 
 /** Completa y solo con lo que se ofrece en config.js. */
 function limpiar(x) {
-  const extra = Array.isArray(x?.ademas) ? x.ademas : [];
+  const extra = (Array.isArray(x?.ademas) ? x.ademas : []).map(c => INDUMENTARIA.sustituidas?.[c] ?? c);
   const puesto = (y, quien) => {
     const de = Object.fromEntries(CLAVES.map(z => [z, opciones(z, quien).includes(y?.[z]) ? y[z] : opciones(z, quien)[0]]));
     const suyas = Array.isArray(y?.porSi) ? y.porSi : [];

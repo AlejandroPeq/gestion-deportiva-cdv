@@ -1,6 +1,6 @@
 import { amplia } from '../escritorio.js';
 import { estado, partido, jugador } from '../datos.js';
-import { participacionesDe, porPuesto, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio, sinHora, expulsado } from '../calculos.js';
+import { participacionesDe, porPuesto, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio, sinHora, expulsado, otraFechaRffm } from '../calculos.js';
 import { html, plural, icono, alias, diaLargo, hora, vacio, aFecha, traer, mensaje } from '../ui.js';
 import { equipos, etiquetaPartido, lugar, cuentaAtras, campo, filaMulta, volver, volverDe, opciones, nombreEquipo, convocatoria, capitalizar, bloque, verBloque, deslizarBloque, destino } from './comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from './lecturas.js';
@@ -51,6 +51,13 @@ const jugadoYa = p => p.estado === 'JUGADO';
 const cual = (p, t) => (t === 'previa' ? 'partido' : t ?? (jugadoYa(p) ? 'resumen' : 'partido'));
 const rutaDe = (p, k) => `partido/${p.id}${k === 'asistencia' ? '/asistencia' : k === 'resumen' ? (jugadoYa(p) ? '' : '/resumen') : jugadoYa(p) ? '/previa' : ''}`;
 let visto = null; // el partido que se está viendo
+/** Editar un partido: los de liga, por encima de la RFFM; los creados en la app, enteros. */
+export const accionEditar = p => (esPropio(p) ? 'editar-partido-propio' : 'editar-partido-liga');
+/** Aviso a los gestores: pusieron una fecha y la RFFM tiene ahora otra. */
+export const avisoFecha = p => {
+  const f = estado.esEditor && otraFechaRffm(p);
+  return f && html`<button type="button" class="alerta otra-fecha" data-accion="editar-partido-liga" data-id="${p.id}">${icono('alerta')}<span><strong>La RFFM tiene otra fecha</strong><small>${diaLargo(f)}${!sinHora({ fecha: f }) && `, ${hora(f)}`}. Se ve la que pusisteis: toca para revisarla.</small></span></button>`;
+};
 
 export default {
   seccion: 'partidos',
@@ -109,18 +116,21 @@ export default {
         ${convocatoria(p)}
         ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
         ${estado.esEditor && opciones([
+          { icono: icono('plantilla'), texto: 'Convocatoria', largo: jugado ? 'Convocatoria' : p.convocatoria_publicada_at ? 'Convocatoria, publicada' : 'Convocatoria, sin publicar', ruta: `partido/${id}/convocatoria`, hecha: !jugado && !!p.convocatoria_publicada_at },
           { icono: icono('campo'), texto: 'Alineación', ruta: `partido/${id}/alineacion` },
-          { icono: icono('multas'), texto: 'Multa', largo: 'Poner una multa de este partido', accion: 'nueva-multa', datos: html`data-partido="${id}"` },
           { icono: icono('estadisticas'), texto: 'Datos', largo: 'Datos del partido', ruta: `partido/${id}/datos` },
+          { icono: icono('multas'), texto: 'Multa', largo: 'Poner una multa de este partido', accion: 'nueva-multa', datos: html`data-partido="${id}"` },
           // Las fotos se suben desde que empieza.
           antes ? { icono: icono('camara'), texto: 'Fotos', accion: 'fotos-luego', apagada: true } : { icono: icono('camara'), texto: 'Fotos', largo: 'Fotos del partido', ruta: `partido/${id}/fotos` },
+          { icono: icono('editar'), texto: 'Editar', largo: 'Editar el partido: fecha, campo y dirección', accion: accionEditar(p), datos: html`data-id="${id}"` },
         ])}
       </header>`;
     // Las opciones van en el cartel, como en un entreno. En Asistencia, y en Resumen hasta que empieza, basta una cabecera corta: el cartel grande es del partido.
     const corta = html`<header class="pl-titulo"><small>${diaLargo(p.fecha)}${!sinHora(p) && ` · ${hora(p.fecha)}`}</small><h1>${nombreEquipo(p.rival)}</h1></header>`;
     if (ve === 'asistencia') return html`${arriba}${corta}${pestanaPartido(p)}`;
 
-    const propio = estado.esEditor && esPropio(p) && html`<button type="button" class="conv-once editar-propio" data-accion="editar-partido-propio" data-id="${id}">${icono('editar')}<span><strong>${jugado || antes ? 'Editar partido' : 'Poner el resultado'}</strong><small>Rival, fecha, campo y resultado</small></span>${icono('siguiente')}</button>`;
+    // Editar está en el cartel. Aparte, solo lo que corre prisa: el resultado de un amistoso ya jugado.
+    const propio = estado.esEditor && esPropio(p) && !jugado && !antes && html`<button type="button" class="conv-once editar-propio" data-accion="editar-partido-propio" data-id="${id}">${icono('editar')}<span><strong>Poner el resultado</strong><small>Y pasará a estar jugado</small></span>${icono('siguiente')}</button>`;
     if (ve === 'resumen') {
       return html`${arriba}${antes ? corta : cartel}
       ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}
@@ -132,10 +142,11 @@ export default {
     return html`
       ${arriba}
       ${cartel}
+      ${avisoFecha(p)}
       ${lineaTiempo(dePartido(p), 'suelta')}
       ${tarjetaPartido(p)}
       ${accesoTodos(p)}
-      ${(estado.esEditor || (!jugado && !conLecturas)) && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>${estado.esEditor && !jugado ? (p.convocatoria_publicada_at ? 'Publicada · citados, hora y lugar' : 'Citados, hora y lugar, y publicarla') : 'Los jugadores citados para este partido'}</small></span>${icono('siguiente')}</a>`}
+      ${!estado.esEditor && !jugado && !conLecturas && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>Los jugadores citados para este partido</small></span>${icono('siguiente')}</a>`}
       ${propio}
       ${conLecturas && bloqueLecturas(p)}
       ${!lista.length && (ve === 'todo' || !jugado) && vacio('Sin convocatoria', estado.esEditor ? 'Prepara la convocatoria y publícala; el once se coloca el día del partido en Alineación.' : 'Todavía no se ha publicado la lista.')}

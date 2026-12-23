@@ -1,10 +1,10 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
-import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, refrescar } from './datos.js';
-import { POSICION, DEMARCACION, dorsalesActas, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, pesoTecnico, esPropio } from './calculos.js';
+import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, sePuedeCorregir, refrescar } from './datos.js';
+import { POSICION, DEMARCACION, dorsalesActas, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, pesoTecnico, esPropio, sinHora } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
 import { html, plantilla, icono, imgFoto, avatar, marcaDe, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
-import { CLUB, CAMPO_PARTIDO, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
+import { CLUB, CAMPO_PARTIDO, CORREGIR_PARTIDO, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
 import { prepararFoto } from './recortes.js';
 import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
@@ -157,7 +157,8 @@ function montarFoto(form, fallo, actual, alCambiar) {
 }
 
 // ---- Partido ----------------------------------------------------------------
-// Los de liga llegan de la RFFM: de ellos solo se pone la cita de la convocatoria.
+// Los de liga llegan de la RFFM: en formPartido se pone la hora y el lugar de la convocatoria y, en formPartidoLiga, se
+// corrigen la fecha, el campo y su dirección.
 // Los amistosos y los de copa se crean y se editan en formPartidoPropio.
 /** Pregunta y elimina la convocatoria entera. `antes` se llama justo antes de borrar. Devuelve si se ha eliminado. */
 export async function eliminarConvocatoria(p, antes) {
@@ -179,7 +180,7 @@ export function formPartido(p, antesDeEliminar) {
     cuerpo: html`<p>${p.local_visitante === 'LOCAL' ? `${CLUB.siglas} - ${nombreEquipo(p.rival)}` : `${nombreEquipo(p.rival)} - ${CLUB.siglas}`} · ${dia(p.fecha)}, ${hora(p.fecha)}</p>
       ${campoHora({ nombre: 'hora_convocatoria', etiqueta: 'Hora', valor: p.hora_convocatoria?.slice(0, 5) ?? '', requerido: false })}
       ${campo('Lugar', html`<input name="lugar_convocatoria" maxlength="120" autocomplete="off" placeholder="En el campo" value="${p.lugar_convocatoria}">`)}
-      ${!esPropio(p) && html`<p class="cita-nota">El rival, la fecha, el campo y el resultado vienen de la RFFM.</p>`}`,
+      ${!esPropio(p) && html`<p class="cita-nota">La fecha y el campo del partido se cambian desde el partido, en «Editar».</p>`}`,
     alMontar(form, { cerrar, fallo }) {
       montarFechas(form);
       form.querySelector('[data-eliminar]')?.addEventListener('click', async () => {
@@ -199,6 +200,66 @@ function camposConocidos() {
   estado.campos.forEach(c => { if (!lista.some(x => x.rffm === c.rffm_codigo)) lista.push({ nombre: capitalizar(c.nombre), rffm: c.rffm_codigo }); });
   return lista;
 }
+/**
+ * Corrige un partido de liga: fecha y hora, campo y dirección. Se guarda aparte de lo que dice la RFFM (columnas _manual),
+ * así que la sincronización no lo pisa. Lo que queda igual que en la RFFM no se guarda, y vuelve a mandar ella.
+ */
+export function formPartidoLiga(p) {
+  if (!sePuedeCorregir()) return mensaje('Para editar los partidos de liga falta poner al día la base de datos.', { error: true });
+  const T = CORREGIR_PARTIDO, jugado = p.estado === 'JUGADO', igual = (a, b) => sinTildes(a ?? '').trim() === sinTildes(b ?? '').trim();
+  const oficial = { ...p, campo_manual: null, direccion_manual: null }, suyo = destino(oficial).nombre;
+  const otroCampo = v => (texto(v) && !igual(v, suyo) ? texto(v) : null);
+  /** La dirección que sale sola con ese campo. */
+  const direccionDe = v => destino({ ...oficial, campo_manual: otroCampo(v) }).direccion;
+  const fechaRffm = p.fecha_rffm ?? (p.fecha_manual ? null : p.fecha), corregido = !!(p.campo_manual || p.direccion_manual || p.fecha_manual);
+  const marcas = Object.fromEntries(estado.partidos.filter(x => x.id !== p.id).map(x => [diaISO(aFecha(x.fecha)), `Partido: ${nombreEquipo(x.rival)}`]));
+  const campoAhora = p.campo_manual ?? suyo;
+  hoja({
+    titulo: 'Editar partido',
+    boton: 'Guardar',
+    extra: corregido && html`<button type="button" class="boton" data-oficial>Datos de la RFFM</button>`,
+    cuerpo: html`<p class="cita-nota">${T.nota}</p>
+      ${!jugado && html`${campoFecha({ nombre: 'fecha', etiqueta: 'Fecha y hora', valor: paraCampo(p.fecha), hora: true, marcas })}
+        <p class="cita-nota">${p.fecha_manual && fechaRffm ? `En la RFFM: ${diaLargo(fechaRffm)}, ${sinHora({ fecha: fechaRffm }) ? 'sin hora' : hora(fechaRffm)}. ` : ''}${T.fecha}</p>`}
+      ${campo('Campo', html`<input name="campo" maxlength="200" autocomplete="off" list="campos-conocidos" aria-describedby="nota-campo" placeholder="${suyo}" value="${campoAhora}">`)}
+      <p class="cita-nota" id="nota-campo">${T.campo}</p>
+      <datalist id="campos-conocidos">${camposConocidos().map(c => html`<option value="${c.nombre}"></option>`)}</datalist>
+      ${campo('Dirección o enlace de Google Maps', html`<input name="direccion" maxlength="500" autocomplete="off" aria-describedby="nota-direccion" value="${p.direccion_manual ?? direccionDe(campoAhora)}">`)}
+      <p class="cita-nota" id="nota-direccion">${T.direccion}</p>`,
+    alMontar(form) {
+      const c = form.elements;
+      let sola = direccionDe(campoAhora);
+      montarFechas(form);
+      // Al cambiar de campo, la dirección va detrás, salvo que se haya escrito otra.
+      c.campo.addEventListener('change', () => {
+        const nueva = direccionDe(c.campo.value);
+        if (igual(c.direccion.value, sola)) c.direccion.value = nueva;
+        sola = nueva;
+      });
+      form.querySelector('[data-oficial]')?.addEventListener('click', () => {
+        if (c.fecha && fechaRffm) fijarFecha(c.fecha, paraCampo(fechaRffm));
+        c.campo.value = suyo;
+        c.direccion.value = sola = direccionDe(suyo);
+        mensaje('Toca Guardar para confirmarlo.');
+      });
+    },
+    async alEnviar(d) {
+      const campo_manual = otroCampo(d.get('campo')), escrita = texto(d.get('direccion'));
+      if (/https?:\/\//i.test(campo_manual ?? '')) throw new Error('El enlace va en la dirección. En el campo, escribe su nombre.');
+      if (/http:\/\//i.test(escrita ?? '')) throw new Error('El enlace tiene que empezar por https://');
+      const cambios = { campo_manual, direccion_manual: escrita && !igual(escrita, direccionDe(campo_manual)) ? escrita : null };
+      if (!jugado) {
+        if (!d.get('fecha')) throw new Error('Pon la fecha del partido.');
+        const f = new Date(d.get('fecha')), oficialYa = fechaRffm && +aFecha(fechaRffm) === +f;
+        Object.assign(cambios, { fecha: f.toISOString(), fecha_manual: oficialYa ? null : f.toISOString(), fecha_rffm: fechaRffm });
+      }
+      const antes = destino(p), fila = await guardar('partidos', { id: p.id, ...cambios }), ahora = destino(fila);
+      const seNota = +aFecha(fila.fecha) !== +aFecha(p.fecha) || ahora.nombre !== antes.nombre || ahora.ruta !== antes.ruta;
+      mensaje(seNota && !jugado && p.convocatoria_publicada_at ? T.publicada : 'Partido actualizado');
+    },
+  });
+}
+
 /** El campo tal como se escribió, con su enlace si lo lleva: así no se pierde al editar. */
 const campoEscrito = p => (esPropio(p) && p.rffm_campo == null ? p.campo ?? '' : destino(p).nombre);
 /** Crea o edita un partido que no viene de la RFFM (amistoso o copa). La sincronización solo toca los de liga. */

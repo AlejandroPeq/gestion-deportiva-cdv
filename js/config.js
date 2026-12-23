@@ -83,12 +83,14 @@ export const ROPA = {
       espalda: 'resources/ropa/camiseta-portero-verde-espalda.svg', sinPedir: true },
     PANTALON_PORTERO_VERDE: { texto: 'Pantalón Portero Verde', parte: 'inferior', imagen: 'resources/ropa/pantalon-portero-verde.svg', puesta: 'resources/maniqui/pantalon-portero-verde.webp', sinPedir: true },
     MEDIAS_PORTERO_VERDES: { texto: 'Medias Portero Verdes', parte: 'inferior', imagen: 'resources/ropa/medias-portero-verdes.svg', puesta: 'resources/maniqui/medias-portero-verdes.webp', sinPedir: true },
-    CAMISETA: { texto: 'Camiseta', parte: 'superior', imagen: 'resources/ropa/camiseta.svg',
-      espalda: 'resources/ropa/camiseta-espalda.svg', dorsal: { x: 50, y: 38, alto: 38, color: '#ffffff', borde: '#111a40' } },
+    CAMISETA: { texto: 'Camiseta Entrenamiento', parte: 'superior', imagen: 'resources/ropa/camiseta.svg', espalda: 'resources/ropa/camiseta-espalda.svg' },
     MEDIAS_AZUL: { texto: 'Medias Azul', parte: 'inferior', imagen: 'resources/ropa/medias-azul.svg', puesta: 'resources/maniqui/medias-azul.webp' },
     MEDIAS_ROJAS: { texto: 'Medias Rojas', parte: 'inferior', imagen: 'resources/ropa/medias-rojas.svg', puesta: 'resources/maniqui/medias-rojas.webp' },
-    CHANDAL: { texto: 'Chándal', parte: 'superior', imagen: 'resources/ropa/chandal.svg' },
-    SUDADERA: { texto: 'Sudadera', parte: 'superior', imagen: 'resources/ropa/sudadera.svg', espalda: 'resources/ropa/sudadera-espalda.svg' },
+    CHANDAL: { texto: 'Chándal', parte: 'superior', imagen: 'resources/ropa/chandal.svg', sinPedir: true }, // ya no se pide: la sustituye el pantalón
+    PANTALON_CHANDAL: { texto: 'Pantalón Chándal', parte: 'inferior', imagen: 'resources/ropa/pantalon-chandal.svg' },
+    SUDADERA: { texto: 'Sudadera Chándal', parte: 'superior', imagen: 'resources/ropa/sudadera.svg', espalda: 'resources/ropa/sudadera-espalda.svg' },
+    SUDADERA_ENTRENO: { texto: 'Sudadera Entrenamiento', parte: 'superior', imagen: 'resources/ropa/sudadera-entrenamiento.svg',
+      espalda: 'resources/ropa/sudadera-entrenamiento-espalda.svg' },
     CHAQUETA: { texto: 'Chaqueta', parte: 'superior', imagen: 'resources/ropa/chaqueta.svg' },
     ABRIGO: { texto: 'Abrigo', parte: 'superior', imagen: 'resources/ropa/abrigo.svg', espalda: 'resources/ropa/abrigo-espalda.svg' },
     MOCHILA: { texto: 'Mochila', parte: 'unica', imagen: 'resources/ropa/mochila.svg' },
@@ -128,8 +130,10 @@ export const INDUMENTARIA = {
   },
   porSiAcaso: ['camiseta', 'pantalon', 'medias'],
   tituloPorSi: 'Trae también, por si acaso',
-  ademas: ['CHANDAL', 'SUDADERA', 'CAMISETA', 'ABRIGO'],
-  nombres: { CAMISETA: 'Camiseta de entreno', PANTALON_AZUL: 'Pantalón Azul', PANTALON_BLANCO: 'Pantalón Blanco', PANTALON_ROJO: 'Pantalón Rojo',
+  ademas: ['PANTALON_CHANDAL', 'SUDADERA', 'SUDADERA_ENTRENO', 'CAMISETA', 'ABRIGO'],
+  // Prendas que ya no se ofrecen en «Lleva también»: las convocatorias guardadas con ellas enseñan la nueva.
+  sustituidas: { CHANDAL: 'PANTALON_CHANDAL' },
+  nombres: { PANTALON_AZUL: 'Pantalón Azul', PANTALON_BLANCO: 'Pantalón Blanco', PANTALON_ROJO: 'Pantalón Rojo',
     PORTERO_VERDE: 'Camiseta Verde', PANTALON_PORTERO_VERDE: 'Pantalón Verde', MEDIAS_PORTERO_VERDES: 'Medias Verdes',
     PORTERO_ROSA: 'Camiseta Rosa', PANTALON_PORTERO_ROSA: 'Pantalón Rosa', MEDIAS_PORTERO_ROSAS: 'Medias Rosas' },
 };
@@ -506,6 +510,15 @@ export const MODO_VIAJE = 'driving';
 export const CAMPO_PARTIDO = {
   ejemplo: 'Opcional',
   nota: 'Elige uno de la lista o escribe su dirección. También valen unas coordenadas o el enlace de Compartir de Google Maps, con el nombre del campo delante. De ahí sale «Cómo llegar».',
+};
+
+/** Lo que un gestor cambia de un partido de liga, en «Editar». Manda sobre la RFFM, que no lo pisa al sincronizar. */
+export const CORREGIR_PARTIDO = {
+  nota: 'Lo que cambies aquí manda sobre la RFFM. El rival y el resultado siguen llegando de ella.',
+  fecha: 'Con las 00:00 sale «Hora por confirmar».',
+  campo: 'Elige uno de la lista o escribe otro nombre.',
+  direccion: 'Calle y número, unas coordenadas o el enlace de Compartir de Google Maps. De ahí sale «Cómo llegar».',
+  publicada: 'Guardado. La convocatoria ya está publicada y el cambio no avisa solo: díselo al equipo.', // al guardar otra fecha u otro campo
 };
 
 // ---- RFFM --------------------------------------------------------------------------

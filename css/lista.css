@@ -30,15 +30,22 @@
 .pl-botones .MARGEN[aria-pressed=true] { color: var(--tinta); background: var(--cielo); }
 .pl-botones .FALTA[aria-pressed=true] { color: var(--tinta); background: var(--mal); }
 
+.pl-fila.abierta { container-type: inline-size; }
 .pl-detalle { display: grid; gap: 14px; padding: 6px 12px 12px; }
 .pl-grupo h3 { margin-bottom: 7px; color: var(--suave); font-size: .82rem; font-weight: 500; }
-.pl-ops { display: flex; flex-wrap: wrap; gap: 6px; }
-.pl-op { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px; border-radius: 99px; background: var(--sup-3); font-size: .9rem; }
-.pl-op .icono { width: 16px; height: 16px; color: var(--cielo); } .pl-op b { color: var(--cielo); }
+/* Todas las opciones miden lo mismo: los motivos, de tres en tres; las multas, en una fila, de menos a más */
+.pl-ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pl-ops.multas { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
+.pl-op { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 58px; padding: 8px 4px; border-radius: 16px; background: var(--sup-3); font-size: .82rem; line-height: 1.2; text-align: center; }
+.pl-op span { max-width: 100%; overflow-wrap: break-word; text-wrap: balance; }
+.pl-op .icono { width: 18px; height: 18px; color: var(--cielo); } .pl-op b { color: var(--cielo); font-size: .98rem; }
+.multas .pl-op { justify-content: flex-start; min-height: 64px; padding-top: 10px; }
 .pl-op[aria-pressed=true] { background: #fff; color: var(--tinta); } .pl-op[aria-pressed=true] :is(.icono, b) { color: inherit; }
 .pl-pista { margin-top: 8px; color: var(--suave); font-size: .82rem; line-height: 1.35; } .pl-detalle > .pl-pista { margin: 0; }
 .pl-pie { display: flex; flex-wrap: wrap; gap: 0 18px; padding-top: 4px; border-top: 1px solid var(--linea); }
 .pl-enlace { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--cielo); font-size: .9rem; font-weight: 500; } .pl-enlace .icono { width: 17px; height: 17px; }
+@container (max-width: 279px) { .pl-op { padding-inline: 2px; font-size: .74rem; } }
+@container (min-width: 460px) { .pl-ops:not(.multas) .pl-op { flex-direction: row; gap: 8px; min-height: 42px; font-size: .88rem; } }
 @media (max-width: 359px) { .pl-botones button { width: 38px; } .pl-quien { gap: 8px; } }
 @media (hover: hover) { .pl-botones button:not([aria-pressed=true], :disabled):hover { color: var(--texto); } .pl-op:not([aria-pressed=true]):hover { background: #434a5e; } }
 /* En ordenador, la lista abierta no estrecha la columna de al lado */

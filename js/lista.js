@@ -8,7 +8,7 @@ import { estado, partido, jugador, rpc, hayTabla, multaDeLista, apuntarEnPartido
 import { ASISTENCIA, BAJA_ENTRENA } from './config.js';
 import { NORMATIVA, DEPORTIVAS, deNorma } from './normativa.js';
 import { bajaEn, MOTIVOS_BAJA, participacionesDe, porPosicion, dorsales, cuerpoActivo, comoTecnico, funcionTecnico, rutaFicha } from './calculos.js';
-import { html, icono, avatar, alias, aliasCorto, aFecha, diaISO, euros, mensaje, plural, vacio, claveDe } from './ui.js';
+import { html, icono, avatar, alias, aliasCorto, aFecha, diaISO, euros, mensaje, plural, vacio, claveDe, sinTildes } from './ui.js';
 import { porQue, iconoMotivo } from './asistencia.js';
 import { respuestaDe } from './disponibilidad.js';
 import { filaMulta } from './vistas/comunes.js';
@@ -85,7 +85,8 @@ function situacion(a, suyas) {
     else partes.push(a.razon ? porQue(a.razon) : a.marcado || !a.aviso ? 'No viene' : 'No puede');
   } else partes.push(!a.marcado && a.aviso?.estado === 'DUDA' ? 'Duda' : 'Viene');
   if (a.jugador.esTecnico && cual(a) === 'VIENE') partes.push(funcionTecnico(a.jugador));
-  if (a.aviso?.nota && a.aviso.estado !== 'SI') partes.push(a.aviso.nota);
+  // Su nota, salvo que repita el motivo: «Vacaciones · Vacaciones».
+  if (a.aviso?.nota && a.aviso.estado !== 'SI' && !partes.some(x => sinTildes(x).trim() === sinTildes(a.aviso.nota).trim())) partes.push(a.aviso.nota);
   return html`${partes.join(' · ')}${suyas.length > 0 && html` · <b>${euros(total(suyas))}</b>`}`;
 }
 
@@ -94,16 +95,16 @@ function grupoMultas(l, a, clase) {
   if (futura(l)) return '';
   if (sinMultas(a.jugador)) return html`<p class="pl-pista">${a.jugador.juvenil ? 'Es juvenil: no lleva multas.' : 'No está en activo: no lleva multas.'}</p>`;
   const actual = laSuya(l, a, clase), nombres = ASISTENCIA.multas[l.contexto], pista = ASISTENCIA.pistas[l.contexto]?.[clase], n = actual && NORMATIVA[l.contexto][actual];
-  return html`<div class="pl-grupo" role="group" aria-label="Multa de ${aliasCorto(a.jugador)}"><h3>Multa</h3><div class="pl-ops">
-      ${opciones(l, clase).map(([k, x]) => pastilla('lista-multa', idDe(a), k, k === actual, html`${nombres[k] ?? x.texto}<b>${euros(x.importe)}</b>`))}
-      ${pastilla('lista-multa', idDe(a), '', !actual, 'Sin multa')}</div>
+  return html`<div class="pl-grupo" role="group" aria-label="Multa de ${aliasCorto(a.jugador)}"><h3>Multa</h3><div class="pl-ops multas">
+      ${pastilla('lista-multa', idDe(a), '', !actual, html`<b>${euros(0)}</b><span>Sin multa</span>`)}
+      ${opciones(l, clase).map(([k, x]) => pastilla('lista-multa', idDe(a), k, k === actual, html`<b>${euros(x.importe)}</b><span>${nombres[k] ?? x.texto}</span>`))}</div>
     ${n?.deportiva && !a.jugador.esTecnico ? html`<p class="pl-pista">Lleva además: ${DEPORTIVAS[n.deportiva].toLowerCase()}.</p>` : pista && html`<p class="pl-pista">${pista}</p>`}</div>`;
 }
 function detalle(l, a) {
   const id = idDe(a), falta = a.estado === 'FALTA';
   return html`<div class="pl-detalle">
     ${falta && html`<div class="pl-grupo" role="group" aria-label="Por qué falta ${aliasCorto(a.jugador)}"><h3>Motivo</h3><div class="pl-ops">
-      ${Object.keys(ASISTENCIA.motivos).map(k => pastilla('lista-motivo', id, k, a.razon === k, html`${icono(iconoMotivo(k))}${porQue(k)}`))}</div></div>`}
+      ${Object.keys(ASISTENCIA.motivos).map(k => pastilla('lista-motivo', id, k, a.razon === k, html`${icono(iconoMotivo(k))}<span>${porQue(k)}</span>`))}</div></div>`}
     ${a.tarde ? grupoMultas(l, a, 'TARDE') : falta && grupoMultas(l, a, 'AUSENCIA')}
     <div class="pl-pie">
       ${l.clase === 'entreno' && a.estado !== 'MARGEN' && !a.jugador.esTecnico && html`<button type="button" class="pl-enlace" data-accion="lista-marcar" data-id="${id}" data-valor="MARGEN">${icono('entrenos')}${a.aparte ? 'Entrena aparte' : 'Se queda al margen'}</button>`}

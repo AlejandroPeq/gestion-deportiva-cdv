@@ -422,8 +422,107 @@ function medias(tipo, { clase }) {
 }
 
 /** Una prenda dibujada, por delante o por detrás. */
+// ---- Ropa de entrenamiento, calcada de la real -----------------------------------------------------
+// Camiseta y sudadera rojas con la marca bordada en blanco a la derecha del pecho y el escudo estampado en
+// blanco a la izquierda: escudo de un solo color, con la franja del centro en el rojo de la prenda. La
+// camiseta, de manga corta montada y cuello redondo; la sudadera, raglán, con cuello, puños y bajo de
+// canalé. Las fotos eran solo de delante: por detrás van lisas. El pantalón del chándal, marino, estrecho
+// abajo, con cintura elástica y cordón, bolsillos con cremallera y la marca arriba en la pernera izquierda.
+const ENTRENO = { rojo: ['#d3233a', '#a3142a'], canale: '#b51c31', marino: ['#232f56', '#131a33'] };
+const LETRAS_ESCUDO = {"C":[0.745,"M0.42 0.016Q0.341 0.016 0.273 -0.013Q0.204 -0.041 0.153 -0.092Q0.102 -0.143 0.074 -0.211Q0.045 -0.279 0.045 -0.358Q0.045 -0.437 0.074 -0.505Q0.102 -0.573 0.153 -0.624Q0.204 -0.675 0.273 -0.704Q0.341 -0.732 0.42 -0.732Q0.477 -0.732 0.525 -0.718Q0.573 -0.705 0.614 -0.679Q0.654 -0.653 0.688 -0.615L0.593 -0.523Q0.572 -0.548 0.546 -0.566Q0.521 -0.584 0.49 -0.594Q0.459 -0.604 0.421 -0.604Q0.354 -0.604 0.299 -0.574Q0.245 -0.543 0.213 -0.488Q0.181 -0.433 0.181 -0.358Q0.181 -0.284 0.213 -0.229Q0.245 -0.173 0.299 -0.143Q0.354 -0.112 0.421 -0.112Q0.481 -0.112 0.528 -0.137Q0.574 -0.162 0.61 -0.206L0.706 -0.115Q0.671 -0.073 0.627 -0.043Q0.583 -0.014 0.531 0.001Q0.479 0.016 0.42 0.016Z"],"D":[0.736,"M0.081 0V-0.716H0.323Q0.437 -0.716 0.519 -0.67Q0.602 -0.625 0.647 -0.544Q0.691 -0.464 0.691 -0.358Q0.691 -0.252 0.647 -0.171Q0.602 -0.09 0.519 -0.045Q0.437 0 0.323 0ZM0.216 -0.128H0.317Q0.396 -0.128 0.449 -0.157Q0.502 -0.185 0.528 -0.237Q0.555 -0.289 0.555 -0.358Q0.555 -0.428 0.528 -0.48Q0.502 -0.531 0.449 -0.559Q0.396 -0.588 0.317 -0.588H0.216Z"],"V":[0.686,"M0.268 0 0.015 -0.716H0.161L0.309 -0.284L0.335 -0.193H0.343L0.371 -0.284L0.525 -0.716H0.671L0.41 0Z"],"1988":[2.245,"M0.209 0V-0.545L0.106 -0.47L0.04 -0.571L0.241 -0.716H0.34V0ZM0.73 0.02 0.628 -0.05Q0.645 -0.076 0.663 -0.104Q0.681 -0.132 0.7 -0.161Q0.718 -0.189 0.736 -0.216Q0.753 -0.243 0.769 -0.268L0.763 -0.274Q0.753 -0.27 0.74 -0.267Q0.726 -0.264 0.711 -0.264Q0.659 -0.264 0.612 -0.294Q0.565 -0.324 0.535 -0.376Q0.505 -0.428 0.505 -0.493Q0.505 -0.562 0.539 -0.616Q0.573 -0.67 0.628 -0.701Q0.683 -0.732 0.746 -0.732Q0.805 -0.732 0.853 -0.711Q0.9 -0.689 0.932 -0.653Q0.961 -0.621 0.977 -0.578Q0.992 -0.534 0.992 -0.488Q0.992 -0.419 0.963 -0.359Q0.934 -0.299 0.895 -0.237Q0.87 -0.198 0.842 -0.153Q0.813 -0.109 0.784 -0.065Q0.755 -0.02 0.73 0.02ZM0.749 -0.373Q0.779 -0.373 0.805 -0.389Q0.831 -0.405 0.848 -0.432Q0.864 -0.46 0.864 -0.494Q0.864 -0.528 0.848 -0.554Q0.831 -0.581 0.805 -0.597Q0.779 -0.612 0.749 -0.612Q0.719 -0.612 0.693 -0.597Q0.666 -0.581 0.649 -0.554Q0.633 -0.528 0.633 -0.494Q0.633 -0.46 0.649 -0.432Q0.666 -0.405 0.693 -0.389Q0.719 -0.373 0.749 -0.373ZM1.339 0.016Q1.266 0.016 1.21 -0.013Q1.154 -0.041 1.123 -0.089Q1.091 -0.137 1.091 -0.195Q1.091 -0.238 1.106 -0.272Q1.121 -0.305 1.144 -0.33Q1.168 -0.355 1.195 -0.369V-0.377Q1.174 -0.392 1.155 -0.415Q1.137 -0.439 1.125 -0.469Q1.114 -0.498 1.114 -0.529Q1.114 -0.584 1.143 -0.63Q1.172 -0.676 1.223 -0.704Q1.274 -0.732 1.339 -0.732Q1.404 -0.732 1.454 -0.704Q1.505 -0.676 1.534 -0.63Q1.564 -0.584 1.564 -0.529Q1.564 -0.498 1.552 -0.469Q1.541 -0.439 1.522 -0.415Q1.504 -0.392 1.482 -0.377V-0.369Q1.511 -0.356 1.534 -0.331Q1.558 -0.306 1.572 -0.272Q1.587 -0.238 1.587 -0.195Q1.587 -0.137 1.555 -0.089Q1.524 -0.041 1.468 -0.013Q1.413 0.016 1.339 0.016ZM1.339 -0.105Q1.373 -0.105 1.399 -0.118Q1.425 -0.132 1.44 -0.155Q1.455 -0.179 1.455 -0.208Q1.455 -0.236 1.439 -0.26Q1.424 -0.283 1.398 -0.297Q1.372 -0.311 1.339 -0.311Q1.306 -0.311 1.28 -0.297Q1.253 -0.283 1.237 -0.26Q1.222 -0.236 1.222 -0.208Q1.222 -0.179 1.237 -0.155Q1.252 -0.132 1.278 -0.118Q1.305 -0.105 1.339 -0.105ZM1.339 -0.426Q1.38 -0.426 1.408 -0.455Q1.437 -0.483 1.437 -0.521Q1.437 -0.56 1.408 -0.588Q1.38 -0.615 1.339 -0.615Q1.297 -0.615 1.268 -0.588Q1.24 -0.56 1.24 -0.521Q1.24 -0.496 1.253 -0.474Q1.266 -0.452 1.288 -0.439Q1.311 -0.426 1.339 -0.426ZM1.943 0.016Q1.87 0.016 1.814 -0.013Q1.758 -0.041 1.727 -0.089Q1.695 -0.137 1.695 -0.195Q1.695 -0.238 1.71 -0.272Q1.725 -0.305 1.748 -0.33Q1.772 -0.355 1.799 -0.369V-0.377Q1.778 -0.392 1.76 -0.415Q1.741 -0.439 1.73 -0.469Q1.718 -0.498 1.718 -0.529Q1.718 -0.584 1.747 -0.63Q1.776 -0.676 1.827 -0.704Q1.878 -0.732 1.943 -0.732Q2.008 -0.732 2.058 -0.704Q2.109 -0.676 2.139 -0.63Q2.168 -0.584 2.168 -0.529Q2.168 -0.498 2.157 -0.469Q2.145 -0.439 2.127 -0.415Q2.108 -0.392 2.086 -0.377V-0.369Q2.115 -0.356 2.139 -0.331Q2.162 -0.306 2.176 -0.272Q2.191 -0.238 2.191 -0.195Q2.191 -0.137 2.159 -0.089Q2.128 -0.041 2.072 -0.013Q2.017 0.016 1.943 0.016ZM1.943 -0.105Q1.977 -0.105 2.003 -0.118Q2.029 -0.132 2.044 -0.155Q2.059 -0.179 2.059 -0.208Q2.059 -0.236 2.043 -0.26Q2.028 -0.283 2.002 -0.297Q1.976 -0.311 1.943 -0.311Q1.91 -0.311 1.884 -0.297Q1.857 -0.283 1.841 -0.26Q1.826 -0.236 1.826 -0.208Q1.826 -0.179 1.841 -0.155Q1.856 -0.132 1.883 -0.118Q1.909 -0.105 1.943 -0.105ZM1.943 -0.426Q1.984 -0.426 2.013 -0.455Q2.041 -0.483 2.041 -0.521Q2.041 -0.56 2.013 -0.588Q1.984 -0.615 1.943 -0.615Q1.901 -0.615 1.873 -0.588Q1.844 -0.56 1.844 -0.521Q1.844 -0.496 1.857 -0.474Q1.87 -0.452 1.893 -0.439Q1.915 -0.426 1.943 -0.426Z"]};
+/** La marca de la foto: `x`, `y` arriba a la izquierda y `ancho`. */
+const marcaFoto = (x, y, ancho, color = '#fff') => html`<path d="${FOTO_AZUL.marca}" fill="${color}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${redondo(ancho / 310)})"/>`;
+/** El escudo estampado en blanco: `x`, `y` arriba a la izquierda y `ancho` (alto = 1,2 × ancho). `fondo`: color de la prenda. */
+function escudoBlanco(x, y, ancho, fondo) {
+  const E = 'M10 0C14.6 0 18 .9 20 2V9.6C20 16 16 21 10 24C4 21 0 16 0 9.6V2C2 .9 5.4 0 10 0Z';
+  const dentro = (k, extra = '') => `<path d="${E}" transform="translate(${10 - 10 * k} ${11.6 - 11.6 * k}) scale(${k})" ${extra}/>`;
+  const letra = (c, cx, base, tam) => { const [a, d] = LETRAS_ESCUDO[c]; return `<path d="${d}" transform="translate(${redondo(cx - a * tam / 2)} ${base}) scale(${tam})"/>`; };
+  return html([`<g transform="translate(${x} ${y}) scale(${redondo(ancho / 20)})">
+    <path d="${E}" fill="#fff"/>${dentro(.9, `fill="${fondo}"`)}
+    <clipPath id="ro-e${++n}">${dentro(.8)}</clipPath>
+    <g clip-path="url(#ro-e${n})" fill="#fff"><rect x="0" y="0" width="7.6" height="24"/><rect x="12.4" y="0" width="7.6" height="24"/></g>
+    <g fill="#fff">${letra('C', 10, 7.6, 5)}${letra('D', 10, 12.9, 5)}${letra('V', 10, 18.2, 5)}${letra('1988', 10, 21.1, 1.8)}</g></g>`]);
+}
+
+function camisetaEntreno({ clase, detras = false }) {
+  const id = `ro-g${++n}`, [a, b] = ENTRENO.rojo;
+  const costura = 'M55.5 34C51 48 49.5 64 48 82';
+  return html`<svg class="ro-dibujo ${clase}" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <linearGradient id="${id}r" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+      <clipPath id="${id}c"><path d="${CAMISETA}"/></clipPath></defs>
+    <path d="${CAMISETA}" fill="url(#${id}r)"/>
+    <g clip-path="url(#${id}c)" fill="none">
+      <path d="M48 82L50 180M152 82L150 180" stroke="#000" stroke-opacity=".12" stroke-width="8"/>
+      <path d="M72 104Q92 112 112 108M86 136Q106 146 132 140M62 160Q78 164 92 160" stroke="#000" stroke-opacity=".12" stroke-width=".6"/>
+      <path d="${costura}" stroke="#000" stroke-opacity=".2" stroke-width=".7"/><path d="${costura}" transform="matrix(-1 0 0 1 200 0)" stroke="#000" stroke-opacity=".2" stroke-width=".7"/>
+      <path d="M12 81.6L39.6 95.2M188 81.6L160.4 95.2M50.6 172.6C82 180.4 118 180.4 149.4 172.6" stroke="#000" stroke-opacity=".28" stroke-width=".5" stroke-dasharray="1.2 .8"/></g>
+    ${detras ? html`<path d="${CUELLO.CAMISETA}" fill="${ENTRENO.canale}"/>`
+      : html`<path d="${CUELLO_KIT.atras}" fill="${b}"/><path d="${CUELLO_KIT.dentro}" fill="#8e1022"/><path d="${CUELLO_KIT.delante}" fill="${ENTRENO.canale}"/>
+        <path d="M80.6 27.6C89 37 111 37 119.4 27.6" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".4" stroke-dasharray="1 .7"/>
+        ${marcaFoto(65, 48, 25)}${escudoBlanco(110.5, 43.5, 18, a)}`}
+    <path d="${CAMISETA}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8"/>
+  </svg>`;
+}
+
+function sudaderaEntreno({ clase, detras = false }) {
+  const id = `ro-g${++n}`, [a, b] = ENTRENO.rojo;
+  const espejo = d => `<path d="${d}"/><path d="${d}" transform="translate(200 0) scale(-1 1)"/>`;
+  const cuello = 'M76 44.6C84 57.6 116 57.6 124 44.6L119.6 42.2C112 52 88 52 80.4 42.2Z';
+  return html`<svg class="ro-dibujo ${clase}" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <linearGradient id="${id}r" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+      <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="#a8162c"/></linearGradient>
+      <clipPath id="${id}c"><path d="${SUD.cuerpo}"/></clipPath></defs>
+    <path d="${SUD.cuerpo}" fill="url(#${id}r)"/>
+    <g clip-path="url(#${id}c)" fill="none"><path d="M52 96V176M148 96V176" stroke="#000" stroke-opacity=".14" stroke-width="5"/>
+      <path d="M70 112Q90 118 110 114M88 140Q110 148 132 142M60 162Q76 166 90 162" stroke="#000" stroke-opacity=".12" stroke-width=".6"/></g>
+    <path d="${SUD.bajo}" fill="${ENTRENO.canale}"/><path d="${RIBS(52, 148, 176.5, 188, 2.4)}" stroke="#000" stroke-opacity=".18" stroke-width=".45"/>
+    <g fill="url(#${id}m)">${html([espejo(SUD.manga)])}</g>
+    <g fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".7">${html([espejo(detras ? 'M78 46C70 60 58 80 53 96' : 'M80 47C70 62 58 80 53 96'), espejo('M62 49C58 62 55 80 53 96')])}</g>
+    <g fill="${ENTRENO.canale}">${html([espejo(SUD.puno)])}</g>
+    <g stroke="#000" stroke-opacity=".2" stroke-width=".45">${html([espejo('M20 169V183M22.4 169.2V183.2M24.8 169.4V183.4M27.2 169.6V183.6M29.6 169.8V183.8M32 170V184M34.4 170.2V184.2M36.8 170.4V184.3M39.2 170.6V184.4')])}</g>
+    ${detras ? html`<path d="M76 44.6C84 50 116 50 124 44.6L119.6 42.2C112 46.6 88 46.6 80.4 42.2Z" fill="${ENTRENO.canale}"/>`
+      : html`<path d="M80.4 42.2C88 52 112 52 119.6 42.2C112 39.6 88 39.6 80.4 42.2Z" fill="#8e1022"/>
+        <path d="${cuello}" fill="${ENTRENO.canale}"/>
+        <path d="M78.2 43.6C86 55 114 55 121.8 43.6" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".4" stroke-dasharray=".7 .6"/>
+        ${marcaFoto(66, 64, 23)}${escudoBlanco(112, 59, 16, a)}`}
+  </svg>`;
+}
+
+const CHANDAL_PAN = {
+  cuerpo: 'M66 9H134L137.4 50Q136.4 120 132.6 196H106.4L101.4 76H98.6L93.6 196H67.4Q63.6 120 62.6 50Z',
+  cintura: 'M66 7H134L134.8 21H65.2Z',
+};
+function pantalonChandal({ clase }) {
+  const id = `ro-g${++n}`, [a, b] = ENTRENO.marino;
+  const rayas = [10.4, 13.8, 17.2].map(y => `M65.6 ${y}H134.4`).join('');
+  const cordon = d => html`<path d="${d}" fill="none" stroke="#0e1428" stroke-width="1.8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f3d6a" stroke-width="1" stroke-linecap="round"/>`;
+  return html`<svg class="ro-dibujo ${clase}" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <linearGradient id="${id}t" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+      <clipPath id="${id}c"><path d="${CHANDAL_PAN.cuerpo}"/></clipPath></defs>
+    <path d="${CHANDAL_PAN.cuerpo}" fill="url(#${id}t)"/>
+    <g clip-path="url(#${id}c)" fill="none">
+      <path d="M100 21V77" stroke="#000" stroke-opacity=".3" stroke-width=".6"/>
+      <path d="M62.6 50Q63.6 120 67.4 196M137.4 50Q136.4 120 132.6 196" stroke="#000" stroke-opacity=".18" stroke-width="4"/>
+      <path d="M101.4 76L106.4 196M98.6 76L93.6 196" stroke="#000" stroke-opacity=".3" stroke-width=".7"/>
+      <path d="M72 62Q80 66 88 63M76 96Q84 99 92 96M70 132Q78 136 88 133M74 164Q82 167 90 165M112 70Q120 73 128 70M110 104Q118 108 128 105M112 140Q120 143 130 140M110 170Q118 173 126 171" stroke="#000" stroke-opacity=".14" stroke-width=".55"/>
+      <path d="M67 23L73.4 47M133 23L126.6 47" stroke="#0a0f20" stroke-width="1.2"/><path d="M67 23L73.4 47M133 23L126.6 47" stroke="#3a4673" stroke-width=".35" stroke-dasharray=".6 .5"/>
+      <path d="M68.2 183L68.6 196M131.8 183L131.4 196" stroke="#0a0f20" stroke-width="1"/>
+      <path d="M67.4 194H93.6M106.4 194H132.6" stroke="#000" stroke-opacity=".3" stroke-width=".45" stroke-dasharray="1.2 .8"/></g>
+    <path d="${CHANDAL_PAN.cintura}" fill="${a}"/><path d="${rayas}" stroke="#000" stroke-opacity=".3" stroke-width=".55"/>
+    <path d="${RIBS(66, 134, 7.6, 20.6, 1.5)}" stroke="#000" stroke-opacity=".12" stroke-width=".3"/>
+    <path d="M65.2 21H134.8" stroke="#000" stroke-opacity=".35" stroke-width=".7"/>
+    <path d="M97.8 16.2a.9 .9 0 1 0 .01 0M102.2 16.2a.9 .9 0 1 0 .01 0" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>
+    ${cordon('M97.8 17C94.4 21 92.4 24 94 28.4C95.2 31.4 98.6 30 99.6 27C100.8 30 104.6 31.4 105.8 28C106.8 24 104.8 21 102.2 17')}
+    ${cordon('M99 27.6C98 34 96.4 40 96 46')}${cordon('M101 27.6C102.4 33 104.2 38 104.8 43')}
+    ${marcaFoto(110, 46, 17)}
+  </svg>`;
+}
+
 function dibujo(tipo, { detras = false } = {}) {
   const clase = '';
+  if (tipo === 'CAMISETA') return camisetaEntreno({ clase, detras });
+  if (tipo === 'SUDADERA_ENTRENO') return sudaderaEntreno({ clase, detras });
+  if (tipo === 'PANTALON_CHANDAL') return pantalonChandal({ clase });
   if (tipo === 'PARTIDO') return partido({ clase, detras });
   if (tipo === 'PARTIDO_BLANCA') return blanca({ clase, detras });
   if (tipo.startsWith('PORTERO_')) return portero(tipo.slice(8), { clase, detras });
@@ -460,6 +559,7 @@ const FICHEROS = [
   ['medias-azul', 'MEDIAS_AZUL'], ['medias-rojas', 'MEDIAS_ROJAS'],
   ['chandal', 'CHANDAL'], ['sudadera', 'SUDADERA'], ['sudadera-espalda', 'SUDADERA', true],
   ['chaqueta', 'CHAQUETA'], ['abrigo', 'ABRIGO'], ['abrigo-espalda', 'ABRIGO', true],
+  ['sudadera-entrenamiento', 'SUDADERA_ENTRENO'], ['sudadera-entrenamiento-espalda', 'SUDADERA_ENTRENO', true], ['pantalon-chandal', 'PANTALON_CHANDAL'],
   ['mochila', 'MOCHILA'], ['bolsa', 'BOLSA'], ['otra', 'OTRA'],
   ['camiseta-partido-blanca', 'PARTIDO_BLANCA'], ['camiseta-partido-blanca-espalda', 'PARTIDO_BLANCA', true], ['pantalon-rojo-partido', 'PANTALON_ROJO'],
   ['camiseta-portero-rosa', 'PORTERO_ROSA'], ['camiseta-portero-rosa-espalda', 'PORTERO_ROSA', true], ['pantalon-portero-rosa', 'PANTALON_PORTERO_ROSA'], ['medias-portero-rosas', 'MEDIAS_PORTERO_ROSAS'],

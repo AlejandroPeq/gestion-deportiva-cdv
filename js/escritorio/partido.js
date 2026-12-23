@@ -5,7 +5,7 @@ import { participacionesDe, porPuesto, dorsales, colocarOnce, esPropio, sinHora,
 import { html, icono, alias, avatar, diaLargo, dia, hora, vacio, aFecha, euros } from '../ui.js';
 import { PESTANAS_LIGA, equipos, etiquetaPartido, lugar, cuentaAtras, campo, volver, nombreEquipo, capitalizar, destino, tablaLiga, rachaLiga, marcaResultado, filaMulta } from '../vistas/comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from '../vistas/lecturas.js';
-import { banquillo } from '../vistas/partido.js';
+import { banquillo, accionEditar, avisoFecha } from '../vistas/partido.js';
 import { tarjetaPartido, accionesDisponibilidad, verTodos, admite, repaso, cuantos, barra } from '../disponibilidad.js';
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { seccionPartido, accionesPartido } from '../lista.js';
@@ -36,7 +36,7 @@ function botones(p, antes, hayGente) {
     ${verTodos() && admite(p) && ir('disponibilidad', 'disponible', 'Disponibilidad')}${!jugado && ir('convocatoria', 'plantilla', 'Convocatoria')}${ir('alineacion', 'campo', 'Alineación')}
     ${!antes && ir('datos', 'estadisticas', 'Datos')}${hacer('nueva-multa', 'multas', 'Multa', html`data-partido="${p.id}"`)}
     ${!antes && (situacion() === 'listas' && !fotosDe(p.id).length ? hacer('subir-fotos', 'camara', 'Fotos', html`data-partido="${p.id}"`) : ir('fotos', 'camara', 'Fotos'))}
-    ${esPropio(p) && hacer('editar-partido-propio', 'editar', jugado || antes ? 'Editar' : 'Resultado', html`data-id="${p.id}"`)}${!antes && hayGente && hacer('informe', 'informe', 'Informe PDF', html`data-id="${p.id}"`)}</nav>`;
+    ${hacer(accionEditar(p), 'editar', !esPropio(p) || jugado || antes ? 'Editar' : 'Resultado', html`data-id="${p.id}"`)}${!antes && hayGente && hacer('informe', 'informe', 'Informe PDF', html`data-id="${p.id}"`)}</nav>`;
 }
 /** Cómo va el rival en la liga y cómo quedó el partido de la otra vuelta. */
 function rival(p) {
@@ -63,7 +63,7 @@ export function detalle(id) {
     { c: 'papel', t: 'Papel', v: x => (x.titular ? 0 : 1), h: x => (x.titular ? (x.minuto_salida != null && x.minuto_salida < 90 ? `Sale ${x.minuto_salida}′` : 'Titular') : x.minuto_entrada != null ? `Entra ${x.minuto_entrada}′` : 'Suplente') },
     { c: 'min', t: 'Min', largo: 'Minutos', num: true, v: x => x.minutos }, n('g', 'G', 'Goles', 'goles'), n('a', 'A', 'Asistencias', 'asistencias'),
     { c: 't', t: 'Tarj.', largo: 'Tarjetas', num: true, v: x => (x.amarillas ?? 0) + (expulsado(x) ? 3 : 0), h: x => html`<span class="m-tarjetas">${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla"></i>`)}${expulsado(x) && html`<i class="tarjeta roja"></i>`}${!x.amarillas && !expulsado(x) && '–'}</span>` }] });
-  return html`${volver('partidos', 'Partidos')}${cartel(p)}${botones(p, antes, lista.length > 0)}
+  return html`${volver('partidos', 'Partidos')}${cartel(p)}${botones(p, antes, lista.length > 0)}${avisoFecha(p)}
     ${antes ? html`<div class="m-partes"><div>${tarjetaPartido(p)}${seccionPartido(p)}${conLecturas ? bloqueLecturas(p, { abierta: true }) : lista.length ? citados(lista) : panel({ titulo: 'Convocados' }, html`<p class="m-aviso">${estado.esEditor ? 'Todavía no has elegido a nadie. Prepárala en Convocatoria.' : 'Todavía no se ha publicado la lista.'}</p>`)}</div>
         <div>${r && panel({ titulo: 'Disponibilidad', ruta: `partido/${id}/disponibilidad`, enlace: 'Ver todos' }, html`<ul class="m-datos"><li><b>${r.SI}</b>Pueden</li><li><b>${r.DUDA}</b>Dudan</li><li><b>${r.NO}</b>No pueden</li><li><b>${r.FALTA}</b>Sin responder</li></ul><div class="m-hueco">${barra(r)}</div>`)}${lineaTiempo(dePartido(p), 'suelta')}${rival(p)}</div></div>`
       : !lista.length ? vacio('Sin jugadores', estado.esEditor ? 'Elígelos en Alineación o espera al acta de la RFFM.' : 'Aparecerán con el acta de la RFFM.')

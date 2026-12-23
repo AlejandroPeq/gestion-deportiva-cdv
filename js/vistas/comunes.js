@@ -19,7 +19,7 @@ export const equipos = p => (p.local_visitante === 'LOCAL'
 export const etiquetaPartido = p => [COMPETICION[p.competicion], p.jornada && `Jornada ${p.jornada}`].filter(Boolean).join(' · ');
 /** Etiqueta de los partidos que no son de liga: Amistoso o Copa. */
 export const tipoPartido = p => p.competicion !== 'LIGA' && html`<span class="tipo-partido">${COMPETICION[p.competicion]}</span>`;
-export const lugar = p => sitioEscrito(p.campo).nombre || (p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera');
+export const lugar = p => sitioEscrito(p.campo_manual || p.campo).nombre || (p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera');
 
 /** Resultado publicado antes de la fecha del partido: la RFFM lo ha adjudicado (rival retirado...). */
 export const adjudicado = p => p.estado === 'JUGADO' && aFecha(p.fecha) > Date.now();
@@ -97,8 +97,8 @@ export function volver(ruta, texto) {
  * Las opciones del cartel de un partido o un entreno, iguales en los dos: círculo con su icono y su nombre debajo.
  * Cada una: { icono (ya pintado), texto, largo, ruta | accion, datos, apagada }. `apagada`: aún no se puede; se ve más tenue y al tocarla lo explica.
  */
-export const opciones = lista => html`<nav class="ops" aria-label="Opciones">${lista.filter(Boolean).map(o => {
-  const dentro = html`<span>${o.icono}</span><small>${o.texto}</small>`;
+export const opciones = lista => html`<nav class="ops ${lista.filter(Boolean).length > 4 && 'dos-filas'}" aria-label="Opciones">${lista.filter(Boolean).map(o => {
+  const dentro = html`<span>${o.icono}${o.hecha && html`<i class="op-hecha">${icono('hecho')}</i>`}</span><small>${o.texto}</small>`;
   return o.ruta ? html`<a class="op" href="#/${o.ruta}" aria-label="${o.largo ?? o.texto}" title="${o.texto}">${dentro}</a>`
     : html`<button type="button" class="op ${o.apagada && 'apagada'}" data-accion="${o.accion}" ${o.datos} aria-label="${o.largo ?? o.texto}" title="${o.texto}">${dentro}</button>`;
 })}</nav>`;
@@ -294,15 +294,22 @@ export function sitioEscrito(texto) {
 /**
  * Campo de un partido: nombre, dirección, `ruta` para llegar con Google Maps y `punto`, sus coordenadas ('' si no se sabe).
  * Manda js/campos.js; después, las coordenadas de la RFFM y, si no hay, su dirección. En los partidos creados en la app,
- * lo último es lo que se escribió en su campo.
+ * lo último es lo que se escribió en su campo. Por encima de todo está lo que un gestor cambie en un partido de liga:
+ * `campo_manual` pone otro campo y `direccion_manual`, otra forma de llegar.
  */
 export function destino(p) {
-  const c = campoRffm(p.rffm_campo);
-  const igual = t => sinTildes(t ?? '').trim();
-  const propio = CAMPOS.find(x => x.rffm != null && x.rffm === p.rffm_campo)
-    ?? (p.rffm_campo == null && p.campo ? CAMPOS.find(x => igual(x.campo) === igual(p.campo)) : null);
-  const escrito = sitioEscrito(p.campo), mano = esPropio(p);
-  const nombre = propio?.campo || capitalizar(c?.nombre ?? escrito.nombre);
+  const igual = t => sinTildes(t ?? '').trim(), otro = p.campo_manual?.trim();
+  const { rffm_campo, campo } = otro ? { campo: otro, rffm_campo: CAMPOS.find(x => igual(x.campo) === igual(otro))?.rffm
+    ?? estado.campos.find(x => igual(x.nombre) === igual(otro))?.rffm_codigo ?? null } : p;
+  const c = campoRffm(rffm_campo);
+  const propio = CAMPOS.find(x => x.rffm != null && x.rffm === rffm_campo)
+    ?? (rffm_campo == null && campo ? CAMPOS.find(x => igual(x.campo) === igual(campo)) : null);
+  const escrito = sitioEscrito(campo), mano = !!otro || esPropio(p);
+  const nombre = propio?.campo || (otro && !c ? escrito.nombre : capitalizar(c?.nombre ?? escrito.nombre));
+  if (p.direccion_manual?.trim()) {
+    const suya = sitioEscrito(p.direccion_manual);
+    return { nombre, direccion: suya.nombre, ruta: suya.ruta, punto: suya.punto };
+  }
   const deRffm = c?.direccion ? [capitalizar(c.direccion), c.localidad].filter(Boolean).join(', ') : '';
   const ruta = propio?.ruta?.trim() ? enlaceRuta(propio.ruta)
     : c?.latitud && c?.longitud ? rutaA(`${c.latitud},${c.longitud}`)

@@ -223,7 +223,8 @@ export const GRUPOS = [
       notas: [['Sube fotos de cualquier partido', `Desde que empieza, el partido tiene el botón «Fotos» en su cartel. ${FOTOS.porPartido ? `Caben ${FOTOS.porPartido} por partido: elige las mejores. Se` : 'Se'} reducen solas y se avisa al equipo. Antes de subirlas, toca una para recortarla o girarla.`], ['Ordena y cambia las que ya hay', 'Con fotos subidas, «Fotos» abre las de ese partido. Mantén pulsada una y arrástrala para cambiarla de sitio: la primera es la portada. Toca una o varias para cambiarlas, recortarlas o eliminarlas.'],
         ['Un campo que no está en la lista', 'Escribe su dirección, o su nombre seguido del enlace de Compartir de Google Maps. Con eso sale «Cómo llegar», y el enlace no se ve en la app.'],
         ['No cuenta para la liga', 'Los amistosos no suman puntos ni entran en las estadísticas de los jugadores. Se consultan aparte, en Datos.'],
-        ['Editar o eliminar', 'Desde el propio partido, en «Editar partido». Si lo eliminas, sus multas se conservan.']] },
+        ['Editar o eliminar', 'Desde el propio partido, en «Editar». Si lo eliminas, sus multas se conservan.'],
+        ['Corregir uno de liga', 'También con «Editar»: la fecha, la hora, el campo y su dirección. Lo tuyo manda sobre la RFFM. Si ella pone después otra fecha, el partido te avisa, y puedes volver a sus datos.']] },
     { id: 'convocar', icono: 'campana', titulo: 'Preparar la convocatoria', resumen: 'Convocar, publicar y avisar', escena: gestores('escenaConvocar'),
       pasos: [
         [0, 'Marca a los convocados', 'Desde el partido, en Convocatoria. Ahí mismo pones la hora y el lugar.'],

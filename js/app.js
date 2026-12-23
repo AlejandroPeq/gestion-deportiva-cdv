@@ -292,6 +292,7 @@ const COMUNES = {
   'editar-partido': b => formulario('formPartido', buscar('partidos', b.dataset.id)),
   'nuevo-partido': () => formulario('formPartidoPropio'),
   'editar-partido-propio': b => formulario('formPartidoPropio', buscar('partidos', b.dataset.id)),
+  'editar-partido-liga': b => formulario('formPartidoLiga', buscar('partidos', b.dataset.id)),
   'nueva-multa': b => formulario('formMulta', null, { jugador_id: b.dataset.jugador, partido_id: b.dataset.partido, fecha: b.dataset.fecha }),
   'editar-multa': b => formulario('formMulta', buscar('sanciones', b.dataset.id)),
   'nueva-baja': b => formulario('formBaja', null, { jugador_id: b.dataset.jugador }),

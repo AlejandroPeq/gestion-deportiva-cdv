@@ -212,6 +212,11 @@ export const jugados = ps => ps.filter(p => p.estado === 'JUGADO' && aFecha(p.fe
 export const resultado = p => (p.goles_favor > p.goles_contra ? 'V' : p.goles_favor < p.goles_contra ? 'D' : 'E');
 /** A las 00:00 figuran los partidos que aún no tienen hora. */
 export const sinHora = p => hora(p.fecha) === '00:00';
+/** La fecha de la RFFM cuando un gestor puso otra y conviene revisarla: otro día u otra hora. Si la RFFM aún no tiene hora, no cuenta. */
+export function otraFechaRffm(p) {
+  if (!p.fecha_manual || !p.fecha_rffm || p.estado === 'JUGADO' || +aFecha(p.fecha_rffm) === +aFecha(p.fecha)) return null;
+  return sinHora({ fecha: p.fecha_rffm }) && diaISO(aFecha(p.fecha_rffm)) === diaISO(aFecha(p.fecha)) ? null : p.fecha_rffm;
+}
 /** Próximo partido: sigue siéndolo hasta HORAS_PARTIDO después de empezar o, si no tiene hora, todo su día. */
 export const proximo = ps => ps.find(p => p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() - (sinHora(p) ? 24 : HORAS_PARTIDO) * 36e5);
 
