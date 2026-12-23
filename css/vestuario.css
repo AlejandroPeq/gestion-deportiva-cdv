@@ -65,11 +65,14 @@ main.entra .vs-progreso .hecho { animation: vs-llena 1.2s .15s cubic-bezier(.2, 
 .vs-sello.tu { background: #fff; color: var(--tinta); }
 .vs-sello.sabida { background: var(--azul); color: #fff; }
 .vs-jugada.oculta > a { opacity: .6; }
-.vs-compartir { position: absolute; right: 10px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 99px; background: var(--sup-2); font-size: .88rem; font-weight: 500; cursor: pointer; transition: background .2s, scale .4s var(--muelle); }
-.vs-compartir:active { scale: .94; }
-.vs-compartir .icono { width: 16px; height: 16px; }
-.vs-compartir.si { background: var(--azul); color: #fff; }
-.vs-jugada:has(.vs-compartir) .vs-jugada-texto { padding-bottom: 58px; }
+/* Lo del gestor, al pie de la tarjeta: editar la pizarra, en blanco, y compartirla. */
+.vs-acciones { position: absolute; inset: auto 10px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vs-editar, .vs-compartir { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; height: 46px; padding: 0 8px; border-radius: 99px; background: var(--sup-3); font-size: .94rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background .2s, scale .4s var(--muelle); }
+.vs-editar { background: #fff; color: var(--tinta); }
+.vs-editar:active, .vs-compartir:active { scale: .94; }
+.vs-editar .icono, .vs-compartir .icono { width: 18px; height: 18px; }
+.vs-compartir.si { background: #1a2550; color: var(--cielo); }
+.vs-jugada:has(.vs-compartir) .vs-jugada-texto { padding-bottom: 70px; }
 .vs-aviso { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; padding: 12px 16px; border-radius: 18px; background: var(--sup); color: var(--suave); font-size: .92rem; }
 .vs-aviso .icono { flex: none; width: 18px; height: 18px; color: var(--cielo); }
 
@@ -109,7 +112,8 @@ main.entra .vs-progreso .hecho { animation: vs-llena 1.2s .15s cubic-bezier(.2, 
 .vs-mela.si small { color: #dfe6ff; }
 .vs-mela.si .vs-mela-marca { background: #fff; color: var(--azul); box-shadow: none; animation: vs-pop .6s var(--muelle); }
 @keyframes vs-pop { from { scale: .4; } }
-.vs-gestion { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.vs-gestion { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; margin-bottom: 14px; }
+.vs-gestion .boton { flex: 1 1 240px; }
 .vs-vecinas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .vs-vecinas a { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 10px 14px; border-radius: 22px; background: var(--sup); font-weight: 500; line-height: 1.2; }
 .vs-vecinas a > span { display: grid; gap: 2px; min-width: 0; }

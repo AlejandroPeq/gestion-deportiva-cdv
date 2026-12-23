@@ -187,7 +187,7 @@ export const GRUPOS = [
       pasos: [
         [0, 'Entra con tu usuario', 'Con el ojo ves la contraseña antes de enviarla. Al entrar, el botón de arriba se pone blanco: ya puedes editar.'],
         [5.3, 'Móviles del equipo', 'Jugadores y cuerpo técnico. Quien cambia de móvil se recupera con su PIN. Desbloquea a quien lo olvide o se haya equivocado al elegirse.'],
-        [7.1, 'Exportar a Excel', 'Todo lo del equipo, con una hoja por apartado: plantilla, partidos, multas, cuotas, eventos, entrenos… La primera dice qué hay en cada una y qué ven solo los gestores.'],
+        [7.1, 'Exportar a Excel', 'Marca las hojas que quieres llevar: plantilla, partidos, multas, cuotas, eventos, entrenos… «Estándar» las saca en tablas con filtros. «Como tus Excel» saca las multas, la recaudación y la asistencia como las plantillas del club, una hoja por mes. La primera hoja dice qué hay en cada una y qué ven solo los gestores.'],
         [8.7, 'Contraseña', 'Cámbiala cuando quieras.'],
       ],
       notas: [['¿Quién eres?', 'La primera vez que entras, la app te lo pregunta. Tu nombre queda unido a tu cuenta y vale en todos tus dispositivos, sin PIN. Si ya lo tenías en un móvil, mete su PIN esa vez. Si no estás en la lista, dilo y no vuelve a preguntar.'],
@@ -302,7 +302,7 @@ export const GRUPOS = [
         [2.4, 'Compártela', 'Un toque en «Compartir» y la plantilla la tiene al momento, con su pizarra animada.'],
         [5.1, 'Ellos la repasan', 'Cada uno ve dónde le toca y marca las que se sabe.'],
       ],
-      notas: [['Los entrenos siguen siendo tuyos', 'La plantilla solo ve la fecha, la hora y el lugar de cada entreno. Nunca el plan ni los ejercicios.'],
+      notas: [['Cambiar el dibujo', '«Editar», en la tarjeta de la jugada o debajo de su pizarra, abre la pizarra para mover las fichas y las flechas.'], ['Los entrenos siguen siendo tuyos', 'La plantilla solo ve la fecha, la hora y el lugar de cada entreno. Nunca el plan ni los ejercicios.'],
         ['Cualquier ejercicio', 'También puedes compartir uno de otro tipo desde su ficha en Estrategia. Para dejar de compartirla, tócala otra vez.'],
         ['Coloca a los jugadores', 'Si en la pizarra pones a cada uno en su sitio, verá su ficha resaltada y con quién va.']] },
     { id: 'pizarra', icono: 'pizarra', titulo: 'La pizarra', resumen: 'Dibuja el ejercicio y anímalo', escena: entrenos('escenaPizarra'),
@@ -327,7 +327,7 @@ export const GRUPOS = [
         [4.1, 'Retrasos y motivos', 'En la asistencia de cada entreno, marca quién llegó tarde y por qué faltó cada uno.'],
         [8.7, 'Los gráficos', 'En Datos, la pestaña Entrenos: en Equipo, lo de todos; en Jugadores, cada uno y el ranking. También está en su ficha.'],
       ],
-      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['Llegar tarde no pone multa', 'Es solo un dato: la multa se pone aparte, en Multas.'],
+      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['El retraso pone su multa', 'Con la fecha del entreno y el importe de la normativa. Si avisó o llegó más de 30 minutos tarde, toca «Cambiar» en el mensaje. Al quitar el retraso se va también la multa, salvo que esté pagada o alguien la haya cambiado. Los entrenos antiguos no ponen multas.'],
         ['Qué ve cada jugador', 'Solo su asistencia y sus motivos. Los de los demás los ven solo los gestores.'], ['Sin apuntar', 'En los entrenos antiguos, quien no estaba en la lista de ese día no cuenta. Tócalo en Asistencia para añadirlo.']] },
     { id: 'al-campo', icono: 'reloj', titulo: 'En el campo', resumen: 'Tu móvil, de cronómetro', escena: entrenos('escenaCampo'),
       pasos: [

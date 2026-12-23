@@ -45,7 +45,7 @@
 .fo-carril figure { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 .fo-carril img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .fo-visor > :is(header, footer) { position: absolute; inset-inline: 0; transition: opacity .25s, translate .35s cubic-bezier(.2, .9, .3, 1), visibility 0s; }
-.fo-visor > header { top: 0; display: flex; align-items: center; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 34px 20px; background: linear-gradient(rgb(0 0 0 / .72), transparent); }
+.fo-visor > header { top: 0; display: flex; align-items: center; justify-content: space-between; padding: calc(12px + var(--arriba-seguro)) 14px 34px 20px; background: linear-gradient(rgb(0 0 0 / .72), transparent); }
 .fo-cuenta { font-weight: 500; }
 .fo-botones { display: flex; gap: 8px; }
 .fo-visor .boton-icono { background: rgb(31 34 42 / .82); }
@@ -117,7 +117,7 @@ body:has(.fo-barra) .muelle { visibility: hidden; }
 /* ---- Recortar ---- */
 .fo-recorte { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #000; color: var(--texto); }
 .fo-recorte[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: fo-abre .32s cubic-bezier(.2, .9, .3, 1); }
-.fo-recorte > header { display: flex; align-items: center; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 8px; }
+.fo-recorte > header { display: flex; align-items: center; justify-content: space-between; padding: calc(12px + var(--arriba-seguro)) 14px 8px; }
 .fo-recorte > header h2 { font-size: 1.1rem; }
 .rc-mesa { display: grid; place-items: center; overflow: hidden; padding: 24px; touch-action: none; }
 .rc-foto { position: relative; }

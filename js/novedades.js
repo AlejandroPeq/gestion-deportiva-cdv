@@ -23,8 +23,12 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-23', puntos: [
+    { seccion: 'app', titulo: 'Elige qué va en el Excel', texto: 'En Tu cuenta, «Exportar datos a Excel» abre una ventana: marca las hojas que quieres y elige el formato. «Como tus Excel» saca las multas, la recaudación y la asistencia a los entrenos como las plantillas del club, una hoja por mes.', gestores: true },
+    { seccion: 'entrenos', titulo: 'Edita la pizarra desde la jugada', texto: 'En Estrategia, cada jugada lleva su botón «Editar», y dentro lo tienes justo debajo de la pizarra. En el editor, los botones se ven mejor.', gestores: true },
+    { seccion: 'app', titulo: 'Tu foto, nítida en el iPhone', texto: 'Con la app instalada, el iPhone difuminaba la parte de arriba y tu foto se veía borrosa. Ahora queda por debajo.' },
+    { seccion: 'multas', titulo: 'El retraso pone su multa', texto: 'Al apuntar en un entreno que alguien llegó tarde, se le pone sola la multa de ese día. Si te equivocas, quita el retraso y se va con él. Los retrasos de antes no ponen nada.', gestores: true },
     { seccion: 'entrenos', titulo: 'Todos los entrenos, en calendario', texto: 'En Agenda, elige cronología, lista o mes, como en Partidos. Cada entreno dice cuántos vinieron.', gestores: true },
-    { seccion: 'entrenos', titulo: 'Quién llegó tarde y por qué se falta', texto: 'En la asistencia de cada entreno, cambia a «Retrasos» o a «Motivos» y toca a cada jugador. No pone ninguna multa.', gestores: true },
+    { seccion: 'entrenos', titulo: 'Quién llegó tarde y por qué se falta', texto: 'En la asistencia de cada entreno, cambia a «Retrasos» o a «Motivos» y toca a cada jugador.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Los entrenos, en gráficos', texto: 'En Datos, la pestaña Entrenos. En Equipo, cuántos vienen, cada mes y por qué se falta. En Jugadores, cada uno y el ranking.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Tu asistencia a los entrenos', texto: 'En Datos, Jugadores, la pestaña Entrenos: tu porcentaje, tu racha y cada día. Solo la ves tú y los gestores.' },
     { seccion: 'app', titulo: 'Quién está, si quieres verlo', texto: 'En tu cuenta puedes quitar de Inicio las fotos de quién está en la app. En su lugar queda un punto verde junto a tu foto con cuántos hay. Si te escriben, sale de él la cara de quien lo hace.' },

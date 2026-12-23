@@ -531,7 +531,7 @@ export async function formCuenta() {
         <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
           ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles del equipo</b><small>Quién es cada uno y desbloquear</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-chat>${icono('charla')}<span><b>Mensajes</b><small>Quién escribe y mayores de edad</small></span>${icono('siguiente')}</button>`}
-          ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Todos los datos del equipo</small></span></button>`}
+          ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Elige las hojas y el formato</small></span>${icono('siguiente')}</button>`}
           <button type="button" class="entera" data-clave>${icono('candado')}<span><b>Cambiar contraseña</b><small>La de tu usuario</small></span>${icono('siguiente')}</button>
         </div></section>`,
       alMontar(form, { cerrar, fallo }) {
@@ -544,15 +544,15 @@ export async function formCuenta() {
         });
         const excel = form.querySelector('[data-excel]');
         // Se pide ya: en el móvil, compartir solo funciona justo después de tocar el botón.
-        const modulo = excel && import('./excel.js');
+        const modulo = excel && import('./excel-ventana.js');
         modulo?.then(m => m.preparar()).catch(() => {});
         excel?.addEventListener('click', async () => {
           excel.disabled = true;
           try {
-            const { exportarExcel } = await modulo;
-            const hecho = await exportarExcel();
-            if (hecho) { cerrar(); mensaje(hecho); }
-          } catch (err) { console.error(err); fallo('No se ha podido crear el Excel. Recarga la página y prueba otra vez.'); }
+            const m = await modulo;
+            await m.preparar();
+            cerrar(); volverCuenta(); m.ventanaExcel();
+          } catch (err) { console.error(err); fallo('No se ha podido abrir la exportación. Recarga la página y prueba otra vez.'); }
           excel.disabled = false;
         });
       },

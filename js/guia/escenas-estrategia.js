@@ -48,8 +48,9 @@ export function escenaCompartir() {
   const tarjeta = (x, nombre, s) => `${caja(x, 74, 84, 118, { r: 14, f: SUP })}${campo(x, 74, 84, 54)}
     ${ficha(x + 22, 98, BLANCO, TINTA, 4, 4.5)}${ficha(x + 56, 90, AZUL, '#fff', 9, 4.5)}
     ${texto(x + 8, 142, nombre, { t: 8.5, peso: 600 })}${texto(x + 8, 154, 'Balón parado', { t: 7, color: SUAVE })}
-    ${s ? `${boton(x + 42, 174, 70, 'Compartir', { f: SUP2, tinta: BLANCO, h: 22, t: 8 })}${nace(t, s, x + 42, 174, boton(0, 0, 70, 'Compartida', { f: AZUL, tinta: BLANCO, h: 22, t: 8 }))}`
-      : boton(x + 42, 174, 70, 'Compartida', { f: AZUL, tinta: BLANCO, h: 22, t: 8 })}`;
+    ${boton(x + 21, 176, 32, 'Editar', { h: 20, t: 7 })}
+    ${s ? `${boton(x + 60, 176, 42, 'Compartir', { f: SUP2, tinta: BLANCO, h: 20, t: 7 })}${nace(t, s, x + 60, 176, boton(0, 0, 42, 'Compartida', { f: NOCHE, tinta: CIELO, h: 20, t: 7 }))}`
+      : boton(x + 60, 176, 42, 'Compartida', { f: NOCHE, tinta: CIELO, h: 20, t: 7 })}`;
   const gestor = `${titulo('Estrategia')}${tarjeta(12, 'Córner cerrado')}${tarjeta(104, 'Falta frontal', 2.4)}
     ${caja(12, 200, 176, 26, { r: 12, f: SUP })}${ico('candado', 26, 213, 11, CIELO)}${texto(38, 216, 'Nunca ven los entrenos', { t: 8, color: SUAVE })}`;
   const jugador = `${titulo('Estrategia')}${caja(12, 64, 176, 36, { r: 14, f: NOCHE })}${texto(24, 86, 'Ya la tiene toda la plantilla', { t: 9.5, peso: 600 })}
@@ -57,6 +58,6 @@ export function escenaCompartir() {
     ${texto(22, 202, 'Falta frontal', { t: 10, peso: 600 })}${texto(22, 213, 'Balón parado', { t: 7.5, color: SUAVE })}`;
   return movil(t, `${pantalla(t, 0, 4.8, gestor)}${pantalla(t, 5.1, null, jugador)}${cabecera()}`, {
     texto: 'Comparte una jugada y la plantilla la tiene en su móvil para repasarla', foto: 3,
-    mano: [[[0, FUERA], [1.6, [146, 174]], [2.6, [146, 174]], [3.6, FUERA]], [2.4]],
+    mano: [[[0, FUERA], [1.6, [164, 176]], [2.6, [164, 176]], [3.6, FUERA]], [2.4]],
   });
 }

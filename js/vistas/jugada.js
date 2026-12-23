@@ -75,12 +75,12 @@ export default {
       <header class="vs-cabeza" style="--c:${cat[1]}"><small><i class="vs-punto"></i>${cat[0]} · ${x.minutos} min · ${INTENSIDAD[x.intensidad]?.toLowerCase()}</small><h1>${x.nombre}</h1></header>
       ${estado.esEditor && !x.compartido_at && html`<p class="vs-aviso">${icono('candado')}<span>Sin compartir: de momento solo la ven los gestores.</span></p>`}
       <figure class="vs-escenario">${pizarra}${controles(tab)}</figure>
+      ${estado.esEditor && html`<div class="vs-gestion"><a class="boton principal" href="#/ejercicio/${x.id}">${icono('editar')}Editar la pizarra</a>
+        <button type="button" class="boton" data-accion="compartir">${icono(x.compartido_at ? 'cerrar' : 'compartir')}${x.compartido_at ? 'Dejar de compartir' : 'Compartir con la plantilla'}</button></div>`}
       ${tuSitio(tab, quien)}
       ${x.descripcion && html`<section class="panel vs-explicacion"><h2>Cómo se hace</h2><p>${x.descripcion}</p></section>`}
       <button type="button" class="vs-mela ${sabida && 'si'}" data-accion="saber" aria-pressed="${String(sabida)}">
         <span class="vs-mela-marca">${icono('hecho')}</span><span><strong>${sabida ? 'Me la sé' : '¿Te la sabes?'}</strong><small>${sabida ? 'Toca si quieres repasarla otra vez' : 'Márcala cuando la tengas aprendida'}</small></span></button>
-      ${estado.esEditor && html`<div class="vs-gestion"><button type="button" class="boton ${!x.compartido_at && 'principal'}" data-accion="compartir">${icono(x.compartido_at ? 'cerrar' : 'compartir')}${x.compartido_at ? 'Dejar de compartir' : 'Compartir con la plantilla'}</button>
-        <a class="boton" href="#/ejercicio/${x.id}">${icono('editar')}Editar la pizarra</a></div>`}
       ${(antes || despues) && html`<nav class="vs-vecinas" aria-label="Otras jugadas">${antes ? html`<a href="#/jugada/${antes.id}">${icono('atras')}<span><small>Anterior</small>${antes.nombre}</span></a>` : html`<span></span>`}
         ${despues && html`<a class="siguiente" href="#/jugada/${despues.id}"><span><small>Siguiente</small>${despues.nombre}</span>${icono('siguiente')}</a>`}</nav>`}`;
   },

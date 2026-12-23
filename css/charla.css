@@ -72,7 +72,7 @@ dialog.charla[data-teclado], .charla[data-teclado] form { height: var(--visible)
 .charla-opciones .icono { flex: none; color: var(--cielo); } .charla-opciones strong { display: block; font-weight: 500; } .charla-opciones small { font-size: .84rem; color: var(--suave); }
 
 /* ---- Aviso de un mensaje ---- */
-.charla-aviso { position: fixed; z-index: 40; inset: calc(12px + env(safe-area-inset-top, 0px)) 12px auto; display: flex; align-items: center; gap: 14px; width: auto; max-width: 560px; margin: 0 auto; padding: 12px 14px; border: 0; border-radius: 28px; background: #fff; color: var(--tinta); text-align: left; box-shadow: 0 14px 44px rgb(0 0 0 / .65); animation: charla-baja .5s var(--muelle); }
+.charla-aviso { position: fixed; z-index: 40; inset: calc(12px + var(--arriba-seguro)) 12px auto; display: flex; align-items: center; gap: 14px; width: auto; max-width: 560px; margin: 0 auto; padding: 12px 14px; border: 0; border-radius: 28px; background: #fff; color: var(--tinta); text-align: left; box-shadow: 0 14px 44px rgb(0 0 0 / .65); animation: charla-baja .5s var(--muelle); }
 .charla-aviso > span:nth-child(2) { flex: 1; min-width: 0; } .charla-aviso strong { display: block; font-weight: 500; line-height: 1.25; }
 .charla-aviso small { display: block; overflow: hidden; font-size: .84rem; line-height: 1.3; color: #4a5170; text-overflow: ellipsis; white-space: nowrap; }
 .charla-aviso .boton { background: var(--azul); color: #fff; }

@@ -1,8 +1,9 @@
 // Datos de los entrenamientos. Van aparte de js/datos.js: solo
 // los leen los editores y solo se piden al entrar en la sección, así no pesan a los demás.
-import { estado, pedir, avisar, rpc, entrenosPrivados } from '../datos.js';
+import { estado, pedir, avisar, rpc, entrenosPrivados, multaDeLista } from '../datos.js';
 import { bajaEn, MOTIVOS_BAJA, porPlantilla, dorsales } from '../calculos.js';
-import { BAJA_ENTRENA } from '../config.js';
+import { ASISTENCIA, BAJA_ENTRENA } from '../config.js';
+import { NORMATIVA } from '../normativa.js';
 import { excusada } from '../asistencia.js';
 import { aFecha, diaISO, mensaje, aliasCorto } from '../ui.js';
 import { sanear, copia } from './campo.js';
@@ -208,12 +209,26 @@ export async function copiarEntreno(e, campos) {
   await traerTableros(e.id);
   return crearEntreno({ duracion: e.duracion, titulo: e.titulo, objetivo: e.objetivo, lugar: e.lugar, ...campos }, bloquesDe(e.id));
 }
-/** `motivo` (si falta) y `tarde` (si viene) se quitan solos al cambiar de situación. */
+/** Lo que cuesta llegar tarde a este entreno, o null si no pone multa. Los del Excel no: sus multas ya se cargaron aparte. */
+export const multaRetraso = e => (ASISTENCIA.retraso.multa && e && !e.lista_cerrada ? NORMATIVA.ENTRENAMIENTO.TARDE?.importe ?? null : null);
+/**
+ * `motivo` (si falta) y `tarde` (si viene) se quitan solos al cambiar de situación.
+ * La base de datos pone la multa del retraso, o la retira. Devuelve { multa, quitada, ya, sigue }: qué ha pasado con ella.
+ */
 export async function marcar(entrenoId, jugadorId, situacion, { motivo = null, tarde = false } = {}) {
+  const suya = a => a.entrenamiento_id === entrenoId && a.jugador_id === jugadorId;
+  try {
+    const { asistencia, ...r } = await rpc('pasar_lista', { p_entreno: entrenoId, p_jugador: jugadorId, p_estado: situacion, p_motivo: motivo, p_tarde: tarde, p_importe: multaRetraso(entreno(entrenoId)) });
+    multaDeLista(r);
+    poner('entrenamiento_asistencia', [asistencia], suya);
+    return r;
+  } catch (e) { if (e.codigo !== 'PGRST202') throw e; }
+  // Base de datos sin poner al día: se apunta como antes, sin multa.
   const [fila] = await pedir('entrenamiento_asistencia', t => t.upsert({ entrenamiento_id: entrenoId, jugador_id: jugadorId, estado: situacion, ...(completo && { motivo, tarde }) }, { onConflict: 'entrenamiento_id,jugador_id' })
     .select(COLUMNAS.entrenamiento_asistencia));
   if (!fila) throw new Error('No se ha guardado: tu usuario no tiene permiso de edición.');
-  poner('entrenamiento_asistencia', [fila], a => a.entrenamiento_id === entrenoId && a.jugador_id === jugadorId);
+  poner('entrenamiento_asistencia', [fila], suya);
+  return { sinPoner: tarde };
 }
 
 // ---- Orden y minutos: se ven al instante y se envían juntos al parar de tocar ------

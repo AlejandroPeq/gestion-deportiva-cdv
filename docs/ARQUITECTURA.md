@@ -80,6 +80,8 @@ js/
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
   excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
+  excel-propio.js       Formato «Como tus Excel»: multas, recaudación y asistencia como las plantillas del club
+  excel-ventana.js      Ventana de la exportación: hojas a llevar y formato (EXCEL en config.js)
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
   presencia.js          Quién tiene la app abierta: el halo verde de los avatares (Supabase Realtime)
   activos.js, charla.js, charla-gestores.js   Mensajes entre activos: tira de Inicio y envío, ventana de la conversación y ajustes de los gestores
@@ -251,6 +253,7 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 
 - **Quién ve qué:** los gestores, todo, leído de las tablas. Un jugador, solo lo suyo, con `mi_asistencia()` y la llave de su móvil. Nadie recibe los datos de otro.
 - **Columnas:** `entrenamiento_asistencia.motivo` (por qué faltó) y `tarde` (llegó tarde). Al cambiar la situación se borran solas. Sin ellas en la base de datos, la app sigue funcionando y esconde «Retrasos» y «Motivos».
+- **La multa del retraso:** todo lo que se marca pasa por `pasar_lista()`. Si el retraso es nuevo, pone la multa `TARDE` con la fecha del entreno y el importe de `js/normativa.js`, y la une al entreno con `sanciones.entrenamiento_id`. No la pone si ya hay una de retraso ese día, si la lista es del Excel o si el jugador no está en activo. Al quitar el retraso la borra solo si sigue sin pagar y sin cambios. No es un disparador: así, ni cargar un Excel ni repetir el SQL ponen multas. El aviso y los recargos son los de cualquier multa. Se apaga en `ASISTENCIA.retraso`.
 - **`entrenamientos.lista_cerrada`:** solo cuentan los que tienen fila. La llevan los entrenos cargados del Excel, para que quien aún no estaba en el equipo no salga como que vino.
 - **Porcentaje:** asistencias entre entrenos que cuentan. Lesión y enfermedad (`BAJA_ENTRENA.motivos`) no cuentan.
 - **Carga del Excel:** `supabase/entrenos_excel_2026-12-23.sql`, y para quitarla, el mismo nombre con `_deshacer`.
@@ -328,6 +331,7 @@ No lo pone la app. En iPhone, iOS añade debajo del título de toda notificació
 - **Un equipo por instalación.** Cada equipo necesita su proyecto de Supabase y su web.
 - **Horario de España.** Las tareas y los avisos usan la hora de Madrid.
 - **El horario de lectura está en dos sitios:** el real en `supabase/1_base_de_datos.sql`, apartado 9, y el texto que se enseña en `HORARIO_RFFM`, de `js/config.js`.
+- **Franja borrosa arriba en iPhone:** desde iOS 26, en la app instalada, el iPhone difumina la zona de la hora y unos 20 px más. No se puede quitar desde la web sin que todos reinstalen el icono. Lo que vaya arriba del todo se separa con `var(--arriba-seguro)` (`css/app.css`), no con `env(safe-area-inset-top)`.
 - **Avisos en iPhone:** hace falta iOS 16.4 o posterior y tener la app en la pantalla de inicio.
 - **Los datos públicos lo son de verdad:** cualquiera con la dirección ve la plantilla, los partidos y las multas.
 

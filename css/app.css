@@ -25,7 +25,14 @@
   --muelle: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --nav: 80px;
   --abajo: env(safe-area-inset-bottom, 0px);
+  --arriba-seguro: env(safe-area-inset-top, 0px);
   --margen: 16px;
+}
+
+/* Desde iOS 26, en la app instalada, el iPhone difumina la franja de la hora y unos 20 px más: lo que queda ahí (la foto de la
+   cuenta) se ve borroso, y no se puede quitar desde la web. Todo lo de arriba empieza un poco más abajo. La portada ya deja ese hueco. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) { :root { --arriba-seguro: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), 12px)); } }
 }
 
 *, ::before, ::after { box-sizing: border-box; margin: 0; }
@@ -52,7 +59,7 @@ main:focus { outline: none; }
 .p-POR { --tono: var(--por); } .p-DEF { --tono: var(--def); } .p-MED { --tono: var(--med); } .p-DEL { --tono: var(--del); } .p-X { --tono: var(--otro); }
 
 /* ---- Marco ---- */
-.cabecera { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: calc(78px + env(safe-area-inset-top, 0px)); padding: calc(14px + env(safe-area-inset-top, 0px)) var(--margen) 14px; background: var(--fondo); }
+.cabecera { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: calc(78px + var(--arriba-seguro)); padding: calc(14px + var(--arriba-seguro)) var(--margen) 14px; background: var(--fondo); }
 /* Al desplazar la página, el contenido se funde poco a poco bajo la barra. */
 .cabecera::after { content: ''; position: absolute; inset: 100% 0 auto; height: 52px; pointer-events: none; background: linear-gradient(var(--fondo), rgb(6 7 9 / .87) 20%, rgb(6 7 9 / .6) 42%, rgb(6 7 9 / .28) 65%, rgb(6 7 9 / .08) 85%, transparent); }
 @supports (animation-timeline: scroll()) {
@@ -710,7 +717,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .apuntes-datos > button { flex: 1 0 auto; display: grid; grid-template-columns: auto 1fr; align-content: space-between; align-items: center; min-width: 112px; height: 88px; padding: 12px 14px; border-radius: 22px; background: var(--sup); color: var(--suave); font-size: .8rem; line-height: 1.1; text-align: left; transition: background .2s, color .2s; }
 .apuntes-datos > button > span { grid-column: 1 / -1; white-space: nowrap; }
 .apuntes-datos b { justify-self: end; color: var(--texto); font-size: 1.9rem; font-weight: 500; line-height: 1; letter-spacing: -.04em; } .apuntes-datos > [aria-pressed=true] { background: linear-gradient(140deg, #4d7aff, #2444c0); color: #fff; } .apuntes-datos [aria-pressed=true] b { color: #fff; }
-.apuntes-datos ~ .buscador { position: sticky; top: calc(84px + env(safe-area-inset-top, 0px)); z-index: 11; max-width: none; margin-bottom: 12px; } .apuntes-datos ~ .buscador input { background: #1a1d29; box-shadow: 0 10px 24px rgb(0 0 0 / .5); } .apuntes li[hidden] { display: none; }
+.apuntes-datos ~ .buscador { position: sticky; top: calc(84px + var(--arriba-seguro)); z-index: 11; max-width: none; margin-bottom: 12px; } .apuntes-datos ~ .buscador input { background: #1a1d29; box-shadow: 0 10px 24px rgb(0 0 0 / .5); } .apuntes li[hidden] { display: none; }
 .apuntes { display: grid; gap: 6px; } .apuntes li { display: flex; align-items: center; padding-right: 8px; border-radius: 24px; background: var(--sup); }
 .apuntes-mas { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 8px 10px 8px 12px; border-radius: 24px; text-align: left; }
 .apuntes-mas > b { min-width: 46px; color: var(--suave); font-size: 1.7rem; font-weight: 500; letter-spacing: -.04em; text-align: center; } .apuntes .con b { color: #fff; } .apuntes .con { background: linear-gradient(100deg, var(--sup) 40%, #1c2a66); } .apuntes-mas:active > b { scale: 1.25; }
@@ -930,6 +937,16 @@ main.entra .caja-barra i { animation: llena .9s .15s cubic-bezier(.2, .8, .2, 1)
 .hoja .pasos { display: grid; gap: 12px; padding-left: 1.3em; list-style: decimal; }
 .avisos-grupo { display: grid; gap: 10px; }
 .hoja .interruptor { gap: 16px; } .hoja .interruptor input { flex: none; }
+/* Exportar a Excel (js/excel-ventana.js): formato y hojas, por apartado */
+.excel-nota { margin: -4px 0 16px; color: var(--suave); font-size: .84rem; }
+.excel-todas { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--suave); font-size: .84rem; }
+.excel-grupo { margin-top: 14px; }
+.excel-grupo h3 { margin-bottom: 2px; font-size: .85rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.excel-grupo .avisos-grupo { gap: 0; }
+.excel-grupo small { color: var(--suave); font-size: .84rem; font-weight: 400; }
+.excel-grupo .excel-propia { display: block; color: var(--cielo); }
+.excel-grupo .excel-propia[hidden] { display: none; }
+.excel-grupo .interruptor:has(:disabled) { opacity: .5; cursor: default; }
 
 @media (min-width: 760px) {
   .prox-rival h1 { font-size: 3.4rem; }
@@ -1148,7 +1165,7 @@ main > .titulo-vista + .partidos-vista, .dt > .titulo-vista + .fichas { margin-t
 .vista-iconos > * { flex: none; width: 46px; }
 .partidos-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
 /* Fijas bajo la cabecera al bajar, para que siempre se vea que hay otras formas de ver. */
-.partidos-barra, .multas-donde { position: sticky; top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 9; margin-inline: calc(var(--margen) * -1); padding: 6px var(--margen) 12px; background: linear-gradient(var(--fondo) calc(100% - 10px), transparent); }
+.partidos-barra, .multas-donde { position: sticky; top: calc(78px + var(--arriba-seguro)); z-index: 9; margin-inline: calc(var(--margen) * -1); padding: 6px var(--margen) 12px; background: linear-gradient(var(--fondo) calc(100% - 10px), transparent); }
 .partidos-barra + .partidos-cuerpo { margin-top: 0; }
 /* Con la fila fija, el difuminado de la cabecera caería encima: se quita y difumina la propia fila. */
 body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
@@ -1308,7 +1325,7 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 .conv-pasos .conv-check { width: 24px; height: 24px; }
 .conv-pasos .hecho .conv-check { box-shadow: none; background: var(--azul); color: #fff; }
 .conv-pasos button > .icono { flex: none; width: 16px; height: 16px; color: var(--suave); }
-.conv-atajos { scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
+.conv-atajos { scroll-margin-top: calc(60px + var(--arriba-seguro)); }
 @media (prefers-reduced-motion: no-preference) {
   .conv-progreso circle + circle { animation: conv-avanza .7s cubic-bezier(.2, .7, .2, 1); }
   @keyframes conv-avanza { from { stroke-dashoffset: var(--desde); } }
@@ -1369,7 +1386,7 @@ body:has(.partidos-barra, .multas-donde) .cabecera::after { display: none; }
 }
 @media (max-width: 359px) { .conv-barra:not(.con-borrador) .boton { padding-inline: 12px; } .conv-barra .boton.principal .icono { display: none; } }
 /* Convocados e indumentaria, en pestañas (lecturas.js): se quedan arriba al bajar. */
-.conv-pestanas { position: sticky; top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 10; margin-bottom: 16px; }
+.conv-pestanas { position: sticky; top: calc(78px + var(--arriba-seguro)); z-index: 10; margin-bottom: 16px; }
 .conv-pestanas .segmentos { box-shadow: 0 10px 24px rgb(0 0 0 / .45); }
 .conv-pestanas .segmentos > * { flex: 1; }
 /* Indumentaria (js/indumentaria.js). El maniquí son imágenes del mismo tamaño, una encima de otra. */

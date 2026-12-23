@@ -293,9 +293,65 @@ export const ASISTENCIA = {
     ESTUDIOS: ['Estudios', 'ESTUDIOS'], CLASES: ['Clases', 'informe'], VACACIONES: ['Vacaciones', 'VACACIONES'], PERMISO: ['Permiso', 'disponible'], OTRO: ['Otro', 'OTRO'],
   },
   sinMotivo: 'Sin motivo',
+  // Al apuntar un retraso se pone sola la multa de «Llegar tarde» en entreno, con el importe de js/normativa.js.
+  retraso: {
+    multa: true,           // false: el retraso queda apuntado, sin multa
+    nota: 'Toca a quien llegó tarde. Se le pone sola la multa de {importe}.',
+    sinMulta: 'Toca a quien llegó tarde. Es solo un dato: no pone multa.', // con multa: false y en los entrenos del Excel
+  },
   minimo: 5,               // entrenos que hacen falta para salir en los rankings
   vista: 'mes',            // cómo se abre Entrenos: 'linea' (cronología), 'lista' o 'mes'
   lejos: 6,                // meses que se puede avanzar en el calendario para crear entrenos
+};
+/**
+ * Exportar a Excel (Tu cuenta > Exportar datos a Excel). «Como tus Excel» copia las plantillas del club
+ * donde las hay: multas por mes, recaudación y asistencia a los entrenos por mes. El resto sale igual que en el estándar.
+ * Los colores son los de esas plantillas, en RRGGBB.
+ */
+export const EXCEL = {
+  formatos: {
+    ESTANDAR: ['Estándar', 'Una tabla por hoja, con filtros. Para buscar y ordenar.'],
+    PROPIO: ['Como tus Excel', 'Multas, recaudación y asistencia con el formato de las plantillas del club, una hoja por mes. Las demás salen como en el estándar.'],
+  },
+  formato: 'ESTANDAR',     // con el que se abre la ventana
+  // Lo que se dice en la ventana de las hojas que cambian con «Como tus Excel» (los nombres son los de js/excel-hojas.js)
+  hojas: {
+    Multas: 'Como tus Excel: una hoja por mes con la letra de cada multa',
+    'Multas por persona': 'Como tus Excel: la recaudación, con lo pendiente debajo',
+    'Asistencia a entrenos': 'Como tus Excel: una hoja por mes con los colores de la leyenda',
+  },
+  multas: {
+    fuente: 'Comic Sans MS',
+    // Letra de cada multa: [texto, motivos de js/normativa.js]. Las que no están en ninguna van a la que tiene [].
+    // Varias el mismo día: la misma letra se repite (RR) y las distintas se juntan con + (RR+T).
+    letras: {
+      R: ['Retraso', ['TARDE', 'TARDE_15', 'TARDE_30']],
+      V: ['Vestimenta', ['ROPA', 'ROPA_CLUB']],
+      A: ['Ausencia', ['AUSENCIA_AVISO', 'AUSENCIA_SIN_AVISO', 'NO_CONVOCADO']],
+      T: ['Tarjetas', ['AMARILLA', 'DOBLE_AMARILLA', 'ROJA']],
+      O: ['Otros', []],
+    },
+    partido: 'FAC090',      // cabecera de los días de partido
+    pagada: '99FF99',       // la multa ya está pagada
+    // Recaudación: [columna, letra]. Sin letra, la columna sale vacía (en la app no hay multa de ducha).
+    recaudacion: [['DUCHA', ''], ['RETRASOS', 'R'], ['AUSENCIAS', 'A'], ['TARJETAS', 'T'], ['ROPA', 'V'], ['OTROS', 'O']],
+    pendientes: 'MULTAS PENDIENTES',
+    fuenteRecaudacion: 'Calibri',
+  },
+  asistencia: {
+    fuente: 'Calibri',
+    vino: ['A', 'Asistencia', 'CCFFFF'],
+    tarde: ['R', 'Retraso', '00FF00'],
+    // Por qué no vino, con las claves de ASISTENCIA.motivos: [letra, texto, color]
+    motivos: {
+      INJUSTIFICADA: ['I', 'Injustificada', 'FF0000'], LESION: ['L', 'Lesionado', 'FFFF99'], ESTUDIOS: ['X', 'Estudios', '99CCFF'],
+      CLASES: ['C', 'Clases', 'FF9900'], PERMISO: ['P', 'Permiso', '800080'], VACACIONES: ['V', 'Vacaciones', 'FF99CC'],
+      ENFERMEDAD: ['E', 'Enfermedad', 'FFCC00'], TRABAJO: ['T', 'Trabajo', '808080'], OTRO: ['O', 'Otros', '00CCFF'],
+    },
+    sinMotivo: ['?', 'Sin motivo', ''],
+    fuera: ['-', 'No estaba en la lista', ''],
+    amistoso: 'AMIS.',      // encima de los días con amistoso
+  },
 };
 /** Formación con la que se abre el campo en Alineación: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-2-3-1';

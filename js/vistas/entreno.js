@@ -1,7 +1,7 @@
 // Una sesión de entrenamiento: plan por tiempos, ejercicios con su pizarra, asistencia y carga.
 import { listos } from '../entrenos/estilos.js';
 import { estado } from '../datos.js';
-import { html, icono, aFecha, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, alias, aliasCorto, hoja, segmentos } from '../ui.js';
+import { html, icono, aFecha, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, alias, aliasCorto, hoja, segmentos, euros } from '../ui.js';
 import { porPlantilla } from '../calculos.js';
 import { porQue } from '../asistencia.js';
 import { volver } from './comunes.js';
@@ -12,7 +12,7 @@ import { ico } from '../entrenos/iconos.js';
 import { dibujar } from '../entrenos/campo.js';
 import { CATEGORIAS, INTENSIDAD, cuadrar } from '../entrenos/catalogo.js';
 import { datos, cargar, puedeVer, entreno, bloquesDe, tableroDe, sumaMinutos, finDe, asistentes, disponibles, rotulos, traerTableros, planificar, vaciarCola,
-  guardar, eliminar, marcar, repartir, sinSitio, conMotivos } from '../entrenos/datos.js';
+  guardar, eliminar, marcar, repartir, sinSitio, conMotivos, multaRetraso } from '../entrenos/datos.js';
 import { respectoPartido } from '../entrenos/formularios.js';
 import { tiempos } from './entrenos.js';
 
@@ -35,9 +35,9 @@ function situacion(a) {
 }
 // Qué hace un toque en Asistencia: [botón, explicación, a quién se puede tocar].
 const MODOS = {
-  viene: ['Quién viene', '', () => true],
-  tarde: ['Retrasos', 'Toca a quien llegó tarde. Es solo un dato: la multa se pone aparte.', a => a.estado === 'VIENE'],
-  motivo: ['Motivos', 'Toca a quien faltó para decir por qué.', a => a.estado === 'FALTA'],
+  viene: ['Quién viene', () => '', () => true],
+  tarde: ['Retrasos', e => { const n = multaRetraso(e), t = ASISTENCIA.retraso; return n == null ? t.sinMulta : t.nota.replace('{importe}', euros(n)); }, a => a.estado === 'VIENE'],
+  motivo: ['Motivos', () => 'Toca a quien faltó para decir por qué.', a => a.estado === 'FALTA'],
 };
 let id = null, pestana = null, pidiendo = false, modo = 'viene';
 
@@ -80,7 +80,7 @@ function asistencia(e, bs) {
   const fichasLibres = bs.some(b => b.tablero && tableroDe(b).piezas.some(p => p.t === 'j' && !p.j));
   return html`<section class="panel en-lista-asistencia"><header class="titulo-seccion"><h2>Asistencia</h2><span>${n('VIENE')} de ${lista.length}${tarde ? ` · ${tarde} tarde` : ''}</span></header>
     ${estado.esEditor && conMotivos() && segmentos('modo-asistencia', Object.entries(MODOS).map(([k, [t]]) => [k, t]), m, 'Qué apuntar')}
-    <p class="panel-nota"><s></s>${explica || html`Toca para cambiar: viene, al margen o no viene. Las bajas salen como «no viene».${lista.some(a => a.aparte) && ` ${BAJA_ENTRENA.nota}`}`}</p>
+    <p class="panel-nota"><s></s>${explica(e) || html`Toca para cambiar: viene, al margen o no viene. Las bajas salen como «no viene».${lista.some(a => a.aparte) && ` ${BAJA_ENTRENA.nota}`}`}</p>
     <ul class="en-caras">${lista.map(a => html`<li><button type="button" class="en-cara ${a.estado} ${a.aparte && 'aparte'}" data-accion="asistencia" data-id="${a.jugador.id}" ${(!estado.esEditor || !puede(a)) && 'disabled'} aria-label="${aliasCorto(a.jugador)}: ${ESTADO[a.estado]}${a.tarde ? ', tarde' : ''}${a.razon && a.razon !== a.motivo ? `, ${porQue(a.razon).toLowerCase()}` : ''}${a.baja ? `, de baja por ${a.baja.toLowerCase()}` : ''}${diceQueVa(a) ? ', dice que va' : ''}">
       ${avatar(a.jugador, 'mini')}<span>${aliasCorto(a.jugador)}</span><small>${situacion(a)}</small></button></li>`)}</ul>
     ${fuera.length > 0 && html`<div class="en-fuera"><p><strong>Sin apuntar</strong><small>No están en la lista de ese día y no cuentan. Toca a uno para añadirlo.</small></p>
@@ -88,6 +88,18 @@ function asistencia(e, bs) {
     ${dicen.length > 0 && html`<div class="en-dicen"><h3>Han avisado</h3><ul class="lista compacta">${dicen.map(a => html`<li class="fila">${avatar(a.jugador, 'mini')}<span class="cuerpo"><strong>${aliasCorto(a.jugador)}</strong><small>${a.aviso.nota ?? 'Sin motivo'}</small></span><span class="dsp-mini ${a.aviso.estado}">${icono(a.aviso.estado === 'NO' ? 'cerrar' : 'duda')}${a.aviso.estado === 'NO' ? 'No puede' : 'Duda'}</span></li>`)}</ul></div>`}
     ${libres.size > 0 && bs.length > 0 && html`<div class="en-sin-sitio"><p><strong>${plural(libres.size, 'jugador', 'jugadores')} sin ejercicio asignado</strong><small>${[...libres].map(j => aliasCorto(estado.jugadores.find(x => x.id === j))).join(', ')}</small></p>
       ${estado.esEditor && fichasLibres && html`<button type="button" class="boton mini" data-accion="repartir-todo">${ico('repartir')}Repartir</button>`}</div>`}</section>`;
+}
+
+/** Qué ha pasado con la multa al apuntar o quitar un retraso. «Cambiar» sirve si avisó o si llegó más de 30 min tarde. */
+function contarMulta({ multa, quitada, ya, sigue, sinPoner }, j) {
+  if (multa) mensaje(`Multa de ${euros(multa.importe_total)} a ${aliasCorto(j)}`, { accion: 'Cambiar', alPulsar: () => {
+    const s = estado.sanciones.find(x => x.id === multa.id);
+    if (s) import('../formularios.js').then(m => m.formMulta(s)).catch(e => mensaje(e.message, { error: true }));
+  } });
+  else if (quitada) mensaje(`Retraso y multa de ${aliasCorto(j)}, quitados`);
+  else if (ya) mensaje(`${aliasCorto(j)} ya tenía una multa por llegar tarde ese día. No se pone otra.`);
+  else if (sigue) mensaje(`Retraso quitado. La multa de ${aliasCorto(j)} sigue, porque está pagada o alguien la cambió. Puedes borrarla en Multas.`);
+  else if (sinPoner && multaRetraso(entreno(id)) != null) mensaje('Retraso apuntado, pero sin multa: falta poner al día la base de datos.', { error: true });
 }
 
 /** Por qué faltó. Vale también para un entreno que aún no ha pasado. */
@@ -235,11 +247,11 @@ export default {
     async meter(b) { await marcar(id, b.dataset.id, 'VIENE'); },
     async asistencia(b) {
       const a = asistentes(entreno(id)).find(x => x.jugador.id === b.dataset.id), nuevo = siguiente(a);
-      if (modo === 'tarde') { await marcar(id, a.jugador.id, 'VIENE', { tarde: !a.tarde }); return; }
+      if (modo === 'tarde') { contarMulta(await marcar(id, a.jugador.id, 'VIENE', { tarde: !a.tarde }), a.jugador); return; }
       if (modo === 'motivo') { formMotivo(a); return; }
       b.classList.replace(a.estado, nuevo); // se ve al momento
       b.querySelector('small').innerHTML = situacion({ ...a, estado: nuevo, razon: nuevo === 'VIENE' ? null : a.motivo, tarde: false, marcado: true }).toString();
-      await marcar(id, b.dataset.id, nuevo);
+      contarMulta(await marcar(id, b.dataset.id, nuevo), a.jugador);
     },
     async 'repartir-todo'() {
       const e = entreno(id), lista = disponibles(e);

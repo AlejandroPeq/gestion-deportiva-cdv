@@ -43,7 +43,8 @@ function tarjeta(x, quien, i) {
       <span class="vs-jugada-texto"><small><i class="vs-punto"></i>${cat[0]}</small><strong>${x.nombre}</strong></span>
       <span class="vs-sellos">${yo && html`<span class="vs-sello tu">Sales tú</span>`}${sabida && html`<span class="vs-sello sabida">${icono('hecho')}Me la sé</span>`}${oculta && html`<span class="vs-sello">Sin compartir</span>`}</span>
     </a>
-    ${esGestor() && html`<button type="button" class="vs-compartir ${!oculta && 'si'}" data-accion="compartir" data-id="${x.id}" aria-pressed="${String(!oculta)}">${icono(oculta ? 'compartir' : 'hecho')}<span>${oculta ? 'Compartir' : 'Compartida'}</span></button>`}
+    ${esGestor() && html`<div class="vs-acciones"><a class="vs-editar" href="#/ejercicio/${x.id}" aria-label="Editar la pizarra de ${x.nombre}">${icono('editar')}<span>Editar</span></a>
+      <button type="button" class="vs-compartir ${!oculta && 'si'}" data-accion="compartir" data-id="${x.id}" aria-pressed="${String(!oculta)}">${icono(oculta ? 'compartir' : 'hecho')}<span>${oculta ? 'Compartir' : 'Compartida'}</span></button></div>`}
   </li>`;
 }
 

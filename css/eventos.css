@@ -208,7 +208,7 @@ p.ev-nota { margin-top: -8px; }
 .ev-sin-pedir { display: flex; align-items: center; gap: 12px; } .ev-sin-pedir p { flex: 1; min-width: 0; }
 
 /* ---- Pestañas: se quedan arriba al bajar ---- */
-.ev-pestanas { position: sticky; top: calc(78px + env(safe-area-inset-top, 0px)); z-index: 10; }
+.ev-pestanas { position: sticky; top: calc(78px + var(--arriba-seguro)); z-index: 10; }
 .ev-pestanas .segmentos { box-shadow: 0 10px 24px rgb(0 0 0 / .45); }
 .ev-pestanas .segmentos > * { flex: 1 1 auto; padding: 0 10px; }
 .ev-pestanas.falta-dia [data-valor=dia][aria-pressed=false]::after, .ev-pestanas.falta-plan [data-valor=plan][aria-pressed=false]::after { content: ''; position: absolute; top: 8px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--azul); }

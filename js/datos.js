@@ -427,6 +427,11 @@ export async function guardar(tabla, { id, ...campos }) {
   return fila;
 }
 
+/** Refleja la multa que ha puesto o quitado la base de datos al pasar lista (js/entrenos/datos.js). */
+export function multaDeLista({ multa, quitada }) {
+  if (multa || quitada) aplicar('sanciones', multa ? [multa] : [], quitada ? [quitada] : []);
+}
+
 export async function eliminar(tabla, id) {
   // Sin permiso la base de datos no da error, simplemente no borra nada: por eso single().
   await pedir(tabla, t => t.delete().eq('id', id).select('id').single());

@@ -35,7 +35,8 @@ export function hojas() {
   const e = estado, ahora = Date.now();
   const partidos = new Map(e.partidos.map(p => [p.id, p])), jugadores = new Map(e.jugadores.map(j => [j.id, j]));
   const lista = [];
-  const hoja = (titulo, que, filas, columnas, { privada = false, tabla, falta } = {}) => lista.push({ nombre: titulo, que, filas, columnas, privada,
+  let grupo = ''; // el apartado, para elegir hojas en la ventana del Excel
+  const hoja = (titulo, que, filas, columnas, { privada = false, tabla, falta } = {}) => lista.push({ nombre: titulo, que, grupo, filas, columnas, privada,
     falta: falta || (tabla && !hayTabla(tabla) ? 'No se ha podido leer' : '') });
 
   // Columnas que se repiten. `de` saca el partido, el jugador o el evento de cada fila.
@@ -45,6 +46,7 @@ export function hojas() {
   const porNombre = (a, b) => nombre(a.jugador).localeCompare(nombre(b.jugador), 'es');
 
   // ---- Plantilla ----------------------------------------------------------------
+  grupo = 'Plantilla';
   const moviles = new Map(e.jugador_moviles.map(m => [dueno(m), m.reclamado_at]));
   const peso = j => (j.activo ? 0 : j.juvenil ? 1 : 2);
   hoja('Plantilla', 'Jugadores, juveniles sin ficha y los que ya no están', [...e.jugadores].sort((a, b) => peso(a) - peso(b) || porPlantilla(a, b)), [
@@ -64,6 +66,7 @@ export function hojas() {
     ['Móvil vinculado desde', m => moviles.get(`t${m.id}`), 'hora']], { tabla: 'cuerpo_tecnico', privada: 'Todos, menos los móviles' });
 
   // ---- Multas y cuotas ------------------------------------------------------------
+  grupo = 'Multas y cuotas';
   const multas = [...e.sanciones].sort(porFecha).map(s => ({ ...s, temporada: temporadaDe(s.fecha), quien: multado(e, s), partido: partidos.get(s.partido_id) }));
   const tipo = p => (p?.esTecnico ? 'Cuerpo técnico' : 'Jugador');
   hoja('Multas', 'Todas, de jugadores y cuerpo técnico', multas, [['Temporada', s => s.temporada], ['Fecha', s => s.fecha, 'dia'], ['Persona', s => nombre(s.quien)], ['Apodo', s => s.quien?.apodo], ['Tipo', s => tipo(s.quien)],
@@ -85,6 +88,7 @@ export function hojas() {
     ['Importe', p => Number(p.importe), 'euros'], ['Pagada', p => si(p.pagado)], ['Fecha de pago', p => p.fecha_pago, 'dia']], { tabla: 'cuota_pagos' });
 
   // ---- Ropa e ideas ----------------------------------------------------
+  grupo = 'Ropa e ideas';
   const prendas = [...e.ropa_prendas].map(p => ({ ...p, pedido: pedidoRopa(p.pedido_id), cuenta: recuento(p.id) })).filter(p => p.pedido)
     .sort((a, b) => b.pedido.temporada.localeCompare(a.pedido.temporada) || a.pedido.nombre.localeCompare(b.pedido.nombre, 'es') || a.orden - b.orden);
   hoja('Pedido de ropa', 'Cuántas de cada talla hay que pedir de cada prenda', prendas, [['Temporada', p => p.pedido.temporada], ['Pedido', p => p.pedido.nombre], ['Prenda', p => p.nombre], ['Tipo', p => TIPOS[p.tipo]?.texto],
@@ -105,6 +109,7 @@ export function hojas() {
     ['Propuesta por', i => (dueno(i) ? nombre(persona(dueno(i))) : 'Gestores')], ['Situación', i => ESTADOS_IDEA[i.estado]], ['Votos', i => votosDe(i.id).length], ['Fecha', i => i.created_at, 'hora']], { tabla: 'club_ideas' });
 
   // ---- Partidos --------------------------------------------------------------------
+  grupo = 'Partidos';
   const hechos = new Set(jugados(e.partidos).map(p => p.id));
   const calendario = [...e.partidos].sort(porFecha).map(p => ({ ...p, citados: e.participaciones.filter(x => x.partido_id === p.id && x.convocado), leidas: p.convocatoria_publicada_at ? lecturas(p) : null }));
   hoja('Partidos', 'Liga, copa y amistosos, con su convocatoria', calendario, [...elPartido(p => p), ['Casa o fuera', p => (p.local_visitante === 'LOCAL' ? 'Casa' : 'Fuera')],
@@ -124,6 +129,7 @@ export function hojas() {
     ['Respuesta', d => ESTADOS[d.estado]?.[2] ?? d.estado], ['Nota', d => d.nota], ['Lo apuntó', d => (d.por_gestor ? 'Un gestor' : 'El jugador')], ['Respondido', d => d.respondido_at, 'hora']], { privada: true, tabla: 'disponibilidad' });
 
   // ---- Estadísticas -------------------------------------------------------------------
+  grupo = 'Estadísticas';
   const apuntes = APUNTES.map(a => [a.texto, x => x[a.campo] ?? 0]);
   const actuaciones = conPartido(e.participaciones).sort((a, b) => porFecha(a.partido, b.partido) || b.titular - a.titular || porPuesto(a, b));
   hoja('Estadísticas por partido', 'Minutos, goles, asistencias, tarjetas y demás, partido a partido', actuaciones, [...elPartido(x => x.partido), ...elJugador,
@@ -141,6 +147,7 @@ export function hojas() {
     ['Técnico', t => fichas.get(t.rffm_tecnico)?.nombre ?? t.nombre], ['Función', t => (t.funcion === 'OTRO' ? t.detalle ?? 'Técnico' : FUNCION_ACTA[t.funcion])], ['Amarillas', t => t.amarillas ?? 0], ['Rojas', t => Number(expulsado(t))]], { tabla: 'tecnicos_partido' });
 
   // ---- Entrenos (js/entrenos/datos.js: se piden aparte) ----------------------------------
+  grupo = 'Entrenos';
   const deEntrenos = { privada: true, falta: entrenos.cargado ? '' : entrenos.error ?? 'No se han podido leer' };
   const sesiones = [...entrenos.entrenamientos].sort(porFecha).map(s => ({ ...s, temporada: temporadaEn(s.fecha), bloques: bloquesDe(s.id), gente: s.cancelado ? [] : enEntreno(s) }));
   const cuantos = (s, k) => (s.cancelado ? '' : s.gente.filter(a => a.estado === k).length);
@@ -166,6 +173,7 @@ export function hojas() {
   hoja('Mis ejercicios', 'La biblioteca de ejercicios del equipo', [...entrenos.ejercicios].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), deEjercicio, deEntrenos);
 
   // ---- Eventos -------------------------------------------------------------------------------
+  grupo = 'Eventos';
   const eventos = [...e.eventos].sort((a, b) => aFecha(a.fecha ?? a.created_at) - aFecha(b.fecha ?? b.created_at)).map(x => ({ ...x, cuenta: ev.cuenta(x), menu: ev.decidida(x.id, 'PLAN'), donde: ev.sitio(x), grupos: ev.asistentes(x.id), gente: ev.invitados(x) }));
   const situacionEvento = x => (x.cancelado ? 'Cancelado' : !x.publicado_at ? 'Borrador' : ev.terminado(x) ? 'Terminado' : 'Publicado');
   // Si se paga algo: { le toca, ha pagado } de cada persona que va.
@@ -202,6 +210,7 @@ export function hojas() {
   hoja('Votos de eventos', 'Qué ha votado cada jugador', votos, [...elEvento, ['Se elige', v => claseDe(v.opcion)], ['Opción', v => v.opcion.titulo], ['Día propuesto', v => v.opcion.fecha, 'hora'], ['Jugador', v => nombre(v.jugador)], ['Votado', v => v.votado_at, 'hora']], { privada: BORRADORES, tabla: 'evento_votos' });
 
   // ---- El grupo (RFFM) --------------------------------------------------------------------------
+  grupo = 'El grupo (RFFM)';
   hoja('Clasificación', 'La del grupo, jornada a jornada', [...e.clasificacion].sort((a, b) => recientes(a, b) || b.jornada - a.jornada || a.posicion - b.posicion), [['Temporada', f => f.temporada], ['Jornada', f => f.jornada], ['Puesto', f => f.posicion], ['Equipo', f => f.equipo], ['Puntos', f => f.puntos],
     ['Jugados', f => f.pj], ['Ganados', f => f.pg], ['Empatados', f => f.pe], ['Perdidos', f => f.pp], ['Goles a favor', f => f.gf], ['Goles en contra', f => f.gc], ['Puntos de sanción', f => f.puntos_sancion]], { tabla: 'clasificacion' });
   hoja('Resultados del grupo', 'Todos los partidos de la liga', [...e.partidos_liga].sort((a, b) => recientes(a, b) || a.jornada - b.jornada || (a.fecha ?? '').localeCompare(b.fecha ?? '')), [['Temporada', p => p.temporada], ['Jornada', p => p.jornada], ['Fecha', p => p.fecha, 'dia'], ['Hora', p => p.hora?.slice(0, 5)],
