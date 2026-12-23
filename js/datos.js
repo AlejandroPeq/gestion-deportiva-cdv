@@ -40,7 +40,7 @@ const COLUMNAS = {
   // Quién puede ir a cada partido. Solo lo leen los editores; cada jugador, lo suyo (js/disponibilidad.js).
   disponibilidad: 'id,partido_id,jugador_id,estado,nota,por_gestor,respondido_at',
   // La lista de los convocados el día del partido (js/lista.js). Solo la ven los editores.
-  partido_asistencia: 'id,partido_id,jugador_id,estado,motivo,tarde',
+  partido_asistencia: 'id,partido_id,jugador_id,tecnico_id,estado,motivo,tarde',
   // Cuotas
   cuotas: 'id,concepto,importe,fecha',
   cuota_pagos: 'id,cuota_id,jugador_id,importe,pagado,fecha_pago',
@@ -434,27 +434,15 @@ export function multaDeLista({ multa, quitada }) {
   if (multa || quitada) aplicar('sanciones', multa ? [multa] : [], quitada ? [quitada] : []);
 }
 
-/** Refleja lo que se ha marcado de un convocado. */
+/** true si en los partidos se puede pasar lista al cuerpo técnico. */
+export const tecnicosEnLista = () => hayTabla('partido_asistencia') && COLUMNAS.partido_asistencia.includes('tecnico_id');
+/** Refleja lo que se ha marcado de un convocado o de un técnico. */
 export const apuntarEnPartido = fila => aplicar('partido_asistencia', [fila]);
 
 export async function eliminar(tabla, id) {
   // Sin permiso la base de datos no da error, simplemente no borra nada: por eso single().
   await pedir(tabla, t => t.delete().eq('id', id).select('id').single());
   aplicar(tabla, [], [id]);
-}
-
-/** Suma un recargo a varias multas. La condición evita duplicarlo si otro editor ya lo aplicó. */
-export async function recargar(multas) {
-  let hechas = 0;
-  for (const n of [1, 0]) {
-    const ids = multas.filter(s => s.recargos === n).map(s => s.id);
-    if (!ids.length) continue;
-    const filas = await pedir('sanciones', t => t.update({ recargos: n + 1 })
-      .in('id', ids).eq('recargos', n).eq('pagada', false).select(COLUMNAS.sanciones));
-    aplicar('sanciones', filas);
-    hechas += filas.length;
-  }
-  return hechas;
 }
 
 export async function guardarConvocatoria(filas, quitar) {

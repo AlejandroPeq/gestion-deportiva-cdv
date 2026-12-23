@@ -67,6 +67,8 @@ export const porPosicion = dorsal => (a, b) => porPuesto({ jugador: a, dorsal: d
 // `recargos_debidos` cuántos recargos tocan ya.
 const debidos = s => Math.min(MAX_RECARGOS, s.recargos_debidos ?? 0);
 export const fueraDePlazo = s => !s.pagada && debidos(s) > s.recargos;
+/** El recargo que ya le toca: 2 (se duplica) o 4. Lo pone el gestor al editar la multa. */
+export const vecesDebidas = s => 2 ** debidos(s);
 /** Nota 1: agotados los recargos, el jugador no puede ir convocado hasta que pague. */
 export const bloquea = s => !s.pagada && s.recargos >= MAX_RECARGOS && (s.no_convocable ?? true);
 /** Las que ya deben llevar un recargo más según la normativa. */
@@ -109,12 +111,14 @@ export const sinMultas = e => {
   return e.jugadores.filter(j => j.activo && !con.has(j.id)).sort(porPlantilla);
 };
 
+/** Si esa multa le deja fuera de ese partido, por su sanción deportiva. */
+export const dejaFuera = (e, s, p) => s.sancion_deportiva !== 'NINGUNA' && partidoDeSancion(e, s)?.id === p.id;
 /** Motivos por los que un jugador no debería ir convocado a un partido. */
 export function impedimentos(e, jugadorId, p) {
   const avisos = [];
   const suyas = e.sanciones.filter(s => s.jugador_id === jugadorId);
   if (suyas.some(bloquea)) avisos.push('No convocable: debe pagar la multa');
-  if (suyas.some(s => s.sancion_deportiva !== 'NINGUNA' && partidoDeSancion(e, s)?.id === p.id)) avisos.push('Sanción deportiva para este partido');
+  if (suyas.some(s => dejaFuera(e, s, p))) avisos.push('Sanción deportiva para este partido');
   const baja = bajaEn(e, jugadorId, diaISO(aFecha(p.fecha)));
   if (baja) avisos.push(`De baja: ${MOTIVOS_BAJA[baja.motivo].toLowerCase()}`);
   const tarjetas = baja?.motivo !== 'SANCION' && sancionEn(e, jugadorId, p); // la baja apuntada por un gestor ya lo dice

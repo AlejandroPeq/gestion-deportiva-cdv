@@ -5,7 +5,7 @@
 // `estado.disponibilidad` y las de los entrenos en js/entrenos/datos.js.
 // Lo usan Inicio, el partido, la convocatoria, la cuenta y la vista Disponibilidad. Clases con prefijo dsp-; la tarjeta de Inicio es semana-dsp porque .pieza da color a lo que contiene "p-".
 import { estado, jugador, hayTabla, pedir, rpcLlave, quienEs, refrescar, avisar } from './datos.js';
-import { sancionEn, bajaEn, MOTIVOS_BAJA, porPlantilla, porFecha } from './calculos.js';
+import { sancionEn, bloquea, dejaFuera, bajaEn, MOTIVOS_BAJA, porPlantilla, porFecha } from './calculos.js';
 import { DIAS_DISPONIBILIDAD, ENTRENO_INICIO } from './config.js';
 import { html, icono, hoja, mensaje, aFecha, dia, diaISO, diaLargo, hora } from './ui.js';
 import { miJugador, miPersona, unido, elegirJugador } from './identidad.js';
@@ -207,13 +207,16 @@ export const verTodos = () => estado.esEditor && hayTabla('disponibilidad');
 export const respuestaDe = (p, jugadorId) => estado.disponibilidad.find(d => d.partido_id === p.id && d.jugador_id === jugadorId) ?? null;
 /**
  * La plantilla repartida por respuesta: { SI, DUDA, NO, FALTA }, cada una con [{ jugador, r, baja }].
- * Quien está de baja ese día y no ha contestado cuenta como que no puede. El sancionado por tarjetas, haya dicho lo que haya dicho.
+ * Quien está de baja ese día y no ha contestado cuenta como que no puede. El sancionado, por tarjetas o por
+ * una multa con sanción deportiva, y el que no es convocable por no pagar, hayan dicho lo que hayan dicho: su respuesta no se borra, y vuelve a contar después.
  */
 export function repaso(p) {
   const grupos = { SI: [], DUDA: [], NO: [], FALTA: [] }, cuando = diaISO(aFecha(p.fecha));
+  const deudores = new Set(estado.sanciones.filter(bloquea).map(s => s.jugador_id));
+  const castigados = new Set(estado.sanciones.filter(s => dejaFuera(estado, s, p)).map(s => s.jugador_id));
   estado.jugadores.filter(j => j.activo).sort(porPlantilla).forEach(j => {
-    const r = respuestaDe(p, j.id), b = bajaEn(estado, j.id, cuando), s = b?.motivo !== 'SANCION' && sancionEn(estado, j.id, p);
-    grupos[s?.segura ? 'NO' : r?.estado ?? (b ? 'NO' : 'FALTA')].push({ jugador: j, r, baja: b && MOTIVOS_BAJA[b.motivo], sancion: s ? s.texto : null });
+    const r = respuestaDe(p, j.id), b = bajaEn(estado, j.id, cuando), s = b?.motivo !== 'SANCION' && sancionEn(estado, j.id, p), debe = deudores.has(j.id), castigo = castigados.has(j.id);
+    grupos[s?.segura || debe || castigo ? 'NO' : r?.estado ?? (b ? 'NO' : 'FALTA')].push({ jugador: j, r, baja: b && MOTIVOS_BAJA[b.motivo], sancion: [debe && 'Debe pagar la multa', castigo && 'Sanción deportiva', s && s.texto].filter(Boolean).join(' · ') || null });
   });
   return grupos;
 }

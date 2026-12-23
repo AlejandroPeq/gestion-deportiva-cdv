@@ -65,7 +65,7 @@ export default base => ({
         { t: 'Por cobrar', v: euros(pendiente), d: deudas.length ? `Deben ${plural(deudas.length, 'persona')}` : 'Nadie debe nada' },
         { t: 'Cobrado', v: euros(cobrado), d: `Temporada ${estado.temporada}`, barra: pendiente + cobrado ? cobrado / (pendiente + cobrado) : 0 },
         { t: 'Multas puestas', v: temporada.length, d: `${temporada.filter(s => s.contexto === 'PARTIDO').length} en partidos` },
-        { t: 'Fuera de plazo', v: atrasadas.length, tono: atrasadas.length > 0 && 'mal', d: atrasadas.length && estado.esEditor ? html`<button type="button" class="m-mas" data-accion="recargar">Aplicar recargo</button>` : 'Con recargo por aplicar' },
+        { t: 'Fuera de plazo', v: atrasadas.length, tono: atrasadas.length > 0 && 'mal', d: 'Con recargo por poner' },
         { t: 'No convocables', v: bloqueados.length, tono: bloqueados.length > 0 && 'mal', d: bloqueados.length ? bloqueados.map(m => alias(m.jugador)).join(', ') : 'Todos pueden jugar' },
       ])}
       ${hay ? html`<div class="m-con-lado"><div data-resultados>${cuerpo(historial)}</div>${historial ? motivos(temporada) : quien(deudas)}</div>` : cuerpo(historial)}

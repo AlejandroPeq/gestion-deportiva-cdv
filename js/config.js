@@ -183,6 +183,52 @@ export const REGALOS = {
   },
 };
 
+// ---- Tu temporada (el «wrapped» de cada jugador) -----------------------------------------
+// Un recorrido por lo que ha hecho cada uno: minutos, goles, su socio, los entrenos… Sale en Inicio unos días, dos veces por
+// temporada, y solo ve el suyo quien ha dicho quién es. No usa la base de datos: se calcula en el móvil (js/wrapped.js y js/wrapped/).
+//   activo     false: no sale nunca
+//   dias       cuántos días está en Inicio
+//   segundos   lo que dura cada escena antes de pasar sola a la siguiente
+//   espera     días desde el último partido hasta que sale, para que dé tiempo a que llegue el acta
+//   multas     false: sin la escena de lo que ha puesto en el bote
+//   particulas cuántas flotan de fondo; 0, ninguna. Si un móvil modesto va a tirones, con 2500 siguen luciendo
+//   cartas     la media (de 45 a 99) desde la que la carta del final es especial, de oro o de plata; por debajo, azul
+//   ediciones  cada una: titulo y pasado (cómo se nombra) y, si hace falta cambiarla:
+//     activo   false: esa no sale
+//     desde    'AAAA-MM-DD' para fijar el día. Con null se calcula sola: al acabar la primera vuelta y al acabar la liga
+//     dias     otra duración solo para esa. Con null, la de arriba
+//   titulos    el apodo que le toca a cada uno al final, con su frase. La clave no se cambia; el texto, sí
+// Para verlo antes de que salga: con usuario de gestor, en tu cuenta, «Tu temporada: vista previa».
+export const WRAPPED = {
+  activo: true,
+  dias: 7,
+  segundos: 7,
+  espera: 1,
+  multas: true,
+  particulas: 5000,
+  cartas: { especial: 88, oro: 78, plata: 68 },
+  ediciones: {
+    MITAD: { titulo: 'Tu primera vuelta', pasado: 'esta ha sido tu primera vuelta', activo: true, desde: null, dias: null },
+    FINAL: { titulo: 'Tu temporada', pasado: 'esta ha sido tu temporada', activo: true, desde: null, dias: null },
+  },
+  titulos: {
+    CERROJO: ['El Cerrojo', 'Por tu portería no pasa cualquiera.'],
+    GUARDIAN: ['El Guardián', 'La última palabra siempre es tuya.'],
+    KILLER: ['El Killer', 'Si la pelota te cae en el área, ya se sabe.'],
+    CEREBRO: ['El Cerebro', 'Ves el pase antes que nadie.'],
+    REVULSIVO: ['El Revulsivo', 'Sales del banquillo y cambia el partido.'],
+    INCOMBUSTIBLE: ['El Incombustible', 'El partido se acaba y tú sigues.'],
+    MURO: ['El Muro', 'Se te puede rodear, pero no pasar.'],
+    TALISMAN: ['El Talismán', 'Cuando juegas tú, el equipo suma más.'],
+    PROFESIONAL: ['El Profesional', 'Llueva o truene, estás en el entreno.'],
+    GUERRERO: ['El Guerrero', 'Cada balón es el último.'],
+    CABALLERO: ['El Caballero', 'Muchos minutos y ni una tarjeta.'],
+    PULMON: ['El Pulmón', 'Entras con el partido en marcha y le das aire.'],
+    MOTOR: ['El Motor', 'Sin ti, esto no arranca.'],
+    COMODIN: ['El Comodín', 'Donde haga falta, allí estás.'],
+  },
+};
+
 // ---- Fotos de los partidos (Partidos > Fotos) ---------------------------------------
 // Quién las ve no se cambia aquí: lo decide fotos_partidos(), en supabase/1_base_de_datos.sql.
 export const FOTOS = {

@@ -9,6 +9,7 @@
 .pl-panel.plegada .pl-plegar { margin-bottom: -20px; }
 
 .pl-lista { margin: 0 -8px -8px; }
+.pl-tecnicos { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 0 12px; padding-top: 16px; border-top: 1px solid var(--linea); } .pl-tecnicos h3 { font-size: 1.05rem; font-weight: 500; }
 .pl-fila { border-radius: 20px; }
 .pl-fila + .pl-fila { margin-top: 2px; }
 .pl-fila.abierta { margin-block: 6px; background: var(--sup-2); }

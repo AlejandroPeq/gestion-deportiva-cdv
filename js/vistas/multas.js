@@ -1,6 +1,6 @@
-import { estado, recargar } from '../datos.js';
-import { morosos, multasTemporada, recientes, total, recargables, multado, rutaFicha } from '../calculos.js';
-import { html, icono, alias, avatar, euros, plural, vacio, confirmar, mensaje, segmentos } from '../ui.js';
+import { estado } from '../datos.js';
+import { morosos, multasTemporada, recientes, total, rutaFicha } from '../calculos.js';
+import { html, icono, alias, avatar, euros, plural, vacio, segmentos } from '../ui.js';
 import { caja, filaMulta, flotante } from './comunes.js';
 import { mesMultas, accionesMes, reiniciarMes } from './multas-mes.js';
 import { podioMultas, elegirPodio, estrenarPodio, montarPodio, verPanel, verVertice } from './podio-multas.js';
@@ -10,13 +10,10 @@ let verHistorial = 'lista'; // 'lista' o 'mes'
 let arriba = false;         // al cambiar de forma de ver se empieza desde arriba
 
 function pendientes() {
-  const deudas = morosos(estado);
-  const atrasadas = recargables(estado);
+  // Primero, quien tiene la multa más reciente; dentro de cada uno, también de la más nueva a la más antigua.
+  const deudas = morosos(estado).sort((a, b) => recientes(a.multas[0], b.multas[0]) || b.total - a.total);
   if (!deudas.length) return vacio('Todo pagado', 'Nadie debe nada ahora mismo.');
   return html`
-    ${estado.esEditor && atrasadas.length > 0 && html`<div class="alerta">${icono('alerta')}<span><strong>${plural(atrasadas.length, 'multa')} fuera de plazo</strong>
-      <small>Sin pagar tras dos entrenos o partidos a los que ha ido. Aplica el recargo en cascada a todas las pendientes de pago.</small></span>
-      <button type="button" class="boton mini" data-accion="recargar">Recargar</button></div>`}
     <div class="columnas">${deudas.map(m => html`<section class="deuda">
       <a class="deuda-jugador" href="${rutaFicha(m.jugador)}">${avatar(m.jugador)}<span class="cuerpo"><strong>${alias(m.jugador)}</strong>
         <small class="${m.bloqueado && 'texto-mal'}">${m.bloqueado ? 'No convocable' : plural(m.multas.length, 'multa')}</small></span><b>${euros(m.total)}</b></a>
@@ -47,15 +44,6 @@ export default {
     filtrar: b => { filtro = b.dataset.valor; return 'repintar'; },
     'ver-historial': b => { verHistorial = b.dataset.valor; arriba = true; return 'repintar'; },
     ...accionesMes,
-    async recargar() {
-      const lista = recargables(estado);
-      const nombres = [...new Set(lista.map(s => alias(multado(estado, s))))].join(', ');
-      if (!await confirmar({
-        titulo: 'Aplicar recargo', boton: 'Duplicar', peligro: false,
-        texto: `Se duplicará en cascada el importe de ${lista.length === 1 ? 'la multa' : `las ${lista.length} multas`} fuera de plazo (${nombres}). Son ${euros(total(lista))} más en total.`,
-      })) return;
-      mensaje(`Recargo aplicado a ${plural(await recargar(lista), 'multa')}`);
-    },
   },
   alEntrar(...a) { reiniciarMes(); return estrenarPodio(...a); },
   montar(el) {

@@ -25,6 +25,7 @@ import { cargarMia } from './disponibilidad.js';
 import { verTiempo } from './tiempo.js';
 import { vigilarVersion } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
+import { vigilarWrapped } from './wrapped.js';
 import { vigilarPresencia } from './presencia.js';
 import './activos.js'; // la tira de Inicio, los mensajes y su aviso
 import './avisos.js'; // botón de ajustes y alta de este móvil
@@ -375,4 +376,5 @@ refrescar().then(() => {
 window.cdvLista = true; // la app ha arrancado: lo mira index.html
 vigilarVersion(() => !!vista?.sucio?.());
 vigilarCumples(); // la ventana del cumpleaños de un compañero, una vez al día
+vigilarWrapped(); // «Tu temporada», cuando toca
 setTimeout(vigilarPresencia, 1500); // el halo de quien está en la app: después de pintar, que no es urgente

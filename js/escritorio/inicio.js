@@ -9,6 +9,7 @@ import { tarjetaEntreno, tarjetaSemana, verTodos, admite, respuestaDe, repaso, c
 import { hayCuotas, deudores, euros as eurosCuota } from '../cuotas/calculos.js';
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { tarjetaCumple } from '../cumples.js';
+import { tarjetaWrapped } from '../wrapped.js';
 import { planEquipo } from '../vistas/inicio.js';
 import { tiraActivos } from '../activos.js';
 import { panel, cifras, chip, persona } from './piezas.js';
@@ -61,7 +62,7 @@ export default base => ({
     const activos = estado.jugadores.filter(j => j.activo), conRespuestas = sig && verTodos() && admite(sig);
     const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length || (conRespuestas && respuestaDe(sig, j.id)?.estado === 'NO')) : [];
     const deben = deudas(), entreno = tarjetaEntreno(), semana = tarjetaSemana(), evento = planEquipo(), cumple = tarjetaCumple();
-    const despues = ps.filter(p => sig && p !== sig && p.estado === 'PROGRAMADO' && p.fecha > sig.fecha), agenda = [cumple, entreno, semana, evento].filter(x => String(x)), gestor = estado.esEditor && sig;
+    const despues = ps.filter(p => sig && p !== sig && p.estado === 'PROGRAMADO' && p.fecha > sig.fecha), agenda = [tarjetaWrapped(), cumple, entreno, semana, evento].filter(x => String(x)), gestor = estado.esEditor && sig;
     const top = campo => estadisticas(estado, oficiales(ps)).filter(s => s.jugador && s[campo] > 0).sort((x, y) => y[campo] - x[campo]).slice(0, 6);
     const goleadores = top('goles'), dif = b.gf - b.gc;
     const local = deLiga(hechos).filter(p => p.local_visitante === 'LOCAL'), visita = deLiga(hechos).filter(p => p.local_visitante !== 'LOCAL');

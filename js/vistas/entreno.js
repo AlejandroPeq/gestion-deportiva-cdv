@@ -1,9 +1,9 @@
 // Una sesión de entrenamiento: plan por tiempos, ejercicios con su pizarra, asistencia y carga.
 import { listos } from '../entrenos/estilos.js';
 import { estado } from '../datos.js';
-import { html, icono, aFecha, diaISO, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, alias, aliasCorto } from '../ui.js';
-import { porPlantilla } from '../calculos.js';
-import { listos as listaLista, seccionEntreno, panelMultas, accionesLista, reiniciar } from '../lista.js';
+import { html, icono, aFecha, diaISO, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, alias, aliasCorto, claveDe } from '../ui.js';
+import { porPlantilla, cuerpoActivo, comoTecnico } from '../calculos.js';
+import { listos as listaLista, seccionEntreno, filasTecnicos, panelMultas, accionesLista, reiniciar } from '../lista.js';
 import { volver, volverDe, opciones } from './comunes.js';
 import { lineaTiempo, deEntreno } from '../tiempo.js';
 import { amplia } from '../escritorio.js';
@@ -11,7 +11,7 @@ import { ico } from '../entrenos/iconos.js';
 import { dibujar } from '../entrenos/campo.js';
 import { CATEGORIAS, INTENSIDAD, cuadrar } from '../entrenos/catalogo.js';
 import { datos, cargar, puedeVer, entreno, bloquesDe, tableroDe, sumaMinutos, finDe, asistentes, disponibles, rotulos, traerTableros, planificar, vaciarCola,
-  guardar, eliminar, marcar, repartir, sinSitio, conMotivos } from '../entrenos/datos.js';
+  guardar, eliminar, marcar, repartir, sinSitio, conMotivos, conTecnicos, marcasTecnicos } from '../entrenos/datos.js';
 import { respectoPartido } from '../entrenos/formularios.js';
 import { tiempos } from './entrenos.js';
 
@@ -49,16 +49,18 @@ function filaBloque(b, inicio, i, quien) {
 }
 
 /** Lo que necesita js/lista.js. `basica`: a la base de datos le faltan los retrasos y los motivos. */
-const pasarLista = e => ({ clase: 'entreno', id: e.id, contexto: 'ENTRENAMIENTO', dia: diaISO(aFecha(e.fecha)), filas: asistentes(e), basica: !conMotivos() });
+const pasarLista = e => ({ clase: 'entreno', id: e.id, contexto: 'ENTRENAMIENTO', dia: diaISO(aFecha(e.fecha)), filas: asistentes(e),
+  tecnicos: conTecnicos() ? filasTecnicos(marcasTecnicos(e), e.lista_cerrada) : [], basica: !conMotivos() });
 
 function asistencia(e, bs) {
   const l = pasarLista(e), libres = new Set(l.filas.filter(a => a.estado === 'VIENE').map(a => a.jugador.id));
   bs.forEach(b => (b.jugadores ?? []).forEach(j => libres.delete(j)));
-  const fuera = e.lista_cerrada && estado.esEditor ? estado.jugadores.filter(j => j.activo && !l.filas.some(a => a.jugador.id === j.id)).sort(porPlantilla) : [];
+  const fuera = e.lista_cerrada && estado.esEditor ? estado.jugadores.filter(j => j.activo && !l.filas.some(a => a.jugador.id === j.id)).sort(porPlantilla)
+    .concat(conTecnicos() ? cuerpoActivo(estado).filter(t => !l.tecnicos.some(a => a.jugador.id === t.id)).map(comoTecnico) : []) : [];
   const fichasLibres = bs.some(b => b.tablero && tableroDe(b).piezas.some(p => p.t === 'j' && !p.j));
   return seccionEntreno(l, html`
     ${fuera.length > 0 && html`<div class="en-fuera"><p><strong>Sin apuntar</strong><small>No están en la lista de ese día y no cuentan. Toca a uno para añadirlo.</small></p>
-      <ul>${fuera.map(j => html`<li><button type="button" data-accion="meter" data-id="${j.id}" aria-label="Añadir a ${alias(j)}">${avatar(j, 'mini')}<span>${aliasCorto(j)}</span>${icono('mas')}</button></li>`)}</ul></div>`}
+      <ul>${fuera.map(j => html`<li><button type="button" data-accion="meter" data-id="${claveDe(j)}" aria-label="Añadir a ${alias(j)}">${avatar(j, 'mini')}<span>${aliasCorto(j)}</span>${icono('mas')}</button></li>`)}</ul></div>`}
     ${libres.size > 0 && bs.length > 0 && html`<div class="en-sin-sitio"><p><strong>${plural(libres.size, 'jugador', 'jugadores')} sin ejercicio asignado</strong><small>${[...libres].map(j => aliasCorto(estado.jugadores.find(x => x.id === j))).join(', ')}</small></p>
       ${estado.esEditor && fichasLibres && html`<button type="button" class="boton mini" data-accion="repartir-todo">${ico('repartir')}Repartir</button>`}</div>`}`);
 }

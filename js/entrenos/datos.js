@@ -1,6 +1,6 @@
 // Datos de los entrenamientos. Van aparte de js/datos.js: solo
 // los leen los editores y solo se piden al entrar en la sección, así no pesan a los demás.
-import { estado, pedir, avisar, rpc, entrenosPrivados, multaDeLista } from '../datos.js';
+import { estado, pedir, avisar, rpc, entrenosPrivados, multaDeLista, dueno, quienEs, esTecnico } from '../datos.js';
 import { bajaEn, MOTIVOS_BAJA, porPlantilla, dorsales } from '../calculos.js';
 import { BAJA_ENTRENA } from '../config.js';
 import { deNorma } from '../normativa.js';
@@ -14,12 +14,14 @@ const COLUMNAS = {
   entrenamientos: 'id,fecha,duracion,titulo,objetivo,lugar,cancelado,valoracion,notas,lista_cerrada',
   ejercicios: 'id,nombre,categoria,minutos,intensidad,descripcion,tablero,compartido_at',
   entrenamiento_ejercicios: `${BLOQUE},tablero`,
-  entrenamiento_asistencia: 'id,entrenamiento_id,jugador_id,estado,motivo,tarde',
+  entrenamiento_asistencia: 'id,entrenamiento_id,jugador_id,tecnico_id,estado,motivo,tarde',
   disponibilidad_entreno: 'id,entrenamiento_id,jugador_id,estado,nota', // lo que dice cada jugador
 };
 // Sin las columnas nuevas (base de datos sin poner al día) todo sigue como antes: solo faltan los motivos y los retrasos.
-const ANTES = { entrenamientos: COLUMNAS.entrenamientos.replace(',lista_cerrada', ''), entrenamiento_asistencia: COLUMNAS.entrenamiento_asistencia.replace(',motivo,tarde', '') };
+const ANTES = { entrenamientos: COLUMNAS.entrenamientos.replace(',lista_cerrada', ''), entrenamiento_asistencia: COLUMNAS.entrenamiento_asistencia.replace(',motivo,tarde', '').replace(',tecnico_id', '') };
 let completo = true;
+/** true si se puede pasar lista al cuerpo técnico. */
+export const conTecnicos = () => COLUMNAS.entrenamiento_asistencia.includes('tecnico_id');
 /** true si se pueden apuntar motivos y retrasos. */
 export const conMotivos = () => completo;
 const TABLAS = Object.keys(COLUMNAS);
@@ -58,6 +60,8 @@ async function leerConRepuesto(tabla) {
   const pedidas = COLUMNAS[tabla]; // las dos tablas se leen a la vez: la otra puede haberlas cambiado ya
   try { return await leer(tabla, pedidas); } catch (e) {
     if (!e.message.startsWith('Falta poner al día') || pedidas === ANTES[tabla]) throw e;
+    // Puede faltar solo lo del cuerpo técnico, que es lo último que se añadió.
+    if (tabla === 'entrenamiento_asistencia' && pedidas.includes(',tecnico_id')) { COLUMNAS[tabla] = pedidas.replace(',tecnico_id', ''); return leerConRepuesto(tabla); }
     completo = false;
     Object.assign(COLUMNAS, ANTES);
     return leer(tabla, COLUMNAS[tabla]);
@@ -147,6 +151,8 @@ export function asistentes(e) {
     return { jugador: j, estado: situacion, razon: situacion === 'VIENE' ? null : marca?.motivo ?? baja?.motivo ?? null, tarde: situacion === 'VIENE' && !!marca?.tarde, baja: baja && MOTIVOS_BAJA[baja.motivo], motivo: baja?.motivo, aparte: !!baja && BAJA_ENTRENA.motivos.includes(baja.motivo), marcado: marcas.has(j.id), aviso };
   });
 }
+/** Lo marcado del cuerpo técnico en una sesión. No entra en asistentes(): ni en los ejercicios ni en los porcentajes. */
+export const marcasTecnicos = e => deSesion('entrenamiento_asistencia', e.id).filter(a => a.tecnico_id != null);
 /** Lesionado o enfermo que no entrenó con el grupo: ese día no cuenta en su porcentaje de asistencia. */
 export const excusado = a => excusada({ estado: a.estado, motivo: a.razon });
 export const disponibles = e => asistentes(e).filter(a => a.estado === 'VIENE').map(a => a.jugador);
@@ -210,21 +216,22 @@ export async function copiarEntreno(e, campos) {
   return crearEntreno({ duracion: e.duracion, titulo: e.titulo, objetivo: e.objetivo, lugar: e.lugar, ...campos }, bloquesDe(e.id));
 }
 /**
- * `motivo` (si falta) y `tarde` (si viene) se quitan solos al cambiar de situación. `multa`: el motivo de js/normativa.js que le toca, o null.
+ * `id`: de un jugador o, para el cuerpo técnico, 't' y su número. `motivo` (si falta) y `tarde` (si viene) se quitan solos al cambiar de situación. `multa`: el motivo de js/normativa.js que le toca, o null.
  * La base de datos la pone, la cambia o la retira. Devuelve { multa, quitada, ya, sigue }: qué ha pasado con ella.
  */
-export async function marcar(entrenoId, jugadorId, situacion, { motivo = null, tarde = false, multa = null } = {}) {
-  const suya = a => a.entrenamiento_id === entrenoId && a.jugador_id === jugadorId;
-  const suyo = { p_entreno: entrenoId, p_jugador: jugadorId, p_estado: situacion, p_motivo: motivo, p_tarde: tarde };
+export async function marcar(entrenoId, id, situacion, { motivo = null, tarde = false, multa = null } = {}) {
+  const suya = a => a.entrenamiento_id === entrenoId && dueno(a) === id;
+  const suyo = { p_entreno: entrenoId, p_jugador: null, ...quienEs(id), p_estado: situacion, p_motivo: motivo, p_tarde: tarde };
   const hecho = ({ asistencia, ...r }) => { multaDeLista(r); poner('entrenamiento_asistencia', [asistencia], suya); return r; };
   const siFalta = e => { if (e.codigo !== 'PGRST202') throw e; }; // la base de datos no tiene esa función: sin poner al día
   try { return hecho(await rpc('marcar_asistencia', { ...suyo, p_partido: null, ...deNorma('ENTRENAMIENTO', multa) })); } catch (e) { siFalta(e); }
+  if (esTecnico(id)) throw new Error('Para pasar lista al cuerpo técnico falta poner al día la base de datos.');
   // La versión anterior solo sabe poner la multa de «Llegar tarde».
   try {
     const r = hecho(await rpc('pasar_lista', { ...suyo, p_importe: multa === 'TARDE' ? deNorma('ENTRENAMIENTO', multa).p_importe : null }));
     return { ...r, sinPoner: !!multa && !r.multa && !r.ya };
   } catch (e) { siFalta(e); }
-  const [fila] = await pedir('entrenamiento_asistencia', t => t.upsert({ entrenamiento_id: entrenoId, jugador_id: jugadorId, estado: situacion, ...(completo && { motivo, tarde }) }, { onConflict: 'entrenamiento_id,jugador_id' })
+  const [fila] = await pedir('entrenamiento_asistencia', t => t.upsert({ entrenamiento_id: entrenoId, jugador_id: id, estado: situacion, ...(completo && { motivo, tarde }) }, { onConflict: 'entrenamiento_id,jugador_id' })
     .select(COLUMNAS.entrenamiento_asistencia));
   if (!fila) throw new Error('No se ha guardado: tu usuario no tiene permiso de edición.');
   poner('entrenamiento_asistencia', [fila], suya);

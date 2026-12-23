@@ -2,7 +2,7 @@
 import { estado, campoRffm } from '../datos.js';
 import { CLUB, FOTOS, MODO_VIAJE } from '../config.js';
 import { CAMPOS } from '../campos.js';
-import { fueraDePlazo, bloquea, resultado, multado, total, agrupar, expulsado, esPropio } from '../calculos.js';
+import { fueraDePlazo, vecesDebidas, bloquea, resultado, multado, total, agrupar, expulsado, esPropio } from '../calculos.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono, segmentos, sinTildes } from '../ui.js';
 import { colocarTiras } from '../tiras.js';
@@ -65,6 +65,7 @@ export function filaMulta(s, conJugador = false) {
   const centro = html`<span class="cuerpo"><strong>${conJugador ? alias(j) : textoMotivo(s)}</strong>
     <small>${conJugador && html`${textoMotivo(s)}<br>`}${detalle}</small>
     ${s.sancion_deportiva !== 'NINGUNA' && html`<small class="texto-aviso">${DEPORTIVAS[s.sancion_deportiva]}</small>`}
+    ${estado.esEditor && fueraDePlazo(s) && html`<small class="texto-aviso">Fuera de plazo: le toca ×${vecesDebidas(s)}</small>`}
     ${s.observaciones && html`<small>${s.observaciones}</small>`}</span>`;
   return html`<li class="fila multa">
     ${conJugador && avatar(j)}

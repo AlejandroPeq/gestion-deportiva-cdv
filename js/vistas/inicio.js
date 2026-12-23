@@ -9,6 +9,7 @@ import { tarjetaEntreno, releerEntreno, tarjetaSemana, accionesDisponibilidad, v
 import { proximos, falta, PENDIENTE, personas } from '../eventos/calculos.js';
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { tarjetaCumple, accionesCumple } from '../cumples.js';
+import { tarjetaWrapped, accionesWrapped } from '../wrapped.js';
 import { tiraActivos } from '../activos.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
@@ -105,7 +106,7 @@ function casaFuera(ps) {
 export default {
   seccion: 'inicio',
   titulo: () => 'Inicio',
-  acciones: { ...accionesDisponibilidad, ...accionesCumple },
+  acciones: { ...accionesDisponibilidad, ...accionesCumple, ...accionesWrapped },
   alEntrar: releerEntreno,
   pintar() {
     if (!estado.jugadores.length && !estado.partidos.length) {
@@ -132,6 +133,7 @@ export default {
 
     return html`${tiraActivos()}<div class="bento">
       ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}
+      ${tarjetaWrapped()}
       ${tarjetaCumple()}
       ${tarjetaEntreno()}
       ${tarjetaSemana()}

@@ -76,11 +76,11 @@ export function escenaPonerMulta() {
   const hoja = `${campo(76, 'Quién', GENTE[1], 1.6)}${campo(116, 'Motivo', 'Llegar tarde', 2.6)}${texto(14, 168, 'Total', { t: 10, color: SUAVE })}${entre(t, 0, 2.8, texto(186, 170, '0 €', { t: 18, peso: 700, ancla: 'end' }))}${nace(t, 2.85, 172, 164, centro(0, 6, '2 €', { t: 18, peso: 700 }))}
     ${pulsa(t, 100, 209, 4.4, boton(100, 209, 172, 'Poner multa', { h: 28, t: 11 }))}`;
   const pendiente = `${titulo('Multas')}${fila(70, { i: 1, uno: GENTE[1], dos: 'Llegar tarde', h: 40, lado: `${entre(t, 0, 7.1, pulsa(t, 156, 90, 7, boton(156, 90, 50, 'Cobrar', { h: 22, t: 9 })))}${nace(t, 7.2, 156, 90, boton(0, 0, 52, 'Pagada', { h: 22, t: 9, f: NOCHE, tinta: CIELO }))}` })}`;
-  const plazo = `${aparece(t, 8.7, `${caja(12, 118, 176, 52, { r: 16, f: '#d9d0ff' })}${ico('alerta', 32, 144, 17, TINTA)}${texto(48, 141, '2 multas', { peso: 700, color: TINTA })}${texto(48, 153, 'Fuera de plazo', { t: 8.5, peso: 400, color: TINTA })}${pulsa(t, 153, 144, 10.4, boton(153, 144, 56, 'Recargar', { h: 22, t: 9, f: TINTA, tinta: '#fff' }))}`)}
+  const plazo = `${aparece(t, 8.7, `${fila(118, { i: 2, uno: GENTE[2], dos: ' ', h: 40, lado: boton(156, 138, 50, 'Cobrar', { h: 22, t: 9 }) })}${pulsa(t, 74, 146, 10.4, texto(46, 147, 'Fuera de plazo: ×2', { t: 8, color: '#d9d0ff' }))}`)}
     ${nace(t, 10.8, 100, 192, boton(0, 0, 90, '2 € → 4 €', { h: 28, t: 13, f: AZUL, tinta: '#fff' }))}`;
   return movil(t, `${titulo('Multas')}${caja(12, 68, 176, 50, { r: 16, f: CLARO })}<g opacity="0">${t.ver(5.1)}${caja(0, 36, 200, 200, { r: 0, f: '#0b0d12' })}${pendiente}${plazo}</g>${tapa}${cabecera()}${hojita(t, .6, 4.8, 36, 'Nueva multa', hoja)}`, {
-    texto: 'Elige a quién y el motivo: el importe sale solo. Después, cobra o recarga', foto: 9.8,
-    mano: [[[0, FUERA], [1.3, [90, 84]], [1.8, [90, 84]], [2.3, [90, 126]], [2.8, [90, 126]], [4, [110, 210]], [4.7, [110, 210]], [5.6, FUERA], [6.6, [156, 92]], [7.3, [156, 92]], [8.4, FUERA], [10, [153, 146]], [10.7, [153, 146]], [11.6, FUERA]], [1.5, 2.5, 4.4, 7, 10.4]],
+    texto: 'Elige a quién y el motivo: el importe sale solo. Después, cóbrala o tócala para poner el recargo', foto: 9.8,
+    mano: [[[0, FUERA], [1.3, [90, 84]], [1.8, [90, 84]], [2.3, [90, 126]], [2.8, [90, 126]], [4, [110, 210]], [4.7, [110, 210]], [5.6, FUERA], [6.6, [156, 92]], [7.3, [156, 92]], [8.4, FUERA], [10, [80, 142]], [10.7, [80, 142]], [11.6, FUERA]], [1.5, 2.5, 4.4, 7, 10.4]],
   });
 }
 

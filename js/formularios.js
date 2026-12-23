@@ -4,7 +4,7 @@ import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave
 import { POSICION, DEMARCACION, dorsalesActas, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, pesoTecnico, esPropio } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
 import { html, plantilla, icono, imgFoto, avatar, marcaDe, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
-import { CLUB, CAMPO_PARTIDO, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP } from './config.js';
+import { CLUB, CAMPO_PARTIDO, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
 import { prepararFoto } from './recortes.js';
 import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
@@ -20,6 +20,7 @@ import { ponerNumero } from './menu.js';
 import { hayCuotas, resumenCuotas } from './cuotas/calculos.js';
 import { hayRopa, equipado } from './ropa/calculos.js';
 import { filaMiCumple, formMiCumple } from './cumples.js';
+import { vistaPrevia } from './wrapped.js';
 
 const opciones = (lista, actual) => lista.map(([v, t]) => html`<option value="${v}" ${v === actual && 'selected'}>${t}</option>`);
 const campo = (texto, control, clase = '') => html`<label class="campo ${clase}"><span>${texto}</span>${control}</label>`;
@@ -531,6 +532,7 @@ export async function formCuenta() {
         <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
           ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles del equipo</b><small>Quién es cada uno y desbloquear</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-chat>${icono('charla')}<span><b>Mensajes</b><small>Quién escribe y mayores de edad</small></span>${icono('siguiente')}</button>`}
+          ${estado.esEditor && WRAPPED.activo && html`<button type="button" class="entera" data-wrapped>${icono('trofeo')}<span><b>Tu temporada: vista previa</b><small>El resumen de cada jugador y cuándo sale</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Elige las hojas y el formato</small></span>${icono('siguiente')}</button>`}
           <button type="button" class="entera" data-clave>${icono('candado')}<span><b>Cambiar contraseña</b><small>La de tu usuario</small></span>${icono('siguiente')}</button>
         </div></section>`,
@@ -538,6 +540,7 @@ export async function formCuenta() {
         montarAtajos(form, cerrar);
         form.querySelector('[data-perfil]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verFoto(FOTO_GESTOR()); });
         form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); volverCuenta(); formClave(); });
+        form.querySelector('[data-wrapped]')?.addEventListener('click', () => { cerrar(); volverCuenta(); vistaPrevia(); });
         form.querySelector('[data-moviles]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verMoviles(); });
         form.querySelector('[data-chat]')?.addEventListener('click', async () => {
           try { const m = await traer(() => import('./charla-gestores.js')); cerrar(); volverCuenta(); m.ajustesChat(); } catch (e) { fallo(e.message); }

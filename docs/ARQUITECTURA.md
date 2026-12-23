@@ -87,6 +87,7 @@ js/
   presencia.js          Quién tiene la app abierta: el halo verde de los avatares (Supabase Realtime)
   activos.js, charla.js, charla-gestores.js   Mensajes entre activos: tira de Inicio y envío, ventana de la conversación y ajustes de los gestores
   pendientes.js, cumples.js     Lo que le queda por hacer al jugador, y cumpleaños (su campo de regalos: vistas/regalos.js)
+  wrapped.js, wrapped/  «Tu temporada»: el resumen de cada jugador en Inicio. Fechas y cuentas (calculos.js), escenas, visor, partículas en WebGL, la carta con su media (carta.js) e imagen para compartir
   papel.js              Hoja blanca de los PDF para imprimir
   vendor/supabase.js    Librería de Supabase, dentro de la app: no depende de otra web
   vistas/               Una pantalla por fichero
@@ -202,6 +203,7 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, la portada (`PORTADA`: texto del botón y partículas: cuántas, desenfoque, polvo, humo, latido, borde del balón y tiempos), mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
 | `js/config.js`, `RECORTE` | Fotos de los jugadores sin su fondo. Ver «Las fotos de los jugadores, sin fondo» |
 | `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
+| `js/config.js`, `WRAPPED` | «Tu temporada»: cuántos días sale, cuánto dura cada escena, cada edición (apagarla, fijar su día o su duración), las multas, las partículas de fondo, desde qué media es cada carta y los apodos. No necesita SQL |
 | `js/config.js`, `PRESENCIA` | El halo de quien está en la app: apagarlo, color, quién lo ve y cuánto dura al salir. Ver «Quién está en la app» |
 | `js/config.js`, `CHAT` | Los mensajes entre activos: dónde se ve quién está (`entrada`: `INICIO`, `CABECERA` o nada), si la ve también un gestor sin nombre (`gestorSinNombre`, solo para mirar), si llevan el nombre debajo (`nombres`), letras por mensaje y texto del aviso. Lo que manda (encendido, quién escribe, límites y mayores de edad) se cambia en la app. Ver «Mensajes entre activos» |
 | `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
@@ -257,6 +259,7 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - **Pasar lista:** `js/lista.js`, la misma lista en el entreno (`seccionEntreno()`) y en el partido (`pestanaPartido()` en el móvil y `seccionPartido()` en ordenador, solo gestores y con la convocatoria publicada). Todo se guarda con `marcar_asistencia()`, en `entrenamiento_asistencia` o en `partido_asistencia`. La del partido va aparte de `participaciones` porque el motivo es privado y porque el acta de la RFFM quita a quien no fue.
 - **Las pestañas del partido:** `js/vistas/partido.js`, solo para gestores y en el móvil. `#/partido/<id>` abre en Partido y, si ya se ha jugado, en Resumen; entonces Partido es `/previa`. Los jugadores lo ven todo seguido.
 - **La multa:** la app propone la que toca y el gestor la cambia o la quita debajo del nombre. Las opciones y los importes salen de `js/normativa.js`, según sea entreno o partido. Van solas la primera de «llegar tarde» y las de `ASISTENCIA.multaPorMotivo`. La base de datos la pone con `sanciones.de_lista`, y la cambia o la quita al corregir la lista si sigue sin pagar, sin recargos y sin editar. No la pone si ya hay otra de la misma clase ese día, si es juvenil o si no está en activo. No es un disparador: ni cargar un Excel ni repetir el SQL ponen multas.
+- **Cuerpo técnico:** va en las mismas tablas, con `tecnico_id` en lugar de `jugador_id`, y sale al final de la lista (`filasTecnicos()`). Lleva las mismas multas, sin sanción deportiva. No entra en `asistentes()`: ni en los ejercicios ni en los porcentajes.
 - **Plazo de pago:** un convocado al que se marca que no fue no suma esa quedada (`va_a_partido()`).
 - **`pasar_lista()`** es la función anterior. Solo queda para los móviles que aún no se han actualizado.
 - **`entrenamientos.lista_cerrada`:** solo cuentan los que tienen fila. La llevan los entrenos cargados del Excel, para que quien aún no estaba en el equipo no salga como que vino.

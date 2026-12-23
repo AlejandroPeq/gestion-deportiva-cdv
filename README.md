@@ -22,11 +22,12 @@ Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https:
 - La ficha muestra sus minutos por partido, convocatorias, comparación con el resto del equipo, multas y todos sus partidos.
 - El cuerpo técnico está en su propia pestaña, con buscador, y tiene también sus cromos y su ficha, con el balance de los partidos en los que ha estado.
 - Los gestores apuntan las bajas por lesión, trabajo u otros motivos, y la app avisa al convocar.
+- «Tu temporada»: al acabar la primera vuelta y al acabar la liga, cada jugador ve en Inicio, durante una semana, el resumen de lo que ha hecho, con una carta especial y su media para compartir. Los días se cambian en `WRAPPED`, en `js/config.js`
 
 ### Partidos
 - Calendario, resultados y clasificación del grupo, con distintas formas de verlos.
 - Los gestores ven cada partido en tres pestañas, como los entrenos: Partido, Asistencia y Resumen.
-- Con la convocatoria publicada, los gestores pasan lista en el partido igual que en un entreno: retrasos, ausencias, motivos y sus multas, con los importes de partido.
+- Con la convocatoria publicada, los gestores pasan lista en el partido igual que en un entreno: retrasos, ausencias, motivos y sus multas, con los importes de partido. En los dos, el cuerpo técnico va al final de la lista, con sus multas.
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
 - Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.
 - Los amistosos llevan su etiqueta y no cuentan para los puntos ni para las estadísticas de los jugadores: se consultan aparte, en Datos.

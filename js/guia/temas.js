@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO } from '../config.js';
+import { CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO, WRAPPED } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -62,6 +62,7 @@ export const GRUPOS = [
         [8.4, 'Cómo vamos', 'Puesto, goles, multas y últimos resultados. Toca una tarjeta para ver más.'],
       ],
       notas: [['El tiempo que hará', `Los partidos y los entrenos llevan la previsión para su hora, con lluvia, viento y sensación. Sale ${TIEMPO.dias} días antes y, a más de ${TIEMPO.fiable} días, es orientativa. Tócala y se abre el detalle, hora a hora, con los avisos de lo que puede influir: campo mojado, viento, frío…`],
+        ...(WRAPPED.activo ? [['Tu temporada', `Al acabar la primera vuelta y al acabar la liga, durante ${WRAPPED.dias} días, sale aquí tu resumen. Toca a los lados para pasar, mantén pulsado para parar y, al final, comparte tu carta. Sus seis valores salen de tus minutos, goles (o porterías a cero), asistencias, titularidades, puntos del equipo contigo y entrenos. Solo ves el tuyo.`]] : []),
         ['¿Partido sin hora?', 'Se enseña la mínima y la máxima del día. Cuando se sepa la hora, sale la de ese rato.']] },
     { id: 'plantilla', icono: 'plantilla', titulo: 'Plantilla', resumen: 'Los cromos y la ficha de cada uno', escena: equipo('escenaPlantilla'),
       pasos: [
@@ -211,7 +212,7 @@ export const GRUPOS = [
         [3.2, 'Avisa a los que faltan', 'Les llega una notificación para que contesten.'],
         [6.9, 'Convoca con eso', 'En la convocatoria, cada uno lleva lo que ha dicho y puedes marcar a todos los que pueden.'],
       ],
-      notas: [['También en los entrenos', 'En Asistencia, quien ha dicho que no puede sale ya como «no viene», con su motivo.'], ['Aviso automático', 'La app pregunta sola a quien no ha contestado cuando se acerca el partido.']] },
+      notas: [['También en los entrenos', 'En Asistencia, quien ha dicho que no puede sale ya como «no viene», con su motivo.'], ['Aviso automático', 'La app pregunta sola a quien no ha contestado cuando se acerca el partido.'], ['Quien no paga', 'Si no es convocable por una multa, sale en «No pueden» con el motivo, aunque haya dicho que puede. Al pagar vuelve a contar su respuesta. Lo mismo quien tiene una sanción deportiva para ese partido.']] },
     { id: 'crear-partido', icono: 'partidos', titulo: 'Crear un amistoso', resumen: 'Partidos que no están en la RFFM', escena: gestores('escenaCrearPartido'),
       pasos: [
         [0, 'Toca «+ Partido»', 'Está en Partidos. Los de liga no hay que crearlos: llegan solos de la RFFM.'],
@@ -256,7 +257,7 @@ export const GRUPOS = [
       pasos: [
         [0, 'Pon la multa', 'Elige a quién en la lista, con su buscador, y el motivo: el importe sale de la normativa.'],
         [5.3, 'Cóbrala', 'Un toque en «Cobrar» y queda pagada. Si te equivocas, puedes deshacerlo.'],
-        [8.6, 'Aplica el recargo', 'La app avisa de las que siguen sin pagar tras dos entrenos o partidos a los que fue el jugador, y las duplica todas a la vez.'],
+        [8.6, 'Aplica el recargo', 'Las que siguen sin pagar tras dos entrenos o partidos a los que fue el jugador llevan «Fuera de plazo» y el recargo que les toca. Toca la multa y elígelo.'],
       ],
       notas: [['Desde cualquier sitio', 'También puedes ponerla desde la ficha del jugador o desde un partido.']] },
     { id: 'llevar-cuotas', icono: 'cuotas', titulo: 'Llevar las cuotas', resumen: 'Crearlas y marcar quién paga', escena: cuentas('escenaLlevarCuotas'),
@@ -327,7 +328,7 @@ export const GRUPOS = [
         [4.1, 'Una sola lista', 'Toca el reloj si llegó tarde o la equis si no vino. Debajo eliges el motivo y la multa, con su importe.'],
         [8.7, 'Los gráficos', 'En Datos, la pestaña Entrenos: en Equipo, lo de todos; en Jugadores, cada uno y el ranking. También está en su ficha.'],
       ],
-      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['La multa se pone sola', 'Al marcar un retraso, o una falta sin justificar, con el importe de la normativa. Debajo la cambias por otra o la quitas. Si corriges la lista, la multa se va con ella, salvo que esté pagada o alguien la haya editado.'], ['Igual en los partidos', 'Cada partido tiene las pestañas Partido, Asistencia y Resumen. En Asistencia, con la convocatoria publicada, sale la misma lista con los convocados. Los importes son los de partido, que son otros.'], ['Otra multa', 'Por el móvil o la ropa: toca un nombre y «Otra multa», o «Multa» entre las opciones del cartel.'],
+      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['La multa se pone sola', 'Al marcar un retraso, o una falta sin justificar, con el importe de la normativa. Debajo la cambias por otra o la quitas. Si corriges la lista, la multa se va con ella, salvo que esté pagada o alguien la haya editado.'], ['Igual en los partidos', 'Cada partido tiene las pestañas Partido, Asistencia y Resumen. En Asistencia, con la convocatoria publicada, sale la misma lista con los convocados. Los importes son los de partido, que son otros.'], ['También el cuerpo técnico', 'Sale al final de la lista, con los mismos botones y las mismas multas, sin sanción deportiva. No cuenta en los porcentajes de asistencia.'], ['Otra multa', 'Por el móvil o la ropa: toca un nombre y «Otra multa», o «Multa» entre las opciones del cartel.'],
         ['Qué ve cada jugador', 'Solo su asistencia y sus motivos. Los de los demás los ven solo los gestores.'], ['Sin apuntar', 'En los entrenos antiguos, quien no estaba en la lista de ese día no cuenta. Tócalo en Asistencia para añadirlo.']] },
     { id: 'al-campo', icono: 'reloj', titulo: 'En el campo', resumen: 'Tu móvil, de cronómetro', escena: entrenos('escenaCampo'),
       pasos: [
