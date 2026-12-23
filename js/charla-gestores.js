@@ -106,6 +106,7 @@ export function verEdades() {
       if (!cambios.length && !quitadas.length) return;
       for (const j of quitadas) await guardar('jugadores', { id: j.id, fecha_nacimiento: null }); // sin fecha, la base de datos le quita la confirmación
       const listos = cambios.length ? await confirmarEdades(cambios) : await edadesChat();
+      dispatchEvent(new Event('cdv:edades')); // quien las confirma puede escribir ya, sin esperar
       refrescar();
       mensaje(`${plural(listos.length, 'confirmado')} de ${js.length + ts.length}`);
     },

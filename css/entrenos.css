@@ -33,25 +33,35 @@ main.entra .en-tiempos i { animation: en-llena .9s .1s cubic-bezier(.2, .8, .2, 
 .vacio-cartel p { position: relative; max-width: 34ch; }
 .vacio-cartel .boton { position: relative; align-self: flex-start; }
 
-.en-semana { padding: 14px; border-radius: var(--r); background: var(--sup); }
-.en-semana header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.en-semana header strong { flex: 1; text-align: center; font-size: 1.05rem; }
-.en-semana header small { position: absolute; }
-.en-semana header .boton-icono { background: var(--sup-2); width: 40px; height: 40px; }
-.en-semana header .boton-icono .icono { width: 18px; height: 18px; }
-.en-semana ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.en-semana li button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-height: 78px; padding: 8px 0 10px; border-radius: 18px; transition: background .2s, scale .4s var(--muelle); }
-.en-semana li button:active { scale: .92; }
-.en-semana li button small { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
-.en-semana li button b { font-size: 1.3rem; letter-spacing: -.03em; }
-.en-semana li.pasado button { opacity: .55; }
-.en-semana li.hoy button { background: #fff; color: var(--tinta); }
-.en-semana li.hoy small { color: #4a5068; }
-.en-marca { display: block; width: 18px; height: 5px; border-radius: 9px; background: var(--c); }
-.en-marca + .en-marca { margin-top: -1px; }
-.en-marca.cancelado { opacity: .35; }
-.en-partido { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--cielo); color: var(--tinta); }
-.en-partido .icono { width: 12px; height: 12px; stroke-width: 2.2; }
+/* Agenda en cronología, lista o mes (js/entrenos/agenda.js): lo que añade a las clases tl- y mes- de Partidos */
+.ea-clave { display: flex; align-items: center; gap: 9px; font-size: .84rem; }
+.ea-clave i { flex: none; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, var(--fondo) calc(100% - 3.5px), transparent calc(100% - 3px)), conic-gradient(var(--azul) 78%, var(--sup-3) 0); }
+.tl-paso.ea-hecho .tl-punto { background: radial-gradient(closest-side, var(--fondo) calc(100% - 4px), transparent calc(100% - 3.5px)), conic-gradient(var(--azul) var(--p), var(--sup-3) 0), var(--fondo); color: var(--texto); }
+.tl-paso.ea-hecho .tl-dato { color: var(--texto); font-size: 1.05rem; font-weight: 500; }
+.ea-tl .tl-cuerpo small { font-size: .84rem; }
+.ea-cancelado { opacity: .5; } .ea-cancelado strong { text-decoration: line-through; }
+.ea-mes { margin: 18px 0 8px; color: var(--suave); font-size: .82rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; } .titulo-seccion + .ea-mes, .titulo-seccion + .mas .ea-mes:first-child { margin-top: 4px; }
+[data-vista=entrenos] .partidos-cuerpo > section > .titulo-seccion { margin-top: 6px; }
+.ea-mes-caja .mes-rejilla li { position: relative; }
+.ea-mes-caja .mes-rejilla :is(a, button) { display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 100%; border-radius: inherit; }
+.ea-mes-caja .mes-rejilla button { color: var(--suave); }
+.ea-dia { color: var(--texto) !important; } .ea-dia b { font-weight: 600 !important; font-size: 1rem; }
+.ea-dia.hecho, .mes-leyenda .ea-hecho { background: color-mix(in srgb, var(--azul) var(--p, 80%), var(--sup-2)); }
+.ea-dia.pendiente, .mes-leyenda .ea-pendiente { box-shadow: inset 0 0 0 2px var(--cielo); }
+.ea-dia.pendiente.mes-hoy { box-shadow: inset 0 0 0 2px #fff; }
+.ea-dia.hecho.mes-hoy { box-shadow: 0 0 0 2px var(--sup), 0 0 0 4px var(--azul); }
+.ea-dia.cancelado { background: var(--sup-2); } .ea-dia.cancelado b { text-decoration: line-through; } .ea-dia.cancelado .mes-marca { color: var(--suave); }
+.ea-partido { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--cielo); color: var(--tinta); }
+.ea-partido .icono { width: 11px; height: 11px; stroke-width: 2.2; } .mes-leyenda .icono { width: 14px; height: 14px; color: var(--cielo); }
+.ea-resumen { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 2px 4px; color: var(--suave); font-size: .92rem; } .ea-resumen b { color: var(--texto); font-weight: 500; }
+@media (min-width: 744px) and (min-height: 500px) {
+  .ea-mes-caja .mes-rejilla li { aspect-ratio: auto; height: 74px; } .ea-mes-caja .mes-marca { font-size: .84rem; } .ea-mes-caja .ea-partido { top: 6px; right: 6px; width: 20px; height: 20px; } .ea-mes-caja .ea-partido .icono { width: 14px; height: 14px; }
+}
+@media (min-width: 1100px) and (min-height: 500px) {
+  .partidos-cuerpo:has(> .ea-mes-caja) { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; column-gap: 28px; align-items: start; }
+  .partidos-cuerpo > .ea-mes-caja { grid-row: 1 / span 2; } .partidos-cuerpo > .ea-mes-caja ~ * { grid-column: 2; } .partidos-cuerpo > .ea-mes-caja ~ .lista { display: block; } .partidos-cuerpo > .ea-mes-caja + .nota, .partidos-cuerpo > .ea-mes-caja + .lista { grid-row: 1 / span 2; }
+}
+@media (hover: hover) { .ea-mes-caja .mes-rejilla button:hover { background: var(--sup-2); color: var(--texto); } }
 
 .en-fila .cuerpo .en-tiempos { height: 5px; margin-top: 8px; max-width: 260px; gap: 2px; }
 .en-fila.cancelado .cuerpo strong { text-decoration: line-through; color: var(--suave); }
@@ -367,3 +377,14 @@ body:is(.en-pizarra, .en-directo) main { max-width: none; padding: 0; }
 .en-accion svg { width: 20px; height: 20px; }
 .pz-fila.pz-envuelve { flex-wrap: wrap; overflow: visible; }
 .dr-punto { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
+
+/* Asistencia: retrasos, motivos y quien no estaba en la lista */
+.en-lista-asistencia .segmentos { margin: 0 -6px 14px; padding: 4px; background: var(--fondo); } .en-lista-asistencia .segmentos > * { min-height: 42px; font-size: .9rem; }
+.en-cara:disabled:not(.FALTA) { opacity: .4; } .en-lista-asistencia:not(:has(.segmentos)) .en-cara:disabled { opacity: 1; }
+.en-fuera { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linea); } .en-fuera p small { display: block; color: var(--suave); font-size: .84rem; line-height: 1.3; }
+.en-fuera ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.en-fuera button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 6px; border-radius: 99px; background: var(--sup-2); font-size: .9rem; } .en-fuera .avatar { width: 32px; height: 32px; } .en-fuera .icono { width: 16px; height: 16px; color: var(--cielo); }
+.en-motivos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.en-motivos label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 18px; background: var(--sup-2); cursor: pointer; }
+.en-motivos label:has(:checked) { background: #fff; color: var(--tinta); } .en-motivos label:has(:focus-visible) { outline: 2px solid var(--cielo); }
+.en-motivos input { position: absolute; opacity: 0; } .en-motivos .icono { flex: none; width: 19px; height: 19px; }

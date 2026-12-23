@@ -3,7 +3,7 @@ import { CHAT } from './config.js';
 import { persona, esTecnico } from './datos.js';
 import { demarcacion, funcionTecnico } from './calculos.js';
 import { quienesDentro } from './presencia.js';
-import { charla, puedeEscribir, escribir, ponerAbierta, vaciar, silenciado, silenciar, bloqueado, bloquear, gente, numero, tocar } from './activos.js';
+import { charla, puedeEscribir, escribir, ponerAbierta, vaciar, silenciado, silenciar, bloqueado, bloquear, gente, numero, tocar, textoNadie } from './activos.js';
 import { html, icono, avatar, alias, hoja, mensaje, seguirTeclado, plural } from './ui.js';
 
 const rol = id => (esTecnico(id) ? funcionTecnico(persona(id)) : demarcacion(persona(id))) || (esTecnico(id) ? 'Cuerpo técnico' : 'Jugador');
@@ -112,14 +112,14 @@ function opciones(id, ventana) {
 /** Quién está activo, en una lista: la entrada de la cabecera. */
 export function verActivos() {
   hoja({
-    titulo: 'Activos ahora', boton: 'Cerrar', cuerpo: html`<div data-lista></div>`, alEnviar() {},
+    titulo: 'Activos ahora', boton: 'Cerrar', cuerpo: html`<div data-gente></div>`, alEnviar() {},
     alMontar(form, { cerrar }) {
-      const caja = form.querySelector('[data-lista]');
+      const caja = form.querySelector('[data-gente]');
       mientrasAbierta(form.closest('dialog'), () => {
         const g = gente();
         caja.innerHTML = g.length ? html`<ul class="lista activos-lista">${g.map(x => html`<li><button type="button" class="fila" data-tocar="${x.id}">${avatar(x.p)}<span class="cuerpo"><strong>${alias(x.p)}</strong><small>${x.esta ? rol(x.id) : 'Ha salido de la app'}</small></span>
           ${x.escribe || x.sinLeer ? html`<span class="activos-escribir">${icono('charla')}${numero(x.sinLeer)}</span>` : icono('siguiente')}</button></li>`)}</ul>`.toString()
-          : html`<p><strong>Ahora mismo solo estás tú</strong></p><p>En cuanto entre alguien, lo verás aquí y en el número de arriba.</p>`.toString();
+          : html`<p><strong>${textoNadie()}</strong></p><p>En cuanto entre alguien, lo verás aquí y en el número de arriba.</p>`.toString();
       });
       form.addEventListener('click', e => { const b = e.target.closest('[data-tocar]'); if (b) { cerrar(); tocar(b.dataset.tocar); } });
     },

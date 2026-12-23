@@ -29,7 +29,7 @@ const fila = (x, jugado, empezado) => html`<li><a class="fila" href="#/jugador/$
 // El banquillo según el acta, con sus tarjetas.
 const CARGOS = Object.keys(FUNCION_ACTA);
 const tarjetas = x => html`${Array.from({ length: x.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${expulsado(x) && html`<i class="tarjeta roja" title="Roja"></i>`}`;
-function banquillo(id) {
+export function banquillo(id) {
   const ficha = new Map(estado.cuerpo_tecnico.map(m => [m.rffm_codigo, m]));
   const xs = (estado.tecnicos_partido ?? []).filter(t => t.partido_id === id)
     .sort((a, b) => CARGOS.indexOf(a.funcion) - CARGOS.indexOf(b.funcion));

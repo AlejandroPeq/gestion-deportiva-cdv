@@ -6,6 +6,7 @@ import { APUNTES, FUNCION_ACTA, MOTIVOS_BAJA, estadisticas, estadisticasTecnico,
 import { textoMotivo, CONTEXTOS, DEPORTIVAS } from './normativa.js';
 import { aFecha, diaISO, alias } from './ui.js';
 import { ESTADOS } from './disponibilidad.js';
+import { porQue } from './asistencia.js';
 import { COMPETICION } from './vistas/comunes.js';
 import { lecturas } from './vistas/lecturas.js';
 import { CARGOS, tipoDe } from './eventos.js';
@@ -149,7 +150,7 @@ export function hojas() {
   // Sin marcar se da por que viene, igual que en la app: la última columna dice de dónde sale cada dato.
   const origen = a => (a.marcado ? 'Lo marcó un gestor' : a.baja ? `De baja: ${a.baja.toLowerCase()}` : a.aviso?.estado === 'NO' ? 'Lo avisó el jugador' : 'Sin marcar: se da por que viene');
   hoja('Asistencia a entrenos', 'Quién fue a cada entreno', sesiones.flatMap(s => s.gente.map(a => ({ ...a, sesion: s }))), [...elEntreno, ...elJugador,
-    ['Asistencia', a => ASISTENCIA[a.estado] ?? a.estado], ['De dónde sale', origen], ['Respuesta del jugador', a => a.aviso && (ESTADOS[a.aviso.estado]?.[2] ?? a.aviso.estado)], ['Nota del jugador', a => a.aviso?.nota]], deEntrenos);
+    ['Asistencia', a => ASISTENCIA[a.estado] ?? a.estado], ['Llegó tarde', a => (a.estado === 'VIENE' ? si(a.tarde) : '')], ['Por qué no vino', a => a.razon && porQue(a.razon)], ['De dónde sale', origen], ['Respuesta del jugador', a => a.aviso && (ESTADOS[a.aviso.estado]?.[2] ?? a.aviso.estado)], ['Nota del jugador', a => a.aviso?.nota]], deEntrenos);
   const pasadas = sesiones.filter(s => !s.cancelado && finDe(s) <= ahora);
   const enPizarra = new Map();
   pasadas.forEach(s => s.bloques.forEach(b => (b.jugadores ?? []).forEach(id => { const k = `${s.temporada} ${id}`; enPizarra.set(k, (enPizarra.get(k) ?? 0) + b.minutos); })));

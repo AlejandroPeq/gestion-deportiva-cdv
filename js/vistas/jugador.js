@@ -4,6 +4,8 @@ import { html, icono, alias, vacio, dia, diaISO, plural } from '../ui.js';
 import { bloque, verBloque, deslizarBloque, volver, nombreEquipo, equipos, marcaResultado, listaLarga, listaMultas, resumenMultas } from './comunes.js';
 import { desbloquear, filaMovil } from '../identidad.js';
 import { cromo, inclinar } from './cromo.js';
+import { marcasDe, puedoVer, esDeGestor, temporadaDeEntreno } from '../asistencia.js';
+import { persona as asistenciaDe } from '../asistencia-piezas.js';
 import { anillo, leyenda, comparativa, barrasMinutos, huecosAmarillas } from '../graficos.js';
 import { avisoFicha, accionesCumple, diaCumple, esHoy } from '../cumples.js';
 
@@ -92,6 +94,12 @@ const casilla = (ic, n, texto) => html`<li class="${!n && 'cero'}">${icono(ic)}<
 /** El gráfico de minutos, desplazado hasta el último partido. */
 const alFinal = el => { const m = el.querySelector('.minutero'); if (m) m.scrollLeft = m.scrollWidth; };
 
+/** Su asistencia a los entrenos. Sale a los gestores y a él mismo en su móvil. */
+function entrenos(id) {
+  const marcas = puedoVer(id) && marcasDe(id)?.filter(m => temporadaDeEntreno(m) === estado.temporada);
+  return marcas && marcas.length > 0 && asistenciaDe(marcas, { enlazar: esDeGestor() });
+}
+
 export default {
   seccion: 'plantilla',
   titulo: ([id]) => alias(jugador(id)),
@@ -144,6 +152,7 @@ export default {
           ${bloque({ accion: 'ficha-panel', actual: pestana.v, etiqueta: 'Contenido de la ficha', paneles: [
             ['partidos', 'Partidos', contenido.partidos],
             ['estadisticas', 'Estadísticas', contenido.estadisticas],
+            ['entrenos', 'Entrenos', entrenos(id)],
             ['multas', 'Multas', (!j.juvenil || multas.length > 0) && html`<section>${resumenMultas(multas, estado.esEditor && !j.juvenil && html`<button type="button" class="boton mini" data-accion="nueva-multa" data-jugador="${j.id}">Poner multa</button>`)}
               ${multas.length > 0 && listaMultas(multas, id)}</section>`],
             ['bajas', 'Bajas', estado.esEditor && (!j.juvenil || bajas.length > 0) && html`<section><header class="titulo-seccion"><h2>Disponibilidad</h2><button type="button" class="boton mini" data-accion="nueva-baja" data-jugador="${j.id}">Apuntar baja</button></header>

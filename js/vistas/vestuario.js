@@ -8,6 +8,7 @@
 import { estado, jugador } from '../datos.js';
 import { html, icono, vacio, plural, diaLargo, hora, aFecha, mensaje } from '../ui.js';
 import { cuentaAtras } from './comunes.js';
+import { mias, resumir, rachaDe, temporadaDeEntreno } from '../asistencia.js';
 import { miJugador, miTecnico, miPersona, elegirJugador } from '../identidad.js';
 import { ESTADOS, cargarMia, contesto, leidos, misEntrenos, filasMias, accionesDisponibilidad, tres } from '../disponibilidad.js';
 import { lineaTiempo, deEntreno } from '../tiempo.js';
@@ -63,6 +64,15 @@ function cartel(e) {
   </article>`;
 }
 
+/** Su asistencia de la temporada, con enlace a Datos. Solo sale si ya hay entrenos hechos. */
+function miAsistencia() {
+  const marcas = mias()?.filter(m => temporadaDeEntreno(m) === estado.temporada), r = marcas?.length && resumir(marcas);
+  if (!r || r.parte == null) return '';
+  const p = Math.round(r.parte * 100), racha = rachaDe(marcas).ahora;
+  return html`<a class="fila vs-asistencia" href="#/estadisticas/entrenos"><span class="vs-aro" style="--p:${p}%"><b>${p}<small>%</small></b></span>
+    <span class="cuerpo"><strong>Tu asistencia</strong><small>${r.vino} de ${plural(r.cuenta, 'entreno')}${racha > 1 ? ` · ${racha} seguidos` : ''}</small></span>${icono('siguiente')}</a>`;
+}
+
 function semana(lista, quien) {
   const es = misEntrenos(), sig = es.find(e => !e.cancelado), resto = es.filter(e => e !== sig);
   const vistas = lista.filter(x => x.compartido_at).slice(0, 8);
@@ -70,6 +80,7 @@ function semana(lista, quien) {
     ${sig ? cartel(sig) : html`<div class="cartel vs-cartel vacio-cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Entrenos</span></span>
       <div class="vs-cartel-texto"><h2>Sin entrenos a la vista</h2><p>Cuando los entrenadores pongan los de las próximas semanas, los verás aquí.</p></div></div>`}
     ${resto.length > 0 && html`<section class="panel dsp-lista vs-proximos"><h2>Los próximos</h2>${!miTecnico() && html`<p class="panel-nota"><s></s>Si no dices nada, cuentan contigo</p>`}${filasMias('entreno', resto)}</section>`}
+    ${miAsistencia()}
     ${vistas.length > 0 && html`<section class="vs-repaso"><header class="titulo-seccion"><h2>Repasa la estrategia</h2><a href="#/entrenos/estrategia">Ver todas${icono('siguiente')}</a></header>
       ${progreso(lista.filter(x => x.compartido_at))}
       <ul class="mazo vs-mazo">${vistas.map((x, i) => tarjeta(x, quien, i))}</ul></section>`}`;

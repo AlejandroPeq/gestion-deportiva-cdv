@@ -44,6 +44,7 @@ avisos.json             Textos de las notificaciones (los lee la función enviar
 sw.js                   Guarda la app en el móvil (arranque sin conexión) y recibe los avisos
 css/
   app.css               Estilos generales
+  asistencia.css        Gráficos de asistencia a entrenos: se descarga al abrir la pestaña Entrenos de Datos, una ficha o Entrenos
   entrenos.css          Solo se descarga al entrar en Entrenos (gestores)
   vestuario.css         Solo se descarga al entrar en Entrenos de la plantilla y Estrategia
   eventos.css           Solo se descarga al entrar en Eventos
@@ -51,6 +52,7 @@ css/
   ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
   menu-fila.css         Menú del móvil: una fila, con el botón de secciones
+  mesa.css              Ordenador y tablet: paneles, tablas, lista con detalle y ventanas laterales de js/escritorio/
   escritorio.css        Ordenador y tablet: menú lateral y pantallas en columnas. El móvil no la aplica
 js/
   app.js                Arranque, rutas, menú y acciones comunes
@@ -59,6 +61,7 @@ js/
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
   menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
+  escritorio/           Pantallas hechas aparte para ordenador y tablet, y sus piezas (cabecera, cifras, tabla, lista con detalle)
   escritorio.js         Si la pantalla es de ordenador o tablet, para lo que cambia de contenido
   ui.js                 Plantillas, iconos, formatos, ventanas y mensajes
   marca.js              Cambia los azules de la app por el color de la marca
@@ -69,6 +72,7 @@ js/
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
   personas.js                   La lista para elegir a una persona («¿Quién eres?», multas, bajas, «Viene con»): pestañas, líneas y buscador (`LISTA_PERSONAS`)
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
+  asistencia.js, asistencia-piezas.js   Asistencia a los entrenos hechos: de dónde sale, cálculos y gráficos (la pestaña Entrenos de Datos, la ficha y Balance)
   tiempo.js             Previsión de Open-Meteo para partidos y entrenos: lectura, copia y línea desplegable
   recortes.js, recortes-tarea.js   Fotos de los jugadores sin su fondo: quién las pide y quién las recorta
   fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor, subida, recorte y reducción (preparar.js). Gestión de las de un partido: vistas/fotos-partido.js
@@ -115,7 +119,7 @@ Para cambiar el orden del menú basta con editar `index.html`.
 
 En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
 
-En ordenador y tablet (desde 744 px de ancho y 500 de alto) el aspecto es otro y está todo en `css/escritorio.css`, que el móvil no aplica: menú lateral, pestañas arriba y pantallas de trabajo en columnas. Los cortes son 744 (tablet de pie), 1000 (tablet tumbada), 1200 (menú con nombres) y 1360 (convocatoria en cuatro columnas). Lo que además cambia de contenido pregunta a `js/escritorio.js`: `escritorio()` y `amplia()`. Al girar la tablet, `js/app.js` repinta. Para retocar solo el ordenador, basta con esos dos ficheros.
+En ordenador y tablet (desde 744 px de ancho y 500 de alto) el aspecto es otro y está todo en `css/escritorio.css`, que el móvil no aplica: menú lateral, pestañas arriba y pantallas de trabajo en columnas. Los cortes son 744 (tablet de pie), 1000 (tablet tumbada), 1160 (tres columnas en Inicio y ficha al lado de Plantilla) y 1340 (menú con nombres). Las pantallas principales tienen su propia versión en `js/escritorio/`: `js/escritorio.js` dice cuál toca a cada ruta (`GRANDES`) y solo se descarga si la pantalla es grande; cada una devuelve lo que cambia respecto a la vista del móvil (pintar, montar, acciones) y hereda el resto. Sus estilos, con prefijo `m-`, y las medidas comunes (letra, alto de fila, hueco) están en `css/mesa.css`. Lo que además cambia de contenido pregunta a `js/escritorio.js`: `escritorio()` y `amplia()`. Al girar la tablet, `js/app.js` repinta. Para retocar solo el ordenador, basta con esos dos ficheros.
 
 Los números azules del menú, del avatar y de las cajitas de la cuenta son lo que le queda por hacer al jugador de ese móvil. Salen todos de `js/pendientes.js`: para avisar de algo nuevo, se añade ahí con su sección.
 
@@ -196,7 +200,7 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js`, `RECORTE` | Fotos de los jugadores sin su fondo. Ver «Las fotos de los jugadores, sin fondo» |
 | `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
 | `js/config.js`, `PRESENCIA` | El halo de quien está en la app: apagarlo, color, quién lo ve y cuánto dura al salir. Ver «Quién está en la app» |
-| `js/config.js`, `CHAT` | Los mensajes entre activos: dónde se ve quién está (`entrada`: `INICIO`, `CABECERA` o nada), letras por mensaje y texto del aviso. Lo que manda (encendido, quién escribe, límites y mayores de edad) se cambia en la app. Ver «Mensajes entre activos» |
+| `js/config.js`, `CHAT` | Los mensajes entre activos: dónde se ve quién está (`entrada`: `INICIO`, `CABECERA` o nada), si la ve también un gestor sin nombre (`gestorSinNombre`, solo para mirar), si llevan el nombre debajo (`nombres`), letras por mensaje y texto del aviso. Lo que manda (encendido, quién escribe, límites y mayores de edad) se cambia en la app. Ver «Mensajes entre activos» |
 | `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
 | `js/config.js`, `PIZARRA` | Tamaño de las fichas en cada campo, del material y del nombre, y radio que responde al dedo. Lo aplica `js/entrenos/campo.js` al dibujar: no se guarda con el ejercicio |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
@@ -240,6 +244,16 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - Cómo lo usa la función: lo lee de `configuracion.web_url` + `avisos.json` y lo guarda 5 minutos. Si no se puede leer o tiene un error, usa la última copia buena o la de respaldo que lleva dentro (`DE_SERIE`), así que el aviso siempre sale. Un tipo de aviso que la función no conoce sale como «Tienes un aviso del equipo».
 - Para comprobarlo, abre `.../functions/v1/enviar-push?textos`: dice si está usando `avisos.json` o el respaldo, y por qué.
 - **Lo que sí necesita cambiar la función** (`supabase/functions/enviar-push/index.ts`) **y volver a desplegarla:** un tipo de aviso nuevo, un hueco nuevo, una variante nueva o cambiar a dónde lleva el aviso al tocarlo. Copia entonces los textos nuevos también en `DE_SERIE`.
+
+### Asistencia a los entrenos
+
+`js/asistencia.js` da las marcas y las cuentas; `js/asistencia-piezas.js`, los gráficos; `js/vistas/asistencia.js`, la pestaña «Entrenos» de Datos, en Equipo y en Jugadores (`panelEntrenos()`; la dirección `#/estadisticas/entrenos` lleva a ella); `js/entrenos/agenda.js`, la cronología, la lista y el mes de Entrenos. Los motivos y los límites están en `ASISTENCIA` (`js/config.js`).
+
+- **Quién ve qué:** los gestores, todo, leído de las tablas. Un jugador, solo lo suyo, con `mi_asistencia()` y la llave de su móvil. Nadie recibe los datos de otro.
+- **Columnas:** `entrenamiento_asistencia.motivo` (por qué faltó) y `tarde` (llegó tarde). Al cambiar la situación se borran solas. Sin ellas en la base de datos, la app sigue funcionando y esconde «Retrasos» y «Motivos».
+- **`entrenamientos.lista_cerrada`:** solo cuentan los que tienen fila. La llevan los entrenos cargados del Excel, para que quien aún no estaba en el equipo no salga como que vino.
+- **Porcentaje:** asistencias entre entrenos que cuentan. Lesión y enfermedad (`BAJA_ENTRENA.motivos`) no cuentan.
+- **Carga del Excel:** `supabase/entrenos_excel_2026-12-23.sql`, y para quitarla, el mismo nombre con `_deshacer`.
 
 ### El próximo entreno en Inicio
 
@@ -285,6 +299,7 @@ De uno a uno, entre dos personas con la app abierta. El texto no se guarda en ni
 - **Fecha de nacimiento:** el jugador la pone una vez (`poner_mi_nacimiento`). Cambiarla o quitarla, solo un gestor.
 - **Ajustes:** columnas `chat_...` de `configuracion`. Se cambian en la app, en la cuenta del gestor, «Mensajes». Por defecto: activados, escriben todos, 100 al día y 10 por minuto. `chat_uso` guarda solo la cuenta de cada uno.
 - **Solo gestores:** escribe quien tiene sesión de gestor y ha elegido su nombre. Su mensaje lleva un pase firmado, de 12 horas, con el que el otro puede responderle. Se quita con `chat_responden`.
+- **La tira de Inicio** solo existe si hay alguien: si no, está con `hidden` y no ocupa nada. `ponerTira()` pone y quita círculos uno a uno, sin rehacer la lista, y `moverHueco()` abre y cierra el espacio. Se oculta en la cuenta (`ocultarActivos()`, en el `localStorage` del dispositivo) y entonces sale `.activos-punto` en la cabecera: cuántos hay o, si han escrito, la cara del último con los mensajes sin leer.
 - **Silenciar y bloquear** se guardan en cada móvil. A un bloqueado le sale «No le ha llegado».
 - **Límites:** no va cifrado de extremo a extremo y el otro puede hacer una captura. La edad es la de quien ha elegido el nombre: si alguien se elige con el nombre de otro, se ve en «Móviles del equipo».
 

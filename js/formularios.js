@@ -10,6 +10,7 @@ import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
 import { campoPersona, montarCampoPersona } from './personas.js';
 import { miJugador, miTecnico, miPersona, porCuenta, cuentaSinNombre, unido, elegirJugador, verMoviles } from './identidad.js';
+import { activosOcultos, sePuedenOcultar, ocultarActivos } from './activos.js';
 import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
 import { nombreEquipo, destino, capitalizar } from './vistas/comunes.js';
 import { CAMPOS } from './campos.js';
@@ -479,6 +480,7 @@ function atajos(agrupar = false) {
       : miPersona() && unido() ? html`<button type="button" class="atajo-yo" data-yo>${icono('candado')}<span><b>${estado.usuario ? `Eres ${alias(persona(miPersona()))}` : 'Tu PIN'}</b><small>Para seguir en otro móvil</small></span>${icono('siguiente')}</button>`
       : html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro nombre' : 'Jugador o cuerpo técnico: para felicitar, eventos y avisos'}</small></span>${icono('siguiente')}</button>`}
     ${!agrupar && html`<button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>`}
+    ${sePuedenOcultar() && html`<label class="atajo-ver interruptor">${icono('ojo')}<span><b>Quién está en la app</b><small>Solo cambia lo que ves tú</small></span><input type="checkbox" role="switch" data-ver-activos ${!activosOcultos() && 'checked'}></label>`}
     <button type="button" class="${agrupar && 'entera'}" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span>${agrupar && icono('siguiente')}</button>
   </div>`;
 }
@@ -491,6 +493,7 @@ function montarAtajos(form, cerrar) {
   form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
   form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
   form.querySelector('[data-avisos]')?.addEventListener('click', () => { cerrar(); volverCuenta(); abrirAvisos(); });
+  form.querySelector('[data-ver-activos]')?.addEventListener('change', e => ocultarActivos(!e.target.checked));
   form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); volverCuenta(); infoDatos(); });
   form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); volverCuenta(); elegirJugador(); });
   form.querySelector('[data-notis]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verNotificaciones(); });

@@ -17,9 +17,9 @@ export const ENTRENOS = {
   /** Botones de duración rápida al crear un entreno. */
   duraciones: [60, 75, 90, 105, 120],
   /** Lugar que se propone en un entreno nuevo (vacío: ninguno). */
-  lugar: '',
+  lugar: 'Palomeras Bajas',
   /** Hora a la que se propone un entreno nuevo (HH:MM). */
-  hora: '20:30',
+  hora: '21:00',
   /** Mostrar el catálogo de serie junto a los ejercicios propios (false: solo los propios). */
   catalogo: true,
 };

@@ -81,7 +81,7 @@ export function agrupar(filas, clave) {
 }
 const buscar = (e, id) => e.jugadores.find(j => j.id === id);
 // Una multa es de un jugador o de alguien del cuerpo técnico.
-const multadoClave = s => (s.tecnico_id != null ? `t${s.tecnico_id}` : s.jugador_id);
+export const multadoClave = s => (s.tecnico_id != null ? `t${s.tecnico_id}` : s.jugador_id);
 /** Alguien del cuerpo técnico, con `esTecnico` y el tono de su cromo. */
 export const comoTecnico = t => t && { ...t, esTecnico: true, posicion: t.cargo === 'DELEGADO' ? 'DLG' : 'TEC' };
 /** Quién paga la multa. */

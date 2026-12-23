@@ -11,7 +11,7 @@
 import { CHAT, PRESENCIA } from './config.js';
 import { estado, persona, config, alCambiar, miChat, miBuzon, enviarMensaje, acusarRecibo } from './datos.js';
 import { miPersona, unido } from './identidad.js';
-import { quienesDentro, presenciaLista, conConexion } from './presencia.js';
+import { quienesDentro, conConexion } from './presencia.js';
 import { html, icono, avatar, alias, aliasCorto, mensaje, plural, traer } from './ui.js';
 
 const estilos = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/charla.css' });
@@ -45,7 +45,20 @@ export const puedeEscribir = id => permiso.con.includes(id) || (permiso.yo && pa
 
 // ---- Las conversaciones de esta visita ------------------------------------------------------
 const charlas = new Map(); // id -> { mensajes: [{ id, mio, texto, estado }], sinLeer, pase }
-let duenoCharlas = null; // de quién son: si el móvil cambia de nombre, se borran
+let dueno = null; // de quién son: si se cambia de nombre, se borran
+let deAntes = { id: null, hasta: 0 }; // el nombre que se acaba de dejar: sigue conectado unos segundos y no es otra persona
+function mirarDueno() {
+  const yo = miPersona();
+  if (dueno === yo) return;
+  if (dueno) {
+    const dura = PRESENCIA.margen * 1000 + 3000;
+    deAntes = { id: dueno, hasta: Date.now() + dura };
+    setTimeout(repintar, dura + 50); // si de verdad hay otro con ese nombre, sale entonces
+  }
+  dueno = yo;
+  charlas.clear();
+  quitarAviso();
+}
 export const charla = id => { if (!charlas.has(id)) charlas.set(id, { mensajes: [], sinLeer: 0, pase: null }); return charlas.get(id); };
 export const vaciar = id => { charlas.delete(id); avisar(); };
 export const leida = id => { const c = charlas.get(id); if (c?.sinLeer) { c.sinLeer = 0; avisar(); } };
@@ -92,6 +105,7 @@ function recibir({ id, de, texto, acuse: suyo, pase }) {
   acusarRecibo(suyo, id).catch(() => {});
   if (abierta !== de) {
     c.sinLeer++;
+    c.cuando = Date.now();
     if (!silenciado(de)) avisoMensaje(de, texto);
   }
   avisar();
@@ -153,9 +167,10 @@ export function tocar(id) {
   location.hash = id.startsWith('t') ? `#/tecnico/${id.slice(1)}` : `#/jugador/${id}`;
 }
 
-/** Los que se enseñan: primero con mensajes sin leer, luego los que están y al final con quien se habló y se ha ido. */
+/** Los que se enseñan, nunca uno mismo: primero con mensajes sin leer, luego los que están y al final con quien se habló y se ha ido. */
 export function gente() {
-  const yo = miPersona(), dentro = quienesDentro().filter(id => id !== yo);
+  mirarDueno(); // antes de pintar: al cambiar de nombre, la vista se repinta en el acto
+  const mios = [dueno, Date.now() < deAntes.hasta && deAntes.id], dentro = quienesDentro().filter(id => !mios.includes(id));
   const idos = [...charlas].filter(([id, c]) => c.mensajes.length && !dentro.includes(id) && persona(id)).map(([id]) => id);
   const orden = (a, b) => (b.sinLeer > 0) - (a.sinLeer > 0) || b.esta - a.esta || alias(a.p).localeCompare(alias(b.p), 'es');
   return [...dentro, ...idos].map(id => ({ id, p: persona(id), esta: dentro.includes(id), sinLeer: charlas.get(id)?.sinLeer ?? 0, escribe: puedeEscribir(id) })).sort(orden);
@@ -163,48 +178,137 @@ export function gente() {
 export const numero = n => n > 0 && html`<b class="charla-numero"><i aria-hidden="true">${n > 9 ? '9+' : n}</i><em class="oculto">, ${plural(n, 'mensaje sin leer', 'mensajes sin leer')}</em></b>`;
 
 // ---- La tira de Inicio y el botón de la cabecera -------------------------------------------------------
-const seVe = () => CHAT.entrada && PRESENCIA.activo && !!miPersona();
-function dentroTira() {
-  const g = gente(), n = g.filter(x => x.esta).length;
-  const solo = estado.sinConexion ? 'Sin conexión' : presenciaLista() ? 'Ahora mismo solo estás tú' : 'Mirando quién está';
-  return html`<p><i class="${n > 0 && 'viva'}"></i>Ahora en la app<small>${n > 0 && plural(n, 'activo')}</small></p>
-    ${g.length ? html`<ul data-tira>${g.map(x => html`<li><button type="button" data-tocar="${x.id}" class="${!x.esta && 'ido'}">${avatar(x.p)}${numero(x.sinLeer)}<span>${aliasCorto(x.p)}</span></button></li>`)}</ul>`
-      : html`<div class="tira-solo">${avatar(persona(miPersona()))}<span>${solo}</span></div>`}`;
+/** La ve quien ha dicho quién es y, solo para mirar, el gestor que no lo ha dicho. */
+const seVe = () => !!CHAT.entrada && PRESENCIA.activo && (!!miPersona() || (CHAT.gestorSinNombre && estado.esEditor));
+export const textoNadie = () => (miPersona() ? CHAT.nadie.yo : CHAT.nadie.gestor);
+// Solo los círculos: sin título, sin contador y, si no hay nadie más, sin hueco. Quien entra y quien sale lo hace animado.
+const enTira = () => gente().filter(x => x.esta || x.sinLeer); // quien se ha ido solo sigue si ha dejado algo sin leer
+const fotos = new Map(); // id -> su foto tal como está pintada, para no tocarla si no cambia
+const foto = x => { const f = avatar(x.p).toString(); fotos.set(x.id, f); return f; };
+const circulo = x => html`<li data-id="${x.id}"><button type="button" data-tocar="${x.id}" title="${alias(x.p)}" class="${!x.esta && 'ido'}"><span data-foto>${avatar(x.p)}</span><span data-numero>${numero(x.sinLeer)}</span><span class="${!CHAT.nombres && 'oculto'}">${aliasCorto(x.p)}</span></button></li>`;
+/** La tira, para la vista de Inicio. Está siempre, pero escondida del todo mientras no haya nadie. Se pone al día sola. */
+export function tiraActivos() {
+  if (CHAT.entrada !== 'INICIO' || !seVe()) return '';
+  const g = ocultos ? [] : enTira();
+  g.forEach(foto);
+  return html`<section class="tira-activos" data-activos aria-label="Quién está en la app" ${!g.length && 'hidden'}><ul data-tira>${g.map(circulo)}</ul></section>`;
 }
-/** El hueco de la tira, para la vista de Inicio. Se rellena y se repinta solo. */
-export const tiraActivos = () => CHAT.entrada === 'INICIO' && seVe() && html`<section class="tira-activos" data-activos aria-label="Ahora en la app">${dentroTira()}</section>`;
 
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const SUAVE = { duration: 480, easing: 'cubic-bezier(.45, 0, .2, 1)' };
+/** Abre o cierra el hueco de la tira sin que salte lo de debajo. */
+function moverHueco(caja, abrir) {
+  if (!caja.hidden === abrir && !caja.dataset.va) return;
+  if (caja.dataset.va === String(abrir)) return; // ya va hacia ahí
+  const medidas = () => { const c = getComputedStyle(caja); return { height: c.height, marginTop: c.marginTop, marginBottom: c.marginBottom, opacity: c.opacity }; };
+  const rejilla = getComputedStyle(caja.parentElement), hueco = rejilla.display === 'grid' ? parseFloat(rejilla.rowGap) || 0 : 0;
+  const cerrada = { height: '0px', marginTop: '0px', marginBottom: `${-hueco}px`, opacity: 0 };
+  const desde = caja.hidden ? cerrada : medidas();
+  caja.getAnimations().forEach(a => a.cancel());
+  caja.hidden = false;
+  const abierta = medidas(), arriba = caja.getBoundingClientRect().bottom < 0;
+  const fin = () => { delete caja.dataset.va; if (!abrir) { caja.hidden = true; caja.firstElementChild.replaceChildren(); } };
+  if (arriba || quieto.matches || document.hidden) { // si queda por encima de lo que se ve, tampoco se mueve lo que se está leyendo
+    const antes = document.documentElement.scrollHeight - (abrir ? caja.offsetHeight : 0);
+    fin();
+    if (arriba && !CSS.supports('overflow-anchor', 'auto')) scrollBy({ top: document.documentElement.scrollHeight - antes, behavior: 'instant' });
+    return;
+  }
+  caja.dataset.va = abrir;
+  caja.animate([desde, abrir ? abierta : cerrada], SUAVE).onfinish = fin;
+}
+
+function entrar(li, orden) {
+  if (quieto.matches) return;
+  li.style.setProperty('--orden', orden);
+  li.classList.add('entra');
+  setTimeout(() => li.classList.remove('entra'), 2400 + orden * 90);
+}
+function salir(li) {
+  li.dataset.sale = '1';
+  if (quieto.matches) return li.remove();
+  const hueco = parseFloat(getComputedStyle(li.parentElement).columnGap) || 0;
+  li.animate([{ width: `${li.offsetWidth}px`, marginRight: '0px', scale: 1, opacity: 1 }, { scale: .3, opacity: 0, offset: .6 }, { width: '0px', marginRight: `${-hueco}px`, scale: .3, opacity: 0 }], { ...SUAVE, fill: 'forwards' }).onfinish = () => li.remove();
+}
+/** Pone al día los círculos sin rehacerlos: entra uno, sale otro o cambia de sitio. */
+function ponerTira(caja) {
+  const ul = caja.querySelector('[data-tira]'), g = ocultos ? [] : enTira();
+  const hay = new Map([...ul.children].filter(li => !li.dataset.sale).map(li => [li.dataset.id, li]));
+  const estaba = new Map([...hay.values()].map(li => [li, li.offsetLeft]));
+  hay.forEach((li, id) => { if (!g.some(x => x.id === id)) salir(li); });
+  let sitio = ul.firstElementChild, nuevos = 0;
+  for (const x of g) {
+    let li = hay.get(x.id);
+    if (!li) {
+      ul.insertAdjacentHTML('beforeend', circulo(x));
+      li = ul.lastElementChild;
+      foto(x);
+      entrar(li, nuevos++);
+    } else {
+      const b = li.firstElementChild, n = html`${numero(x.sinLeer)}`.toString(), f = fotos.get(x.id);
+      b.classList.toggle('ido', !x.esta);
+      if (b.querySelector('[data-numero]').innerHTML !== n) b.querySelector('[data-numero]').innerHTML = n;
+      if (foto(x) !== f) b.querySelector('[data-foto]').innerHTML = fotos.get(x.id);
+    }
+    while (sitio?.dataset.sale) sitio = sitio.nextElementSibling;
+    if (li === sitio) sitio = sitio.nextElementSibling; else ul.insertBefore(li, sitio);
+  }
+  moverHueco(caja, g.length > 0);
+  if (!quieto.matches) estaba.forEach((x, li) => { const d = x - li.offsetLeft; if (d && !li.dataset.sale) li.animate([{ translate: `${d}px` }, { translate: '0px' }], SUAVE); });
+}
+
+// Cada uno puede quitar los círculos desde su cuenta. Se guarda en este dispositivo y solo cambia lo que ve él.
+const OCULTOS = 'cdv:activos:ocultos';
+let ocultos = false;
+try { ocultos = !!localStorage.getItem(OCULTOS); } catch { /* modo privado */ }
+export const activosOcultos = () => ocultos;
+export const sePuedenOcultar = () => CHAT.entrada === 'INICIO' && seVe();
+export function ocultarActivos(si) {
+  ocultos = si;
+  try { si ? localStorage.setItem(OCULTOS, '1') : localStorage.removeItem(OCULTOS); } catch { /* dura esta visita */ }
+  repintar();
+}
+
+/** En la cabecera: el botón de CHAT.entrada = 'CABECERA' o, con los círculos ocultos, un punto vivo con cuántos hay. Sin nadie, nada. */
 let boton = null;
 function pintarBotonActivos() {
-  const si = CHAT.entrada === 'CABECERA' && seVe();
-  document.querySelector('.cabecera').classList.toggle('con-activos', si);
+  const punto = ocultos && sePuedenOcultar(), g = punto ? enTira() : gente(), si = (punto || CHAT.entrada === 'CABECERA') && seVe() && g.length > 0;
+  document.querySelector('.cabecera').classList.toggle('con-activos', si && !punto);
+  document.querySelector('.cabecera').classList.toggle('con-punto', si && punto);
   if (!si) { boton?.remove(); boton = null; return; }
   if (!boton) {
-    boton = Object.assign(document.createElement('button'), { type: 'button', className: 'activos-boton' });
-    boton.addEventListener('click', () => ventana('verActivos'));
+    boton = Object.assign(document.createElement('button'), { type: 'button', className: punto ? 'activos-punto' : 'activos-boton' });
+    if (punto) boton.innerHTML = '<i></i><span class="activos-cara"></span><b class="activos-globo"></b>';
+    boton.addEventListener('click', () => { // si te escribe uno solo, a su conversación
+      const de = punto ? quienEscribe() : [];
+      if (de.length === 1) tocar(de[0].id); else ventana('verActivos');
+    });
     document.querySelector('.cabecera-acciones').prepend(boton);
   }
-  const g = gente(), n = g.filter(x => x.esta).length;
-  boton.innerHTML = html`<i class="${n > 0 && 'viva'}"></i>${n}<span class="oculto"> activos ahora</span>${numero(g.reduce((s, x) => s + x.sinLeer, 0))}`;
+  const n = g.filter(x => x.esta).length, sin = g.reduce((s, x) => s + x.sinLeer, 0);
+  if (!punto) { boton.innerHTML = html`<i class="${n > 0 && 'viva'}"></i>${n}<span class="oculto"> activos ahora</span>${numero(sin)}`; return; }
+  // Cuántos hay. Si te han escrito, sale del punto la cara del último, con un globo y cuántos mensajes hay sin leer.
+  const [bola, cara, globo] = boton.children, de = quienEscribe()[0], poner = (e, v) => { if (e.dataset.v === v) return false; e.dataset.v = v; return true; };
+  boton.classList.toggle('mensajes', !!de);
+  boton.setAttribute('aria-label', [plural(n, 'activo ahora', 'activos ahora'), sin && `${plural(sin, 'mensaje sin leer', 'mensajes sin leer')}, de ${alias(de.p)}`].filter(Boolean).join('. '));
+  // Solo lo que cambia: que las ondas no vuelvan a empezar.
+  const bota = (e, escala) => { if (!quieto.matches) e.animate([{ scale: 1 }, { scale: escala }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); };
+  if (n && poner(bola, String(n))) { if (bola.textContent) bota(bola, 1.3); bola.textContent = n; }
+  if (de && poner(cara, de.id)) cara.innerHTML = avatar(de.p);
+  if (de && poner(globo, String(sin))) { if (globo.textContent) bota(globo, 1.35); globo.textContent = sin > 9 ? '9+' : sin; }
+  if (!de) { cara.dataset.v = globo.dataset.v = ''; globo.textContent = ''; }
 }
-let antes = '';
+/** Los que tienen mensajes sin leer, el último en escribir primero. */
+const quienEscribe = () => gente().filter(x => x.sinLeer).sort((a, b) => charlas.get(b.id).cuando - charlas.get(a.id).cuando);
 function repintar() {
   pintarBotonActivos();
   const caja = document.querySelector('[data-activos]');
-  if (!caja) return;
-  const nuevo = dentroTira().toString();
-  if (nuevo === antes && caja.dataset.lista) return; // sin cambios: que no parpadeen las fotos
-  antes = nuevo;
-  caja.dataset.lista = '1';
-  const x = caja.querySelector('[data-tira]')?.scrollLeft, foco = caja.contains(document.activeElement) && document.activeElement.dataset.tocar;
-  caja.innerHTML = nuevo;
-  if (x) caja.querySelector('[data-tira]')?.scrollTo({ left: x, behavior: 'instant' });
-  if (foco) caja.querySelector(`[data-tocar="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
+  if (caja) ponerTira(caja);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-activos] [data-tocar]'); if (b) tocar(b.dataset.tocar); });
 
 function alDia() {
-  if (duenoCharlas !== miPersona()) { duenoCharlas = miPersona(); charlas.clear(); quitarAviso(); }
+  mirarDueno();
   mirarPermiso();
   ajustarCanales();
   repintar();
@@ -213,4 +317,5 @@ alCambiar(() => setTimeout(alDia)); // después de que js/app.js repinte la vist
 addEventListener('cdv:jugador', () => setTimeout(alDia));
 addEventListener('cdv:dentro', () => { mirarPermiso(); repintar(); });
 addEventListener('cdv:charla', repintar);
+addEventListener('cdv:edades', () => mirarPermiso(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarPermiso(); });

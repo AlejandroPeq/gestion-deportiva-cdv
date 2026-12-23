@@ -1,6 +1,7 @@
 // Escenas de la guía para Entrenos. Cada una cuenta una parte de la sección en un bucle de pocos segundos.
 import { linea, dedo } from '../escenas.js';
 import { lamina } from './piezas.js';
+import * as P from './piezas.js';
 import { trazoIco } from '../entrenos/iconos.js';
 import { CATEGORIAS } from '../entrenos/catalogo.js';
 import { tono } from '../marca.js';
@@ -137,4 +138,36 @@ export function escenaBiblioteca() {
   const mano = dedo(t, [[0, [340, 190]], [.5, [120, 26]], [1.8, [120, 26]], [3.1, [88, 71]], [3.6, [88, 71]], [4.4, [88, 71]], [5.8, [160, 163]], [6.4, [340, 200]]], [.55, 3.3], [[4.6, 5.8]]);
   return lamina(ciclo(t, busca + tarjetas + mios + mano),
   { texto: 'Busca, abre, cambia y guarda en tu biblioteca', foto: 2.4, alto: 186 });
+}
+
+// ---- Calendario y asistencia ----------------------------------------------------------
+export function escenaAsistencia() {
+  const t = linea(12.5), { caja, texto, ico, cara, boton, pantalla, titulo, movil, cabecera, tapa, hojita, pulsa, selector, enSelector, aparece } = P;
+  // 1. El mes: cada día entrenado lleva cuántos vinieron.
+  const dia = i => [24 + (i % 7) * 25.3, 92 + Math.floor(i / 7) * 24], fue = { 1: 17, 3: 19, 8: 15, 10: 21, 15: 14, 17: 20 };
+  const mes = `${titulo('Diciembre')}${caja(12, 68, 176, 132, { r: 14 })}${Array.from({ length: 28 }, (_, i) => {
+    const [x, y] = dia(i), n = fue[i];
+    return `${n ? `<g opacity="0">${t.ver(.4 + i * .06)}${caja(x - 11, y - 11, 22, 22, { r: 7, f: P.AZUL })}</g>` : ''}${texto(x, y + (n ? 0 : 3), i + 1, { t: 8, peso: n ? 700 : 400, color: n ? BLANCO : SUAVE, ancla: 'middle' })}${n ? texto(x, y + 8, n, { t: 6, ancla: 'middle' }) : ''}`;
+  }).join('')}`;
+  // 2. La asistencia: por qué falta uno.
+  const gente = P.GENTE.map((nombre, i) => {
+    const x = 42 + (i % 3) * 58, y = 104 + Math.floor(i / 3) * 56, falta = i === 4;
+    return `<g opacity="${falta ? 1 : .55}">${caja(x - 25, y - 21, 50, 50, { r: 12 })}${cara(x, y - 5, 11, i)}${texto(x, y + 17, nombre, { t: 7.5, ancla: 'middle' })}${falta
+      ? `${P.entre(t, 0, 7.6, texto(x, y + 25, 'No viene', { t: 6.5, color: SUAVE, ancla: 'middle' }))}${P.entre(t, 7.6, null, texto(x, y + 25, 'Trabajo', { t: 6.5, color: P.CIELO, ancla: 'middle' }))}` : texto(x, y + 25, 'Viene', { t: 6.5, color: P.CIELO, ancla: 'middle' })}</g>`;
+  }).join('');
+  const motivos = [['LESION', 'Lesión'], ['TRABAJO', 'Trabajo'], ['ESTUDIOS', 'Estudios'], ['VACACIONES', 'Vacaciones']].map(([k, s], i) => {
+    const x = 54 + (i % 2) * 92, y = 174 + Math.floor(i / 2) * 32, b = `${caja(x - 42, y - 13, 84, 26, { r: 11 })}${ico(k, x - 28, y, 12, P.CIELO)}${texto(x - 16, y + 3, s, { t: 8.5 })}`;
+    return i === 1 ? pulsa(t, x, y, 7.3, b) : b;
+  }).join('');
+  const lista = `${texto(12, 54, 'Asistencia', { t: 16, peso: 600 })}${selector(t, ['Quién viene', 'Retrasos', 'Motivos'], [[0, 0], [5.1, 2]], 58)}${gente}`;
+  // 3. Datos: cuántos vienen, entreno a entreno.
+  const alto = [70, 84, 62, 90, 78, 96, 66, 88, 74, 92], datos = `${titulo('Datos')}${caja(12, 68, 176, 132, { r: 14 })}${texto(24, 86, 'Cuántos vienen', { t: 9.5, peso: 600 })}${alto.map((h, i) => {
+    const s = 9 + i * .07, x = 24 + i * 15.4;
+    return `<rect x="${x}" width="12" rx="3" fill="${i === 5 ? P.AZUL : P.NOCHE}" y="190" height="0">${t.anim('height', [[s, 0], [s + .5, h]])}${t.anim('y', [[s, 190], [s + .5, 190 - h]])}</rect>`;
+  }).join('')}${aparece(t, 10.3, boton(107, 86, 44, '23 de 23', { h: 15, t: 7.5 }))}`;
+  const [mx, my] = enSelector(2, 3, 58);
+  return movil(t, `${pantalla(t, 0, 3.8, mes)}${pantalla(t, 4.1, 8.4, lista)}${pantalla(t, 8.7, null, datos)}${tapa}${cabecera()}${hojita(t, 6.4, 7.6, 118, 'Por qué falta Pablo', motivos)}`, {
+    texto: 'El calendario con cuántos vinieron, el motivo de cada ausencia y los gráficos', foto: 2.6,
+    mano: [[[0, [240, 200]], [2.6, [240, 200]], [3.3, dia(8)], [3.8, dia(8)], [4.9, [mx, my]], [5.3, [mx, my]], [6, [100, 160]], [6.5, [100, 160]], [7.2, [146, 174]], [7.5, [146, 174]], [8.4, [240, 230]]], [3.4, 5, 6.1, 7.3]],
+  });
 }

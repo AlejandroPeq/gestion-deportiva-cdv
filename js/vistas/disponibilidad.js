@@ -13,7 +13,7 @@ let elegido = null;   // partido que miran los gestores
 let entrenos = null, pidiendo = false;  // js/entrenos/datos.js, solo para gestores y al entrar aquí
 
 const GRUPOS = [['FALTA', 'Sin responder'], ['NO', 'No pueden'], ['DUDA', 'Dudan'], ['SI', 'Pueden']];
-const miPartido = () => (id ? partido(id) : partidosAbiertos().find(p => p.id === elegido) ?? partidosAbiertos()[0]);
+export const miPartido = () => (id ? partido(id) : partidosAbiertos().find(p => p.id === elegido) ?? partidosAbiertos()[0]);
 
 // ---- Gestores ---------------------------------------------------------------------
 function fila({ jugador: j, r, baja, sancion }, k) {
@@ -23,7 +23,7 @@ function fila({ jugador: j, r, baja, sancion }, k) {
     <span class="dsp-sello ${k}">${k !== 'FALTA' && icono(ESTADOS[k][0])}</span></button></li>`;
 }
 /** Con cuántos se cuenta en cada línea: enseña de un vistazo si falta un portero o un central. */
-function lineas(g) {
+export function lineas(g) {
   const todos = Object.values(g).flat();
   return html`<ul class="dsp-lineas">${Object.entries(POSICIONES).map(([k, t]) => {
     const total = todos.filter(x => x.jugador.posicion === k).length, si = g.SI.filter(x => x.jugador.posicion === k).length;
@@ -44,7 +44,7 @@ function deTodos(p, lista) {
       <ul class="lista compacta">${g[k].map(x => fila(x, k))}</ul></section>`)}`;
 }
 /** Los próximos entrenos y con cuántos se cuenta en cada uno. Al tocar, su asistencia. */
-function deLosEntrenos() {
+export function deLosEntrenos() {
   entrenos?.cargar();
   const es = entrenos?.datos.entrenamientos.filter(e => !e.cancelado && new Date(e.fecha) > Date.now()).sort(entrenos.porFecha).slice(0, 4) ?? [];
   return es.length > 0 && html`<section class="panel dsp-lista"><h2>Próximos entrenos</h2><ul class="lista">${es.map(e => {

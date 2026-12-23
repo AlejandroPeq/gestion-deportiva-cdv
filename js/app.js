@@ -19,7 +19,7 @@ import { fluir } from './fluido.js';
 import { medirTiras, colocarTiras } from './tiras.js';
 import { cerrarMenu, pintarBoton, ponerNumero } from './menu.js';
 import { miPersona, unido } from './identidad.js';
-import './escritorio.js'; // avisa con cdv:pantalla cuando cambia el sitio que hay
+import { aSuMedida, precargar } from './escritorio.js'; // y avisa con cdv:pantalla cuando cambia el sitio que hay
 import { pendientes } from './pendientes.js';
 import { cargarMia } from './disponibilidad.js';
 import { verTiempo } from './tiempo.js';
@@ -70,7 +70,8 @@ const gestor = () => estado.esEditor || entrenosPrivados();
 
 const $ = id => document.getElementById(id);
 const el = $('vista');
-let vista = null;
+let vista = null; // la que se ve: la del móvil o su versión para pantallas grandes
+let base = null;  // la del móvil
 let params = [];
 let rutaActual = null;
 let turno = 0;
@@ -227,20 +228,28 @@ async function navegar() {
     history.replaceState(destino, '', `#/${ruta}`);
   }
   const mio = ++turno;
+  // La asistencia está dentro de Datos: los gestores, en Equipo; un jugador, la suya en Jugadores.
+  if (ruta === 'estadisticas/entrenos') {
+    try { (await traer(() => import('./vistas/estadisticas.js'))).abrirEntrenos(); } catch (e) { mensaje(e.message, { error: true }); return; }
+    if (mio === turno) location.replace(`#/estadisticas${gestor() ? '' : '/jugadores'}`);
+    return;
+  }
   const [patron, cargar] = RUTAS.find(([r]) => r.test(ruta)) ?? [];
   if (!patron) { location.replace('#/'); return; }
-  let modulo;
-  try { modulo = await traer(cargar); } catch (e) { cerrarMenu(); mensaje(e.message, { error: true }); return; }
+  // La pantalla en la que se está, sin identificadores (partido-convocatoria): css/escritorio.css compone cada una.
+  const nombre = ruta.split('/').filter(x => /^[a-z]+$/.test(x)).join('-') || 'portada';
+  let modulo, suya;
+  try { modulo = await traer(cargar); suya = await traer(() => aSuMedida(nombre, modulo.default)); } catch (e) { cerrarMenu(); mensaje(e.message, { error: true }); return; }
   if (mio !== turno) return;
   const primera = rutaActual === null;
   const cambiar = () => {
     const posicion = anotarEntrada(ruta);
     vista?.desmontar?.();
-    vista = modulo.default;
+    base = modulo.default;
+    vista = suya;
     cerrarMenu(true);
     document.body.classList.toggle('en-portada', !!vista.completa);
-    // La pantalla en la que se está, sin identificadores (partido-convocatoria): css/escritorio.css compone cada una.
-    document.body.dataset.vista = ruta.split('/').filter(x => /^[a-z]+$/.test(x)).join('-') || 'portada';
+    document.body.dataset.vista = nombre;
     params = patron.exec(ruta).slice(1);
     rutaActual = ruta;
     vista.alEntrar?.(params);
@@ -326,7 +335,14 @@ $('saltar').addEventListener('click', e => { e.preventDefault(); el.focus(); });
 // ---- Arranque ---------------------------------------------------------------
 alCambiar(() => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); });
 addEventListener('cdv:jugador', () => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); }); // «¿Quién eres?» desde la cuenta
-addEventListener('cdv:pantalla', () => { if (!vista?.sucio?.()) pintar(); pintarMenu(); }); // se gira la tablet o se estira la ventana
+addEventListener('cdv:pantalla', async () => { // se gira la tablet o se estira la ventana
+  if (!base || vista.sucio?.()) return pintarMenu();
+  const de = base, suya = await aSuMedida(document.body.dataset.vista, de).catch(() => de);
+  if (base !== de) return; // mientras, se ha ido a otra pantalla
+  vista = suya;
+  pintar();
+  pintarMenu();
+});
 addEventListener('hashchange', navegar);
 addEventListener('online', refrescar);
 addEventListener('empieza', () => { if (!vista?.sucio?.()) pintar(); refrescar(); }); // empieza el partido: ya se ve el once
@@ -342,6 +358,7 @@ navegar();
 refrescar().then(() => {
   // Con la app ya en pantalla se precargan las demás vistas para que abran al instante.
   (window.requestIdleCallback ?? setTimeout)(() => RUTAS.forEach(([, cargar, privada]) => (!privada || gestor()) && cargar().catch(() => {})));
+  precargar();
 });
 
 window.cdvLista = true; // la app ha arrancado: lo mira index.html

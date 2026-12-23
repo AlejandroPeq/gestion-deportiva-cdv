@@ -4,7 +4,7 @@ import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
 import { porPosicion, impedimentos, dorsales, FORMACIONES, huecoLibre, colocarOnce } from '../calculos.js';
 import { FORMACION } from '../config.js';
 import { amplia } from '../escritorio.js';
-import { html, icono, alias, vacio, mensaje, fichas, confirmar } from '../ui.js';
+import { html, icono, alias, avatar, vacio, mensaje, fichas, confirmar } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
 
 const NUEVO = { titular: false, minutos: 0, goles: 0, amarillas: 0, roja: false, pos_x: null, pos_y: null };
@@ -114,6 +114,13 @@ function montarCampo(el) {
   });
 }
 
+/** Ordenador y tablet: el banquillo, debajo del campo. Un toque los pone en el once. */
+function banco(dorsal) {
+  const xs = [...borrador].filter(([, v]) => !v.titular).map(([k]) => jugador(k)).filter(Boolean).sort(porPosicion(dorsal));
+  return html`<div class="m-panel m-banco"><header><h2>Banquillo<span class="m-n">${xs.length}</span></h2>${xs.length > 0 && html`<small>Toca a uno para ponerlo en el once</small>`}</header>
+    ${xs.length ? html`<ul>${xs.map(j => html`<li><button type="button" data-accion="papel" data-id="${j.id}" data-valor="TITULAR" aria-label="Poner a ${alias(j)} en el once">${avatar(j, 'mini')}<span>${alias(j)}</span></button></li>`)}</ul>` : html`<p class="m-aviso">Los suplentes aparecerán aquí.</p>`}</div>`;
+}
+
 export default {
   seccion: 'partidos',
   titulo: () => 'Alineación',
@@ -142,7 +149,7 @@ export default {
         <section><header class="titulo-seccion"><h2>Once</h2><span>${once.length} de ${MAX_TITULARES}</span></header>
           ${fichas('formacion', FORMACIONES.map(f => [f, f]), formacion, 'Formación')}
           ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y, datos: jugado ? { ...v, asistencias: asistencias.get(k) } : {} })), true, amplia())}
-          <p class="nota">${once.length ? sugerido ? 'El acta no dice dónde jugó cada uno: están puestos según su posición habitual. Arrástralos si hace falta y guarda.' : 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p></section>
+          <p class="nota">${once.length ? sugerido ? 'El acta no dice dónde jugó cada uno: están puestos según su posición habitual. Arrástralos si hace falta y guarda.' : 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p>${amplia() && banco(dorsal)}</section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
           ${jugado && once.some(([, v]) => !v.minutos) && html`<button type="button" class="boton ancho" data-accion="noventa">Poner 90 minutos a los titulares</button>`}
           ${jugado && html`<a class="boton ancho" href="#/partido/${id}/datos">${icono('estadisticas')}Apuntar más datos</a>`}

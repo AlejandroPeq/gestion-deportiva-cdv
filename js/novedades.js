@@ -23,9 +23,16 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-23', puntos: [
+    { seccion: 'entrenos', titulo: 'Todos los entrenos, en calendario', texto: 'En Agenda, elige cronología, lista o mes, como en Partidos. Cada entreno dice cuántos vinieron.', gestores: true },
+    { seccion: 'entrenos', titulo: 'Quién llegó tarde y por qué se falta', texto: 'En la asistencia de cada entreno, cambia a «Retrasos» o a «Motivos» y toca a cada jugador. No pone ninguna multa.', gestores: true },
+    { seccion: 'estadisticas', titulo: 'Los entrenos, en gráficos', texto: 'En Datos, la pestaña Entrenos. En Equipo, cuántos vienen, cada mes y por qué se falta. En Jugadores, cada uno y el ranking.', gestores: true },
+    { seccion: 'estadisticas', titulo: 'Tu asistencia a los entrenos', texto: 'En Datos, Jugadores, la pestaña Entrenos: tu porcentaje, tu racha y cada día. Solo la ves tú y los gestores.' },
+    { seccion: 'app', titulo: 'Quién está, si quieres verlo', texto: 'En tu cuenta puedes quitar de Inicio las fotos de quién está en la app. En su lugar queda un punto verde junto a tu foto con cuántos hay. Si te escriben, sale de él la cara de quien lo hace.' },
+    { seccion: 'app', titulo: 'Alguien acaba de entrar', texto: 'Cuando un compañero abre la app, su foto aparece arriba en Inicio, y se va cuando él se va. Si no hay nadie más, ese espacio no existe.' },
+    { seccion: 'app', titulo: 'Ve quién está sin elegir tu nombre', texto: 'Aunque no hayas elegido tu nombre, en Inicio ves quién la tiene abierta. Toca una foto para ir a su ficha. Para escribir, elige antes tu nombre en tu cuenta.', gestores: true },
     { seccion: 'partidos', titulo: 'Cómo llegar, también en los amistosos', texto: 'Al crear el partido, escribe la dirección del campo o pega su enlace de Google Maps, y saldrá el botón de la ruta.', gestores: true },
-    { seccion: 'app', titulo: 'Nueva en ordenador y tablet', texto: 'El menú está siempre a la izquierda y cada pantalla aprovecha todo el ancho. En el móvil no cambia nada.' },
-    { seccion: 'app', titulo: 'Tu mesa de trabajo', texto: 'En el ordenador, Inicio te dice qué falta por preparar. La convocatoria sale entera, con la ropa al lado; la alineación, con el campo tumbado junto a la lista; el entreno, con el plan y la asistencia a la vez, y la pizarra, a lo grande.', gestores: true },
+    { seccion: 'app', titulo: 'Nueva en ordenador y tablet', texto: 'Menú a la izquierda, tablas que se ordenan tocando la cabecera, y los partidos y los eventos con la lista y el detalle a la vez. En el móvil no cambia nada.' },
+    { seccion: 'app', titulo: 'Tu mesa de trabajo', texto: 'En el ordenador, Inicio reúne el próximo partido, lo que falta por preparar, la clasificación y lo que queda por cobrar. Multas y cuotas se cobran desde su tabla, la convocatoria sale entera y la alineación tiene el banquillo bajo el campo.', gestores: true },
     { seccion: 'app', titulo: 'Con tu cuenta ya eres tú', texto: 'Di quién eres una sola vez al entrar con tu correo. Desde entonces la app te reconoce en todos tus dispositivos, sin PIN: felicitas, votas, escribes y recibes tus avisos. En «Móviles del equipo» puedes corregir quién es otro gestor.', gestores: true },
     { seccion: 'app', titulo: 'Tu PIN, más protegido', texto: 'Para cambiarlo hay que escribir antes el actual. Así nadie puede poner otro aunque coja tu móvil. Si lo has olvidado, un gestor te desbloquea.' },
     { seccion: 'app', titulo: 'Un check te dice si eres tú', texto: 'En la portada, tu foto lleva un check verde si la app sabe quién eres. Si ves un círculo vacío, toca la foto y elige tu nombre.' },

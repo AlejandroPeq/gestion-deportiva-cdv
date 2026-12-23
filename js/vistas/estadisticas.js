@@ -8,6 +8,7 @@ import { html, icono, vacio, fichas, plural, dia, diaISO, alias, aliasCorto, par
 import { COMPETICION, nombreEquipo, tablaLiga, listaLarga, bloque, verBloque, deslizarBloque } from './comunes.js';
 import { leyenda, aranaDoble, anillo, huecosAmarillas } from '../graficos.js';
 import { tono } from '../marca.js';
+import { panelEntrenos, accionesEntrenos, alEntrarEntrenos, montarEntrenos } from './asistencia.js';
 
 const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', tiros: 'Disparos', disparos: 'A puerta', corners: 'Córners', saques_puerta: 'Saques de puerta', faltas: 'Faltas', fueras_juego: 'Fueras de juego', amarillas: 'Amarillas', rojas: 'Rojas' };
 let campo = 'minutos', competicion = 'OFICIALES'; // sin amistosos, que se ven aparte
@@ -35,7 +36,7 @@ const dibujo = t => (t.puntos ? html`<span class="dt-puntos">${t.puntos.map(x =>
   : t.puesto ? html`<span class="dt-puntos">${Array.from({ length: t.puesto[1] }, (_, i) => html`<i class="${i + 1 === t.puesto[0] && 'si alto'}"></i>`)}</span>`
   : html`<span class="dt-parte"><i style="width:${t.parte * 100}%"></i></span>`);
 
-const titulares = lista => lista.length > 0 && html`<section aria-label="Titulares"><ul class="dt-titulares">${lista.map(t => html`<li>
+export const titulares = lista => lista.length > 0 && html`<section aria-label="Titulares"><ul class="dt-titulares">${lista.map(t => html`<li>
   <strong>${t.cifra}</strong><h3>${t.titulo}</h3><p>${t.detalle}</p>${dibujo(t)}</li>`)}</ul></section>`;
 
 // ---- Equipo -----------------------------------------------------------------------
@@ -331,15 +332,22 @@ function ranking(ps) {
 }
 
 /** Contenido de una pestaña, o nada si todas sus partes están vacías. */
-const junto = (...partes) => { const hay = partes.filter(Boolean); return hay.length > 0 && html`${hay}`; };
+export const junto = (...partes) => { const hay = partes.filter(Boolean); return hay.length > 0 && html`${hay}`; };
+
+let traido = false; // se viene de un enlace a la asistencia: se baja hasta ella
+/** Deja abierta la pestaña «Entrenos» para la próxima vez que se entre: los enlaces a #/estadisticas/entrenos. */
+export function abrirEntrenos() { panel.equipo = panel.jugadores = 'entrenos'; traido = true; }
 
 export default {
   seccion: 'estadisticas',
   pestanas: [['estadisticas', 'Equipo'], ['estadisticas/jugadores', 'Jugadores']],
   titulo: () => 'Datos',
+  alEntrar: alEntrarEntrenos,
   acciones: {
-    'datos-equipo'(b) { panel.equipo = b.dataset.valor; verBloque(b.closest('.bloque'), panel.equipo); },
-    'datos-jugadores'(b) { panel.jugadores = b.dataset.valor; verBloque(b.closest('.bloque'), panel.jugadores); },
+    ...accionesEntrenos,
+    // «Entrenos» se pinta al abrirla: hasta entonces no se piden sus datos.
+    'datos-equipo'(b) { panel.equipo = b.dataset.valor; verBloque(b.closest('.bloque'), panel.equipo); return panel.equipo === 'entrenos' && 'repintar'; },
+    'datos-jugadores'(b) { panel.jugadores = b.dataset.valor; verBloque(b.closest('.bloque'), panel.jugadores); return panel.jugadores === 'entrenos' && 'repintar'; },
     perfil(b) {
       const id = b.dataset.valor, primero = document.querySelector('.dt-caras .uno')?.dataset.valor;
       perfil = id === primero ? (perfil[1] ? [perfil[1]] : perfil) : id === perfil[1] ? [primero] : [primero, id];
@@ -366,21 +374,31 @@ export default {
     const m = matriz(estado, ps);
     const sinActas = competicion === 'AMISTOSO' ? vacio('Aún no hay datos', 'Salen de la alineación y de los datos que apunten los gestores en cada amistoso.')
       : vacio('Aún no hay actas', 'Los datos de los jugadores llegan con el acta de cada partido.');
+    // Los entrenos no dependen de que haya partidos o actas.
+    const cual = pestana ? 'jugadores' : 'equipo', solos = !b.pj || (pestana && !m.filas.length);
+    const entrenos = ['entrenos', 'Entrenos', panelEntrenos(cual, solos || panel[cual] === 'entrenos')];
+    const soloEntrenos = solos && entrenos[2] && bloque({ accion: `datos-${cual}`, actual: 'entrenos', etiqueta: 'Entrenos', paneles: [entrenos] });
     return html`<div class="dt">
       <header class="titulo-vista"><h1>Datos</h1></header>
       ${hay.length > 1 && fichas('competicion', filtros, competicion, 'Competición')}
-      ${!b.pj ? vacio('Aún no hay partidos jugados', 'Los datos aparecerán con el primer resultado.')
-        : pestana ? (!m.filas.length ? sinActas : html`${titulares(titularesJugadores(estado, ps))}
+      ${!b.pj ? html`${vacio('Aún no hay partidos jugados', 'Los datos aparecerán con el primer resultado.')}${soloEntrenos}`
+        : pestana ? (!m.filas.length ? html`${sinActas}${soloEntrenos}` : html`${titulares(titularesJugadores(estado, ps))}
           ${bloque({ accion: 'datos-jugadores', actual: panel.jugadores, etiqueta: 'Datos de los jugadores', paneles: [
             ['perfil', 'Perfil', junto(cara(m.filas, ps))], ['gol', 'Gol', junto(goleadores(m.filas), aporta(ps), porLineas(m.filas), punteria(ps))],
             ['minutos', 'Minutos', junto(rotacion(m), repartoPanel(ps))], ['duos', 'Dúos', junto(duos(ps), efecto(ps))],
-            ['tarjetas', 'Tarjetas', junto(disciplina(ps))], ['ranking', 'Ranking', junto(ranking(ps))]] })}`)
+            ['tarjetas', 'Tarjetas', junto(disciplina(ps))], ['ranking', 'Ranking', junto(ranking(ps))], entrenos] })}`)
         : html`${jugados(liga).length > 0 && carrera(liga, tabla, mio)}
           ${titulares(titularesEquipo(ps, tabla, mio))}
           ${bloque({ accion: 'datos-equipo', actual: panel.equipo, etiqueta: 'Datos del equipo', paneles: [
             ['grupo', 'Grupo', junto(liga.length > 0 && puestos(), grupo(tabla, mio), mapa(tabla, mio), liga.length > 0 && contra(liga, tabla, mio))], ['goles', 'Goles', junto(goles(jugados(ps), b))],
-            ['rachas', 'Rachas', junto(rachasPanel(ps))], ['lados', 'Localía', junto(lados(ps))], ['juego', 'Juego', junto(juego(ps), acierto(ps), tarjetas(m))]] })}`}
+            ['rachas', 'Rachas', junto(rachasPanel(ps))], ['lados', 'Localía', junto(lados(ps))], ['juego', 'Juego', junto(juego(ps), acierto(ps), tarjetas(m))], entrenos] })}`}
     </div>`;
   },
-  montar(el) { deslizarBloque(el.querySelector('.bloque')); },
+  montar(el) {
+    const caja = el.querySelector('.bloque');
+    deslizarBloque(caja);
+    montarEntrenos(el);
+    // Se baja cuando ya están los datos: antes la página es más corta.
+    if (traido && caja && !caja.querySelector('[data-panel=entrenos] .cargando')) { traido = false; requestAnimationFrame(() => { let y = 0; for (let x = caja; x; x = x.offsetParent) y += x.offsetTop; scrollTo({ top: y - 96, behavior: 'instant' }); }); }
+  },
 };

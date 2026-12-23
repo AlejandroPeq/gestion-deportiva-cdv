@@ -1,21 +1,24 @@
 /* Mensajes entre quienes están en la app (js/activos.js, js/charla.js y js/charla-gestores.js).
    El verde es solo de «activo»: PRESENCIA.color, en js/config.js. */
 
-/* ---- Tira de Inicio ----. El hueco mide lo mismo con gente y sin ella: así no salta lo de debajo. */
-.tira-activos { min-height: 114px; margin-bottom: 20px; }
-.tira-activos p { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 500; line-height: 1.2; }
-.tira-activos p small { margin-left: auto; font-size: .84rem; font-weight: 400; color: var(--suave); }
-:is(.tira-activos p, .activos-boton) > i { width: 9px; height: 9px; border-radius: 50%; background: var(--sup-3); }
-:is(.tira-activos p, .activos-boton) > i.viva { background: var(--activo); }
-.tira-activos ul { display: flex; gap: 6px; margin: 0 calc(var(--margen) * -1); padding: 4px var(--margen) 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-.tira-activos li { flex: none; }
-.tira-activos li button { position: relative; display: grid; justify-items: center; gap: 8px; width: 68px; font-size: .84rem; line-height: 1.2; color: var(--suave); }
-.tira-activos li button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tira-activos .avatar { --halo-sep: 2px; width: 54px; height: 54px; }
-.tira-activos .ido .avatar { opacity: .45; }
-.tira-solo { display: flex; align-items: center; gap: 14px; padding: 4px 0 0 7px; font-size: .84rem; color: var(--suave); }
+/* ---- Tira de Inicio: solo los círculos ----. Sin nadie no ocupa nada; el hueco lo abre y lo cierra js/activos.js. */
+.tira-activos { margin: -8px 0 6px; } main > .tira-activos + * { margin-top: 0; } .tira-activos[hidden] { display: none; } .tira-activos[data-va] { overflow-x: visible; overflow-y: clip; }
+.tira-activos ul { position: relative; display: flex; gap: 14px; margin: 0 calc(var(--margen) * -1); padding: 12px calc(var(--margen) + 4px); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } /* el relleno deja sitio a las ondas */
+.tira-activos li { flex: none; width: 54px; } .tira-activos li[data-sale] { pointer-events: none; }
+.tira-activos li button { position: relative; isolation: isolate; display: grid; justify-items: center; gap: 8px; width: 54px; font-size: .84rem; line-height: 1.2; color: var(--suave); }
+.tira-activos li button > span:last-child:not(.oculto) { max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tira-activos .avatar { --halo-sep: 2px; width: 54px; height: 54px; } .tira-activos [data-foto] { display: block; width: 54px; height: 54px; border-radius: 50%; }
+.tira-activos .ido [data-foto] { opacity: .45; }
+/* Quien acaba de entrar: el círculo salta y suelta dos ondas verdes. */
+.tira-activos .entra [data-foto] { animation: activo-entra .8s calc(.12s + var(--orden, 0) * .09s) var(--muelle) backwards; }
+.tira-activos .entra button::before, .tira-activos .entra button::after { content: ''; position: absolute; top: 0; left: 0; z-index: -1; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--activo); opacity: 0; pointer-events: none; animation: activo-onda 1.1s calc(.35s + var(--orden, 0) * .09s) ease-out; }
+.tira-activos .entra button::after { animation-delay: calc(.8s + var(--orden, 0) * .09s); }
+@keyframes activo-entra { from { scale: 0; } }
+@keyframes activo-onda { from { scale: 1; opacity: .9; } to { scale: 1.42; opacity: 0; } }
 
-.charla-numero { position: absolute; top: -4px; right: 2px; }
+.activos-boton > i { width: 9px; height: 9px; border-radius: 50%; background: var(--sup-3); } .activos-boton > i.viva { background: var(--activo); }
+
+.charla-numero { position: absolute; top: -4px; right: -6px; }
 .charla-numero i { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--azul); color: #fff; font-size: .78rem; font-style: normal; font-weight: 500; box-shadow: 0 0 0 3px var(--fondo); }
 
 /* ---- Botón de la cabecera (CHAT.entrada: 'CABECERA') ---- */
@@ -25,6 +28,25 @@
 .activos-escribir { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sup-2); }
 .activos-escribir .charla-numero, .activos-boton .charla-numero { top: -6px; right: -4px; }
 .activos-escribir .charla-numero i { box-shadow: 0 0 0 3px var(--sup); }
+
+/* Con los círculos ocultos: un punto vivo junto a la foto, con cuántos hay. Si te escriben, sale de él la cara de quien lo hace, con un globo. */
+.activos-punto { position: relative; isolation: isolate; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; }
+.activos-punto > * { grid-area: 1 / 1; }
+.activos-punto i { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; background: var(--activo); color: #04140c; font-size: .84rem; font-style: normal; font-weight: 600; line-height: 1; transition: opacity .2s; } .activos-punto.mensajes i { opacity: 0; }
+.activos-punto::before, .activos-punto::after { content: ''; position: absolute; z-index: -1; inset: 10px; border-radius: 50%; background: var(--activo); opacity: 0; animation: activos-late 2.6s ease-out infinite; }
+.activos-punto::after { animation-delay: 1.3s; } .activos-punto.mensajes::before, .activos-punto.mensajes::after { inset: 5px; }
+.activos-cara { scale: 0; transition: scale .6s var(--muelle); } .mensajes .activos-cara { scale: 1; } .activos-cara .avatar { --halo-sep: 1px; width: 36px; height: 36px; font-size: .74rem; }
+.activos-globo { position: absolute; top: -5px; left: -9px; display: grid; place-items: center; min-width: 25px; height: 22px; padding: 0 7px; border-radius: 11px 11px 3px 11px; background: #fff; color: var(--tinta); font-size: .8rem; font-weight: 600; line-height: 1; box-shadow: 0 0 0 3px var(--fondo), 0 6px 16px rgb(0 0 0 / .5); transform-origin: 100% 100%; scale: 0; transition: scale .55s .18s var(--muelle); }
+.mensajes .activos-globo { scale: 1; animation: globo-llama 3.2s 1.2s ease-in-out infinite; }
+@keyframes globo-llama { 0%, 72%, to { rotate: 0deg; translate: 0; } 78% { rotate: -12deg; translate: 0 -3px; } 84% { rotate: 9deg; translate: 0 -3px; } 90% { rotate: -5deg; translate: 0 -1px; } }
+@media (prefers-reduced-motion: reduce) { .activos-cara, .activos-globo { transition: none; } .mensajes .activos-globo { animation: none; } }
+.en-portada .activos-punto { display: none; }
+@keyframes activos-late { from { scale: 1; opacity: .55; } 70%, to { scale: 1.95; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .activos-punto::before { animation: none; scale: 1.35; opacity: .25; } .activos-punto::after { animation: none; } }
+@media (max-width: 385px) { .con-punto .marca-larga { display: none; } .con-punto .marca-corta { display: inline; } }
+/* El interruptor, en la cuenta */
+.hoja .atajo-ver { gap: 12px; } .atajo-ver { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: var(--sup-2); cursor: pointer; } .atajo-ver span { flex: 1; }
+.atajo-ver.interruptor input { background: var(--sup-3); } .atajo-ver.interruptor input:checked { background: var(--azul); }
 
 /* ---- La conversación ---- */
 dialog.charla, .charla form { height: 88dvh; }

@@ -33,7 +33,7 @@ body .muelle .navegacion a .por-hacer { top: 5px; left: calc(50% + 4px); }
 body .muelle .navegacion a .por-hacer i { box-shadow: 0 0 0 2px #0b0d12; }
 
 /* Las pestañas de la sección, en una franja que se queda arriba. */
-body .pestanas { position: fixed; top: 0; left: var(--lado); right: 0; display: flex; gap: 6px; padding: 14px max(var(--margen), (100% - var(--ancho)) / 2 + var(--margen)) 12px; border-radius: 0; background: var(--fondo); border-bottom: 1px solid var(--linea); }
+body .pestanas { position: fixed; top: 0; left: var(--lado); right: 0; display: flex; gap: 6px; padding: 14px max(var(--margen), (100% - var(--lado) - var(--ancho)) / 2 + var(--margen)) 12px; border-radius: 0; background: var(--fondo); border-bottom: 1px solid var(--linea); }
 body .pestanas[hidden] { display: none; }
 body .muelle .pestanas a { flex: none; height: 42px; padding: 0 20px; border-radius: 99px; color: var(--suave); font-size: .95rem; transition: background .2s, color .2s; }
 body .muelle .pestanas a:hover { background: var(--sup); color: #fff; }
@@ -96,35 +96,6 @@ body .tl-paso::before { content: ''; position: absolute; top: 0; bottom: 0; left
 body .tl-mes { break-after: avoid; } body .tl-hoy { break-inside: avoid; }
 body .partido-bloque .campo-futbol.tumbado { max-width: 860px; background: linear-gradient(90deg, #0a0e1f, #131f52); }
 
-/* ---- Inicio ---- */
-body[data-vista=inicio] main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 18px; }
-body[data-vista=inicio] main > * { min-width: 0; margin: 0; }
-.ini-saludo { align-self: center; }
-.ini-saludo h1 { font-size: 2.2rem; line-height: 1.1; letter-spacing: -.04em; }
-.ini-saludo p { margin-top: 4px; color: var(--suave); }
-.ini-lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
-.ini-preparar h2 { margin-bottom: 10px; font-size: 1.1rem; }
-.ini-preparar ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.ini-preparar a { display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 11px 14px 11px 16px; border-radius: 20px; background: var(--sup); transition: background .2s; }
-.ini-preparar a:hover { background: var(--sup-2); }
-.ini-preparar a > span { flex: 1; min-width: 0; }
-.ini-preparar strong { display: block; font-weight: 500; line-height: 1.25; }
-.ini-preparar small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .84rem; }
-.ini-preparar .icono { color: var(--cielo); } .ini-preparar .icono:last-child { width: 18px; height: 18px; color: var(--suave); }
-.ini-preparar b { padding: 5px 11px; border-radius: 99px; background: rgb(61 107 255 / .24); color: #dbe4ff; font-size: .78rem; font-weight: 500; white-space: nowrap; }
-.ini-preparar b.hecho { background: rgb(143 180 255 / .1); color: var(--cielo); }
-body .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 12px; align-content: start; }
-body .bento > .cartel { grid-column: 1 / -1; grid-row: auto; min-height: 400px; padding: 28px; }
-body .bento > .pieza.ancha { grid-column: 1 / -1; }
-body .ini-lado > .pieza { min-height: 0; padding: 18px; } body .ini-lado .cf-leyenda { display: none; }
-body[data-vista=inicio] .tira-activos { min-height: 0; margin: 0; }
-body .prox-rival { margin-top: auto; padding-top: 64px; } body .prox-rival h1 { font-size: clamp(2.6rem, 4.6vw, 4rem); }
-body .prox-horas { margin-top: 20px; }
-body .prox-lugar { grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 22px 0 0; }
-body .prox-lugar li { border-bottom: 0; } body .prox-ruta .ir { display: none; } /* la fila entera ya abre la ruta */
-body .prox-lugar li.prox-tiempo { grid-column: 1 / -1; border-top: 1px solid rgb(255 255 255 / .16); }
-body .cartel.prox > .cuenta-atras { position: absolute; top: 62px; right: 28px; margin: 0; }
-
 /* ---- Pantallas de trabajo: volver, título y botones en una sola línea ---- */
 body:is([data-vista=partido-convocatoria], [data-vista=partido-alineacion]) .volver { justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; }
 body:is([data-vista=partido-convocatoria], [data-vista=partido-alineacion]) .volver span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -172,13 +143,7 @@ body[data-vista=partido-convocatoria] .ind-fichas { grid-template-columns: repea
 body[data-vista=partido-convocatoria] .ind-ficha { font-size: .76rem; }
 
 @media (max-width: 999px) { /* tablet de pie */
-  /* Inicio: lo que hay que preparar y lo que viene, a la par; después, el partido */
-  body[data-vista=inicio] main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 12px; }
-  body[data-vista=inicio] main > :not(.ini-lado) { grid-column: 1 / -1; }
-  body .ini-lado { display: contents; } body .ini-preparar { grid-column: 1; grid-row: span 3; } body .ini-lado > .pieza.ancha { grid-column: auto; align-self: start; } body .ini-preparar ~ .pieza.ancha { grid-column: 2; }
-  body[data-vista=inicio] .bento { order: 1; } body .ini-lado > .pieza.casa-fuera { order: 2; grid-column: 1 / -1; }
   body .ind.ver .ind-cuerpo { grid-template-columns: 128px minmax(0, 1fr); }
-  body .ini-preparar a { gap: 10px; padding-inline: 13px; } body .ini-preparar small { white-space: normal; }
   body[data-vista=partido-convocatoria] .conv-titulo h1 { font-size: 1.55rem; } body[data-vista=partido-convocatoria] main > .conv-titulo { gap: 10px; }
   body .conv-barra .boton { height: 42px; padding-inline: 13px; font-size: .86rem; } body .conv-barra .conv-eliminar:not(.principal) { flex-basis: 42px; }
   body[data-vista=partido-convocatoria] main > [data-panel=convocados] { columns: 1; }
@@ -211,12 +176,6 @@ body .en-cabeza h1 { margin-top: 20px; font-size: 2.6rem; }
   body .columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 
   body .apuntes-datos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-
-  body[data-vista=inicio] main { grid-template-columns: minmax(0, 1fr) 340px; }
-  body[data-vista=inicio] .ini-saludo { grid-area: 1 / 1; }
-  body[data-vista=inicio] .tira-activos { grid-area: 1 / 2; }
-  body[data-vista=inicio] .bento { grid-column: 1; }
-  body[data-vista=inicio] .ini-lado { grid-column: 2; grid-row: 2; }
 
   body[data-vista=partido-convocatoria] main { grid-template-columns: 44px minmax(0, 1fr) 356px; gap: 0 16px; }
   body[data-vista=partido-convocatoria] main:not(:has(.conv-panel)) { grid-template-columns: 44px calc(50% - 68px) minmax(0, 1fr); } /* sin indumentaria: las líneas, de dos en dos */
@@ -265,7 +224,7 @@ body .en-cabeza h1 { margin-top: 20px; font-size: 2.6rem; }
   body .pz-cuenta { flex-basis: 100%; margin: 4px 0; padding: 0; }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1340px) {
   :root { --lado: 228px; --margen: 28px; }
   body:not(.en-portada) .cabecera { align-items: stretch; padding: 22px 16px 18px; }
   body:not(.en-portada) .marca { gap: 10px; padding: 0 4px; font-size: .95rem; }
@@ -275,6 +234,7 @@ body .en-cabeza h1 { margin-top: 20px; font-size: 2.6rem; }
   body:not(.en-portada) .cabecera-acciones { align-items: stretch; padding-top: 16px; border-top: 1px solid var(--linea); }
   body:not(.en-portada) .temporada select { width: 100%; height: 40px; font-size: .88rem; }
   body:not(.en-portada) .activos-boton { justify-content: center; }
+  body:not(.en-portada) .activos-punto { position: absolute; z-index: 1; right: 14px; bottom: 18px; } body:not(.en-portada) .cabecera-acciones:has(.activos-punto)::after { width: 92px; } /* en la fila de la cuenta */
   /* El nombre se lee al lado de la foto y también se pulsa. */
   body:not(.en-portada) #cuenta { justify-self: start; }
   body:not(.en-portada) #cuenta::before { content: ''; position: absolute; inset: 0 -148px 0 0; border-radius: 99px; }
@@ -283,14 +243,6 @@ body .en-cabeza h1 { margin-top: 20px; font-size: 2.6rem; }
   body .muelle .navegacion a[href] > span { display: inline; }
   body .muelle .navegacion a .por-hacer { top: 50%; left: auto; right: 12px; translate: 0 -50%; } body .muelle .navegacion a .por-hacer i { min-width: 20px; height: 20px; font-size: .74rem; box-shadow: none; }
 
-  body[data-vista=inicio] main { gap: 18px 22px; }
-  body .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  body .bento > .cartel { grid-column: span 8; min-height: 420px; padding: 32px; }
-  body .bento > .cartel:not(:has(~ .ini-ultimo)) { grid-column: 1 / -1; }
-  body .bento > .pieza { grid-column: span 3; }
-  body .bento > .ini-ultimo.ancha { grid-column: span 4; }
-  body .ini-ultimo .pieza-fila { flex-wrap: wrap; gap: 12px; }
-  body .ini-ultimo .duelo { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 8px; margin: auto 0; text-align: center; } body .ini-ultimo .duelo strong { font-size: 4rem; line-height: 1; }
   body[data-vista=partido-convocatoria] main { grid-template-columns: 44px minmax(0, 1fr) 384px; }
   body[data-vista=partido-convocatoria] .ind-cuerpo { grid-template-columns: 172px minmax(0, 1fr); }
   body:is([data-vista=entreno], [data-vista=entreno-asistencia], [data-vista=entreno-resumen]) main { grid-template-columns: 44px minmax(0, 1fr) 400px; }
@@ -304,17 +256,4 @@ body .en-cabeza h1 { margin-top: 20px; font-size: 2.6rem; }
   body .columnas.editor { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; }
   body .convocables:not(:has(.pasos)) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
 
-  /* una columna por línea: porteros, defensas, centrocampistas y delanteros */
-  body[data-vista=partido-convocatoria] main:has(.conv-atajos) > [data-panel=convocados] { display: grid !important; grid-template: repeat(5, auto) 1fr / repeat(4, minmax(0, 1fr)); gap: 12px 10px; columns: auto; }
-  body[data-vista=partido-convocatoria] .conv-atajos { grid-column: 1 / -1; margin: 0; }
-  body[data-vista=partido-convocatoria] .conv-atajos:has(+ .dsp-marcar) { grid-column: span 3; }
-  body[data-vista=partido-convocatoria] .dsp-marcar { height: auto; margin: 0; padding: 8px 14px; border-radius: 22px; font-size: .9rem; line-height: 1.25; white-space: normal; }
-  body[data-vista=partido-convocatoria] .conv-atajos ~ .conv-grupo { grid-column: 1; margin: 0; padding: 12px 6px; }
-  body[data-vista=partido-convocatoria] .conv-atajos ~ .conv-grupo:nth-of-type(2) { grid-area: 2 / 2 / span 5; }
-  body[data-vista=partido-convocatoria] .conv-atajos ~ .conv-grupo:nth-of-type(3) { grid-area: 2 / 3 / span 5; }
-  body[data-vista=partido-convocatoria] .conv-atajos ~ .conv-grupo:nth-of-type(4) { grid-area: 2 / 4 / span 5; }
-  body .conv-atajos ~ .conv-grupo .conv-jugador { gap: 9px; padding: 6px; } body .conv-atajos ~ .conv-grupo .avatar { width: 38px; height: 38px; }
-  body .conv-atajos ~ .conv-grupo .numero { display: none; } body .conv-atajos ~ .conv-grupo .conv-jugador small { font-size: .78rem; line-height: 1.25; }
-  body .conv-atajos ~ .conv-grupo h2 { font-size: .94rem; letter-spacing: -.03em; } body .conv-atajos ~ .conv-grupo .titulo-seccion { margin: 0 6px 6px; }
 }
-@media (min-width: 1360px) and (max-width: 1420px) { body[data-vista=partido-convocatoria] main { grid-template-columns: 44px minmax(0, 1fr) 350px; } body[data-vista=partido-convocatoria] .ind-cuerpo { grid-template-columns: 150px minmax(0, 1fr); } }

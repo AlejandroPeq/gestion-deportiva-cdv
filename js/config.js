@@ -254,7 +254,10 @@ export const LISTA_PERSONAS = {
 // cumplir el servidor: encenderlos o apagarlos, si escriben todos o solo los gestores, el límite de mensajes y quién es mayor de edad.
 export const CHAT = {
   activo: true,            // con false esta app no los usa. Para apagarlos en todos los móviles al momento, desde la app
-  entrada: 'INICIO',       // dónde se ve quién está: 'INICIO' (tira de fotos), 'CABECERA' (botón arriba, en todas las pantallas) o '' (en ningún sitio)
+  entrada: 'INICIO',       // dónde se ve quién está: 'INICIO' (tira de fotos; sin nadie, no sale), 'CABECERA' (botón arriba, en todas las pantallas) o '' (en ningún sitio)
+  gestorSinNombre: true,   // un gestor que no ha elegido su nombre también ve quién está, solo para mirar: ni escribe ni le ven
+  nombres: false,          // con true, el nombre debajo de cada círculo de la tira
+  nadie: { yo: 'Ahora mismo solo estás tú', gestor: 'Ahora mismo no hay nadie' }, // en la lista de la cabecera, si se van todos: a quien tiene nombre y al gestor que no
   largo: 300,              // letras de cada mensaje. El servidor admite 500 como mucho
   aviso: 'Estos mensajes no se guardan. Al cerrar la app desaparecen.', // al empezar cada conversación
 };
@@ -280,6 +283,19 @@ export const BAJA_ENTRENA = {
   aparte: 'Aparte',        // en Asistencia, bajo su foto: va, pero no hace los ejercicios
   dice: 'Quiere ir',       // lo ha dicho él y falta marcarlo
   nota: 'Toca a un lesionado o enfermo si va a entrenar aparte.',
+};
+/** Asistencia a los entrenos: por qué se falta y cuándo sale cada dato (Entrenos, Datos y la ficha). */
+export const ASISTENCIA = {
+  // Por qué no vino: [texto, icono de js/ui.js]. La clave se guarda en la base de datos: si ya se ha usado, cambia solo el texto.
+  // Los de BAJA_ENTRENA.motivos no bajan el porcentaje.
+  motivos: {
+    INJUSTIFICADA: ['Sin justificar', 'ausencia'], LESION: ['Lesión', 'LESION'], ENFERMEDAD: ['Enfermedad', 'ENFERMEDAD'], TRABAJO: ['Trabajo', 'TRABAJO'],
+    ESTUDIOS: ['Estudios', 'ESTUDIOS'], CLASES: ['Clases', 'informe'], VACACIONES: ['Vacaciones', 'VACACIONES'], PERMISO: ['Permiso', 'disponible'], OTRO: ['Otro', 'OTRO'],
+  },
+  sinMotivo: 'Sin motivo',
+  minimo: 5,               // entrenos que hacen falta para salir en los rankings
+  vista: 'mes',            // cómo se abre Entrenos: 'linea' (cronología), 'lista' o 'mes'
+  lejos: 6,                // meses que se puede avanzar en el calendario para crear entrenos
 };
 /** Formación con la que se abre el campo en Alineación: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-2-3-1';

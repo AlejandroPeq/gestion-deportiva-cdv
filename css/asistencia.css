@@ -1,0 +1,85 @@
+/* Asistencia a los entrenos: los gráficos de js/asistencia-piezas.js y de js/vistas/asistencia.js (Datos, la ficha y Balance). */
+.as-persona .titulo-seccion { margin-top: 0; }
+.as-anillo { display: flex; align-items: center; gap: 22px; }
+.as-anillo .anillo { flex: none; width: 128px; margin: 0; }
+.as-anillo .anillo b { font-size: 1.6rem; }
+.as-anillo .leyenda, .dt .as-anillo .leyenda { flex: 1; display: grid; gap: 5px; margin: 0; }
+.as-anillo .leyenda b { margin-left: auto; }
+.as-rachas { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 18px; }
+.as-rachas span { display: grid; align-content: start; gap: 2px; padding: 12px 14px; border-radius: 18px; background: var(--sup-2); color: var(--suave); font-size: .84rem; line-height: 1.25; }
+.as-rachas b { color: var(--texto); font-size: 1.6rem; line-height: 1; letter-spacing: -.04em; }
+
+/* Mes a mes */
+.as-meses { display: flex; gap: 8px; } .leyenda + .as-meses { margin-top: 14px; } .dt .leyenda + .as-meses { margin-top: 0; }
+.as-meses li { flex: 1 1 0; min-width: 0; max-width: 76px; display: grid; justify-items: center; gap: 7px; }
+.as-meses b { font-size: .84rem; white-space: nowrap; letter-spacing: -.03em; }
+.as-pila { display: flex; flex-direction: column; gap: 2px; width: 100%; height: 128px; overflow: hidden; border-radius: 10px; }
+.as-pila i { min-height: 0; border-radius: 3px; } .as-pila i[style='flex:0'] { display: none; }
+.as-pila .vino, .as-columna .vino { background: var(--azul); } .as-pila .tarde, .as-columna .tarde { background: var(--cielo); } .as-pila .falta { background: var(--sup-3); }
+.as-meses small { color: var(--suave); font-size: .84rem; }
+
+/* Por qué se falta y según el día */
+.as-motivos { display: grid; gap: 12px; }
+.as-motivos li { display: flex; align-items: center; gap: 12px; }
+.as-motivos li > .icono { flex: none; width: 20px; height: 20px; color: var(--suave); }
+.as-motivos li > span { flex: 1; min-width: 0; } .as-motivos li > span > span { display: flex; justify-content: space-between; gap: 10px; line-height: 1.25; }
+.as-motivos i { display: block; height: 7px; margin-top: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--azul) calc(var(--n) * 100%), var(--sup-3) 0); }
+.as-motivos li > small { flex: none; min-width: 3em; color: var(--suave); font-size: .84rem; text-align: right; }
+
+/* Los cinco estados: también se distinguen sin color, por el borde y el número tachado */
+.as-clave { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 14px; color: var(--suave); font-size: .84rem; }
+.as-clave li { display: flex; align-items: center; gap: 7px; } .as-clave i { width: 12px; height: 12px; border-radius: 4px; }
+:is(.as-clave i, .as-dias a, .as-dias span, .as-cuadro i).vino { background: var(--azul); color: #fff; }
+:is(.as-clave i, .as-dias a, .as-dias span, .as-cuadro i).tarde { background: var(--cielo); color: var(--tinta); }
+:is(.as-clave i, .as-dias a, .as-dias span, .as-cuadro i).margen { box-shadow: inset 0 0 0 1.5px var(--azul); }
+:is(.as-clave i, .as-dias a, .as-dias span, .as-cuadro i).falta { background: var(--sup-3); color: var(--texto); }
+:is(.as-clave i, .as-dias a, .as-dias span, .as-cuadro i).baja { box-shadow: inset 0 0 0 1.5px var(--sup-3); color: var(--suave); }
+.as-dias { display: grid; gap: 10px; margin: 0; }
+.as-dias > div { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); align-items: baseline; gap: 10px; }
+.as-dias dt { color: var(--suave); font-size: .84rem; } .as-dias dd { margin: 0; }
+.as-dias ol { display: flex; flex-wrap: wrap; gap: 5px; }
+.as-dias :is(a, span) { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; font-size: .84rem; font-weight: 500; }
+.as-dias .falta { text-decoration: line-through; }
+
+/* Cuántos vienen, entreno a entreno */
+.as-sesiones .titulo-seccion { margin-top: 0; } .as-sesiones .leyenda { margin-bottom: 0 !important; }
+.as-marco { position: relative; margin: 14px 0 10px; }
+.as-columnas { display: flex; gap: 3px; height: 176px; overflow-x: auto; scrollbar-width: none; }
+.as-columnas li { position: relative; flex: 1 0 15px; max-width: 34px; height: 152px; }
+.as-columnas li.as-mes:not(:first-child) { margin-left: 7px; }
+.as-columnas li > small { position: absolute; left: 0; bottom: -23px; color: var(--suave); font-size: .84rem; }
+.as-columnas button { display: flex; align-items: flex-end; width: 100%; height: 100%; }
+.as-columna { display: flex; flex-direction: column; gap: 2px; width: 100%; height: calc(var(--n) * 100%); opacity: .55; transition: opacity .2s; }
+.as-columna i { border-radius: 3px; } .as-columna i[style='flex:0'] { display: none; } .as-columna i:first-child, .as-columna i[style='flex:0'] + i { border-radius: 6px 6px 3px 3px; }
+.as-columnas :is(button:hover, [aria-pressed=true]) .as-columna { opacity: 1; }
+.as-columnas [aria-pressed=true]::after { content: ''; position: absolute; inset: auto 0 -5px; height: 3px; border-radius: 3px; background: #fff; }
+.as-media { position: absolute; z-index: 1; inset-inline: 0; top: calc((1 - var(--y)) * 152px); border-top: 1.5px dashed rgb(255 255 255 / .55); pointer-events: none; }
+.as-media small { position: absolute; right: 0; bottom: 3px; padding: 1px 8px; border-radius: 99px; background: var(--fondo); color: var(--texto); font-size: .78rem; }
+.as-lectura { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 18px; background: var(--sup-2); }
+.as-lectura > span { flex: 1; min-width: 0; } .as-lectura strong { display: block; } .as-lectura > span small { display: block; color: var(--suave); font-size: .84rem; line-height: 1.3; }
+.as-lectura > b { font-size: 1.7rem; letter-spacing: -.04em; } .as-lectura > b small { color: var(--suave); font-size: .95rem; letter-spacing: 0; } .as-lectura > .icono { flex: none; width: 18px; height: 18px; color: var(--suave); }
+
+/* Lo más llamativo, dentro de la pestaña */
+.dt .bloque .dt-titulares { margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; } .dt .bloque .dt-titulares li { min-height: 176px; padding: 16px; background: var(--sup-2); } .dt .bloque .dt-titulares strong { font-size: 2.3rem; }
+.dt [data-panel=entrenos] > .fichas:first-child { margin-bottom: 12px; } .dt [data-panel=entrenos] > .fichas + section { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* Quién vino cada día */
+.as-cuadro { margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+.as-cuadro ol { display: grid; gap: 3px; min-width: 100%; }
+.as-cuadro li { display: grid; grid-template-columns: 66px repeat(var(--col), minmax(17px, 1fr)) 40px; align-items: center; gap: 2px; }
+.as-cuadro li > :first-child { position: sticky; left: -20px; z-index: 1; margin-left: -20px; padding: 4px 4px 4px 20px; overflow: hidden; background: var(--sup); font-size: .88rem; text-overflow: ellipsis; white-space: nowrap; }
+.as-cuadro .dt-cab a { color: var(--suave); font-size: .78rem; text-align: center; }
+.as-cuadro i { display: grid; place-items: center; height: 26px; border-radius: 7px; } .as-cuadro i .icono { width: 13px; height: 13px; stroke-width: 2.2; }
+.as-cuadro .nada::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--sup-3); }
+.as-cuadro b { font-size: .84rem; text-align: right; }
+.as-pie { margin-left: 7px; color: var(--suave); font-size: .84rem; font-weight: 400; }
+.as-privado { display: flex; align-items: center; gap: 8px; } .as-privado .icono { width: 16px; height: 16px; }
+@media (hover: hover) { .as-lectura:hover { background: var(--sup-3); } .as-dias a:hover { outline: 2px solid var(--cielo); } }
+@media (min-width: 744px) and (min-height: 500px) {
+  .dt .bloque .dt-titulares { margin-inline: 0; padding-inline: 0; } .dt .bloque .dt-titulares li { min-height: 0; }
+  .as-columnas, .as-meses { gap: 5px; } .as-meses { gap: 12px; } .as-pila { height: 160px; }
+  .as-cuadro li { grid-template-columns: 96px repeat(var(--col), minmax(20px, 96px)) 48px; }
+  .dt .bloque [data-panel=entrenos]:not([hidden]):has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dt .bloque [data-panel=entrenos] > :is(.fichas, :has(> .dt-titulares), .as-sesiones, .as-quien, .as-privado, .vacio, .cargando) { grid-column: 1 / -1; }
+  .dt [data-panel=entrenos] .dt-caras { flex-wrap: wrap; gap: 12px 4px; }
+}

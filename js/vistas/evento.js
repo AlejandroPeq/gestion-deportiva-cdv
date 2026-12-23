@@ -15,7 +15,9 @@ await listos;
 const formulario = (n, ...a) => import('../eventos/formularios.js').then(m => m[n](...a));
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fSemana = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
-const cual = () => location.hash.split('/')[2];
+let fijo = null; // en ordenador, el que se ve al lado de la lista de Eventos
+export const fijarEvento = id => { fijo = id; };
+const cual = () => fijo ?? location.hash.split('/')[2];
 const actual = () => ev.evento(cual());
 
 // Se conservan al repintar: por dónde iban los carruseles, cuánto medía cada barra y los platos a medio elegir.
@@ -439,7 +441,7 @@ function contarAsistentes() {
 }
 
 /** Coloca y anima lo que se ve. Un panel oculto no tiene medidas: se prepara al abrirlo. */
-function montarPanel(panel) {
+export function montarPanel(panel) {
   // Los carruseles siguen por donde iban.
   panel.querySelectorAll('[data-guarda]').forEach(c => {
     const k = c.dataset.guarda;

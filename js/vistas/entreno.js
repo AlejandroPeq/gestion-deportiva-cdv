@@ -1,16 +1,18 @@
 // Una sesión de entrenamiento: plan por tiempos, ejercicios con su pizarra, asistencia y carga.
 import { listos } from '../entrenos/estilos.js';
 import { estado } from '../datos.js';
-import { html, icono, aFecha, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, aliasCorto } from '../ui.js';
+import { html, icono, aFecha, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, alias, aliasCorto, hoja, segmentos } from '../ui.js';
+import { porPlantilla } from '../calculos.js';
+import { porQue } from '../asistencia.js';
 import { volver } from './comunes.js';
 import { lineaTiempo, deEntreno } from '../tiempo.js';
-import { BAJA_ENTRENA } from '../config.js';
+import { ASISTENCIA, BAJA_ENTRENA } from '../config.js';
 import { amplia } from '../escritorio.js';
 import { ico } from '../entrenos/iconos.js';
 import { dibujar } from '../entrenos/campo.js';
 import { CATEGORIAS, INTENSIDAD, cuadrar } from '../entrenos/catalogo.js';
 import { datos, cargar, puedeVer, entreno, bloquesDe, tableroDe, sumaMinutos, finDe, asistentes, disponibles, rotulos, traerTableros, planificar, vaciarCola,
-  guardar, eliminar, marcar, repartir, sinSitio } from '../entrenos/datos.js';
+  guardar, eliminar, marcar, repartir, sinSitio, conMotivos } from '../entrenos/datos.js';
 import { respectoPartido } from '../entrenos/formularios.js';
 import { tiempos } from './entrenos.js';
 
@@ -24,11 +26,20 @@ const siguiente = a => (a.aparte ? { FALTA: 'MARGEN', MARGEN: 'VIENE', VIENE: 'F
 const diceQueVa = a => a.aparte && !a.marcado && a.aviso?.estado === 'SI';
 /** Lo que se lee bajo su foto. El lesionado o enfermo lleva siempre el icono de su baja. */
 function situacion(a) {
+  if (a.tarde) return html`${icono('reloj')}Tarde`;
+  // Lo que ha apuntado el gestor manda sobre la baja.
+  if (a.estado === 'FALTA' && a.razon && a.razon !== a.motivo) return html`${porQue(a.razon)}`;
   if (a.aparte) return html`${icono(a.motivo)}${{ VIENE: ESTADO.VIENE, MARGEN: BAJA_ENTRENA.aparte, FALTA: diceQueVa(a) ? BAJA_ENTRENA.dice : a.baja }[a.estado]}`;
   if (a.baja && a.estado === 'FALTA') return html`${a.baja}`;
   return html`${(!a.marcado && { NO: 'No puede', DUDA: 'Duda' }[a.aviso?.estado]) || ESTADO[a.estado]}`;
 }
-let id = null, pestana = null, pidiendo = false;
+// Qué hace un toque en Asistencia: [botón, explicación, a quién se puede tocar].
+const MODOS = {
+  viene: ['Quién viene', '', () => true],
+  tarde: ['Retrasos', 'Toca a quien llegó tarde. Es solo un dato: la multa se pone aparte.', a => a.estado === 'VIENE'],
+  motivo: ['Motivos', 'Toca a quien faltó para decir por qué.', a => a.estado === 'FALTA'],
+};
+let id = null, pestana = null, pidiendo = false, modo = 'viene';
 
 const conHora = (e, bs) => { let t = aFecha(e.fecha).getTime(); return bs.map(b => { const r = [b, t]; t += b.minutos * 6e4; return r; }); };
 const hhmm = t => hora(new Date(t).toISOString());
@@ -63,14 +74,30 @@ function asistencia(e, bs) {
   const dicen = lista.filter(a => a.aviso && a.aviso.estado !== 'SI');
   const libres = new Set(disponibles(e).map(j => j.id));
   bs.forEach(b => (b.jugadores ?? []).forEach(j => libres.delete(j)));
+  const m = estado.esEditor && conMotivos() ? modo : 'viene', [, explica, puede] = MODOS[m];
+  const fuera = e.lista_cerrada && estado.esEditor ? estado.jugadores.filter(j => j.activo && !lista.some(a => a.jugador.id === j.id)).sort(porPlantilla) : [];
+  const tarde = lista.filter(a => a.tarde).length;
   const fichasLibres = bs.some(b => b.tablero && tableroDe(b).piezas.some(p => p.t === 'j' && !p.j));
-  return html`<section class="panel en-lista-asistencia"><header class="titulo-seccion"><h2>Asistencia</h2><span>${n('VIENE')} de ${lista.length}</span></header>
-    <p class="panel-nota"><s></s>Toca para cambiar: viene, al margen o no viene. Las bajas salen como «no viene».${lista.some(a => a.aparte) && ` ${BAJA_ENTRENA.nota}`}</p>
-    <ul class="en-caras">${lista.map(a => html`<li><button type="button" class="en-cara ${a.estado} ${a.aparte && 'aparte'}" data-accion="asistencia" data-id="${a.jugador.id}" ${!estado.esEditor && 'disabled'} aria-label="${aliasCorto(a.jugador)}: ${ESTADO[a.estado]}${a.baja ? `, de baja por ${a.baja.toLowerCase()}` : ''}${diceQueVa(a) ? ', dice que va' : ''}">
+  return html`<section class="panel en-lista-asistencia"><header class="titulo-seccion"><h2>Asistencia</h2><span>${n('VIENE')} de ${lista.length}${tarde ? ` · ${tarde} tarde` : ''}</span></header>
+    ${estado.esEditor && conMotivos() && segmentos('modo-asistencia', Object.entries(MODOS).map(([k, [t]]) => [k, t]), m, 'Qué apuntar')}
+    <p class="panel-nota"><s></s>${explica || html`Toca para cambiar: viene, al margen o no viene. Las bajas salen como «no viene».${lista.some(a => a.aparte) && ` ${BAJA_ENTRENA.nota}`}`}</p>
+    <ul class="en-caras">${lista.map(a => html`<li><button type="button" class="en-cara ${a.estado} ${a.aparte && 'aparte'}" data-accion="asistencia" data-id="${a.jugador.id}" ${(!estado.esEditor || !puede(a)) && 'disabled'} aria-label="${aliasCorto(a.jugador)}: ${ESTADO[a.estado]}${a.tarde ? ', tarde' : ''}${a.razon && a.razon !== a.motivo ? `, ${porQue(a.razon).toLowerCase()}` : ''}${a.baja ? `, de baja por ${a.baja.toLowerCase()}` : ''}${diceQueVa(a) ? ', dice que va' : ''}">
       ${avatar(a.jugador, 'mini')}<span>${aliasCorto(a.jugador)}</span><small>${situacion(a)}</small></button></li>`)}</ul>
+    ${fuera.length > 0 && html`<div class="en-fuera"><p><strong>Sin apuntar</strong><small>No están en la lista de ese día y no cuentan. Toca a uno para añadirlo.</small></p>
+      <ul>${fuera.map(j => html`<li><button type="button" data-accion="meter" data-id="${j.id}" aria-label="Añadir a ${alias(j)}">${avatar(j, 'mini')}<span>${aliasCorto(j)}</span>${icono('mas')}</button></li>`)}</ul></div>`}
     ${dicen.length > 0 && html`<div class="en-dicen"><h3>Han avisado</h3><ul class="lista compacta">${dicen.map(a => html`<li class="fila">${avatar(a.jugador, 'mini')}<span class="cuerpo"><strong>${aliasCorto(a.jugador)}</strong><small>${a.aviso.nota ?? 'Sin motivo'}</small></span><span class="dsp-mini ${a.aviso.estado}">${icono(a.aviso.estado === 'NO' ? 'cerrar' : 'duda')}${a.aviso.estado === 'NO' ? 'No puede' : 'Duda'}</span></li>`)}</ul></div>`}
     ${libres.size > 0 && bs.length > 0 && html`<div class="en-sin-sitio"><p><strong>${plural(libres.size, 'jugador', 'jugadores')} sin ejercicio asignado</strong><small>${[...libres].map(j => aliasCorto(estado.jugadores.find(x => x.id === j))).join(', ')}</small></p>
       ${estado.esEditor && fichasLibres && html`<button type="button" class="boton mini" data-accion="repartir-todo">${ico('repartir')}Repartir</button>`}</div>`}</section>`;
+}
+
+/** Por qué faltó. Vale también para un entreno que aún no ha pasado. */
+function formMotivo(a) {
+  hoja({
+    titulo: `Por qué falta ${aliasCorto(a.jugador)}`,
+    cuerpo: html`<div class="en-motivos" role="radiogroup" aria-label="Motivo">${Object.entries(ASISTENCIA.motivos).map(([k, [t, i]]) => html`<label><input type="radio" name="motivo" value="${k}" ${a.razon === k && 'checked'}>${icono(i)}<span>${t}</span></label>`)}</div>
+      <p class="cita-nota">Las lesiones y enfermedades no bajan su porcentaje. Él ve su motivo; los demás jugadores, no.</p>`,
+    async alEnviar(d) { await marcar(id, a.jugador.id, 'FALTA', { motivo: d.get('motivo') || null }); mensaje('Motivo guardado'); },
+  });
 }
 
 /** Volver: las pestañas del mismo entreno no cuentan como pantalla anterior. */
@@ -156,7 +183,7 @@ export default {
   // Plan, asistencia y resumen en pestañas, como el resto de secciones. En ordenador salen a la vez y no hacen falta.
   pestanas: ([e]) => amplia() ? null : [[`entreno/${e}`, 'Plan'], [`entreno/${e}/asistencia`, 'Asistencia'], [`entreno/${e}/resumen`, 'Resumen']],
   titulo: () => entreno(id)?.titulo ?? 'Entreno',
-  alEntrar([e, p]) { if (e !== id) pidiendo = false; id = e; pestana = p ?? null; },
+  alEntrar([e, p]) { if (e !== id) { pidiendo = false; modo = 'viene'; } id = e; pestana = p ?? null; },
   desmontar: () => { vaciarCola(); },
   pintar() {
     cargar();
@@ -204,10 +231,14 @@ export default {
       planificar(id, bs.map((b, i) => ({ ...b, minutos: m[i] })));
       mensaje(`Minutos ajustados a ${e.duracion}`);
     },
+    'modo-asistencia'(b) { modo = b.dataset.valor; return 'repintar'; },
+    async meter(b) { await marcar(id, b.dataset.id, 'VIENE'); },
     async asistencia(b) {
       const a = asistentes(entreno(id)).find(x => x.jugador.id === b.dataset.id), nuevo = siguiente(a);
+      if (modo === 'tarde') { await marcar(id, a.jugador.id, 'VIENE', { tarde: !a.tarde }); return; }
+      if (modo === 'motivo') { formMotivo(a); return; }
       b.classList.replace(a.estado, nuevo); // se ve al momento
-      b.querySelector('small').innerHTML = situacion({ ...a, estado: nuevo, marcado: true }).toString();
+      b.querySelector('small').innerHTML = situacion({ ...a, estado: nuevo, razon: nuevo === 'VIENE' ? null : a.motivo, tarde: false, marcado: true }).toString();
       await marcar(id, b.dataset.id, nuevo);
     },
     async 'repartir-todo'() {

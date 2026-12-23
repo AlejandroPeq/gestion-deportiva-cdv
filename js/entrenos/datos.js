@@ -3,18 +3,24 @@
 import { estado, pedir, avisar, rpc, entrenosPrivados } from '../datos.js';
 import { bajaEn, MOTIVOS_BAJA, porPlantilla, dorsales } from '../calculos.js';
 import { BAJA_ENTRENA } from '../config.js';
+import { excusada } from '../asistencia.js';
 import { aFecha, diaISO, mensaje, aliasCorto } from '../ui.js';
 import { sanear, copia } from './campo.js';
 
 const CACHE = 'cdv:entrenos:v1';
 const BLOQUE = 'id,entrenamiento_id,ejercicio_id,orden,nombre,categoria,minutos,intensidad,descripcion,jugadores';
 const COLUMNAS = {
-  entrenamientos: 'id,fecha,duracion,titulo,objetivo,lugar,cancelado,valoracion,notas',
+  entrenamientos: 'id,fecha,duracion,titulo,objetivo,lugar,cancelado,valoracion,notas,lista_cerrada',
   ejercicios: 'id,nombre,categoria,minutos,intensidad,descripcion,tablero,compartido_at',
   entrenamiento_ejercicios: `${BLOQUE},tablero`,
-  entrenamiento_asistencia: 'id,entrenamiento_id,jugador_id,estado',
+  entrenamiento_asistencia: 'id,entrenamiento_id,jugador_id,estado,motivo,tarde',
   disponibilidad_entreno: 'id,entrenamiento_id,jugador_id,estado,nota', // lo que dice cada jugador
 };
+// Sin las columnas nuevas (base de datos sin poner al día) todo sigue como antes: solo faltan los motivos y los retrasos.
+const ANTES = { entrenamientos: COLUMNAS.entrenamientos.replace(',lista_cerrada', ''), entrenamiento_asistencia: COLUMNAS.entrenamiento_asistencia.replace(',motivo,tarde', '') };
+let completo = true;
+/** true si se pueden apuntar motivos y retrasos. */
+export const conMotivos = () => completo;
 const TABLAS = Object.keys(COLUMNAS);
 const DIAS_CON_PIZARRA = 15; // de las sesiones más antiguas, la pizarra se pide al abrirlas
 
@@ -47,6 +53,15 @@ async function leer(tabla, columnas, filtro = x => x) {
     if (r.length < PAGINA) return filas;
   }
 }
+async function leerConRepuesto(tabla) {
+  const pedidas = COLUMNAS[tabla]; // las dos tablas se leen a la vez: la otra puede haberlas cambiado ya
+  try { return await leer(tabla, pedidas); } catch (e) {
+    if (!e.message.startsWith('Falta poner al día') || pedidas === ANTES[tabla]) throw e;
+    completo = false;
+    Object.assign(COLUMNAS, ANTES);
+    return leer(tabla, COLUMNAS[tabla]);
+  }
+}
 let enCurso = null, ultima = 0, escrituras = 0;
 const cola = new Map(); // entrenamiento -> temporizador del orden y los minutos pendientes
 async function leerTodo() {
@@ -54,8 +69,8 @@ async function leerTodo() {
     let antes, r;
     do {
       antes = escrituras;
-      const [entrenamientos, ejercicios, ligeros, asistencia, respuestas] = await Promise.all([leer('entrenamientos', COLUMNAS.entrenamientos), leer('ejercicios', COLUMNAS.ejercicios),
-        leer('entrenamiento_ejercicios', BLOQUE), leer('entrenamiento_asistencia', COLUMNAS.entrenamiento_asistencia),
+      const [entrenamientos, ejercicios, ligeros, asistencia, respuestas] = await Promise.all([leerConRepuesto('entrenamientos'), leer('ejercicios', COLUMNAS.ejercicios),
+        leer('entrenamiento_ejercicios', BLOQUE), leerConRepuesto('entrenamiento_asistencia'),
         leer('disponibilidad_entreno', COLUMNAS.disponibilidad_entreno)]);
       const desde = Date.now() - DIAS_CON_PIZARRA * 864e5;
       const recientes = entrenamientos.filter(e => aFecha(e.fecha) > desde).map(e => e.id);
@@ -102,23 +117,37 @@ export const sumaMinutos = bs => bs.reduce((t, b) => t + b.minutos, 0);
 export const porFecha = (a, b) => aFecha(a.fecha) - aFecha(b.fecha);
 export const finDe = e => aFecha(e.fecha).getTime() + e.duracion * 6e4;
 
+const indices = new WeakMap(); // filas de cada tabla por entreno; cada cambio trae una lista nueva
+function deSesion(tabla, id) {
+  const filas = datos[tabla];
+  let m = indices.get(filas);
+  if (!m) {
+    m = new Map();
+    filas.forEach(f => { const l = m.get(f.entrenamiento_id); if (l) l.push(f); else m.set(f.entrenamiento_id, [f]); });
+    indices.set(filas, m);
+  }
+  return m.get(id) ?? [];
+}
+
 /**
- * Situación de cada jugador en una sesión: [{ jugador, estado, baja, motivo, aparte, marcado, aviso }].
+ * Situación de cada jugador en una sesión: [{ jugador, estado, baja, motivo, razon, tarde, aparte, marcado, aviso }].
+ * `motivo` es el de su baja. `razon`, por qué falta: lo que apuntó el gestor o, si no, su baja. Con la lista cerrada solo salen los que están en ella.
  * Manda lo que marca el gestor; después, la baja y lo que ha dicho el jugador (`aviso`). Si no hay nada, viene.
  * `aparte`: su baja le deja ir a recuperarse (BAJA_ENTRENA). Aunque diga que va, no cuenta hasta que se le marca, igual que
  * en la base de datos (va_a_entreno), que lleva con esto el plazo de las multas.
  */
 export function asistentes(e) {
-  const marcas = new Map(datos.entrenamiento_asistencia.filter(a => a.entrenamiento_id === e.id).map(a => [a.jugador_id, a.estado]));
-  const avisos = new Map(datos.disponibilidad_entreno.filter(a => a.entrenamiento_id === e.id).map(a => [a.jugador_id, a]));
+  const marcas = new Map(deSesion('entrenamiento_asistencia', e.id).map(a => [a.jugador_id, a]));
+  const avisos = new Map(deSesion('disponibilidad_entreno', e.id).map(a => [a.jugador_id, a]));
   const dia = diaISO(aFecha(e.fecha));
-  return estado.jugadores.filter(j => j.activo || marcas.has(j.id)).sort(porPlantilla).map(j => {
-    const baja = bajaEn(estado, j.id, dia), aviso = avisos.get(j.id);
-    return { jugador: j, estado: marcas.get(j.id) ?? (baja || aviso?.estado === 'NO' ? 'FALTA' : 'VIENE'), baja: baja && MOTIVOS_BAJA[baja.motivo], motivo: baja?.motivo, aparte: !!baja && BAJA_ENTRENA.motivos.includes(baja.motivo), marcado: marcas.has(j.id), aviso };
+  return estado.jugadores.filter(j => marcas.has(j.id) || (j.activo && !e.lista_cerrada)).sort(porPlantilla).map(j => {
+    const baja = bajaEn(estado, j.id, dia), aviso = avisos.get(j.id), marca = marcas.get(j.id);
+    const situacion = marca?.estado ?? (baja || aviso?.estado === 'NO' ? 'FALTA' : 'VIENE');
+    return { jugador: j, estado: situacion, razon: situacion === 'VIENE' ? null : marca?.motivo ?? baja?.motivo ?? null, tarde: situacion === 'VIENE' && !!marca?.tarde, baja: baja && MOTIVOS_BAJA[baja.motivo], motivo: baja?.motivo, aparte: !!baja && BAJA_ENTRENA.motivos.includes(baja.motivo), marcado: marcas.has(j.id), aviso };
   });
 }
 /** Lesionado o enfermo que no entrenó con el grupo: ese día no cuenta en su porcentaje de asistencia. */
-export const excusado = a => a.aparte && a.estado !== 'VIENE';
+export const excusado = a => excusada({ estado: a.estado, motivo: a.razon });
 export const disponibles = e => asistentes(e).filter(a => a.estado === 'VIENE').map(a => a.jugador);
 
 /** Cómo se rotula un jugador real en la pizarra. */
@@ -179,8 +208,9 @@ export async function copiarEntreno(e, campos) {
   await traerTableros(e.id);
   return crearEntreno({ duracion: e.duracion, titulo: e.titulo, objetivo: e.objetivo, lugar: e.lugar, ...campos }, bloquesDe(e.id));
 }
-export async function marcar(entrenoId, jugadorId, situacion) {
-  const [fila] = await pedir('entrenamiento_asistencia', t => t.upsert({ entrenamiento_id: entrenoId, jugador_id: jugadorId, estado: situacion }, { onConflict: 'entrenamiento_id,jugador_id' })
+/** `motivo` (si falta) y `tarde` (si viene) se quitan solos al cambiar de situación. */
+export async function marcar(entrenoId, jugadorId, situacion, { motivo = null, tarde = false } = {}) {
+  const [fila] = await pedir('entrenamiento_asistencia', t => t.upsert({ entrenamiento_id: entrenoId, jugador_id: jugadorId, estado: situacion, ...(completo && { motivo, tarde }) }, { onConflict: 'entrenamiento_id,jugador_id' })
     .select(COLUMNAS.entrenamiento_asistencia));
   if (!fila) throw new Error('No se ha guardado: tu usuario no tiene permiso de edición.');
   poner('entrenamiento_asistencia', [fila], a => a.entrenamiento_id === entrenoId && a.jugador_id === jugadorId);

@@ -170,7 +170,7 @@ export const listaPlegable = ({ clave, titulo, detalle, jugadores, abierta = fal
 export function bloque({ accion, paneles, actual, etiqueta }) {
   const hay = paneles.filter(([, , x]) => x), v = hay.some(([k]) => k === actual) ? actual : hay[0]?.[0];
   return html`<section class="panel bloque">${hay.length > 1 && segmentos(accion, hay.map(([k, t]) => [k, t]), v, etiqueta)}
-    ${hay.map(([k, , x]) => html`<div data-panel="${k}" ${k !== v && 'hidden'}>${x}</div>`)}</section>`;
+    ${hay.map(([k, , x]) => html`<div data-panel="${k}" data-titulo="${hay.find(([c]) => c === k)[1]}" ${k !== v && 'hidden'}>${x}</div>`)}</section>`;
 }
 /** Cambia de pestaña sin repintar la vista. */
 export function verBloque(caja, v) {
@@ -191,7 +191,7 @@ export function encuadrarBloque(caja) {
 /** Deslizar el dedo pasa a la pestaña siguiente o a la anterior, salvo sobre algo que ya se desliza. */
 export function deslizarBloque(caja) {
   let x0 = null, y0;
-  caja?.addEventListener('touchstart', e => { x0 = e.target.closest('.minutero, .fichas, .dt-caras, .dt-matriz, .dt-tarjetas, .grafica') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  caja?.addEventListener('touchstart', e => { x0 = e.target.closest('.minutero, .fichas, .segmentos, .dt-titulares, .dt-caras, .dt-matriz, .dt-tarjetas, .grafica, .as-columnas, .as-cuadro') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   caja?.addEventListener('touchend', e => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
