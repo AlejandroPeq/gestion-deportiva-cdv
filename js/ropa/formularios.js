@@ -138,7 +138,7 @@ export function formPrenda(pr, pedidoId = pr?.pedido_id) {
   const orden = Math.max(0, ...R.prendasDe(pedidoId).map(x => x.orden)) + 1;
   hoja({
     titulo: pr ? 'Editar prenda' : 'Nueva prenda', boton: pr ? 'Guardar' : 'Añadir', extra: pr && botonEliminar(),
-    cuerpo: html`<fieldset class="campo"><legend>Qué es</legend><div class="ro-tipos">${Object.entries(R.TIPOS).map(([k, t]) =>
+    cuerpo: html`<fieldset class="campo"><legend>Qué es</legend><div class="ro-tipos">${Object.entries(R.TIPOS).filter(([k, t]) => !t.soloConvocatoria || k === pr?.tipo).map(([k, t]) =>
         html`<label><input type="radio" name="tipo" value="${k}" ${k === (pr?.tipo ?? Object.keys(R.TIPOS)[0]) && 'checked'}>${dibujo(k)}<span>${t.texto}</span></label>`)}</div></fieldset>
       ${campo('Nombre', html`<input name="nombre" required maxlength="40" autocomplete="off" placeholder="Camiseta de juego" value="${pr?.nombre}">`)}
       ${interruptor('incluida', 'Para toda la plantilla', pr?.incluida ?? true, 'Si no, la pide quien la quiera')}

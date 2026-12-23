@@ -65,6 +65,7 @@ export const PORTADA = {
 //            y (arriba), alto, color, borde (filo alrededor) y escudo (uno pequeño al pie de cada cifra)
 //   puesta   opcional: puesta en el maniquí de la convocatoria. Sale de la imagen con herramientas/vestir-maniqui.mjs
 //   sinPedir opcional: true para que no se ofrezca al pedir ropa ni en los precios; solo en la convocatoria
+//   soloConvocatoria  opcional: true si no es ropa (DNI, espinilleras): tampoco sale al añadir una prenda a un pedido
 // Las imágenes de este club salen de herramientas/dibujar-ropa.mjs. Otro equipo puede poner sus fotos.
 export const ROPA = {
   prendas: {
@@ -95,6 +96,9 @@ export const ROPA = {
     ABRIGO: { texto: 'Abrigo', parte: 'superior', imagen: 'resources/ropa/abrigo.svg', espalda: 'resources/ropa/abrigo-espalda.svg' },
     MOCHILA: { texto: 'Mochila', parte: 'unica', imagen: 'resources/ropa/mochila.svg' },
     BOLSA: { texto: 'Bolsa', parte: 'unica', imagen: 'resources/ropa/bolsa.svg' },
+    // Solo para «Lleva también» de la convocatoria: no se piden ni se añaden a un pedido.
+    ESPINILLERAS: { texto: 'Espinilleras', parte: 'unica', imagen: 'resources/ropa/espinilleras.svg', sinPedir: true, soloConvocatoria: true },
+    DNI: { texto: 'DNI', parte: 'unica', imagen: 'resources/ropa/dni.svg', sinPedir: true, soloConvocatoria: true },
     OTRA: { texto: 'Otra', parte: 'unica', imagen: 'resources/ropa/otra.svg' },
   },
 };
@@ -130,7 +134,7 @@ export const INDUMENTARIA = {
   },
   porSiAcaso: ['camiseta', 'pantalon', 'medias'],
   tituloPorSi: 'Trae también, por si acaso',
-  ademas: ['PANTALON_CHANDAL', 'SUDADERA', 'SUDADERA_ENTRENO', 'CAMISETA', 'ABRIGO'],
+  ademas: ['PANTALON_CHANDAL', 'SUDADERA', 'SUDADERA_ENTRENO', 'CAMISETA', 'ABRIGO', 'MOCHILA', 'ESPINILLERAS', 'DNI'],
   // Prendas que ya no se ofrecen en «Lleva también»: las convocatorias guardadas con ellas enseñan la nueva.
   sustituidas: { CHANDAL: 'PANTALON_CHANDAL' },
   nombres: { PANTALON_AZUL: 'Pantalón Azul', PANTALON_BLANCO: 'Pantalón Blanco', PANTALON_ROJO: 'Pantalón Rojo',

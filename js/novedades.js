@@ -25,7 +25,7 @@ export const NOVEDADES = [
   { fecha: '2026-12-23', puntos: [
     { seccion: 'plantilla', titulo: 'Convocado y jugados', texto: 'En el cromo y en la ficha, de los porteros se cuentan los partidos a los que han ido convocados, jueguen o no. De los demás, los que han jugado.' },
     { seccion: 'plantilla', titulo: 'Los porteros, con sus goles encajados', texto: 'En su cromo y en su ficha salen los goles que han encajado, en total y partido a partido, en lugar de los marcados.' },
-    { seccion: 'cuotas', titulo: 'La ropa de entrenamiento', texto: 'Ya puedes pedir la camiseta y la sudadera rojas de entrenamiento y el pantalón del chándal, dibujados como los de verdad. También salen en «Lleva también» de la convocatoria, con la Sudadera Chándal y el abrigo.' },
+    { seccion: 'cuotas', titulo: 'La ropa de entrenamiento', texto: 'Ya puedes pedir la camiseta y la sudadera rojas de entrenamiento y el pantalón del chándal, dibujados como los de verdad. También salen en «Lleva también» de la convocatoria, con la Sudadera Chándal, el abrigo, la mochila, las espinilleras y el DNI.' },
     { seccion: 'partidos', titulo: 'Corrige un partido de liga', texto: 'En el partido, «Editar» cambia la fecha, la hora, el campo y su dirección. Manda sobre la RFFM, y puedes volver a sus datos cuando quieras.', gestores: true },
     { seccion: 'partidos', titulo: 'La convocatoria, con los demás botones', texto: 'Está en el cartel del partido, junto a Alineación, Datos, Multa, Fotos y Editar. Lleva una marca cuando está publicada.', gestores: true },
     { seccion: 'entrenos', titulo: 'Motivos y multas, en orden', texto: 'Al pasar lista, en entrenos y partidos, los motivos salen en cuadrícula y las multas en una fila, de menos a más.', gestores: true },

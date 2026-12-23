@@ -518,8 +518,94 @@ function pantalonChandal({ clase }) {
   </svg>`;
 }
 
+// ---- Mochila del club, calcada de la real ---------------------------------------------------------------
+// Marino, con el escudo a color en el centro, una franja de rejilla negra en diagonal arriba a la derecha con la
+// marca en blanco asomando, bolsillo delantero con vivo blanco, zapatillero abajo con su cremallera y bolsillos
+// laterales de rejilla. Solo hay foto de delante.
+const MOCHILA_C = {
+  cuerpo: 'M36 50C36 24 62 12 100 12C138 12 164 24 164 50V178Q164 190 152 190H48Q36 190 36 178Z',
+  rejilla: 'M82 13.4Q124 10 150 27Q160 36 162 52V103Q158 106 154 100Q136 70 116 46Q98 28 82 13.4Z',
+  cremallera: 'M39.4 102V50C39.4 26.6 64 15.4 100 15.4C136 15.4 160.6 26.6 160.6 50V102',
+};
+function mochila({ clase }) {
+  const id = `ro-g${++n}`;
+  const lado = 'M36 96Q27 100 27 130Q27 160 36 168Z';
+  const tira = d => html`<path d="${d}" fill="none" stroke="#0e1430" stroke-width="1.8"/><path d="${d}" fill="none" stroke="#5a6696" stroke-width=".4" stroke-dasharray=".6 .5"/>`;
+  return html`<svg class="ro-dibujo ${clase}" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <linearGradient id="${id}t" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#2b3a74"/><stop offset="1" stop-color="#18214a"/></linearGradient>
+      <pattern id="${id}m" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="2.2" fill="#0b0e1a"/><path d="M0 0H2.2M0 0V2.2" stroke="#3a4266" stroke-width=".35"/></pattern>
+      <clipPath id="${id}r"><path d="${MOCHILA_C.rejilla}"/></clipPath>
+      <clipPath id="${id}c"><path d="${MOCHILA_C.cuerpo}"/></clipPath></defs>
+    <path d="${lado}" fill="url(#${id}m)"/><path d="${lado}" transform="matrix(-1 0 0 1 200 0)" fill="url(#${id}m)"/>
+    <path d="M36 96Q27 100 27 130Q27 160 36 168M164 96Q173 100 173 130Q173 160 164 168" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".8"/>
+    <path d="${MOCHILA_C.cuerpo}" fill="url(#${id}t)"/>
+    <g clip-path="url(#${id}c)" fill="none">
+      <path d="M36 152Q100 156 164 152V190H36Z" fill="#000" fill-opacity=".12"/>
+      <path d="M36 50V180M164 50V180" stroke="#000" stroke-opacity=".2" stroke-width="6"/>
+      <path d="M62 170Q100 174 138 170M70 104Q86 108 98 104" stroke="#000" stroke-opacity=".14" stroke-width=".6"/></g>
+    <path d="${MOCHILA_C.rejilla}" fill="url(#${id}m)"/>
+    <g clip-path="url(#${id}r)" opacity=".92" fill="#fff"><g transform="translate(97 23) rotate(30)">
+      <path d="M0 -6L9 0 0 6 3.4 0Z"/><path d="M3.4 0L9 0" stroke="#0b0e1a" stroke-width=".6"/>
+      ${palabra(MARCA_LETRAS, { x: 36, y: 4.6, tam: 9.6, largo: 50 })}</g></g>
+    <path d="M82 13.4Q98 28 116 46Q136 70 154 100Q158 106 162 103" fill="none" stroke="#0a0d18" stroke-width="1.6"/>
+    ${tira(MOCHILA_C.cremallera)}
+    <g transform="translate(39.4 88)"><rect x="-2.4" y="0" width="3.4" height="2.2" rx=".6" fill="#c8ccd6"/><rect x="-7" y="1.4" width="6" height="2.8" rx=".8" fill="#1d2a5c" stroke="#c8ccd6" stroke-width=".35"/>
+      <rect x="-2.2" y="5" width="3.4" height="2.2" rx=".6" fill="#c8ccd6"/><rect x="-6.8" y="6.4" width="6" height="2.8" rx=".8" fill="#1d2a5c" stroke="#c8ccd6" stroke-width=".35"/></g>
+    <path d="M53 136Q78 120 100 122Q126 124 136 129Q146 136 151 151" fill="none" stroke="#e8ebf2" stroke-width="1.5" stroke-linecap="round"/>
+    ${tira('M36 152Q100 156 164 152')}
+    <path d="M38 187Q100 189.4 162 187" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".5" stroke-dasharray="1.2 .8"/>
+    <image href="${MARCA.logo}" x="81" y="46" width="38" height="52"/>
+    <path d="${MOCHILA_C.cuerpo}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/>
+  </svg>`;
+}
+
+// ---- Para llevar a la convocatoria: espinilleras y DNI -------------------------------------------------
+// Sin foto: dibujos genéricos con los colores del club. Las espinilleras, un par de carcasas azules con
+// rejilla de ventilación y su cinta. El DNI, un carné cualquiera sin datos ni foto de nadie.
+const DNI_LETRAS = [1.7740, 'M0.081 0V-0.716H0.323Q0.437 -0.716 0.519 -0.67Q0.602 -0.625 0.647 -0.544Q0.691 -0.464 0.691 -0.358Q0.691 -0.252 0.647 -0.171Q0.602 -0.09 0.519 -0.045Q0.437 0 0.323 0ZM0.216 -0.128H0.317Q0.396 -0.128 0.449 -0.157Q0.502 -0.185 0.528 -0.237Q0.555 -0.289 0.555 -0.358Q0.555 -0.428 0.528 -0.48Q0.502 -0.531 0.449 -0.559Q0.396 -0.588 0.317 -0.588H0.216ZM0.817 0V-0.716H0.974L1.262 -0.236H1.27L1.262 -0.374V-0.716H1.396V0H1.254L0.95 -0.507H0.942L0.95 -0.369V0ZM1.558 0V-0.716H1.693V0Z'];
+const ESPINILLERA = 'M0 6C0 2 6 0 13 0C20 0 26 2 26 6V58C26 70 20 78 13 80C6 78 0 70 0 58Z';
+function espinilleras({ clase }) {
+  const id = `ro-g${++n}`, [a, b] = AZUL_KIT;
+  const huecos = [16, 24, 32, 40, 48].flatMap(y => [7, 13, 19].map(x => `M${x - 1.6} ${y}h3.2v2.4h-3.2z`)).join('');
+  const una = (x, y, giro) => html`<g transform="translate(${x} ${y}) rotate(${giro} 13 40)">
+      <path d="${ESPINILLERA}" transform="translate(1.6 2.4)" fill="#000" opacity=".25"/>
+      <path d="${ESPINILLERA}" fill="url(#${id}b)"/>
+      <path d="M13 3V77" stroke="#fff" stroke-opacity=".18" stroke-width="5"/>
+      <path d="${huecos}" fill="#0f1f52" opacity=".55"/>
+      <path d="M2.4 10C2.4 6 7 4 13 4C19 4 23.6 6 23.6 10V57C23.6 67 19 74 13 76C7 74 2.4 67 2.4 57Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/>
+      <rect x="-.6" y="62" width="27.2" height="6.4" rx="1.6" fill="#13151a"/><path d="M.4 65.2H25.6" stroke="#3a3f4c" stroke-width=".5" stroke-dasharray="1.4 1"/>
+      <rect x="9.6" y="60.8" width="6.8" height="8.8" rx="1.2" fill="#2a2e38" stroke="#545a68" stroke-width=".5"/>
+      <path d="${ESPINILLERA}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".6"/></g>`;
+  return html`<svg class="ro-dibujo ${clase}" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <linearGradient id="${id}b" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#3d6bff"/><stop offset=".55" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <g transform="translate(-64 -48) scale(2)">${una(52, 38, -9)}${una(86, 34, 7)}</g>
+  </svg>`;
+}
+function dni({ clase }) {
+  const id = `ro-g${++n}`;
+  const lineas = [[94, 82, 52], [94, 92, 40], [94, 102, 46], [94, 112, 30]].map(([x, y, l]) => `<rect x="${x}" y="${y}" width="${l}" height="4" rx="2"/>`).join('');
+  return html`<svg class="ro-dibujo ${clase}" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#c7d2f2"/></linearGradient>
+      <linearGradient id="${id}o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#b98a2e"/></linearGradient>
+      <clipPath id="${id}c"><rect x="28" y="52" width="144" height="96" rx="9"/></clipPath></defs>
+    <g transform="rotate(-8 100 100)">
+      <rect x="30.4" y="55.6" width="144" height="96" rx="9" fill="#000" opacity=".3"/>
+      <rect x="28" y="52" width="144" height="96" rx="9" fill="url(#${id}f)"/>
+      <g clip-path="url(#${id}c)"><path d="M28 52H172V70H28Z" fill="#2d5be0"/><path d="M-10 160L210 60V74L-10 174Z" fill="#8fb4ff" opacity=".25"/></g>
+      <path d="${DNI_LETRAS[1]}" fill="#fff" transform="translate(38 66) scale(12)"/>
+      <rect x="40" y="78" width="44" height="54" rx="5" fill="#9fb0d8"/>
+      <circle cx="62" cy="98" r="10" fill="#e8edfb"/><path d="M45 132C45 118 52 112 62 112C72 112 79 118 79 132Z" fill="#e8edfb"/>
+      <g fill="#7d8fbf">${html([lineas])}</g>
+      <rect x="140" y="112" width="22" height="17" rx="3" fill="url(#${id}o)"/><path d="M140 118H147M155 118H162M140 123H147M155 123H162M147 112V129M155 112V129" stroke="#8a6420" stroke-width=".6"/>
+      <rect x="28" y="52" width="144" height="96" rx="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/></g>
+  </svg>`;
+}
+
 function dibujo(tipo, { detras = false } = {}) {
   const clase = '';
+  if (tipo === 'ESPINILLERAS') return espinilleras({ clase });
+  if (tipo === 'DNI') return dni({ clase });
+  if (tipo === 'MOCHILA') return mochila({ clase });
   if (tipo === 'CAMISETA') return camisetaEntreno({ clase, detras });
   if (tipo === 'SUDADERA_ENTRENO') return sudaderaEntreno({ clase, detras });
   if (tipo === 'PANTALON_CHANDAL') return pantalonChandal({ clase });
@@ -560,7 +646,7 @@ const FICHEROS = [
   ['chandal', 'CHANDAL'], ['sudadera', 'SUDADERA'], ['sudadera-espalda', 'SUDADERA', true],
   ['chaqueta', 'CHAQUETA'], ['abrigo', 'ABRIGO'], ['abrigo-espalda', 'ABRIGO', true],
   ['sudadera-entrenamiento', 'SUDADERA_ENTRENO'], ['sudadera-entrenamiento-espalda', 'SUDADERA_ENTRENO', true], ['pantalon-chandal', 'PANTALON_CHANDAL'],
-  ['mochila', 'MOCHILA'], ['bolsa', 'BOLSA'], ['otra', 'OTRA'],
+  ['mochila', 'MOCHILA'], ['espinilleras', 'ESPINILLERAS'], ['dni', 'DNI'], ['bolsa', 'BOLSA'], ['otra', 'OTRA'],
   ['camiseta-partido-blanca', 'PARTIDO_BLANCA'], ['camiseta-partido-blanca-espalda', 'PARTIDO_BLANCA', true], ['pantalon-rojo-partido', 'PANTALON_ROJO'],
   ['camiseta-portero-rosa', 'PORTERO_ROSA'], ['camiseta-portero-rosa-espalda', 'PORTERO_ROSA', true], ['pantalon-portero-rosa', 'PANTALON_PORTERO_ROSA'], ['medias-portero-rosas', 'MEDIAS_PORTERO_ROSAS'],
   ['camiseta-portero-verde', 'PORTERO_VERDE'], ['camiseta-portero-verde-espalda', 'PORTERO_VERDE', true], ['pantalon-portero-verde', 'PANTALON_PORTERO_VERDE'], ['medias-portero-verdes', 'MEDIAS_PORTERO_VERDES'],
