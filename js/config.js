@@ -420,8 +420,16 @@ export const PIZARRA = {
   toque: 7,        // radio que responde al dedo alrededor de cada pieza, aunque se vea más pequeña
 };
 
+// ---- Los partidos de cada jugador -------------------------------------------------------
+// Qué se lee en su cromo y en «Frente al equipo», en su ficha. De un portero cuentan los que ha ido convocado, juegue o no; de los
+// demás, los que han jugado. [en el cromo, en su ficha]
+export const PARTIDOS_DE = {
+  portero: ['Convocado', 'Partidos convocado'],
+  jugador: ['Jugados', 'Partidos jugados'],
+};
+
 // ---- Porteros ------------------------------------------------------------------------
-// En su cromo y en su ficha, los goles que han encajado en vez de los que han marcado. Los calcula encajadosDe(), en js/calculos.js.
+// En su cromo y en su ficha, los goles que han encajado en vez de los marcados. Los calcula encajadosDe(), en js/calculos.js.
 export const PORTEROS = {
   corto: 'Encajados',            // en el cromo
   largo: 'Goles encajados',      // en su ficha

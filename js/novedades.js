@@ -23,6 +23,7 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-23', puntos: [
+    { seccion: 'plantilla', titulo: 'Convocado y jugados', texto: 'En el cromo y en la ficha, de los porteros se cuentan los partidos a los que han ido convocados, jueguen o no. De los demás, los que han jugado.' },
     { seccion: 'plantilla', titulo: 'Los porteros, con sus goles encajados', texto: 'En su cromo y en su ficha salen los goles que han encajado, en total y partido a partido, en lugar de los marcados.' },
     { seccion: 'cuotas', titulo: 'La ropa de entrenamiento', texto: 'Ya puedes pedir la camiseta y la sudadera rojas de entrenamiento y el pantalón del chándal, dibujados como los de verdad. También salen en «Lleva también» de la convocatoria, con la Sudadera Chándal y el abrigo.' },
     { seccion: 'partidos', titulo: 'Corrige un partido de liga', texto: 'En el partido, «Editar» cambia la fecha, la hora, el campo y su dirección. Manda sobre la RFFM, y puedes volver a sus datos cuando quieras.', gestores: true },

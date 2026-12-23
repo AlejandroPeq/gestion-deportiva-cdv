@@ -7,7 +7,7 @@ import { cromo, inclinar } from './cromo.js';
 import { marcasDe, puedoVer, esDeGestor, temporadaDeEntreno } from '../asistencia.js';
 import { persona as asistenciaDe } from '../asistencia-piezas.js';
 import { anillo, leyenda, comparativa, barrasMinutos, huecosAmarillas } from '../graficos.js';
-import { PORTEROS } from '../config.js';
+import { PORTEROS, PARTIDOS_DE } from '../config.js';
 import { avisoFicha, accionesCumple, diaCumple, esHoy } from '../cumples.js';
 
 /** Periodo de una baja en texto: "Del 3 dic al 10 ene" o "Desde el 3 dic". */
@@ -38,8 +38,8 @@ const detalle = ({ p, x, encajados }) => html`<a class="fila" href="#/partido/${
 
 /** Filas de la comparación con los compañeros convocados alguna vez. Sin las que nadie ha sumado. */
 function frenteAlEquipo(s, todos) {
-  // Los encajados no se comparan: los demás no paran.
-  return [['Minutos', x => x.minutos, '′'], ['Partidos', x => x.partidos, ''], ...(esPortero(s.jugador) ? [] : [['Goles', x => x.goles, '']]), ['Asistencias', x => x.asistencias, ''], ['Disparos', x => x.tiros, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
+  // De un portero cuentan los partidos convocado, también en los demás para comparar igual. Los encajados no se comparan: los demás no paran.
+  return [['Minutos', x => x.minutos, '′'], ...(esPortero(s.jugador) ? [[PARTIDOS_DE.portero[1], x => x.convocatorias, '']] : [[PARTIDOS_DE.jugador[1], x => x.partidos, ''], ['Goles', x => x.goles, '']]), ['Asistencias', x => x.asistencias, ''], ['Disparos', x => x.tiros, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
     .map(([texto, f, unidad]) => {
       const valores = todos.map(f), valor = f(s), media = valores.reduce((a, b) => a + b, 0) / valores.length;
       return { texto, unidad, valor, max: Math.max(...valores), media, mediaTexto: unidad ? Math.round(media) : media.toFixed(1).replace('.', ',').replace(',0', ''),
@@ -79,7 +79,7 @@ function graficos(id, ps, todos) {
       <section><h2>Convocatorias</h2>${anillo(papeles.slice(0, 2), n, s.convocatorias, `de ${n}`)}${leyenda(papeles)}</section>
       <section><h2>Minutos jugados</h2>${anillo([{ valor: s.minutos, color: AZUL }], posibles, `${pct}%`, 'del total')}
         ${leyenda([{ texto: 'Jugados', valor: `${s.minutos}′`, color: AZUL }, { texto: 'Sin jugar', valor: `${Math.max(posibles - s.minutos, 0)}′`, color: GRIS }])}
-        ${s.partidos > 0 && html`<p class="panel-pie">${Math.round(s.minutos / s.partidos)}′ de media por partido</p>`}</section>
+        ${s.partidos > 0 && html`<p class="panel-pie">${Math.round(s.minutos / s.partidos)}′ de media por partido${portero && ' jugado'}</p>`}</section>
     </div>
     ${((portero && s.partidos > 0) || s.goles > 0 || APUNTES.some(a => s[a.campo] > 0) || s.amarillas > 0 || s.rojas > 0) && html`<section><h2>Su juego</h2><ul class="su-juego nueve">
       ${portero ? casilla('POR', s.encajados ?? '–', PORTEROS.largo) : casilla('gol', s.goles, 'Goles')}${casilla(APUNTES[0].icono, s[APUNTES[0].campo], APUNTES[0].texto)}
