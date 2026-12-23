@@ -24,8 +24,9 @@ export const SECCIONES = {
 export const NOVEDADES = [
   { fecha: '2026-12-23', puntos: [
     { seccion: 'entrenos', titulo: 'La asistencia, en una sola lista', texto: 'Quién viene, retrasos y motivos, sin cambiar de pestaña. Toca el reloj o la equis de cada jugador y elige debajo el motivo y la multa.', gestores: true },
-    { seccion: 'partidos', titulo: 'Pasa lista también en los partidos', texto: 'Con la convocatoria publicada, cada partido tiene su lista de convocados, igual que un entreno. El retraso pone solo la multa de partido: 2 €, 3 € o 5 €, según cuánto tarde.', gestores: true },
-    { seccion: 'multas', titulo: 'Pon multas desde el entreno', texto: 'Cada entreno lleva su botón «Multa», como los partidos, y la lista de las que se han puesto ese día.', gestores: true },
+    { seccion: 'partidos', titulo: 'Cada partido, en tres pestañas', texto: 'Como los entrenos. Partido: la convocatoria. Asistencia: los convocados. Resumen: el once, las fotos y el informe en PDF. Alineación, multa, datos y fotos están arriba, en el cartel.', gestores: true },
+    { seccion: 'partidos', titulo: 'Pasa lista también en los partidos', texto: 'Con la convocatoria publicada, en la pestaña Asistencia de cada partido tienes a los convocados, igual que en un entreno. El retraso pone solo la multa de partido: 2 €, 3 € o 5 €, según cuánto tarde.', gestores: true },
+    { seccion: 'multas', titulo: 'Pon multas desde el entreno', texto: '«Multa» está entre las opciones del entreno, arriba, como en los partidos. En Asistencia ves las que se han puesto ese día.', gestores: true },
     { seccion: 'app', titulo: 'Elige qué va en el Excel', texto: 'En Tu cuenta, «Exportar datos a Excel» abre una ventana: marca las hojas que quieres y elige el formato. «Como tus Excel» saca las multas, la recaudación y la asistencia a los entrenos como las plantillas del club, una hoja por mes.', gestores: true },
     { seccion: 'entrenos', titulo: 'Edita la pizarra desde la jugada', texto: 'En Estrategia, cada jugada lleva su botón «Editar», y dentro lo tienes justo debajo de la pizarra. En el editor, los botones se ven mejor.', gestores: true },
     { seccion: 'app', titulo: 'Tu foto, nítida en el iPhone', texto: 'Con la app instalada, el iPhone difuminaba la parte de arriba y tu foto se veía borrosa. Ahora queda por debajo.' },

@@ -41,7 +41,7 @@ const RUTAS = [
   [/^partidos(?:\/(resultados))?$/, () => import('./vistas/partidos.js')],
   [/^clasificacion$/, () => import('./vistas/clasificacion.js')],
   [/^fotos$/, () => import('./vistas/fotos.js')],
-  [/^partido\/([\w-]+)$/, () => import('./vistas/partido.js')],
+  [/^partido\/([\w-]+)(?:\/(previa|asistencia|resumen))?$/, () => import('./vistas/partido.js')],
   [/^partido\/([\w-]+)\/alineacion$/, () => import('./vistas/alineacion.js')],
   [/^partido\/([\w-]+)\/fotos$/, () => import('./vistas/fotos-partido.js')],
   [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
@@ -74,6 +74,7 @@ let vista = null; // la que se ve: la del móvil o su versión para pantallas gr
 let base = null;  // la del móvil
 let params = [];
 let rutaActual = null;
+let comoGestor = null; // si la pantalla de Entrenos que se ve es la de los gestores
 let turno = 0;
 let finEntrada = 0;
 let portadaLista = false; // ya tiene sus partículas y sus botones
@@ -239,6 +240,7 @@ async function navegar() {
   // La pantalla en la que se está, sin identificadores (partido-convocatoria): css/escritorio.css compone cada una.
   const nombre = ruta.split('/').filter(x => /^[a-z]+$/.test(x)).join('-') || 'portada';
   let modulo, suya;
+  const deGestor = gestor();
   try { modulo = await traer(cargar); suya = await traer(() => aSuMedida(nombre, modulo.default)); } catch (e) { cerrarMenu(); mensaje(e.message, { error: true }); return; }
   if (mio !== turno) return;
   const primera = rutaActual === null;
@@ -252,12 +254,14 @@ async function navegar() {
     document.body.dataset.vista = nombre;
     params = patron.exec(ruta).slice(1);
     rutaActual = ruta;
+    comoGestor = deGestor;
     vista.alEntrar?.(params);
     el.classList.toggle('entra', !primera && !vista.completa);
     clearTimeout(finEntrada);
     finEntrada = setTimeout(() => el.classList.remove('entra'), 1200); // al repintar ya no se anima
     pintar(true);
     pintarMenu();
+    if (gestor() !== comoGestor) revisarEntrenos();
     if (primera) return;
     recuperar(posicion);
     el.focus({ preventScroll: true });
@@ -333,7 +337,14 @@ addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.t
 $('saltar').addEventListener('click', e => { e.preventDefault(); el.focus(); });
 
 // ---- Arranque ---------------------------------------------------------------
-alCambiar(() => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); });
+/** Entrenos tiene una pantalla para gestores y otra para la plantilla. Si se abre antes de saber quién es (un móvil nuevo) o se entra o se sale con la cuenta, se cambia por la suya. */
+function revisarEntrenos() {
+  if (rutaActual !== 'entrenos' || comoGestor === gestor()) return;
+  comoGestor = gestor(); // una sola vez por cambio
+  rutaActual = '';
+  navegar();
+}
+alCambiar(() => { revisarEntrenos(); if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); });
 addEventListener('cdv:jugador', () => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); }); // «¿Quién eres?» desde la cuenta
 addEventListener('cdv:pantalla', async () => { // se gira la tablet o se estira la ventana
   if (!base || vista.sucio?.()) return pintarMenu();

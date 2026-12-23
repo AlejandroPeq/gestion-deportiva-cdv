@@ -219,7 +219,7 @@ export const GRUPOS = [
         [6.6, 'Ya está en el calendario', 'Con su etiqueta. Desde ahí convocas y colocas el once, como en cualquier partido.'],
         [9.4, 'Pon el resultado', 'Después de jugarlo, entra en el partido y tócalo. Luego puedes apuntar minutos, goles y tarjetas.'],
       ],
-      notas: [['Sube fotos de cualquier partido', `Desde que empieza, dentro del partido tienes el botón «Fotos». ${FOTOS.porPartido ? `Caben ${FOTOS.porPartido} por partido: elige las mejores. Se` : 'Se'} reducen solas y se avisa al equipo. Antes de subirlas, toca una para recortarla o girarla.`], ['Ordena y cambia las que ya hay', 'Con fotos subidas, «Fotos» abre las de ese partido. Mantén pulsada una y arrástrala para cambiarla de sitio: la primera es la portada. Toca una o varias para cambiarlas, recortarlas o eliminarlas.'],
+      notas: [['Sube fotos de cualquier partido', `Desde que empieza, el partido tiene el botón «Fotos» en su cartel. ${FOTOS.porPartido ? `Caben ${FOTOS.porPartido} por partido: elige las mejores. Se` : 'Se'} reducen solas y se avisa al equipo. Antes de subirlas, toca una para recortarla o girarla.`], ['Ordena y cambia las que ya hay', 'Con fotos subidas, «Fotos» abre las de ese partido. Mantén pulsada una y arrástrala para cambiarla de sitio: la primera es la portada. Toca una o varias para cambiarlas, recortarlas o eliminarlas.'],
         ['Un campo que no está en la lista', 'Escribe su dirección, o su nombre seguido del enlace de Compartir de Google Maps. Con eso sale «Cómo llegar», y el enlace no se ve en la app.'],
         ['No cuenta para la liga', 'Los amistosos no suman puntos ni entran en las estadísticas de los jugadores. Se consultan aparte, en Datos.'],
         ['Editar o eliminar', 'Desde el propio partido, en «Editar partido». Si lo eliminas, sus multas se conservan.']] },
@@ -244,7 +244,7 @@ export const GRUPOS = [
         [2.3, 'La app consulta la RFFM', `${HORARIO_RFFM}. Recoge el acta, si ya está publicada.`],
         [4.8, 'Llega el acta', 'Goles y tarjetas pasan a ser los oficiales y ya no se pueden cambiar.'],
       ],
-      notas: [['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Informe en PDF', 'Desde la hora del partido puedes sacar un informe con el once, los números y los jugadores.']] },
+      notas: [['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Informe en PDF', 'Desde la hora del partido, en su pestaña Resumen puedes sacar un informe con el once, los números y los jugadores.']] },
     { id: 'manda', icono: 'respeto', titulo: 'Qué dato manda', resumen: 'El acta o lo que apuntas', escena: datos('escenaQuienManda'),
       pasos: [
         [0, 'Del acta oficial', 'Goles, tarjetas, minutos, once y convocados.'],
@@ -327,7 +327,7 @@ export const GRUPOS = [
         [4.1, 'Una sola lista', 'Toca el reloj si llegó tarde o la equis si no vino. Debajo eliges el motivo y la multa, con su importe.'],
         [8.7, 'Los gráficos', 'En Datos, la pestaña Entrenos: en Equipo, lo de todos; en Jugadores, cada uno y el ranking. También está en su ficha.'],
       ],
-      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['La multa se pone sola', 'Al marcar un retraso, o una falta sin justificar, con el importe de la normativa. Debajo la cambias por otra o la quitas. Si corriges la lista, la multa se va con ella, salvo que esté pagada o alguien la haya editado.'], ['Igual en los partidos', 'Con la convocatoria publicada, el partido tiene la misma lista con los convocados. Los importes son los de partido, que son otros.'], ['Otra multa', 'Por el móvil o la ropa: toca un nombre y «Otra multa», o el botón «Multa» del entreno.'],
+      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['La multa se pone sola', 'Al marcar un retraso, o una falta sin justificar, con el importe de la normativa. Debajo la cambias por otra o la quitas. Si corriges la lista, la multa se va con ella, salvo que esté pagada o alguien la haya editado.'], ['Igual en los partidos', 'Cada partido tiene las pestañas Partido, Asistencia y Resumen. En Asistencia, con la convocatoria publicada, sale la misma lista con los convocados. Los importes son los de partido, que son otros.'], ['Otra multa', 'Por el móvil o la ropa: toca un nombre y «Otra multa», o «Multa» entre las opciones del cartel.'],
         ['Qué ve cada jugador', 'Solo su asistencia y sus motivos. Los de los demás los ven solo los gestores.'], ['Sin apuntar', 'En los entrenos antiguos, quien no estaba en la lista de ese día no cuenta. Tócalo en Asistencia para añadirlo.']] },
     { id: 'al-campo', icono: 'reloj', titulo: 'En el campo', resumen: 'Tu móvil, de cronómetro', escena: entrenos('escenaCampo'),
       pasos: [

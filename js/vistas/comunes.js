@@ -92,6 +92,24 @@ export function volver(ruta, texto) {
   return html`<a class="volver" data-volver href="#/${ruta}">${icono('atras')}<span>${texto}</span></a>`;
 }
 
+/**
+ * Las opciones del cartel de un partido o un entreno, iguales en los dos: círculo con su icono y su nombre debajo.
+ * Cada una: { icono (ya pintado), texto, largo, ruta | accion, datos, apagada }. `apagada`: aún no se puede; se ve más tenue y al tocarla lo explica.
+ */
+export const opciones = lista => html`<nav class="ops" aria-label="Opciones">${lista.filter(Boolean).map(o => {
+  const dentro = html`<span>${o.icono}</span><small>${o.texto}</small>`;
+  return o.ruta ? html`<a class="op" href="#/${o.ruta}" aria-label="${o.largo ?? o.texto}" title="${o.texto}">${dentro}</a>`
+    : html`<button type="button" class="op ${o.apagada && 'apagada'}" data-accion="${o.accion}" ${o.datos} aria-label="${o.largo ?? o.texto}" title="${o.texto}">${dentro}</button>`;
+})}</nav>`;
+
+/** Igual, en una pantalla con pestañas propias (un entreno, un partido): pasar de una a otra no cuenta como pantalla anterior. `propia`: cómo empiezan sus rutas. */
+export function volverDe(propia, ruta, texto) {
+  const rastro = history.state?.rastro ?? [], suya = r => r.ruta.startsWith(propia);
+  if (!rastro.length || !suya(rastro.at(-1))) return volver(ruta, texto);
+  const o = rastro.findLast(r => !suya(r));
+  return html`<a class="volver" href="#/${o?.ruta ?? ruta}">${icono('atras')}<span>${o?.titulo ?? texto}</span></a>`;
+}
+
 // Lo que hizo cada uno, alrededor de su dorsal: goles y asistencias a la izquierda, tarjetas a la derecha.
 const insignia = (clase, dibujo, n) => n > 0 && html`<i class="insignia ${clase}">${icono(dibujo)}${n > 1 && html`<em>${n}</em>`}</i>`;
 const insignias = d => html`${insignia('goles', 'gol', d.goles)}${insignia('asistencias', 'asistencia', d.asistencias)}

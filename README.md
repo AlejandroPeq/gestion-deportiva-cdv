@@ -25,6 +25,7 @@ Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https:
 
 ### Partidos
 - Calendario, resultados y clasificación del grupo, con distintas formas de verlos.
+- Los gestores ven cada partido en tres pestañas, como los entrenos: Partido, Asistencia y Resumen.
 - Con la convocatoria publicada, los gestores pasan lista en el partido igual que en un entreno: retrasos, ausencias, motivos y sus multas, con los importes de partido.
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
 - Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.

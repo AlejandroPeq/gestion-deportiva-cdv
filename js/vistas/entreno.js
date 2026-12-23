@@ -4,7 +4,7 @@ import { estado } from '../datos.js';
 import { html, icono, aFecha, diaISO, diaLargo, hora, plural, vacio, mensaje, confirmar, avatar, alias, aliasCorto } from '../ui.js';
 import { porPlantilla } from '../calculos.js';
 import { listos as listaLista, seccionEntreno, panelMultas, accionesLista, reiniciar } from '../lista.js';
-import { volver } from './comunes.js';
+import { volver, volverDe, opciones } from './comunes.js';
 import { lineaTiempo, deEntreno } from '../tiempo.js';
 import { amplia } from '../escritorio.js';
 import { ico } from '../entrenos/iconos.js';
@@ -61,14 +61,6 @@ function asistencia(e, bs) {
       <ul>${fuera.map(j => html`<li><button type="button" data-accion="meter" data-id="${j.id}" aria-label="Añadir a ${alias(j)}">${avatar(j, 'mini')}<span>${aliasCorto(j)}</span>${icono('mas')}</button></li>`)}</ul></div>`}
     ${libres.size > 0 && bs.length > 0 && html`<div class="en-sin-sitio"><p><strong>${plural(libres.size, 'jugador', 'jugadores')} sin ejercicio asignado</strong><small>${[...libres].map(j => aliasCorto(estado.jugadores.find(x => x.id === j))).join(', ')}</small></p>
       ${estado.esEditor && fichasLibres && html`<button type="button" class="boton mini" data-accion="repartir-todo">${ico('repartir')}Repartir</button>`}</div>`}`);
-}
-
-/** Volver: las pestañas del mismo entreno no cuentan como pantalla anterior. */
-function atras() {
-  const rastro = history.state?.rastro ?? [], propia = r => r.ruta.startsWith(`entreno/${id}`);
-  if (!rastro.length || !propia(rastro.at(-1))) return volver('entrenos', 'Entrenos');
-  const o = rastro.findLast(r => !propia(r));
-  return html`<a class="volver" href="#/${o?.ruta ?? 'entrenos'}">${icono('atras')}<span>${o?.titulo ?? 'Entrenos'}</span></a>`;
 }
 
 function carga(bs) {
@@ -156,7 +148,7 @@ export default {
     const bs = bloquesDe(id), quien = rotulos();
     if (!pidiendo && bs.some(b => !b.tablero)) { pidiendo = true; traerTableros(id).catch(err => mensaje(err.message, { error: true })); }
     const lugarTexto = [e.lugar, respectoPartido(e.fecha)].filter(Boolean);
-    const arriba = atras();
+    const arriba = volverDe(`entreno/${id}`, 'entrenos', 'Entrenos');
     // En Asistencia y Resumen basta una cabecera corta: el cartel grande es del plan.
     const corta = html`<header class="en-titulo ${e.cancelado && 'cancelado'}"><small>${diaLargo(e.fecha)} · ${hora(e.fecha)} – ${hhmm(finDe(e))}</small><h1>${e.titulo}</h1></header>`;
     if (pestana === 'asistencia' && !amplia()) return html`${arriba}${corta}${asistencia(e, bs)}${panelMultas(pasarLista(e))}`;
@@ -170,10 +162,12 @@ export default {
         ${lugarTexto.length > 0 && html`<p class="en-datos">${lugarTexto.map(t => html`<span>${t}</span>`)}</p>`}
         ${e.cancelado && html`<p class="etiqueta mal">Suspendido</p>`}
         <div class="en-acciones">${!e.cancelado && bs.length > 0 && html`<a class="boton principal" href="#/entreno/${id}/directo">${ico('play')}Al campo</a>`}
-          ${estado.esEditor && html`<button type="button" class="en-accion" data-accion="editar" aria-label="Editar el entreno" title="Editar">${icono('editar')}</button>
-            <button type="button" class="en-accion" data-accion="nueva-multa" data-fecha="${diaISO(aFecha(e.fecha))}" aria-label="Poner una multa de este entreno" title="Multa">${icono('multas')}</button>`}
-          <button type="button" class="en-accion" data-accion="hoja" aria-label="Hoja del entreno en PDF" title="PDF">${ico('pdf')}</button>
-          ${estado.esEditor && html`<button type="button" class="en-accion" data-accion="copiar" aria-label="Repetir este entreno otro día" title="Repetir">${ico('copiar')}</button>`}</div>
+          ${opciones([
+            estado.esEditor && { icono: icono('editar'), texto: 'Editar', largo: 'Editar el entreno', accion: 'editar' },
+            estado.esEditor && { icono: icono('multas'), texto: 'Multa', largo: 'Poner una multa de este entreno', accion: 'nueva-multa', datos: html`data-fecha="${diaISO(aFecha(e.fecha))}"` },
+            { icono: ico('pdf'), texto: 'PDF', largo: 'Hoja del entreno en PDF', accion: 'hoja' },
+            estado.esEditor && { icono: ico('copiar'), texto: 'Repetir', largo: 'Repetir este entreno otro día', accion: 'copiar' },
+          ])}</div>
       </article>
       ${lineaTiempo(deEntreno(e), 'suelta')}
       ${cuadre(e, bs)}

@@ -8,7 +8,7 @@ import { estado, partido, jugador, rpc, hayTabla, multaDeLista, apuntarEnPartido
 import { ASISTENCIA, BAJA_ENTRENA } from './config.js';
 import { NORMATIVA, DEPORTIVAS, deNorma } from './normativa.js';
 import { bajaEn, MOTIVOS_BAJA, participacionesDe, porPosicion, dorsales } from './calculos.js';
-import { html, icono, avatar, alias, aliasCorto, aFecha, diaISO, euros, mensaje, plural } from './ui.js';
+import { html, icono, avatar, alias, aliasCorto, aFecha, diaISO, euros, mensaje, plural, vacio } from './ui.js';
 import { porQue, iconoMotivo } from './asistencia.js';
 import { respuestaDe } from './disponibilidad.js';
 import { filaMulta } from './vistas/comunes.js';
@@ -114,30 +114,39 @@ const cuenta = (l, multas) => {
   const n = f => l.filas.filter(f).length, tarde = n(a => a.tarde), faltan = n(a => a.estado === 'FALTA');
   return [`${n(a => a.estado === 'VIENE')} de ${l.filas.length}`, tarde && `${tarde} tarde`, faltan && plural(faltan, 'ausencia'), multas.length && euros(total(multas))].filter(Boolean).join(' · ');
 };
-const botonMulta = l => estado.esEditor && html`<button type="button" class="boton mini" data-accion="nueva-multa" ${l.clase === 'partido' ? html`data-partido="${l.id}"` : html`data-fecha="${l.dia}"`}>${icono('multas')}Multa</button>`;
 const ayuda = l => html`<p class="panel-nota"><s></s>${futura(l) ? 'Se cuenta con todos salvo con quien avise. Los retrasos se apuntan ese día.' : 'Marca solo a quien llegue tarde o falte: la multa que toca se pone sola. Toca un nombre para ver más.'}</p>`;
 const lista = (l, multas) => html`<ul class="pl-lista">${l.filas.map(a => fila(l, a, multas))}</ul>`;
 
+const cabeza = (l, multas) => html`<header class="titulo-seccion"><span><h2>Asistencia</h2><small>${cuenta(l, multas)}</small></span></header>`;
 /** La lista de un entreno, con lo que le añada la pantalla debajo. */
 export function seccionEntreno(l, debajo = '') {
   const multas = multasDe(l);
-  return html`<section class="panel pl-panel"><header class="titulo-seccion"><span><h2>Asistencia</h2><small>${cuenta(l, multas)}</small></span>${botonMulta(l)}</header>
-    ${estado.esEditor && !l.basica && ayuda(l)}${lista(l, multas)}${debajo}</section>`;
+  return html`<section class="panel pl-panel">${cabeza(l, multas)}${estado.esEditor && !l.basica && ayuda(l)}${lista(l, multas)}${debajo}</section>`;
 }
 /** Las multas de ese día, las de la lista y las demás. */
 export function panelMultas(l) {
   const multas = multasDe(l);
   return multas.length > 0 && html`<section class="panel"><header class="titulo-seccion"><h2>Multas</h2><span>${euros(total(multas))}</span></header><ul class="lista compacta">${multas.map(m => filaMulta(m, true))}</ul></section>`;
 }
-/** La lista de los convocados. Solo gestores y con la convocatoria publicada. Se abre sola el día del partido; antes y después, con un toque. */
+const publicada = p => !!p.convocatoria_publicada_at || p.estado === 'JUGADO';
+const falta = () => html`<p class="nota">Para pasar lista en los partidos falta poner al día la base de datos.</p>`;
+/** La pestaña Asistencia de un partido, en el móvil: los convocados y sus multas. */
+export function pestanaPartido(p) {
+  const l = listaPartido(p), multas = multasDe(l), ir = texto => html`<a class="boton principal" href="#/partido/${p.id}/convocatoria">${icono('plantilla')}${texto}</a>`;
+  if (p.estado === 'APLAZADO') return vacio('Partido aplazado', 'Podrás pasar lista cuando se juegue.');
+  if (!publicada(p)) return vacio('Falta la convocatoria', 'Al publicarla, aquí saldrán los convocados para pasar lista.', ir('Preparar la convocatoria'));
+  if (!l.filas.length) return html`${vacio('Sin convocados', 'Nadie figura como convocado en este partido.', ir('Ver la convocatoria'))}${panelMultas(l)}`;
+  return html`<section class="panel pl-panel">${cabeza(l, multas)}${hayTabla('partido_asistencia') ? html`${ayuda(l)}${lista(l, multas)}` : falta()}</section>${panelMultas(l)}`;
+}
+/** La misma en ordenador, con el resto del partido alrededor: se abre sola ese día; antes y después, con un toque. */
 export function seccionPartido(p) {
-  if (!estado.esEditor || p.estado === 'APLAZADO' || (!p.convocatoria_publicada_at && p.estado !== 'JUGADO')) return '';
+  if (!estado.esEditor || p.estado === 'APLAZADO' || !publicada(p)) return '';
   const l = listaPartido(p);
   if (!l.filas.length) return '';
   const abre = plegadas.get(p.id) ?? (p.estado !== 'JUGADO' && !futura(l)), multas = multasDe(l);
   return html`<section class="panel pl-panel ${!abre && 'plegada'}"><button type="button" class="pl-plegar" data-accion="lista-plegar" data-id="${p.id}" data-valor="${abre ? 'cerrar' : 'abrir'}" aria-expanded="${String(abre)}">
       <span><h2>Asistencia</h2><small>${futura(l) ? plural(l.filas.length, 'convocado') : cuenta(l, multas)}</small></span>${icono('abajo')}</button>
-    ${abre && (hayTabla('partido_asistencia') ? html`${ayuda(l)}${lista(l, multas)}` : html`<p class="nota">Para pasar lista en los partidos falta poner al día la base de datos.</p>`)}</section>`;
+    ${abre && (hayTabla('partido_asistencia') ? html`${ayuda(l)}${lista(l, multas)}` : falta())}</section>`;
 }
 
 // ---- Qué hace cada botón -------------------------------------------------------------------

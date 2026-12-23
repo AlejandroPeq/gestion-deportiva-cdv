@@ -170,6 +170,14 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 .cartel.enfrentados h1 { display: grid; gap: 4px; padding-top: 20px; font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.15; }
 .cartel.enfrentados h1 b { font-size: clamp(6rem, 30vw, 10rem); line-height: .9; letter-spacing: -.07em; }
 .cartel.enfrentados .cuenta-atras { justify-content: center; }
+/* Opciones de un partido o un entreno, dentro de su cartel: opciones(), en js/vistas/comunes.js */
+.ops { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 20px; }
+.op { display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; color: inherit; text-align: center; }
+.op > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(255 255 255 / .16); transition: scale .45s var(--muelle), background .2s; }
+.op:active > span { scale: .9; } .op svg { width: 21px; height: 21px; }
+.op small { color: rgb(255 255 255 / .86); font-size: .82rem; font-weight: 500; }
+.op.apagada { opacity: .45; }
+@media (hover: hover) { .op:hover > span { background: rgb(255 255 255 / .26); } }
 
 /* ---- Bento de inicio ---- */
 .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1508,6 +1516,7 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 
 /* ---- Informe en PDF ---- */
 .editar-propio { width: 100%; margin-top: -8px; text-align: left; cursor: pointer; }
+.cartel + .informe-boton { margin-top: 8px !important; }
 .informe-boton { width: 100%; margin-top: -8px; text-align: left; background: linear-gradient(120deg, #1b2a6b, #111a40 80%); } .informe-boton[aria-busy=true] { opacity: .65; } .informe-boton[aria-busy=true] > .icono:last-child { animation: informe .6s ease-in-out infinite alternate; }
 @keyframes informe { to { translate: 0 4px; } }
 .informe-vista { display: flex; gap: 12px; padding: 4px 1px 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; } .informe-vista img { flex: none; width: auto; height: min(56vh, 520px); border-radius: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / .12); scroll-snap-align: start; }

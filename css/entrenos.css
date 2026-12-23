@@ -352,13 +352,10 @@ body:is(.en-pizarra, .en-directo) main { max-width: none; padding: 0; }
 .en-titulo { display: grid; gap: 6px; padding: 6px 0 2px; }
 .en-titulo h1 { font-size: clamp(2.2rem, 10vw, 3.6rem); }
 .en-titulo.cancelado h1 { color: var(--suave); text-decoration: line-through; }
-.en-acciones { flex-wrap: nowrap; align-items: center; }
-.en-acciones .boton.principal { flex: 1; min-width: 0; max-width: 260px; padding: 0 16px; white-space: nowrap; }
-@media (max-width: 480px) { .en-acciones:has([data-accion=nueva-multa]) { flex-wrap: wrap; } .en-acciones:has([data-accion=nueva-multa]) .boton.principal { flex: 1 0 100%; max-width: none; } .en-acciones:has([data-accion=nueva-multa]) .en-accion { flex: 1; } }
-.en-accion { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / .12); transition: scale .45s var(--muelle), background .2s; }
-.en-accion:active { scale: .9; }
-@media (hover: hover) { .en-accion:hover { background: rgb(255 255 255 / .2); } }
-.en-accion svg { width: 20px; height: 20px; }
+.en-acciones .ops { flex: 1 0 100%; margin-top: 10px; }
+.en-acciones .boton.principal { flex: 1 0 100%; padding: 0 16px; white-space: nowrap; }
+/* En ordenador y tablet, en una fila y solo con el icono: el nombre sale al pasar el ratón */
+@media (min-width: 744px) and (min-height: 500px) { .en-acciones { flex-wrap: nowrap; align-items: center; } .en-acciones .boton.principal { flex: none; } .en-acciones .ops { display: flex; flex: none; gap: 8px; margin: 0; } .en-acciones .op > span { width: 48px; height: 48px; } .en-acciones .op small { display: none; } }
 .pz-fila.pz-envuelve { flex-wrap: wrap; overflow: visible; }
 .dr-punto { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
 

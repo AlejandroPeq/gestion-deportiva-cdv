@@ -1,8 +1,8 @@
 /* Pasar lista (js/lista.js): la misma en los entrenos y en los partidos. */
+.pl-titulo { display: grid; gap: 6px; padding: 6px 0 2px; } .pl-titulo h1 { font-size: clamp(2.2rem, 10vw, 3.6rem); }
 .pl-panel { margin: 8px 0 18px; }
 .pl-panel > .titulo-seccion { align-items: flex-start; margin-bottom: 14px; } .pl-panel h2 { margin: 0; color: var(--texto); }
 .pl-panel > .titulo-seccion > span { min-width: 0; } .pl-panel > .titulo-seccion small { display: block; margin-top: 2px; }
-.pl-panel > .titulo-seccion .boton { flex: none; } .pl-panel > .titulo-seccion .boton .icono { width: 18px; height: 18px; }
 .pl-panel > .panel-nota { margin: 0 0 10px; }
 .pl-plegar { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 40px); margin: -20px -20px 0; padding: 18px 20px; border-radius: var(--r); text-align: left; }
 .pl-plegar small { display: block; margin-top: 2px; } .pl-plegar .icono { color: var(--suave); transition: rotate .25s; } .pl-plegar[aria-expanded=true] .icono { rotate: 180deg; }

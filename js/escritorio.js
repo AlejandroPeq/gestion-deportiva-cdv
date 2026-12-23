@@ -24,6 +24,10 @@ const GRANDES = {
   partidos: () => import('./escritorio/partidos.js'),
   'partidos-resultados': () => import('./escritorio/partidos.js'),
   partido: () => import('./escritorio/partido.js'),
+  // En el móvil son pestañas del partido; aquí se ve todo a la vez.
+  'partido-previa': () => import('./escritorio/partido.js'),
+  'partido-asistencia': () => import('./escritorio/partido.js'),
+  'partido-resumen': () => import('./escritorio/partido.js'),
   clasificacion: () => import('./escritorio/clasificacion.js'),
   eventos: () => import('./escritorio/eventos.js'),
   evento: () => import('./escritorio/evento.js'),
