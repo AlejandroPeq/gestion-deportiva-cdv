@@ -480,6 +480,12 @@ export const CARTEL = {
   fotos: 6,                // cuántas, como mucho, en una composición
   fotoFigura: 1500,        // de lado, las que se recortan. Más alto: más detalle y más espera
   hilos: 4,                // cuántas partes del recorte se hacen a la vez, como mucho. Más: acaba antes y gasta más memoria
+  detalleGrupo: { ordenador: 896, movil: 896 }, // de lado, la foto de un grupo cuando se busca su contorno. Más alto: más detalle, y bastante más espera y memoria
+  fotoEntera: 2400,        // de lado, una foto que va entera, sin recortar
+  // Cómo se funde con el diseño una foto entera. `efecto`: el suyo, si el diseño no pide uno propio; `alto`: lo que ocupa la gente como mucho,
+  // sobre el del cartel; `arriba`, `abajo` y
+  // `lados`: en cuánto se deshace el borde, sobre el alto de la gente que sale.
+  funde: { efecto: 'color', alto: .62, arriba: .38, abajo: .22, lados: .16 },
   fotoTrozo: 1900,         // de lado, el trozo donde está la persona elegida, con el detalle de la foto original
   // Los pasos por los que pasa una foto, según se ven en pantalla, y lo que suele tardar cada uno, en segundos. Solo reparte el
   // porcentaje y calcula cuánto falta: cada móvil aprende su ritmo.
@@ -487,7 +493,7 @@ export const CARTEL = {
     abrir: ['Abriendo la foto', .4],
     modelos: ['Preparando el recorte', 1.2],
     buscar: ['Buscando a las personas', 1.8],
-    separar: ['Separando a cada persona', 1.8],
+    separar: ['Separando a cada persona', 3],
     contorno: ['Perfilando el contorno', .8],
     montar: ['Montando el cartel', .5],
   },
@@ -557,8 +563,15 @@ export const CARTEL = {
     menor: 'Sale algún menor. Asegúrate de tener permiso de su familia para publicarlo.',
     fotos: 'Mira si sale algún menor en la foto. Asegúrate de tener permiso de su familia para publicarla.',
     sinFotos: 'Sin fotos, los diseños están pensados para ir solos. Añade varias y la app monta la composición.',
+    pasos: { cartel: 'Cartel', fotos: 'Fotos', diseno: 'Diseño', textos: 'Textos' }, // en este orden
+    // Cómo sale una foto subida: el nombre y su explicación.
+    modos: {
+      recorta: ['Recortar', 'Se quita el fondo: solo salen las personas.'],
+      entera: ['Foto entera', 'Sin recortar. El fondo coge el color del cartel y se funde con él.'],
+      fondo: ['De fondo', 'La foto llena el fondo del diseño, detrás de todo.'],
+    },
     avance: { nombre: 'Preparando la foto', descarga: 'Descargando el recorte, solo la primera vez', foto: 'foto', de: 'de', quedan: 'Quedan unos {s} segundos', casi: 'Ya casi está' },
-    subir: { titulo: 'Subir fotos', raton: 'Pulsa aquí o arrástralas, una o varias. Solo se usan para esta imagen: no se guardan.', dedo: 'Una o varias. Solo se usan para esta imagen: no se guardan.' },
+    subir: { titulo: 'Subir fotos', mas: 'Otra foto', raton: 'Pulsa aquí o arrástralas, una o varias. Solo se usan para esta imagen: no se guardan.', dedo: 'Una o varias. Solo se usan para esta imagen: no se guardan.' },
     recorte: {
       titulo: 'Quién sale', foto: 'Tu foto', listo: 'Listo', elegir: 'Elegir a quién se recorta', corregir: 'Corregir el recorte', ayuda: 'Toca a la persona, o elige al grupo entero, y retoca los bordes a mano.', varias: 'Hay varias personas en la foto: elige a una o al grupo entero.', todos: 'Todo el grupo',
       modos: { elige: 'Elegir', quita: 'Borrar', pone: 'Recuperar' },
@@ -570,7 +583,8 @@ export const CARTEL = {
     sinDisenos: 'No hay diseños para esta imagen.',
     sitios: { '': 'Automático', arriba: 'Arriba', centro: 'En el centro', abajo: 'Abajo' }, // los textos, en un diseño hecho con una imagen suelta
     tonos: { '': 'Automático', claro: 'Claros', oscuro: 'Oscuros' },
-    sinRecorte: 'En una foto no se ha encontrado a nadie: sale entera. Prueba con otra en la que se vea bien a la persona.',
+    sinMemoria: 'La última vez el recorte no terminó. Las fotos saldrán enteras; si quieres, recórtalas en «Fotos».',
+    sinRecorte: 'En una foto no se ha encontrado a nadie: sale entera, sin recortar.',
     sinPartido: { ONCE: 'Primero pon el once de un partido en Alineación.', CONVOCATORIA: 'Primero haz la convocatoria de un partido.', VICTORIA: 'Cuando ganéis un partido, saldrá aquí.' },
     sinPartidos: 'No hay ningún partido para esta imagen.',
   },

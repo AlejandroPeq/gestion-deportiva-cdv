@@ -2,7 +2,7 @@
   "nombre": "Mitades",
   "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
   "orden": 219.7,
-  "grupo": { "y": 0.85, "w": 1.05, "deshace": 0.1, "alta": {"y": 0.765} },
+  "grupo": {"abajo": 0.12,  "y": 0.85, "w": 1.05, "deshace": 0.1, "alta": {"y": 0.765} },
   "letra": "cartel",
   "letraDatos": "dato",
   "sinFoto": true,

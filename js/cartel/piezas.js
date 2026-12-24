@@ -87,6 +87,33 @@ function encuadre(d, f, x, y, w, h) {
   return [x + tope(cx + f.x, w - iw), y + tope(cy + f.y, h - ih), iw, ih];
 }
 
+/**
+ * Una foto entera, sin recortar: la gente queda donde iría recortada, con su color, y lo que la rodea coge el del diseño y se deshace
+ * en él. `cual`: solo lo de alrededor ('fondo') o solo la gente ('gente'). `abajo`, en el sitio de la plantilla: cuánto baja de los pies, si ahí hay textos.
+ */
+function fundir(l, f, s, cual) {
+  const { A, H } = l, [a, b, p, q] = f.funde, { width: iw, height: ih } = f.img, F = CARTEL.funde;
+  const e = Math.min(s.h * 1350 / (q * ih), (s.w ?? 1) * A / (p * iw)) * f.zoom, w = iw * e, h = ih * e, alto = q * h;
+  const x = s.x * A - (a + p / 2) * w + f.x, y = s.y * H - (b + q) * h + f.y, cabeza = y + b * h, pies = cabeza + alto;
+  const nada = 'rgba(0,0,0,0)', suave = t => [[0, nada], [.3, 'rgba(0,0,0,.2)'], [.7, 'rgba(0,0,0,.8)'], [1, '#000']].map(([i, c]) => [t ? 1 - i : i, c]).sort((m, n) => m[0] - n[0]);
+  /** Un pase de la foto: hasta dónde llega por arriba y por abajo, y desde qué altura se ve del todo. */
+  const pase = (arriba, abajo, entra, lados, mas) => {
+    const x0 = Math.max(x, -20), x1 = Math.min(x + w, A + 20), y0 = Math.max(y, cabeza - alto * arriba), y1 = Math.min(y + h, pies + alto * abajo);
+    if (x1 <= x0 || y1 <= y0) return;
+    l.aparte(x0, y0, x1 - x0, y1 - y0, (k, g, W, h2) => {
+      g.drawImage(f.img, x - x0, y - y0, w, h);
+      g.globalCompositeOperation = 'destination-in';
+      k.caja(0, 0, W, h2, k.lineal(0, 0, 0, Math.max(alto * .05, cabeza - y0 + alto * entra), suave()));
+      k.caja(0, 0, W, h2, k.lineal(0, h2 - Math.max(alto * .1, y1 - pies + alto * .03), 0, h2, suave(true)));
+      if (x > -20) k.caja(0, 0, W, h2, k.lineal(0, 0, alto * lados, 0, suave()));
+      if (x + w < A + 20) k.caja(0, 0, W, h2, k.lineal(W - alto * lados, 0, W, 0, suave(true)));
+    }, mas);
+  };
+  const abajo = s.abajo ?? F.abajo;
+  if (cual !== 'gente') pase(F.arriba, abajo, -.04, F.lados, { mezcla: 'luminosity' });
+  if (cual !== 'fondo') pase(.03, abajo * .7, .035, F.lados * 1.6);
+}
+
 export const PIEZAS = {
   /** Sus `capas`, vistas a través de unos huecos: `trozos`, [[x, y, w, h]…]. */
   ventanas(l, d, c, h, cx) {
@@ -139,6 +166,8 @@ export const PIEZAS = {
       s = cx.alta ? { ...s, ...s.alta, ...(pie && { ...s.cuerpo, ...s.cuerpo.alta }) } : { ...s, ...(pie && s.cuerpo) };
       const corte = f.entero && !pie ? s.y * H : 0, borde = s.desde; // `desde`: a la izquierda de ahí hay texto, y la figura se deshace antes
       if (corte) s = { ...s, h: s.h * 1.6, y: s.y + s.h * .6 * 1350 / H };
+      if (f.funde) return fundir(l, f, s, c.pase);
+      if (c.pase === 'fondo') return;
       // Entera dentro de su sitio, sea un busto o alguien de cuerpo entero. El alto, sobre el de una publicación.
       const e = Math.min(s.h * 1350 / f.img.height, (s.w ?? (f.entero ? 1.6 : 1)) * A / f.img.width) * f.zoom, w = f.img.width * e, alto = f.img.height * e, x = s.x * A - w / 2 + f.x, y = s.y * H - alto + f.y;
       l.g.save();
@@ -168,7 +197,7 @@ export const PIEZAS = {
     l.g.beginPath(); l.g.rect(x, y, w, h); l.g.clip();
     const [ix, iy, iw, ih] = encuadre(d, f, x, y, w, h);
     let i = f.img;
-    if (c.desenfoca) { // reducir y volver a ampliar: un desenfoque que va en cualquier móvil
+    if (c.desenfoca && !(cx.p.profundo && !d.fotos.some(k => k.sitio?.sobre))) { // reducir y volver a ampliar: un desenfoque que va en cualquier móvil
       const n = Math.max(24, Math.round(iw / c.desenfoca / 2)), chica = Object.assign(document.createElement('canvas'), { width: n, height: Math.round(n * i.height / i.width) }), k = chica.getContext('2d');
       let paso = i;
       for (let ancho = i.width / 2; ancho > n * 1.6; ancho /= 2) { const m = Object.assign(document.createElement('canvas'), { width: Math.round(ancho), height: Math.round(ancho * i.height / i.width) }), q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(paso, 0, 0, m.width, m.height); if (paso !== i) paso.width = 0; paso = m; }

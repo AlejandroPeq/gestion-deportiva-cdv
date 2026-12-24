@@ -80,7 +80,7 @@ if (carpeta) {
     for (const [, l] of leer(f).matchAll(/"(?:letra|letraDatos)":\s*"([^"]+)"/g)) if (!new RegExp(`^    ${l}: \\{ familia`, 'm').test(cartel)) avisos.push(`${f} pide la letra ${l}, que no está en CARTEL.letras: no saldrá.`);
   }
   for (const [, f] of cartel.matchAll(/fichero: '([^']+)'/g)) if (!hay(f)) fallos.push(`Falta ${f}, una letra de CARTEL.letras.`);
-  for (const f of ['onnx.js', 'onnx.wasm', 'personas.onnx', 'figura.onnx', 'toque.onnx']) if (!hay(`resources/recorte/${f}`)) fallos.push(`Falta resources/recorte/${f}: no se podría quitar el fondo de las fotos.`);
+  for (const f of ['onnx.js', 'onnx.wasm', 'personas.onnx', 'figura.onnx', 'toque.onnx', 'silueta.onnx']) if (!hay(`resources/recorte/${f}`)) fallos.push(`Falta resources/recorte/${f}: no se podría quitar el fondo de las fotos.`);
   for (const [, f] of cartel.matchAll(/'(resources\/rivales\/[^']+)'/g)) if (!hay(f)) avisos.push(`Falta ${f}: ese rival saldrá con sus iniciales.`);
 }
 

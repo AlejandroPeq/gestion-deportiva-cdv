@@ -7,7 +7,7 @@ import { alias, aliasCorto, aFecha, dia, hora, diaISO } from '../ui.js';
 import { nombreEquipo, etiquetaPartido, destino, lugar, capitalizar } from '../vistas/comunes.js';
 import { fotoLimpia } from '../recortes.js';
 import { cargar, color, colocaciones, lleva, logosDe, escenaDe } from './disenos.js';
-import { figura, buscar } from './figuras.js';
+import { figura, buscar, localizar } from './figuras.js';
 import { tenir } from './tinta.js';
 
 const fCorta = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
@@ -75,32 +75,39 @@ const esEscena = (f, pl) => !!f.fondo && !!escenaDe(pl);
 function reparto(a, pl) {
   if (!pl.grupos) return a.fotos.map(f => [f, null]);
   // Con `profundo`, la primera foto llena el fondo y su persona se separa, para que el título quede entre medias.
-  if (pl.profundo && a.fotos[0]?.de !== 'jugador' && a.fotos.length) { const f = a.fotos[0]; return [[f, { escena: true, efecto: escenaDe(pl).efecto }], !f.fondo && [f, { sobre: true, efecto: pl.efecto }]].filter(Boolean); }
+  if (pl.profundo && a.fotos[0]?.de !== 'jugador' && a.fotos.length) { const f = a.fotos[0]; return [[f, { escena: true, efecto: escenaDe(pl).efecto }], !f.fondo && !f.entera && [f, { sobre: true, efecto: pl.efecto }]].filter(Boolean); }
   const figuras = a.fotos.filter(f => !esEscena(f, pl)), cs = colocaciones(pl, figuras.length), sitios = cs[a.colocacion % cs.length] ?? [];
   return [...a.fotos.filter(f => esEscena(f, pl)).slice(0, 1).map(f => [f, { escena: true, efecto: escenaDe(pl).efecto }]),
     ...sitios.map((s, i) => (i < figuras.length ? [figuras[i], s] : figuras[s.repite] && [{ ...figuras[s.repite], zoom: 1, x: 0, y: 0, copia: i }, s])).filter(Boolean)];
 }
-/** Un grupo de gente recortado junto es más ancho que alto: va solo, en el sitio `grupo` de la plantilla, sin copias detrás. */
-const esGrupo = f => f.recortada && f.suelta && f.img.width > f.img.height * 1.1;
+/** Un grupo de gente recortado junto es más ancho que alto, y una foto entera se trata igual: va solo, en el sitio `grupo` de la plantilla, sin copias detrás. */
+const esGrupo = f => (!!f.funde || (f.recortada && f.suelta && (f.grupo || f.img.width > f.img.height * 1.1)));
 function delGrupo(fotos, pl) {
   const suyas = fotos.filter(f => !f.sitio?.escena && f.sitio?.repite == null);
   if (!pl.grupo || suyas.length !== 1 || !esGrupo(suyas[0])) return fotos;
-  return fotos.filter(f => f === suyas[0] || f.sitio?.escena || f.sitio?.tira).map(f => (f === suyas[0] && !f.sitio?.sobre ? { ...f, sitio: { x: .5, y: .98, h: 1, w: 1.04, ...pl.grupo } } : f));
+  return fotos.filter(f => f === suyas[0] || f.sitio?.escena || f.sitio?.tira).map(f => (f === suyas[0] && !f.sitio?.sobre ? { ...f, sitio: { x: .5, y: .98, h: 1, w: 1.04, ...pl.grupo, ...(f.funde && { h: CARTEL.funde.alto }) } } : f));
 }
 /** Una de las fotos elegidas, con el recorte, el efecto y el sitio que le tocan en esa plantilla. */
 async function retocar([f, sitio], a, pl, lado) {
   const suya = f.de === 'jugador' ? await retrato(estado.jugadores.find(j => j.id === f.id)) : { img: f.img ?? await cargar(f.url) };
   if (!suya?.img) return null;
-  const mueve = { zoom: f.zoom, x: f.x, y: f.y }, base = { ...suya, sitio, ...mueve, clave: f.copia ? `${f.clave}+${f.copia}` : f.clave };
+  const mueve = { zoom: f.zoom, x: f.x, y: f.y }, base = { ...suya, sitio, grupo: !!f.grupo, ...mueve, clave: f.copia ? `${f.clave}+${f.copia}` : f.clave };
   if (pl.grupos && !sitio) return null;
   if (sitio?.sobre && !f.punto) { const s = await buscar(suya.img, f.clave).catch(() => ({ nadie: true })); if (s.nadie || (!s.grupo && s.cuantos > 4) || s.caja[2] * s.caja[3] < .03) return null; } // una grada llena: solo de fondo
-  const efecto = (sitio?.repite != null && sitio.efecto) || a.efecto || sitio?.efecto || pl.efecto || 'natural', conFondo = sitio?.sobre ? false : (sitio?.tira && sitio.repite == null) || sitio?.escena || (f.fondo ?? !pl.grupos), recorta = f.de === 'jugador' && suya.recortada ? 'ya' : f.de === 'jugador' || !conFondo;
+  const efecto = (sitio?.repite != null && sitio.efecto) || a.efecto || sitio?.efecto || pl.efecto || 'natural', conFondo = sitio?.sobre ? false : (sitio?.tira && sitio.repite == null) || sitio?.escena || (f.entera || (f.fondo ?? !pl.grupos)), recorta = f.de === 'jugador' && suya.recortada ? 'ya' : f.de === 'jugador' || !conFondo;
+  if (pl.grupos && conFondo && f.de !== 'jugador' && !sitio?.escena && !sitio?.tira && sitio?.repite == null) return fundida(f, base, a.efecto || (efecto === 'color' ? CARTEL.funde.efecto : efecto), lado);
   // En una plantilla de una sola foto, sin efecto ni recorte, vale tal cual.
   if (!pl.grupos && efecto === 'natural' && recorta !== true) return { ...base, recortada: !!suya.recortada };
   try {
     const r = await figura({ img: suya.img, clave: f.clave, recorta, uno: recorta === true && f.de !== 'jugador' && !f.todos ? { punto: f.punto, trazos: f.trazos } : null, efecto, deshace: sitio && !sitio.tira && !sitio.escena && !sitio.sobre ? sitio.deshace ?? pl.deshace ?? .1 : 0, entera: !pl.grupos && f.de === 'jugador', lado }, color);
     return { ...base, ...r, suelta: f.de !== 'jugador', falla: recorta === true && !r.recortada };
   } catch (e) { console.error(e); return { ...base, recortada: !!suya.recortada, falla: recorta === true }; } // un móvil que no puede: sale como está
+}
+/** Una foto que va entera: con su efecto y sabiendo dónde está la gente, para dejarla en su sitio y deshacer lo de alrededor (js/cartel/piezas.js). */
+async function fundida(f, base, efecto, lado) {
+  const s = await localizar(base.img, f.clave).catch(e => { console.error(e); return { nadie: true }; }), funde = s.nadie ? [.06, .12, .88, .8] : s.caja;
+  const r = await figura({ img: base.img, clave: f.clave, recorta: false, efecto, lado }, color).catch(e => { console.error(e); return {}; });
+  return { ...base, ...r, recortada: false, suelta: true, funde, grupo: !!(f.grupo || s.grupo) };
 }
 /** El escudo del rival como se haya pedido: en grises o en un solo color. */
 const escudos = new Map();

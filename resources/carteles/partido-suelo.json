@@ -2,7 +2,7 @@
   "nombre": "Suelo",
   "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
   "orden": 219.60000000000002,
-  "grupo": { "y": 0.79, "w": 1.02, "deshace": 0.06, "alta": {"y": 0.745} },
+  "grupo": {"abajo": 0.03,  "y": 0.79, "w": 1.02, "deshace": 0.06, "alta": {"y": 0.745} },
   "letra": "impacto",
   "letraDatos": "dato",
   "sinFoto": true,

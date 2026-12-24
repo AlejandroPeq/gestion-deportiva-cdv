@@ -8,6 +8,9 @@ Se descarga la primera vez que se entra en Studio y se queda en ese móvil. El t
 | `personas.onnx` | Encuentra a las personas | MediaPipe Selfie Multiclass, de Google. Apache 2.0 |
 | `figura.onnx` | Afina el contorno | U²-Net pequeño (u2netp), de Xuebin Qin y otros. Apache 2.0 |
 | `toque.onnx` | Separa a la persona que se toca de las que tiene al lado | MediaPipe Interactive Segmenter (magic touch), de Google. Apache 2.0 |
-| `onnx.js`, `onnx.wasm` | Ejecuta los tres anteriores | ONNX Runtime Web 1.31.1, de Microsoft. MIT |
+| `silueta.onnx` | El contorno de un grupo entero | IS-Net (DIS), de Xuebin Qin y otros. Apache 2.0 |
+| `onnx.js`, `onnx.wasm` | Ejecuta los anteriores | ONNX Runtime Web 1.31.1, de Microsoft. MIT |
 
-Los tres modelos están reducidos a 8 bits para que pesen la cuarta parte. Si cambias alguno, sube `RECORTE` en `js/cartel/figuras-tarea.js`.
+`silueta.onnx` es el que más pesa (46 MB) y solo hace falta con fotos de grupo: en un ordenador se baja al entrar en Studio; en un móvil, con la primera foto de grupo. El detalle con que trabaja, en `CARTEL.detalleGrupo`.
+
+Los modelos están reducidos a 8 bits para que pesen la cuarta parte. Si cambias alguno, sube `RECORTE` en `js/cartel/figuras-tarea.js`.

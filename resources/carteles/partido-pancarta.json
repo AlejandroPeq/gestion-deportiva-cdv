@@ -2,7 +2,7 @@
   "nombre": "Pancarta",
   "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
   "orden": 212,
-  "grupo": { "y": 0.82, "w": 0.84, "deshace": 0, "alta": {"y": 0.77, "w": 0.96} },
+  "grupo": {"abajo": 0.07,  "y": 0.82, "w": 0.84, "deshace": 0, "alta": {"y": 0.77, "w": 0.96} },
   "letra": "limpia",
   "letraDatos": "dato",
   "sinFoto": true,
@@ -59,7 +59,7 @@
     { "tipo": "texto", "texto": "{titular}", "si": ["grupo", "!resultado"], "x": 206, "y": 1150, "w": 330, "alto": 60, "color": "noche", "letra": "limpia", "alta": {"y": 1556, "w": 380, "alto": 70} },
     { "tipo": "logo", "de": "rffm", "x": 46, "y": 44, "w": 112, "alta": {"y": 190, "w": 120} },
     { "tipo": "logo", "de": "club", "x": 58, "y": 1166, "w": 108, "alta": {"y": 1590, "w": 124} },
-    { "tipo": "marcador", "si": "resultado", "x": 206, "y": 1136, "w": 290, "alto": 84, "escudo": 0, "a": "left", "color": "noche", "letra": "limpia", "alta": {"y": 1540, "alto": 100} },
+    { "tipo": "marcador", "si": "resultado", "x": 206, "y": 1124, "w": 290, "alto": 78, "escudo": 0, "a": "left", "color": "noche", "letra": "limpia", "alta": {"y": 1540, "alto": 100} },
     { "tipo": "pila", "x": 206, "w": 814, "arriba": 1130, "abajo": 40, "alinea": "centro", "alta": {"arriba": 1530, "abajo": 170}, "capas": [
       { "tipo": "texto", "texto": "{local}", "x": 500, "w": 520, "alto": 46, "a": "right", "color": "noche", "antes": 14 },
       { "tipo": "texto", "texto": "{versus} {visitante}", "x": 500, "w": 520, "alto": 32, "a": "right", "color": "noche", "antes": 14 },

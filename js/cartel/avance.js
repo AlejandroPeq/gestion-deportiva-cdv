@@ -30,7 +30,7 @@ export function crearAvance() {
   }
   function segundos() {
     return pasos.reduce((t, p) => {
-      if (p.paso === 'modelos' && p.baja && p.parte > .04) return t + (performance.now() - p.nace) / 1000 / p.parte * (1 - p.parte); // la descarga va a su aire
+      if (p.baja && p.parte > .04) return t + (performance.now() - p.nace) / 1000 / p.parte * (1 - p.parte); // la descarga va a su aire
       return t + peso(p) * (1 - hecho(p));
     }, 0);
   }

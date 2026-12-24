@@ -81,6 +81,8 @@ En cada sitio: `x` (el centro) e `y` (el pie), de 0 a 1; `h` y `w`, lo que ocupa
 
 `grupo` (de toda la plantilla): el sitio de un equipo entero recortado junto, que es más ancho que alto. Con él, cada pieza puede llevar su `grupo`, con lo que cambia en ese caso, igual que `alta`; y `si: "grupo"` o `si: "!grupo"`.
 
+Una foto entera, sin recortar, va también en el sitio de `grupo`: la gente queda en él y lo de alrededor se deshace con el color del diseño. Si debajo hay textos, `abajo` dice cuánto baja de los pies (0.03 es casi nada). Lo demás se ajusta en `CARTEL.funde`.
+
 `"profundo": true` (de toda la plantilla): la primera foto llena el fondo y su persona se separa, para que el título quede entre medias. Pide las piezas `escena` y `sobre`.
 
 ## Piezas

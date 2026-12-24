@@ -23,6 +23,8 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-24', puntos: [
+    { seccion: 'cuotas', titulo: 'Studio, por pasos', texto: 'Cartel, Fotos, Diseño y Textos. Encima de la imagen ves siempre qué cartel estás haciendo y de qué partido.', gestores: true },
+    { seccion: 'cuotas', titulo: 'Fotos de equipo, mejor recortadas o enteras', texto: 'El recorte de un grupo respeta el pelo, las botas y el balón. Y si prefieres no recortar, elige «Foto entera»: el fondo coge el color del cartel y se funde con él.', gestores: true },
     { seccion: 'cuotas', titulo: 'Nueve diseños nuevos en Studio', texto: 'Pancarta, Franjas, Estadio, Brocha, Vertical, Rostro, Suelo, Mitades y Recuadro, con el escudo del club y el logo de la RFFM. Cada logo se quita en «Qué sale».', gestores: true },
     { seccion: 'cuotas', titulo: 'Studio, más rápido', texto: 'Las fotos se recortan en menos de la mitad de tiempo. Mientras tanto ves la tuya, por qué paso va y cuántos segundos faltan.', gestores: true },
     { seccion: 'plantilla', titulo: 'Los mismos números para todos', texto: 'En el cromo y en la ficha de cada jugador, porteros incluidos: cuántas veces ha ido convocado, cuántos partidos ha jugado, cuántos de titular y sus porterías a cero, que son los partidos en los que ha jugado al menos 45 minutos y el equipo no encajó. También se comparan con el equipo.' },

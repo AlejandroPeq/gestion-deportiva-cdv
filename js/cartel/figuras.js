@@ -4,14 +4,16 @@ import { CARTEL } from '../config.js';
 
 let tarea, numero = 0;
 const esperan = new Map(), hechas = new Map(); // clave+efecto → promesa de { img, recortada }
+/** Un móvil o una tableta: el navegador cierra la página si se gasta mucha memoria. */
+const justo = () => matchMedia('(pointer: coarse)').matches || (navigator.deviceMemory ?? 8) < 4;
 /** Cuántos hilos se reparten el recorte: la mitad de los que tiene el aparato, hasta CARTEL.hilos. Con poca memoria, menos. */
-const hilos = () => { const memoria = navigator.deviceMemory ?? 4; return memoria < 4 ? 1 : Math.max(1, Math.min(CARTEL.hilos, memoria < 8 ? 3 : 9, Math.floor((navigator.hardwareConcurrency || 2) / 2))); }; // no todos dicen su memoria
+const hilos = () => { const memoria = navigator.deviceMemory ?? 4; return memoria < 4 ? 1 : Math.max(1, Math.min(CARTEL.hilos, justo() ? 2 : memoria < 8 ? 3 : 9, Math.floor((navigator.hardwareConcurrency || 2) / 2))); }; // no todos dicen su memoria
 const miran = new Set();
 let listo = false, bajando = false;
 /** Avisa de por dónde va el recorte: `f` recibe { clave, paso, parte, cuantos }. Devuelve cómo dejar de escuchar. */
 export function seguir(f) { miran.add(f); return () => miran.delete(f); }
 /** Deja listo lo que necesita el recorte, para que la primera foto no espere a la descarga. */
-export const calentar = () => mandar({ que: 'calentar' }).then(r => { listo = !r.error; });
+export const calentar = () => mandar({ que: 'calentar', grupo: !justo() }).then(r => { listo = !r.error; });
 /** Si ya está todo para recortar, y si se está descargando. */
 export const preparado = () => ({ listo, baja: bajando });
 /** Si ya se sabe quién hay en ese punto de la foto. */
@@ -22,7 +24,7 @@ function contar(v) {
 }
 function mandar(mensaje, mudar = []) {
   if (!tarea) {
-    tarea = new Worker(new URL('./figuras-tarea.js', import.meta.url), { type: 'module', name: String(hilos()) });
+    tarea = new Worker(new URL('./figuras-tarea.js', import.meta.url), { type: 'module', name: `${hilos()}${justo() ? '|justo' : ''}` });
     tarea.onmessage = ({ data }) => { if (data.avance) return contar(data.avance); esperan.get(data.id)?.(data); esperan.delete(data.id); };
     tarea.onerror = () => { tarea = null; listo = bajando = false; hechas.clear(); buscadas.clear(); for (const [id, f] of esperan) { esperan.delete(id); f({ error: 'sin tarea' }); } };
   }
@@ -47,7 +49,7 @@ export function buscar(img, clave, punto) {
   if (!buscadas.has(k)) {
     if (buscadas.size > 20) buscadas.delete(buscadas.keys().next().value);
     buscadas.set(k, (async () => {
-      const d = puntos(img, punto === 'todos' ? 2000 : 1100), r = await mandar({ que: 'buscar', clave: k, datos: d.data, w: d.width, h: d.height, punto }, [d.data.buffer]);
+      const d = puntos(img, 1400), r = await mandar({ que: 'buscar', clave: k, datos: d.data, w: d.width, h: d.height, punto, detalle: (navigator.deviceMemory ?? 4) >= 2 ? CARTEL.detalleGrupo[justo() ? 'movil' : 'ordenador'] : 0 }, [d.data.buffer]);
       if (r.error) throw new Error(r.error);
       // Lo que ha salido vale también cuando se pide por su punto, o por el grupo: no se busca dos veces.
       const s = { ...r, clave: k };
@@ -55,6 +57,18 @@ export function buscar(img, clave, punto) {
       return s;
     })().catch(e => { buscadas.delete(k); throw e; }));
   }
+  return buscadas.get(k);
+}
+/** Solo por dónde anda la gente, sin recortarla: { caja, grupo } o { nadie }. Para una foto que va entera. */
+export function localizar(img, clave) {
+  const k = `${clave}|donde`;
+  if (!buscadas.has(k)) buscadas.set(k, (async () => {
+    const ya = buscadas.get(`${clave}|`);
+    if (ya) return ya;
+    const d = puntos(img, 1000), r = await mandar({ que: 'buscar', solo: true, clave: k, datos: d.data, w: d.width, h: d.height }, [d.data.buffer]);
+    if (r.error) throw new Error(r.error);
+    return r;
+  })().catch(e => { buscadas.delete(k); throw e; }));
   return buscadas.get(k);
 }
 /**
@@ -77,7 +91,7 @@ export function figura({ img, clave, recorta, uno, efecto, deshace = 0, entera =
         if (!s.nadie) { pide.uno = { clave: s.clave, caja: s.caja, trazos: uno.trazos }; pide.clave = `${base}|${JSON.stringify([s.punto, uno.trazos ?? []])}`; trozo = s.caja; }
       }
       let r = await mandar(pide);
-      if (r.falta) { const d = puntos(img, trozo ? CARTEL.fotoTrozo : undefined, trozo); r = await mandar({ ...pide, datos: d.data, w: d.width, h: d.height }, [d.data.buffer]); }
+      if (r.falta) { const d = puntos(img, trozo ? CARTEL.fotoTrozo : recorta ? undefined : CARTEL.fotoEntera, trozo); r = await mandar({ ...pide, datos: d.data, w: d.width, h: d.height }, [d.data.buffer]); }
       if (r.error) throw new Error(r.error);
       const l = document.createElement('canvas');
       l.width = r.w; l.height = r.h;

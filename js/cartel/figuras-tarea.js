@@ -3,8 +3,10 @@
 // en resources/recorte/LEEME.md.
 import { tratar, deshacer, borroso, suave } from './tinta.js';
 
-const CARPETA = new URL('../../resources/recorte/', import.meta.url), RECORTE = 'recorte-personas-2'; // súbelo si cambian los modelos
+const CARPETA = new URL('../../resources/recorte/', import.meta.url), RECORTE = 'recorte-personas-3'; // súbelo si cambian los modelos
 const PESOS = { 'onnx.wasm': 14.85, 'personas.onnx': 4.43, 'toque.onnx': 3.29, 'figura.onnx': 1.24 }; // en MB, para saber cuánto falta
+const GRUPO = { nombre: 'silueta.onnx', mb: 46.54 }; // el contorno de un grupo entero: solo se baja cuando hace falta
+const JUSTO = self.name.endsWith('justo'); // un móvil: no caben muchas cosas abiertas a la vez
 const AYUDA = self.name === 'ayudante'; // este mismo fichero, abierto por la tarea para repartirse el trabajo
 /** Cuenta a la pantalla por dónde va: `paso`, una clave de CARTEL.avance; `parte`, cuánto lleva hecho de ese paso, de 0 a 1. */
 let avisa = 0;
@@ -26,13 +28,13 @@ async function fichero(nombre, baja) {
   for (const t of trozos) { todo.set(t, n); n += t.length; }
   return todo.buffer;
 }
-/** Pone en marcha los modelos en este hilo. `f`: sus ficheros. */
-async function arrancar(f) {
+/** Pone en marcha los modelos en este hilo. `f`: sus ficheros; `cuales`: los que se abren ya. */
+async function arrancar(f, cuales = ['personas', 'toque']) {
   const ort = await import(new URL('onnx.js', CARPETA).href), m = { ort };
   ort.env.logLevel = 'error';
   Object.assign(ort.env.wasm, { wasmBinary: f['onnx.wasm'], numThreads: 1 });
   m.abrir = k => ort.InferenceSession.create(new Uint8Array(f[`${k}.onnx`]), { executionProviders: ['wasm'], logSeverityLevel: 3 });
-  for (const k of ['personas', 'toque']) m[k] = await m.abrir(k); // la otra, solo si llega a hacer falta
+  for (const k of cuales) m[k] = await m.abrir(k); // la otra, solo si llega a hacer falta
   return m;
 }
 async function pasarRed(m, red, datos, forma) {
@@ -48,7 +50,7 @@ const cargar = () => (motor ??= (async () => {
   let van = 0, baja = false;
   const modelos = parte => postMessage({ avance: { clave: '', paso: 'modelos', parte, baja } }); // lo escucha quien esté mirando, sea la foto que sea
   const f = Object.fromEntries(await Promise.all(Object.keys(PESOS).map(async n => [n, await fichero(n, b => { van += b / 1e6; baja = true; modelos(Math.min(.85, van / total * .85)); })])));
-  const m = { hilos: [], solo: null, f }, cuantos = Number(self.name) || 1;
+  const m = { hilos: [], solo: null, f }, cuantos = parseInt(self.name) || 1;
   let abiertos = 0;
   modelos(.85);
   if (cuantos > 1 && self.Worker) m.hilos = (await Promise.all(Array.from({ length: cuantos }, async () => { const h = await ayudante(f); abiertos++; modelos(Math.min(.99, .85 + .15 * abiertos / cuantos)); return h; }))).filter(Boolean);
@@ -57,12 +59,12 @@ const cargar = () => (motor ??= (async () => {
   return m;
 })().catch(e => { motor = null; throw e; }));
 /** Un hilo más, con sus modelos. Devuelve null si no arranca. */
-function ayudante(f) {
+function ayudante(f, cuales) {
   return new Promise(si => {
     const t = new Worker(new URL(import.meta.url), { type: 'module', name: 'ayudante' }), h = { t, libre: true, fin: null };
     t.onerror = e => { e.preventDefault?.(); h.muerto = true; t.terminate(); si(null); h.fin?.({ error: 'hilo' }); };
     t.onmessage = ({ data }) => { if (data.listo) si(h); else if (h.fin) h.fin(data); else { t.terminate(); si(null); } };
-    t.postMessage({ f });
+    t.postMessage({ f, cuales });
   });
 }
 /** Pasa unos datos por un modelo, en el primer hilo que quede libre. */
@@ -121,6 +123,7 @@ async function pasar(m, d, w, caja, W, H, rapido) {
   // El primero da seis clases (fondo, pelo, piel, ropa…): cuenta todo lo que no es fondo.
   const gente = new Float32Array(256 * 256);
   for (let i = 0; i < gente.length; i++) { let m = -1e9, s = 0; for (let c = 0; c < 6; c++) m = Math.max(m, clases[i * 6 + c]); for (let c = 0; c < 6; c++) s += Math.exp(clases[i * 6 + c] - m); gente[i] = 1 - Math.exp(clases[i * 6] - m) / s; }
+  if (rapido) salida.caras = contarCaras(clases);
   let a = 1e9, b = -1e9;
   if (forma) for (const v of forma) { a = Math.min(a, v); b = Math.max(b, v); }
   const fx = W / (w / tw), fy = H / (d.length / 4 / w / th), ox = x0 / w * W, oy = y0 / (d.length / 4 / w) * H;
@@ -129,6 +132,25 @@ async function pasar(m, d, w, caja, W, H, rapido) {
     salida[y * W + x] = 1.2 * confianza(entre(gente, 256, 256, u * 256 - .5, v * 256 - .5)) + (forma ? .45 * confianza((entre(forma, 320, 320, u * 320 - .5, v * 320 - .5) - a) / (b - a || 1)) : 0) + .2;
   }
   return salida;
+}
+/** Cuántas caras de un tamaño parecido hay: así se sabe si es una foto de varios. La clase 3 del modelo es la piel de la cara. */
+function contarCaras(clases) {
+  const cara = new Float32Array(256 * 256);
+  for (let i = 0; i < cara.length; i++) { let c = 0; for (let k = 1; k < 6; k++) if (clases[i * 6 + k] > clases[i * 6 + c]) c = k; cara[i] = c === 3 ? 1 : 0; }
+  const tam = manchas(cara, 256, 256).grupos.slice(1).map(c => c.n).filter(n => n > 5), mayor = Math.max(0, ...tam);
+  return tam.filter(n => n > mayor * .3).length;
+}
+/** Las manchas de una máscara: en `g`, a cuál pertenece cada punto (0, a ninguna); en `grupos`, lo que ocupa cada una, desde la 1. */
+function manchas(v, W, H) {
+  const g = new Int32Array(v.length), cola = new Int32Array(v.length), grupos = [null];
+  for (let i = 0; i < v.length; i++) {
+    if (g[i] || v[i] < .5) continue;
+    let fin = 0, k = 0; const n = grupos.length, c = { n: 0, x0: W, y0: H, x1: 0, y1: 0 };
+    cola[fin++] = i; g[i] = n;
+    while (k < fin) { const q = cola[k++], x = q % W, y = (q - x) / W; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y); for (const t of [x ? q - 1 : -1, x < W - 1 ? q + 1 : -1, y ? q - W : -1, y < H - 1 ? q + W : -1]) if (t >= 0 && !g[t] && v[t] >= .5) { g[t] = n; cola[fin++] = t; } }
+    c.n = fin; grupos.push(c);
+  }
+  return { g, grupos };
 }
 /** Quita las manchas sueltas y rellena los huecos pequeños de dentro. */
 function limpiar(m, W, H) {
@@ -219,14 +241,7 @@ function trozoLibre(d, w, h, x0, y0, tw, th) {
 }
 /** Se queda con la mancha donde está el punto (o la mayor) y dice qué ocupa: { v, caja } o null. */
 function suya(v, W, H, px, py) {
-  const g = new Int32Array(v.length), cola = new Int32Array(v.length), grupos = [null];
-  for (let i = 0; i < v.length; i++) {
-    if (g[i] || v[i] < .5) continue;
-    let fin = 0, k = 0; const n = grupos.length, c = { n: 0, x0: W, y0: H, x1: 0, y1: 0 };
-    cola[fin++] = i; g[i] = n;
-    while (k < fin) { const q = cola[k++], x = q % W, y = (q - x) / W; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y); for (const t of [x ? q - 1 : -1, x < W - 1 ? q + 1 : -1, y ? q - W : -1, y < H - 1 ? q + W : -1]) if (t >= 0 && !g[t] && v[t] >= .5) { g[t] = n; cola[fin++] = t; } }
-    c.n = fin; grupos.push(c);
-  }
+  const { g, grupos } = manchas(v, W, H);
   if (grupos.length < 2) return null;
   let cual = 0, cerca = Infinity;
   const X = Math.round(px), Y = Math.round(py), r = Math.round(W * .02);
@@ -259,25 +274,85 @@ function elegir({ v: g, W: gw, H: gh }, w, h) {
   }
   return { punto: mejor.punto, cuantos };
 }
+/** La gente que forma el grupo: los que salen a un tamaño parecido, y lo que haya entre ellos. Quien está lejos, al fondo, no entra. */
+function losDelGrupo(v, W, H) {
+  const { g, grupos } = manchas(v, W, H), altos = grupos.map(c => (c ? c.y1 - c.y0 + 1 : 0)), alto = Math.max(...altos), grandes = grupos.filter((c, i) => c && altos[i] > alto * .55);
+  if (!grandes.length) return null;
+  const x0 = Math.min(...grandes.map(c => c.x0)), x1 = Math.max(...grandes.map(c => c.x1)), y0 = Math.min(...grandes.map(c => c.y0)), y1 = Math.max(...grandes.map(c => c.y1));
+  const vale = grupos.map(c => c && (grandes.includes(c) || (c.n > alto * alto * .004 && (c.x0 + c.x1) / 2 > x0 && (c.x0 + c.x1) / 2 < x1 && (c.y0 + c.y1) / 2 > y0 && (c.y0 + c.y1) / 2 < y1)));
+  return { v: v.map((a, i) => (vale[g[i]] ? a : 0)), caja: [x0, y0, x1 - x0 + 1, y1 - y0 + 1], cuantos: grandes.length };
+}
+/** Si las personas de una foto van juntas: varios a un tamaño parecido, separados o pegados. */
+const esGrupo = (s, caras, H) => !!s && s.caja[3] > H * .3 && (s.cuantos > 2 || caras > 2 || s.caja[2] > s.caja[3] * 1.15);
+/** El modelo del grupo, en un hilo suyo que se cierra al acabar: ocupa mucho. Devuelve de 0 a 1, o null si este aparato no puede. */
+async function silueta(m, datos, W, H, van) {
+  let peso = m.silueta;
+  if (!peso) {
+    peso = await bajarGrupo();
+    if (!JUSTO) m.silueta = peso;
+  }
+  if (JUSTO) { m.hilos.forEach(h => h.t.terminate()); m.hilos = []; m.solo = null; } // se volverán a abrir cuando hagan falta
+  const h = await ayudante({ 'onnx.wasm': m.f['onnx.wasm'], [GRUPO.nombre]: peso }, ['silueta']);
+  if (!h) return null;
+  van();
+  try {
+    const v = await new Promise(si => { h.fin = r => si(r.error ? null : r.salida); h.t.postMessage({ red: 'silueta', datos, forma: [1, 3, H, W] }); });
+    if (!v) return null;
+    let a = 1e9, b = -1e9;
+    for (const t of v) { a = Math.min(a, t); b = Math.max(b, t); }
+    return b - a > .1 ? v.map(t => (t - a) / (b - a)) : null;
+  } finally { h.t.terminate(); }
+}
+let bajando = null;
+/** Su fichero, una sola vez aunque se pida mientras se está bajando. */
+function bajarGrupo() {
+  let n = 0;
+  return bajando ??= fichero(GRUPO.nombre, b => { n += b / 1e6; avance('separar', Math.min(.6, n / GRUPO.mb * .6), { baja: n < GRUPO.mb * .99 }); }).finally(() => { bajando = null; });
+}
+/** El grupo entero, con su contorno: la silueta, dentro de donde hay gente. Devuelve null si no se puede. */
+async function contornoGrupo(m, d, w, h, { v, W, H }, lado) {
+  const s = losDelGrupo(v, W, H);
+  if (!s) return null;
+  const px = W / w, [x, y, cw, ch] = s.caja, aire = ch * .07, x0 = Math.max(0, x - aire), y0 = Math.max(0, y - aire), x1 = Math.min(W, x + cw + aire), y1 = Math.min(H, y + ch + aire), caja = [x0 / px, y0 / px, (x1 - x0) / px, (y1 - y0) / px];
+  const e = lado / Math.max(caja[2], caja[3]), de64 = n => Math.max(256, Math.round(n * e / 64) * 64), A = de64(caja[2]), B = de64(caja[3]), foto = trozo(d, w, ...caja, A, B), n = A * B, planos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) planos[c * n + i] = foto[i * 3 + c] - .5;
+  let forma;
+  try { forma = await silueta(m, planos, A, B, () => avance('separar', .05, { baja: false })); } catch (err) { console.error(err); }
+  if (!forma) return null;
+  avance('separar', 1);
+  // La silueta trae el detalle; dónde hay gente dice qué parte vale. Lo que está pegado (un balón) se queda; una portería, no.
+  const gente = new Float32Array(n), junto = new Float32Array(n), alto = ch / (y1 - y0) * B;
+  for (let i = 0; i < n; i++) { const t = entre(s.v, W, H, x0 + (i % A + .5) / A * (x1 - x0) - .5, y0 + (Math.floor(i / A) + .5) / B * (y1 - y0) - .5); gente[i] = suave(.55, .88, t); junto[i] = t > .5 ? 1 : 0; }
+  const cerca = borroso(junto, A, B, Math.max(1, alto * .026)), lejos = borroso(junto, A, B, Math.max(2, alto * .07)), dentro = borroso(junto, A, B, Math.max(1, alto * .008)), suelo = (y + ch * .8 - y0) / (y1 - y0) * B;
+  for (let i = 0; i < n; i++) {
+    const c = suave(.01, .2, cerca[i]), l = suave(.01, .1, lejos[i]), [R, G, B2] = [foto[i * 3], foto[i * 3 + 1], foto[i * 3 + 2]];
+    const cesped = suave(1.04, 1.22, G / Math.max(.02, R * .5 + B2 * .5, Math.min(R, B2) * 1.1)) * (1 - suave(.1, .6, gente[i])) * (1 - suave(.45, .75, cerca[i])) * suave(.05, .16, G) * (i / A > suelo ? 1 : 1 - suave(.9, 1, forma[i])); // el césped y los árboles pegados a ellos
+    forma[i] = Math.max((forma[i] * c + (1 - c) * suave(.6, .95, forma[i]) * l) * (1 - cesped), gente[i] * suave(.6, .95, dentro[i]));
+  }
+  return { forma: { v: forma, W: A, H: B, caja: caja.map((t, i) => t / (i % 2 ? h : w)) }, caja };
+}
 /**
  * Un grupo de gente pegada (el equipo en fila, abrazado) como una sola figura. Se recorre la mancha que forman y se separa a cada
  * persona de cerca, una a una, hasta que no queda nadie. Quien está lejos y aparte, al fondo, no entra. Devuelve null si no hay grupo.
  */
-async function agrupar(m, d, w, h, { v, W, H }, obligado) {
-  const uno = suya(v, W, H, -99, -99);
-  if (!uno) return null;
+async function agrupar(m, d, w, h, { v, W, H, caras }, obligado, detalle) {
+  const uno = losDelGrupo(v, W, H);
+  if (!uno || (!obligado && !esGrupo(uno, caras, H))) return null;
   let [x, y, cw, ch] = uno.caja;
-  if (!obligado && (cw < ch * 1.15 || ch < H * .3)) return null;
   // Otra vez de cerca, por trozos cuadrados: a lo ancho, una fila entera sale muy pequeña.
   const px = W / w, alto = ch / px, lado = alto * 1.45, gente = new Float32Array(W * H), partes = [];
   const n = Math.max(1, Math.ceil(cw / px / (lado * .6)));
   let hechos = 0;
   await Promise.all(Array.from({ length: n }, async (_, k) => {
-    const t = await pasar(m, d, w, [Math.max(0, Math.min(w - lado, x / px - lado * .12 + (n > 1 ? k * (cw / px - lado * .76) / (n - 1) : 0))), Math.max(0, y / px - lado * .1), Math.min(w, lado), Math.min(h - Math.max(0, y / px - lado * .1), lado)], W, H);
+    const t = await pasar(m, d, w, [Math.max(0, Math.min(w - lado, x / px - lado * .12 + (n > 1 ? k * (cw / px - lado * .76) / (n - 1) : 0))), Math.max(0, y / px - lado * .1), Math.min(w, lado), Math.min(h - Math.max(0, y / px - lado * .1), lado)], W, H, !!detalle);
     for (let i = 0; i < gente.length; i++) gente[i] = Math.max(gente[i], 1 / (1 + Math.exp(-t[i])));
     avance('buscar', .4 + .6 * ++hechos / n);
   }));
   for (let i = 0; i < gente.length; i++) if (gente[i] < .5 || i % W < x - 4 || i % W > x + cw + 4) gente[i] = 0;
+  if (detalle) {
+    const c = await contornoGrupo(m, d, w, h, { v: gente, W, H }, detalle);
+    if (c) return { ...c, cuantos: Math.max(uno.cuantos, caras) };
+  }
   const falta = gente.map(a => (a > .5 ? 1 : 0)), total = falta.reduce((a, b) => a + b, 0), r = Math.max(2, ch * .055);
   const queda = () => falta.reduce((a, b) => a + b, 0) / Math.max(1, total), cabe = (s, c, j) => entre(s.v, LADO, LADO, ((j % W + .5) / px - c[0]) / lado * LADO - .5, ((Math.floor(j / W) + .5) / px - c[1]) / lado * LADO - .5);
   for (let k = 0; k < 20;) {
@@ -316,15 +391,20 @@ async function agrupar(m, d, w, h, { v, W, H }, obligado) {
   return { partes, relleno: { v: relleno, W, H }, caja: s ? [x0 / px, y0 / px, (x1 - x0) / px, (y1 - y0) / px] : [x / px, y / px, cw / px, ch / px] };
 }
 /** Primero, en pequeño: dónde está la persona elegida. `punto` 'todos': el grupo entero. `punto`: de 0 a 1. Devuelve su caja con algo de aire, de 0 a 1. */
-async function buscar({ clave, datos: d, w, h, punto }) {
+async function buscar({ clave, datos: d, w, h, punto, detalle, solo }) {
   avisa = clave;
   const m = await cargar();
   let cuantos;
   avance('buscar', 0);
   if (!punto || punto === 'todos') {
-    const W = 512, H = Math.max(32, Math.round(W * h / w)), todos = { v: (await pasar(m, d, w, [0, 0, w, h], W, H, true)).map(a => 1 / (1 + Math.exp(-a))), W, H };
+    const W = 512, H = Math.max(32, Math.round(W * h / w)), v = await pasar(m, d, w, [0, 0, w, h], W, H, true), todos = { v: v.map(a => 1 / (1 + Math.exp(-a))), W, H, caras: v.caras };
+    if (solo) { const s = losDelGrupo(todos.v, W, H); return s ? { caja: s.caja.map((t, i) => t / (i % 2 ? H : W)), grupo: esGrupo(s, v.caras, H) } : { nadie: true }; }
     avance('buscar', .4);
-    const g = await agrupar(m, d, w, h, todos, punto === 'todos');
+    const g = await agrupar(m, d, w, h, todos, punto === 'todos', detalle);
+    if (g?.forma) {
+      guias.set(clave, { forma: g.forma });
+      return { caja: g.forma.caja, punto: 'todos', cuantos: g.cuantos, grupo: true };
+    }
     if (g) {
       let [x, y, cw, ch] = g.caja; const aire = ch * .06;
       guias.set(clave, { partes: g.partes, relleno: g.relleno, punto: g.partes[0].punto });
@@ -348,7 +428,9 @@ async function buscar({ clave, datos: d, w, h, punto }) {
 }
 /** Después, con toda la resolución de ese trozo: el contorno. `caja`: el trozo, de 0 a 1 de la foto. `trazos`: lo corregido a mano. */
 async function perfilar(d, w, h, { clave, caja, trazos }) {
-  const m = await cargar(), g = guias.get(clave), lado = Math.max(w, h), ox = (w - lado) / 2, oy = (h - lado) / 2, px = (g.punto[0] - caja[0]) / caja[2] * w, py = (g.punto[1] - caja[1]) / caja[3] * h;
+  const g = guias.get(clave);
+  if (g.forma) return perfilarGrupo(d, w, h, g.forma, caja, trazos);
+  const m = await cargar(), lado = Math.max(w, h), ox = (w - lado) / 2, oy = (h - lado) / 2, px = (g.punto[0] - caja[0]) / caja[2] * w, py = (g.punto[1] - caja[1]) / caja[3] * h;
   const suyo = `${clave}|${caja}|${w}`, fino = g.partes ? null : finos.get(suyo) ?? await tocar(m, d, w, [ox, oy, lado, lado], [px, py]), n = w * h, F = new Float32Array(n);
   if (fino) { finos.clear(); finos.set(suyo, fino); } // al corregir a mano se repite mucho
   // La guía, algo ensanchada, borra a los de alrededor.
@@ -365,7 +447,7 @@ async function perfilar(d, w, h, { clave, caja, trazos }) {
     const X = caja[0] + (x + .5) / w * caja[2], Y = caja[1] + (y + .5) / h * caja[3], u = (X - cx) / cw * LADO - .5, v = (Y - cy) / ch * LADO - .5;
     F[i] = entre(fino, LADO, LADO, (x + .5 - ox) / lado * LADO - .5, (y + .5 - oy) / lado * LADO - .5) * Math.min(1, entre(guia, LADO, LADO, u, v) * 1.6);
   }
-  const mano = quita => (trazos ?? []).filter(t => !!t.quita === quita).forEach(({ r, ps }) => pincel(F, w, h, ps.map(([x, y]) => [(x - caja[0]) / caja[2] * w, (y - caja[1]) / caja[3] * h]), r / caja[2] * w, quita));
+  const mano = quita => aMano(F, w, h, caja, trazos, quita);
   mano(true);
   // Solo lo que esté unido a él. Se mira en pequeño, que basta.
   const e = Math.min(1, 400 / lado), W = Math.max(1, Math.round(w * e)), H = Math.max(1, Math.round(h * e)), chico = new Float32Array(W * H);
@@ -380,6 +462,23 @@ async function perfilar(d, w, h, { clave, caja, trazos }) {
   avance('contorno', .8);
   return true;
 }
+const aMano = (F, w, h, caja, trazos, quita) => (trazos ?? []).filter(t => !!t.quita === quita).forEach(({ r, ps }) => pincel(F, w, h, ps.map(([x, y]) => [(x - caja[0]) / caja[2] * w, (y - caja[1]) / caja[3] * h]), r / caja[2] * w, quita));
+/** Lo mismo, con la silueta de un grupo: ya viene hecha y solo falta pasarla a la foto grande. */
+function perfilarGrupo(d, w, h, { v, W, H }, caja, trazos) {
+  const F = new Float32Array(w * h);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) F[i] = entre(v, W, H, (x + .5) / w * W - .5, (y + .5) / h * H - .5);
+  aMano(F, w, h, caja, trazos, true);
+  // Las motas sueltas, fuera: solo vale lo que está en una mancha grande o pegado a ella.
+  const { g, grupos } = manchas(v, W, H), mayor = Math.max(0, ...grupos.map(c => c?.n ?? 0));
+  if (!mayor) return false;
+  const vale = borroso(v.map((_, i) => (g[i] && grupos[g[i]].n >= mayor * .03 ? 1 : 0)), W, H, 1.5);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (F[i]) F[i] *= suave(.02, .2, entre(vale, W, H, (x + .5) / w * W - .5, (y + .5) / h * H - .5));
+  aMano(F, w, h, caja, trazos, false);
+  avance('contorno', .4);
+  contorno(d, w, h, F, .12);
+  avance('contorno', .8);
+  return true;
+}
 /** Un trazo a mano: quita o pone lo que toca, con el borde un poco suave. */
 function pincel(F, w, h, ps, r, fuera) {
   for (let k = 0; k < ps.length; k++) {
@@ -390,8 +489,8 @@ function pincel(F, w, h, ps, r, fuera) {
     }
   }
 }
-/** El borde, punto a punto: cuánto hay de figura y cuánto de fondo según los colores de cada lado. Quita también el color que el fondo deja en el contorno. */
-function contorno(d, w, h, F) {
+/** `fia`: cuánto se fía del color frente a la forma. El borde, punto a punto: cuánto hay de figura y cuánto de fondo según los colores de cada lado. Quita también el color que el fondo deja en el contorno. */
+function contorno(d, w, h, F, fia = .55) {
   const n = w * h, r = Math.max(3, Math.max(w, h) / 260), liso = borroso(F, w, h, r);
   // El color de cada lado es una media ancha: se calcula a la mitad de tamaño, que tarda mucho menos y sale igual.
   const W = Math.ceil(w / 2), H = Math.ceil(h / 2), lado = () => [0, 1, 2, 3].map(() => new Float32Array(W * H)), dentro = lado(), fuera = lado(); // rojo, verde, azul y cuántos
@@ -409,7 +508,7 @@ function contorno(d, w, h, F) {
       let arriba = 0, abajo = 0;
       for (let c = 0; c < 3; c++) { const t = f[c] - b[c]; arriba += (d[p + c] - b[c]) * t; abajo += t * t; }
       const seguro = suave(900, 7000, abajo), k = Math.max(0, Math.min(1, arriba / Math.max(1, abajo)));
-      a = a * (1 - seguro * .55) + suave(.18, .85, k) * seguro * .55;
+      a = a * (1 - seguro * fia) + suave(.18, .85, k) * seguro * fia;
       a = suave(.3, .98, a) * suave(.03, .22, F[i]);
       if (a > .003) for (let c = 0; c < 3; c++) { const limpio = (d[p + c] - (1 - a) * b[c]) / Math.max(.25, a), mio = f[c], q = suave(.75, 1, a); d[p + c] = Math.max(0, Math.min(255, limpio)) * q + mio * (1 - q); }
       // Lo que quede del verde del césped, fuera.
@@ -476,12 +575,12 @@ async function preparar({ clave, datos, w, h, recorta, uno, alto, efecto, princi
 let turno = Promise.resolve();
 onmessage = AYUDA ? async ({ data }) => { // solo pasa datos por los modelos
   try {
-    if (data.f) { motor = await arrancar(data.f); return postMessage({ listo: true }); }
+    if (data.f) { motor = await arrancar(data.f, data.cuales); return postMessage({ listo: true }); }
     const s = await pasarRed(motor, data.red, data.datos, data.forma), salida = s.slice();
     postMessage({ salida }, [salida.buffer]);
   } catch (e) { postMessage({ error: String(e?.message ?? e) }); }
 } : ({ data }) => {
-  if (data.que === 'calentar') return cargar().then(() => postMessage({ id: data.id }), e => postMessage({ id: data.id, error: String(e?.message ?? e) })); // sin esperar turno ni hacer esperar
+  if (data.que === 'calentar') return cargar().then(m => { postMessage({ id: data.id }); if (data.grupo) bajarGrupo().then(f => { m.silueta ??= f; }, () => {}); }, e => postMessage({ id: data.id, error: String(e?.message ?? e) })); // sin esperar turno ni hacer esperar
   turno = turno.then(async () => {
     try {
       if (data.que === 'buscar') return postMessage({ id: data.id, ...await buscar(data) });

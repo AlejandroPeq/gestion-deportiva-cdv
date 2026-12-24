@@ -85,6 +85,13 @@ function cargarLetra(cual) {
 
 // ---- Dibujar ------------------------------------------------------------------------------
 /** Dibuja la plantilla con sus datos (js/cartel/datos.js). `formato`: el de CARTEL.formatos; `escala`: 1 son 1080 de ancho. */
+/** Las capas de la plantilla. Con una foto entera, lo que rodea a la gente va detrás del título y la gente, delante: así el título se lee. */
+function capasDe({ capas }, datos) {
+  const titula = c => c.tipo === 'titulo' || (c.tipo === 'texto' && [c.si].flat().includes('grupo')) || !!c.capas?.some(titula);
+  const i = capas.findIndex(titula), j = capas.findIndex(c => c.tipo === 'composicion' && (c.capa ?? 'delante') === 'delante');
+  if (!datos.fotos?.some(f => f.funde) || i < 0 || i > j) return capas;
+  return [...capas.slice(0, i), { ...capas[j], pase: 'fondo' }, ...capas.slice(i, j), { ...capas[j], pase: 'gente' }, ...capas.slice(j + 1)];
+}
 export function dibujar(p, datos, formato, escala, lienzo = document.createElement('canvas')) {
   const [, A, H] = CARTEL.formatos[formato];
   lienzo.width = Math.round(A * escala);
@@ -114,7 +121,7 @@ export function dibujar(p, datos, formato, escala, lienzo = document.createEleme
       return conLetra(suya, () => f(lap, datos, c, hueco ?? { x: medida(c.x ?? 0, A), y: medida(c.y ?? 0, H), w: medida(c.w ?? '100%', A), h: medida(c.h ?? '100%', H) }, cx) ?? 0);
     } finally { lap.g.restore(); }
   }
-  p.capas.forEach(c => pieza(l, c));
+  capasDe(p, datos).forEach(c => pieza(l, c));
   l.grano(CARTEL.grano * (p.grano ?? 1));
   return lienzo;
 }
