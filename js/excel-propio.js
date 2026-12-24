@@ -48,7 +48,7 @@ function multasPorMes(prefijo) {
   const { fuente, partido, pagada } = EXCEL.multas;
   const f = { nombre: fuente, tam: 10 }, fn = { ...f, negrita: true };
   const partidos = new Set(estado.partidos.filter(p => p.temporada === temporada).map(p => dia(p.fecha)));
-  const entrenados = entrenos.entrenamientos.filter(s => !s.cancelado && temporadaDe(dia(s.fecha)) === temporada).map(s => dia(s.fecha));
+  const entrenados = entrenos.entrenamientos.filter(s => !s.cancelado && aFecha(s.fecha) <= Date.now() && temporadaDe(dia(s.fecha)) === temporada).map(s => dia(s.fecha));
   const dias = [...new Set([...partidos, ...entrenados, ...multas.map(s => s.fecha.slice(0, 10))])].filter(d => temporadaDe(d) === temporada).sort();
   return agrupar(dias, mesDe).map(([mes, diasMes]) => {
     const celdas = [], unir = [];

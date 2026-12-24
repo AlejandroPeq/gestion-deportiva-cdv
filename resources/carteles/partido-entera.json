@@ -1,0 +1,45 @@
+{
+  "nombre": "Foto entera",
+  "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
+  "orden": 170,
+  "grupo": {  },
+  "letra": "alta",
+  "letraDatos": "fina",
+  "sinFoto": true,
+  "profundo": true,
+  "efecto": "color",
+  "grano": 1.2,
+  "grupos": {
+    "1": [
+      [{ "x": 0.5, "y": 1, "h": 0.74, "cuerpo": {"y": 1.02, "h": 0.98}, "alta": {"y": 1.01, "h": 0.925} }]
+    ],
+    "2": [
+      [{ "x": 0.33, "y": 1, "h": 0.68, "alta": {"y": 1.01, "h": 0.816} },
+       { "x": 0.68, "y": 1, "h": 0.66, "alta": {"y": 1.01, "h": 0.792} }]
+    ],
+    "3": [
+      [{ "x": 0.5, "y": 1, "h": 0.66, "alta": {"y": 1.01, "h": 0.792} },
+       { "x": 0.2, "y": 1, "h": 0.56, "orden": -9, "alta": {"y": 1.01, "h": 0.672} },
+       { "x": 0.8, "y": 1, "h": 0.56, "orden": -9, "alta": {"y": 1.01, "h": 0.672} }]
+    ],
+    "6": [
+      [{ "x": 0.5, "y": 1, "h": 0.6, "alta": {"y": 1.01, "h": 0.72} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "escena", "efecto": "natural", "desenfoca": 7, "vacio": [{"tipo": "color", "color": "claro+noche.04"}, {"tipo": "imagen", "src": "fondos/bandera-franja-1.webp", "tinta": "acento"}, {"tipo": "imagen", "src": "fondos/bandera-franja-2.webp", "tinta": "principal+noche.08"}, {"tipo": "imagen", "src": "fondos/bandera-sombra.webp", "tinta": "noche", "mezcla": "multiply", "opacidad": 0.68}, {"tipo": "imagen", "src": "fondos/bandera-brillo.webp", "mezcla": "screen"}, {"tipo": "imagen", "src": "fondos/grada.webp", "tinta": "noche", "opacidad": 0.55, "y": 0, "h": 1350, "alta": {"h": 1920}}] },
+    { "tipo": "imagen", "src": "fondos/entera-velo.svg" },
+    { "tipo": "linea", "x": 60, "y": 96, "w": 960, "alto": 21, "a": "center", "partes": ["{local}", "V", "{visitante}"], "espacio": 0.42, "color": "claro", "union": "", "alta": {"y": 250} },
+    { "tipo": "titulo", "apilado": true, "junto": true, "x": 40, "w": 1000, "max": 330, "y": 150, "a": "center", "colores": ["claro"], "estira": 1.25, "alta": {"y": 310, "estira": 1.5} },
+    { "tipo": "composicion", "sombra": "noche/.7" },
+    { "tipo": "sobre", "sombra": "noche/.65" },
+    { "tipo": "imagen", "src": "fondos/letras-oscuro.svg" },
+    { "tipo": "imagen", "src": "fondos/luz.webp", "tinta": "principal+claro.4", "mezcla": "screen", "opacidad": 0.5, "w": 1080 },
+    { "tipo": "pila", "x": 80, "w": 920, "arriba": 60, "abajo": 56, "alinea": "abajo", "alta": {"arriba": 190, "abajo": 190}, "capas": [
+      { "tipo": "marcador", "alto": 84, "escudo": 112, "a": "center", "letra": "alta", "hueco": 0.45 },
+      { "tipo": "nombres", "de": "goleadores", "antes": 20, "alto": 20, "cabeza": 0.7, "a": "center" },
+      { "tipo": "linea", "partes": ["{competicion}", "{fecha}", "{hora}", "{campo}"], "alto": 16, "antes": 26, "a": "center", "color": "claro", "espacio": 0.12 },
+      { "tipo": "frase", "antes": 18, "alto": 20, "a": "center" }
+    ] }
+  ]
+}

@@ -9,6 +9,27 @@ import {
 const FUERA = [230, 250];
 const centro = (x, y, s, o = {}) => texto(x, y, s, { ancla: 'middle', ...o });
 
+// ---- Inteligencia deportiva ---------------------------------------------------------------
+export function escenaInteligencia() {
+  const t = linea(14.5);
+  const barras = [30, 12, 12, 46, 46, 12, 46, 46].map((h, i) => nace(t, .4 + i * .12, 28 + i * 20.6, 168, `<rect x="-6" y="${-h}" width="12" height="${h}" rx="4" fill="#fff" fill-opacity="${i === 7 ? .5 : .2}"/>`)).join('');
+  const equipo = `${caja(12, 66, 176, 124, { r: 16, f: AZUL })}${texto(24, 88, 'Primeros en defensa,', { t: 12.5, peso: 600 })}${texto(24, 102, 'décimos en ataque', { t: 12.5, peso: 600, color: CLARO })}${barras}<path d="M28 150L70 146 110 132 150 128 172 134" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">${t.anim('stroke-dashoffset', [[0, 1], [1.4, 1], [2.6, 0]])}</path>`;
+  const equipos = ['Racing', 'Cosmos', 'Nosotros', 'Atlético'], alto = 24;
+  const sube = 5.6; // al ganar, pasamos del tercero al primero
+  const tabla = equipos.map((n, i) => `<g>${t.mover([[sube, [0, 0]], [sube + .7, [0, i === 2 ? -2 * alto : i < 2 ? alto : 0]]])}${caja(12, 110 + i * alto, 176, 21, { r: 8, f: i === 2 ? NOCHE : SUP2 })}${texto(24, 124.500 + i * alto, n, { t: 9, peso: i === 2 ? 700 : 500 })}${i === 2 ? `${entre(t, 0, sube, texto(178, 124.500 + i * alto, '26', { t: 9.5, peso: 700, ancla: 'end' }))}${entre(t, sube, null, texto(178, 124.500 + i * alto, '29', { t: 9.5, peso: 700, ancla: 'end' }))}` : texto(178, 124.500 + i * alto, [28, 27, 0, 24][i], { t: 9.5, ancla: 'end' })}</g>`);
+  const simulador = `${caja(12, 66, 176, 36, { r: 14, f: SUP2 })}${pulsa(t, 52, 84, 5.3, `${caja(16, 70, 70, 28, { r: 10, f: SUP3 })}${entre(t, 5.3, null, caja(16, 70, 70, 28, { r: 10, f: AZUL }))}${centro(51, 87.500, 'Nosotros', { t: 9 })}`)}${centro(149, 87.500, 'Racing', { t: 9 })}${entre(t, 0, 5.3, centro(100, 87.500, 'Empate', { t: 7.5, color: SUAVE }))}${entre(t, 5.3, null, centro(100, 88, '1 - 0', { t: 11, peso: 700 }))}${tabla.filter((_, i) => i !== 2).join('')}${tabla[2]}`;
+  const aro = 2 * Math.PI * 36;
+  const vestuario = `${caja(12, 66, 176, 128, { r: 16, f: CLARO })}<g transform="rotate(-90 62 130)"><circle cx="62" cy="130" r="36" fill="none" stroke="${TINTA}" stroke-opacity=".12" stroke-width="9"/><circle cx="62" cy="130" r="36" fill="none" stroke="${AZUL}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${aro}" stroke-dashoffset="${aro}">${t.anim('stroke-dashoffset', [[0, aro], [8.3, aro], [9.4, aro * .19]])}</circle></g>${centro(62, 139, '81', { t: 25, peso: 700, color: TINTA })}
+    ${[['Entrenan', .81], ['Constantes', .68], ['Con minutos', .91]].map(([n, v], i) => aparece(t, 8.6 + i * .3, `${texto(112, 98 + i * 31, n, { t: 8, color: TINTA })}${caja(112, 103 + i * 31, 64, 5, { r: 2.5, f: '#c3ccec' })}${caja(112, 103 + i * 31, 64 * v, 5, { r: 2.5, f: AZUL })}`)).join('')}`;
+  const onda = s => Array.from({ length: 49 }, (_, i) => `${i ? 'L' : 'M'}${(100 + s * 20 * Math.sin(Math.PI * i / 16)).toFixed(1)} ${(92 + i * 2.05).toFixed(1)}`).join('');
+  const adn = `${caja(12, 65, 176, 133, { r: 16, f: NOCHE })}${centro(100, 82, 'Cerrojo', { t: 18, peso: 700 })}<path d="${onda(-1)}" fill="none" stroke="${AZUL}" stroke-width="2.6"/><path d="${onda(1)}" fill="none" stroke="${CIELO}" stroke-width="2.6"/>
+    ${[['Defiende', 'Ataca', -1], ['En casa', 'Fuera', -1], ['1.ª parte', '2.ª parte', 1]].map(([a, b, m], i) => aparece(t, 11.5 + i * .4, `<path d="M80 ${108.400 + i * 32.800}H120" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="${100 + m * 20}" cy="${108.400 + i * 32.800}" r="4.500" fill="#fff"/>${texto(72, 111.500 + i * 32.800, a, { t: 8.5, ancla: 'end', color: m < 0 ? BLANCO : SUAVE })}${texto(128, 111.500 + i * 32.800, b, { t: 8.5, color: m > 0 ? BLANCO : SUAVE })}`)).join('')}`;
+  return movil(t, `${titulo('Inteligencia')}${entre(t, 0, 3.6, equipo)}${pantalla(t, 3.6, 8, simulador)}${pantalla(t, 8, 11, vestuario)}${pantalla(t, 11, null, adn)}${cabecera()}`, {
+    texto: 'El rendimiento del equipo, el simulador de la clasificación, el estado del vestuario y el ADN', foto: 7,
+    mano: [[[0, FUERA], [4.3, FUERA], [5.1, [52, 88]], [5.6, [52, 88]], [6.8, FUERA]], [5.3]],
+  });
+}
+
 // ---- Preparar y publicar la convocatoria ------------------------------------------------
 export function escenaConvocar() {
   const t = linea(14);

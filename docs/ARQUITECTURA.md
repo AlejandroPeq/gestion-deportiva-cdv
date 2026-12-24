@@ -44,6 +44,7 @@ avisos.json             Textos de las notificaciones (los lee la función enviar
 sw.js                   Guarda la app en el móvil (arranque sin conexión) y recibe los avisos
 css/
   app.css               Estilos generales
+  inteligencia.css      Inteligencia deportiva: se descarga al abrirla
   asistencia.css        Gráficos de asistencia a entrenos: se descarga al abrir la pestaña Entrenos de Datos, una ficha o Entrenos
   entrenos.css          Solo se descarga al entrar en Entrenos (gestores)
   vestuario.css         Solo se descarga al entrar en Entrenos de la plantilla y Estrategia
@@ -60,6 +61,7 @@ js/
   datos.js              Lectura, copia local y guardado en Supabase
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
+  inteligencia/         Inteligencia deportiva (pestaña de Datos, solo gestores). Cuentas sin pantalla: calculos.js (equipo y ADN), simular.js (tabla y finales) y plantel.js (vestuario). Pantallas: equipo, simulador, vestuario y adn. Todo se ajusta en `INTELIGENCIA` (config.js)
   menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
   escritorio/           Pantallas hechas aparte para ordenador y tablet, y sus piezas (cabecera, cifras, tabla, lista con detalle)
   escritorio.js         Si la pantalla es de ordenador o tablet, para lo que cambia de contenido
@@ -80,6 +82,7 @@ js/
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
+  cartel.js, cartel/    Imágenes para redes: diseñador (disenador.js; lo abren vistas/imagenes.js y, desde Alineación, cartel.js), datos (datos.js), qué diseños hay (indice.js, con las reglas de indice-reglas.js, que también usa herramientas/indice-carteles.mjs al publicar), lectura de plantillas (disenos.js), las imágenes sueltas (suelta.js), la ventana para elegir a la persona y corregir el recorte (recorte.js), piezas (piezas.js), lápiz (lienzo.js) y fotos (figuras.js: pide a figuras-tarea.js, en otro hilo, que quite el fondo y aplique el efecto; tinta.js, los cálculos por píxel). Los modelos del recorte están en resources/recorte, no entran en `ARCHIVOS` de sw.js y se guardan aparte. Todo se ajusta en `CARTEL` (config.js); los diseños son los ficheros de resources/carteles, con su LEEME.md
   excel-hojas.js        Qué lleva cada hoja del Excel: al añadir una tabla, se añade aquí
   excel-propio.js       Formato «Como tus Excel»: multas, recaudación y asistencia como las plantillas del club
   excel-ventana.js      Ventana de la exportación: hojas a llevar y formato (EXCEL en config.js)
@@ -94,7 +97,7 @@ js/
   entrenos/, eventos/, cuotas/, ropa/   Piezas de esas secciones: cálculos, ventanas, imágenes de la ropa con su dorsal e informes en PDF
   guia/                 Textos (temas.js) y animaciones (escenas-*.js) de la guía
 resources/
-  fonts/                Google Sans y las letras de la camiseta (licencias en OFL*.txt)
+  fonts/                Google Sans, las letras de la camiseta y la del cartel del once (licencias en OFL*.txt)
   iconos/               Escudo e iconos de la app instalada
   ropa/                 Una imagen por prenda (y su espalda), con su ruta en ROPA de js/config.js
 herramientas/
@@ -119,7 +122,7 @@ docs/
 
 Para cambiar el orden del menú basta con editar `index.html`.
 
-**Club** es una sección con tres pestañas: Cuotas, Ropa e Ideas. En el menú es el enlace `#/cuotas` con el escudo, y las tres vistas comparten `seccion: 'cuotas'` y las pestañas `PESTANAS_CLUB` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
+**Club** es una sección con las pestañas Cuotas, Ropa, Ideas y, para gestores, Imágenes. En el menú es el enlace `#/cuotas` con el escudo, y las cuatro vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
 
 En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
 
@@ -160,6 +163,8 @@ Las ventanas con campos se abren con `hoja()` de `js/ui.js`, que ya sube la vent
 1. Al abrir, la app enseña la copia guardada en el móvil.
 2. Después pide los datos a Supabase y repinta si algo ha cambiado.
 3. Sin conexión se queda con la copia y lo dice en pantalla.
+
+**Inteligencia deportiva** (`js/vistas/inteligencia.js`) no pide datos propios: usa `estado`, `sesiones()` y `goles_partido`, la tabla con el minuto de cada gol, que rellena `sync-rffm` con `cargar_goles_rffm()`. Sin esa tabla, el ADN esconde lo que depende de los minutos. El simulador vive en memoria: ni la base de datos ni `localStorage`.
 
 **Los permisos están en la base de datos**, no en la app:
 
@@ -268,6 +273,7 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - **`entrenamientos.lista_cerrada`:** solo cuentan los que tienen fila. La llevan los entrenos cargados del Excel, para que quien aún no estaba en el equipo no salga como que vino.
 - **Porcentaje:** asistencias entre entrenos que cuentan. Lesión y enfermedad (`BAJA_ENTRENA.motivos`) no cuentan.
 - **Carga del Excel:** `supabase/entrenos_excel_2026-12-23.sql`, y para quitarla, el mismo nombre con `_deshacer`.
+- **Martes y jueves hasta junio de 2027:** `supabase/entrenos_calendario_2027-06.sql`, sin avisos ni festivos, y su `_deshacer`. Un entreno pasado sin suspender cuenta como quedada en las multas: el día que no haya, se suspende.
 
 ### El próximo entreno en Inicio
 

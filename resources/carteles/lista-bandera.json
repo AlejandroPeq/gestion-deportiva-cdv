@@ -1,0 +1,24 @@
+{
+  "nombre": "Bandera",
+  "para": ["CONVOCATORIA"],
+  "orden": 110,
+  "letra": "impacto",
+  "letraDatos": "dato",
+  "sinFoto": true,
+  "grano": 1.2,
+  "capas": [
+    { "tipo": "color", "color": "claro+noche.04" },
+    { "tipo": "imagen", "src": "fondos/bandera-franja-1.webp", "tinta": "acento" },
+    { "tipo": "imagen", "src": "fondos/bandera-franja-2.webp", "tinta": "principal+noche.08" },
+    { "tipo": "imagen", "src": "fondos/bandera-sombra.webp", "tinta": "noche", "mezcla": "multiply", "opacidad": 0.68 },
+    { "tipo": "imagen", "src": "fondos/bandera-brillo.webp", "mezcla": "screen" },
+    { "tipo": "imagen", "src": "fondos/velo-tela.svg" },
+    { "tipo": "pila", "x": 84, "w": 912, "arriba": 60, "abajo": 60, "alta": {"arriba": 190, "abajo": 200}, "capas": [
+      { "tipo": "marcador", "alto": 100, "escudo": 126, "a": "center", "letra": "impacto" },
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 210, "a": "center", "colores": ["claro"], "gasta": "fondos/letra-gastada.webp", "desgaste": 0.4, "sombra": "noche/.7", "antes": 34 },
+      { "tipo": "linea", "partes": ["{competicion}", "{fecha}", "{hora}", "{campo}"], "alto": 28, "a": "center", "color": "claro", "antes": 28 },
+      { "tipo": "frase", "antes": 20, "alto": 28, "a": "center", "color": "claro/.85" },
+      { "tipo": "lista", "de": "convocados", "columnas": 2, "estira": true, "antes": 44, "casilla": "claro/.14", "numero": "claro", "tope": 104 }
+    ] }
+  ]
+}

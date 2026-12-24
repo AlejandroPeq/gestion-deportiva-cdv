@@ -262,7 +262,7 @@ function tallasPlantilla() {
 export default {
   seccion: 'cuotas',
   titulo: () => 'Ropa',
-  pestanas: R.PESTANAS_CLUB,
+  pestanas: R.pestanasClub,
   acciones: {
     soy: async () => { await soy(); return 'repintar'; },
     'ropa-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },

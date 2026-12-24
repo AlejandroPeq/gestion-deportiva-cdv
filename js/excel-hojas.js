@@ -150,13 +150,15 @@ export function hojas() {
   grupo = 'Entrenos';
   const deEntrenos = { privada: true, falta: entrenos.cargado ? '' : entrenos.error ?? 'No se han podido leer' };
   const sesiones = [...entrenos.entrenamientos].sort(porFecha).map(s => ({ ...s, temporada: temporadaEn(s.fecha), bloques: bloquesDe(s.id), gente: s.cancelado ? [] : enEntreno(s) }));
-  const cuantos = (s, k) => (s.cancelado ? '' : s.gente.filter(a => a.estado === k).length);
+  // De los que aún no se han hecho, solo lo que alguien ya ha dicho o marcado: el resto no se sabe.
+  const hecha = s => aFecha(s.fecha) <= ahora;
+  const cuantos = (s, k) => (s.cancelado || !hecha(s) ? '' : s.gente.filter(a => a.estado === k).length);
   const elEntreno = [['Temporada', x => x.sesion.temporada], ['Fecha', x => x.sesion.fecha, 'hora'], ['Entreno', x => x.sesion.titulo]];
   hoja('Entrenos', 'Sesiones, con su valoración y cuántos vinieron', sesiones, [['Temporada', s => s.temporada], ['Fecha', s => s.fecha, 'hora'], ['Entreno', s => s.titulo], ['Objetivo', s => s.objetivo], ['Lugar', s => s.lugar], ['Duración (min)', s => s.duracion], ['Suspendido', s => si(s.cancelado)],
     ['Ejercicios', s => s.bloques.length], ['Minutos de ejercicios', s => sumaMinutos(s.bloques)], ['Vienen', s => cuantos(s, 'VIENE')], ['Al margen', s => cuantos(s, 'MARGEN')], ['No vienen', s => cuantos(s, 'FALTA')], ['Valoración (1 a 5)', s => s.valoracion], ['Notas', s => s.notas]], deEntrenos);
   // Sin marcar se da por que viene, igual que en la app: la última columna dice de dónde sale cada dato.
   const origen = a => (a.marcado ? 'Lo marcó un gestor' : a.baja ? `De baja: ${a.baja.toLowerCase()}` : a.aviso?.estado === 'NO' ? 'Lo avisó el jugador' : 'Sin marcar: se da por que viene');
-  hoja('Asistencia a entrenos', 'Quién fue a cada entreno', sesiones.flatMap(s => s.gente.map(a => ({ ...a, sesion: s }))), [...elEntreno, ...elJugador,
+  hoja('Asistencia a entrenos', 'Quién fue a cada entreno', sesiones.flatMap(s => s.gente.filter(a => hecha(s) || a.marcado || a.aviso).map(a => ({ ...a, sesion: s }))), [...elEntreno, ...elJugador,
     ['Asistencia', a => ASISTENCIA[a.estado] ?? a.estado], ['Llegó tarde', a => (a.estado === 'VIENE' ? si(a.tarde) : '')], ['Por qué no vino', a => a.razon && porQue(a.razon)], ['De dónde sale', origen], ['Respuesta del jugador', a => a.aviso && (ESTADOS[a.aviso.estado]?.[2] ?? a.aviso.estado)], ['Nota del jugador', a => a.aviso?.nota]], deEntrenos);
   const pasadas = sesiones.filter(s => !s.cancelado && finDe(s) <= ahora);
   const enPizarra = new Map();

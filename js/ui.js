@@ -28,6 +28,7 @@ const TRAZOS = {
   partidos: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
   cronologia: 'M6 3v3M6 10v4M6 18v3M6 6a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM6 14a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM11 8h9M11 16h7',
   lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  adn: 'M7 3c0 6 10 6 10 12v6M17 3c0 6-10 6-10 12v6M8 5.500h8M8 19h8M10 8h4M10 16.500h4',
   estadisticas: 'M5 21v-8M12 21V4M19 21v-12',
   mas: 'M12 5v14M5 12h14',
   editar: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',

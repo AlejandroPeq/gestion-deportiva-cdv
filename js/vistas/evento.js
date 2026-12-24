@@ -4,7 +4,7 @@ import { listos } from '../eventos/estilos.js';
 import { estado, jugador, persona, esTecnico, guardar, responderEvento, apuntarTecnico, votarEvento, elegirPlatos, fijarOpcion, avisarEvento } from '../datos.js';
 import { porPlantilla } from '../calculos.js';
 import { html, icono, segmentos, alias, aliasCorto, avatar, aFecha, dia, diaLargo, hora, plural, vacio, mensaje, confirmar, traer } from '../ui.js';
-import { volver, cuentaAtras, listaPlegable, estaAbierta, enlaceRuta, avisados } from './comunes.js';
+import { volver, cuentaAtras, listaPlegable, estaAbierta, enlaceRuta, avisados, opciones } from './comunes.js';
 import { miJugador, miTecnico, miPersona, elegirJugador } from '../identidad.js';
 import { CARGOS, tipoDe } from '../eventos.js';
 import * as ev from '../eventos/calculos.js';
@@ -43,22 +43,30 @@ function cabecera(e) {
     <h1>${e.titulo}</h1>
     <p>${cuando(e)}${(s.lugar || d) && html`<br>${[s.lugar, d].filter(Boolean).join(' · ')}`}</p>
     <div class="ev-cabecera-pie">${e.fecha && !e.cancelado && !ev.empezado(e) && cuentaAtras(e.fecha)}${!ev.terminado(e) && !e.cancelado && botonRuta(s, 'corto')}</div>
+    ${estado.esEditor && opcionesEvento(e)}
   </header>`;
 }
 
 // ---- Gestión ----------------------------------------------------------------------------
 function gestion(e) {
   if (!estado.esEditor) return '';
-  const mesa = tipoDe(e).mesa, boton = (accion, i, texto) => html`<button type="button" data-accion="${accion}">${icono(i)}${texto}</button>`;
+  const mesa = tipoDe(e).mesa;
   const listo = !!e.fecha || ev.opciones(e.id, 'FECHA').length > 1;
   return html`
     ${!e.publicado_at && !e.cancelado && html`<div class="ev-borrador"><span><strong>Solo lo ven los gestores</strong>
       <small>${mesa && !ev.opciones(e.id, 'PLAN').length ? 'Añade los menús que quieras someter a votación y publícalo.' : 'Cuando esté listo, publícalo y se avisará al equipo.'}</small></span>
       <button type="button" class="boton principal" data-accion="publicar-evento" ${!listo && 'disabled'}>Publicar y avisar</button></div>`}
-    <div class="partido-gestion">${boton('editar-evento', 'editar', 'Editar')}
-      ${!ev.terminado(e) && !e.cancelado && boton('nuevo-plan', 'mas', mesa ? 'Menú' : 'Opción')}
-      ${ev.abierto(e) || (e.publicado_at && !ev.empezado(e) && !e.cancelado) ? boton('avisar-evento', 'campana', 'Avisar') : ''}
-      ${e.publicado_at && boton('compartir-evento', 'compartir', 'Compartir')}</div>`;
+`;
+}
+/** Las opciones del gestor, en círculos sobre el cartel, como en un partido o un entreno. */
+function opcionesEvento(e) {
+  const mesa = tipoDe(e).mesa;
+  return opciones([
+    { icono: icono('editar'), texto: 'Editar', largo: 'Editar el evento', accion: 'editar-evento' },
+    !ev.terminado(e) && !e.cancelado && { icono: icono('mas'), texto: mesa ? 'Menú' : 'Opción', largo: mesa ? 'Añadir un menú' : 'Añadir una opción', accion: 'nuevo-plan' },
+    (ev.abierto(e) || (e.publicado_at && !ev.empezado(e) && !e.cancelado)) && { icono: icono('campana'), texto: 'Avisar', largo: 'Avisar a los que faltan', accion: 'avisar-evento' },
+    e.publicado_at && { icono: icono('compartir'), texto: 'Compartir', largo: 'Compartir el evento', accion: 'compartir-evento' },
+  ]);
 }
 
 // ---- Tu respuesta ---------------------------------------------------------------------------

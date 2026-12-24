@@ -223,7 +223,7 @@ p.ev-nota { margin-top: -8px; }
 .ev-tu.ya.pendiente summary > .icono { background: rgb(255 255 255 / .12); }
 .ev-tu.ya .ev-respuestas { padding: 2px 18px 18px; }
 .ev-compania { padding: 16px 18px; border-radius: var(--r); background: var(--sup); } .ev-compania .ev-mas { margin: 0; }
-.ev-cabecera + .partido-gestion > * { min-height: 66px; }
+.ev-cabecera .ops { margin-top: 18px; }
 @media (min-width: 900px) {
   .ev-cartel { min-height: 400px; padding: 32px; } .ev-cabecera { min-height: 0; }
   .ev-cuenta { width: min(100%, 560px); }
@@ -233,7 +233,6 @@ p.ev-nota { margin-top: -8px; }
   .ev-tu { display: grid; grid-template-columns: 1fr minmax(300px, 420px); align-items: center; gap: 0 24px; padding: 22px 26px; }
   .ev-tu header { margin: 0; }
 }
-@media (max-width: 374px) { .partido-gestion > [data-accion$=evento], .partido-gestion > [data-accion=nuevo-plan] { font-size: .82rem; } }
 @media (min-width: 900px) { .ev-tu.ya { display: block; } .ev-tu.ya .ev-respuestas { max-width: 460px; } .ev-compania { max-width: 560px; } }
 /* La pestaña ya dice qué es: el título del panel queda solo para los lectores de pantalla. */
 .ev-pestanas ~ .ev-panel .titulo-seccion > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

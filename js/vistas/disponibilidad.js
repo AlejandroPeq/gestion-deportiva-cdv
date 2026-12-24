@@ -3,7 +3,7 @@
 import { estado, partido, jugador, hayTabla, apuntarDisponibilidad, avisarDisponibilidad, avisar } from '../datos.js';
 import { POSICIONES, demarcacion } from '../calculos.js';
 import { html, icono, avatar, alias, vacio, hoja, mensaje, confirmar, diaLargo, dia, hora, fichas, compartirTexto, plural } from '../ui.js';
-import { volver, nombreEquipo, avisados } from './comunes.js';
+import { volver, nombreEquipo, avisados, opciones } from './comunes.js';
 import { miJugador, miTecnico, elegirJugador } from '../identidad.js';
 import { ESTADOS, cargarMia, contesto, partidosAbiertos, admite, misEntrenos, filasMias, tarjetaPartido, accionesDisponibilidad,
   verTodos, repaso, respuestaDe, barra, cuantos, cuandoEs } from '../disponibilidad.js';
@@ -36,10 +36,12 @@ function deTodos(p, lista) {
     <section class="panel dsp-panel"><p class="dsp-cifra"><strong>${n.SI}</strong><span>${n.SI === 1 ? 'puede ir' : 'pueden ir'}<small>de ${Object.values(n).reduce((a, b) => a + b, 0)} en la plantilla</small></span></p>
       ${barra(n)}
       <ul class="dsp-leyenda">${[...GRUPOS].reverse().map(([k, t]) => html`<li><i class="${k}"></i>${t}<b>${n[k]}</b></li>`)}</ul>
-      ${lineas(g)}</section>
-    <div class="partido-gestion">${n.FALTA > 0 && html`<button type="button" data-accion="avisar-disponibles">${icono('campana')}Avisar</button>`}
-      <button type="button" data-accion="compartir-disponibles">${icono('compartir')}Compartir</button>
-      <a href="#/partido/${p.id}/convocatoria">${icono('plantilla')}Convocar</a></div>
+      ${lineas(g)}
+      ${opciones([ // en círculos, como en el cartel de un partido
+        n.FALTA > 0 && { icono: icono('campana'), texto: 'Avisar', largo: 'Avisar a los que no han respondido', accion: 'avisar-disponibles' },
+        { icono: icono('compartir'), texto: 'Compartir', largo: 'Compartir la disponibilidad', accion: 'compartir-disponibles' },
+        { icono: icono('plantilla'), texto: 'Convocar', largo: 'Hacer la convocatoria', ruta: `partido/${p.id}/convocatoria` },
+      ])}</section>
     ${GRUPOS.map(([k, t]) => g[k].length > 0 && html`<section class="conv-grupo"><header class="titulo-seccion"><h2>${t}</h2><span>${g[k].length}</span></header>
       <ul class="lista compacta">${g[k].map(x => fila(x, k))}</ul></section>`)}`;
 }

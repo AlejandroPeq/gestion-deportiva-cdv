@@ -47,6 +47,10 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Versión $VERSION" >> "$GITHUB_STEP_SUMMARY"
 
+      # Los diseños de las imágenes para redes son los ficheros que haya en resources/carteles.
+      - name: Apuntar los diseños
+        run: node herramientas/indice-carteles.mjs
+
       # Si falta un fichero, hay una clave secreta o los JSON tienen un error, no se publica nada.
       - name: Comprobar la app
         run: node herramientas/comprobar.mjs

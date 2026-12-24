@@ -1,0 +1,232 @@
+{
+ "disenos": [
+  {
+   "id": "partido-marco",
+   "nombre": "Marco",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 10,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-panel",
+   "nombre": "Panel",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 20,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-matchday",
+   "nombre": "Revista",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 30,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-letras",
+   "nombre": "Letras",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 40,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-bandera",
+   "nombre": "Bandera",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 50,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-tinta",
+   "nombre": "Tinta",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 60,
+   "sinFoto": true
+  },
+  {
+   "id": "once-marco",
+   "nombre": "Marco",
+   "para": [
+    "ONCE"
+   ],
+   "orden": 70,
+   "sinFoto": true
+  },
+  {
+   "id": "once-revista",
+   "nombre": "Revista",
+   "para": [
+    "ONCE"
+   ],
+   "orden": 80,
+   "sinFoto": true
+  },
+  {
+   "id": "once-bandera",
+   "nombre": "Bandera",
+   "para": [
+    "ONCE"
+   ],
+   "orden": 90,
+   "sinFoto": true
+  },
+  {
+   "id": "once-campo",
+   "nombre": "Campo",
+   "para": [
+    "ONCE"
+   ],
+   "orden": 100,
+   "sinFoto": true
+  },
+  {
+   "id": "lista-bandera",
+   "nombre": "Bandera",
+   "para": [
+    "CONVOCATORIA"
+   ],
+   "orden": 110,
+   "sinFoto": true
+  },
+  {
+   "id": "lista-marco",
+   "nombre": "Marco",
+   "para": [
+    "CONVOCATORIA"
+   ],
+   "orden": 120,
+   "sinFoto": true
+  },
+  {
+   "id": "jugador-marco",
+   "nombre": "Marco",
+   "para": [
+    "JUGADOR"
+   ],
+   "orden": 130,
+   "sinFoto": false
+  },
+  {
+   "id": "jugador-letras",
+   "nombre": "Letras",
+   "para": [
+    "JUGADOR"
+   ],
+   "orden": 140,
+   "sinFoto": false
+  },
+  {
+   "id": "jugador-dorsal",
+   "nombre": "Dorsal",
+   "para": [
+    "JUGADOR"
+   ],
+   "orden": 150,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-bloques",
+   "nombre": "Bloques",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 160,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-entera",
+   "nombre": "Foto entera",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 170,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-gigante",
+   "nombre": "Gigante",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 180,
+   "sinFoto": true
+  },
+  {
+   "id": "jugador-gigante",
+   "nombre": "Gigante",
+   "para": [
+    "JUGADOR"
+   ],
+   "orden": 190,
+   "sinFoto": false
+  },
+  {
+   "id": "partido-ventanas",
+   "nombre": "Ventanas",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 200,
+   "sinFoto": true
+  },
+  {
+   "id": "once-bloques",
+   "nombre": "Bloques",
+   "para": [
+    "ONCE"
+   ],
+   "orden": 210,
+   "sinFoto": true
+  },
+  {
+   "id": "lista-bloques",
+   "nombre": "Bloques",
+   "para": [
+    "CONVOCATORIA"
+   ],
+   "orden": 220,
+   "sinFoto": true
+  }
+ ]
+}

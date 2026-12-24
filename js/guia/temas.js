@@ -246,7 +246,15 @@ export const GRUPOS = [
         [2.3, 'La app consulta la RFFM', `${HORARIO_RFFM}. Recoge el acta, si ya está publicada.`],
         [4.8, 'Llega el acta', 'Goles y tarjetas pasan a ser los oficiales y ya no se pueden cambiar.'],
       ],
-      notas: [['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Informe en PDF', 'Desde la hora del partido, en su pestaña Resumen puedes sacar un informe con el once, los números y los jugadores.']] },
+      notas: [['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Studio: carteles para redes', 'En Club > Studio creas la previa, el once, el resultado, la victoria y más, sin fotos o con una composición de varias. Con «Subir fotos» pones las que quieras: no se guardan. Si sale más gente, toca a quien quieras recortar, o elige «Todo el grupo», y corrige los bordes con «Borrar» y «Recuperar». El del once también está en Alineación.'], ['Informe en PDF', 'Desde la hora del partido, en su pestaña Resumen puedes sacar un informe con el once, los números y los jugadores.']] },
+    { id: 'inteligencia', icono: 'adn', titulo: 'Inteligencia deportiva', resumen: 'El equipo, el vestuario y el ADN', escena: gestores('escenaInteligencia'),
+      pasos: [
+        [0, 'El equipo', 'En Datos, abre Inteligencia deportiva: cómo vamos, en qué somos fuertes y quién pesa más.'],
+        [3.6, 'El simulador', 'Toca el escudo del que gana, o el centro para un empate. La tabla se mueve al momento y no se guarda nada.'],
+        [8, 'El vestuario', 'Un índice de compromiso, con los entrenos, los partidos y los minutos. Toca cada parte para saber de dónde sale.'],
+        [11, 'El ADN', 'Qué tipo de equipo somos: en casa o fuera, cuándo marcamos y qué pasa al adelantarnos.'],
+      ],
+      notas: [['Solo la ven los gestores', 'Los jugadores no tienen esta pestaña.'], ['Con pocos datos, no opina', 'Hacen falta varios partidos o entrenos para sacar una conclusión. Si no los hay, lo dice.'], ['Es una estimación', 'Dónde acabaríamos sale de los goles de cada equipo hasta hoy. No sabe de bajas ni de fichajes.']] },
     { id: 'manda', icono: 'respeto', titulo: 'Qué dato manda', resumen: 'El acta o lo que apuntas', escena: datos('escenaQuienManda'),
       pasos: [
         [0, 'Del acta oficial', 'Goles, tarjetas, minutos, once y convocados.'],

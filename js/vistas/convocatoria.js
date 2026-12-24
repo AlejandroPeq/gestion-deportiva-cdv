@@ -7,7 +7,7 @@
 import { estado, partido, jugador, guardar, guardarConvocatoria, avisarLecturas, refrescar, hayConvocatoria } from '../datos.js';
 import { POSICIONES, porPosicion, impedimentos, demarcacion, dorsales, participacionesDe } from '../calculos.js';
 import { html, icono, alias, avatar, vacio, mensaje, confirmar, diaLargo, dia, hora, aFecha, compartirTexto, traer } from '../ui.js';
-import { volver, nombreEquipo, lugar, capitalizar, avisados } from './comunes.js';
+import { volver, nombreEquipo, lugar, capitalizar, avisados, opciones } from './comunes.js';
 import { ESTADOS, verTodos, admite, respuestaDe, repaso, accesoTodos } from '../disponibilidad.js';
 import { seGuarda, indumentariaDe, proponer, misma, textoIndumentaria, verIndumentaria, editarIndumentaria, accionesEditor } from '../indumentaria.js';
 import { bloqueLecturas, accionesLectura, pideLectura, sinLeer, enPestanas, primeraPestana } from './lecturas.js';
@@ -52,10 +52,11 @@ function textoConvocatoria(p) {
   ].join('\n');
 }
 
-/** Avisar a los que no la han leído y compartirla. Solo gestores, con la convocatoria publicada. */
-const difundir = p => html`<div class="partido-gestion">
-  ${pideLectura(p) && p.estado === 'PROGRAMADO' && !empezado(p) && html`<button type="button" data-accion="avisar-convocatoria">${icono('campana')}Avisar</button>`}
-  <button type="button" data-accion="compartir-convocatoria">${icono('compartir')}Compartir</button></div>`;
+/** Avisar a los que no la han leído y compartirla, en círculos dentro de la tarjeta de la cita, como en el cartel de un partido. */
+const difundir = p => opciones([
+  pideLectura(p) && p.estado === 'PROGRAMADO' && !empezado(p) && { icono: icono('campana'), texto: 'Avisar', largo: 'Avisar a los que no la han leído', accion: 'avisar-convocatoria' },
+  { icono: icono('compartir'), texto: 'Compartir', largo: 'Compartir la convocatoria', accion: 'compartir-convocatoria' },
+]);
 
 const formularios = () => traer(() => import('../formularios.js'));
 const olvidar = () => { seleccion = null; ropa = null; ropaVista = false; editando = false; };
@@ -111,7 +112,8 @@ function ponerProgreso(p) {
 }
 
 /** Hora y lugar de la convocatoria, y el estado de la publicación. Los gestores los cambian aquí mismo. */
-function cita(p, gestiona) {
+/** `extra`: lo que va al pie de la tarjeta (las opciones del gestor). */
+function cita(p, gestiona, extra = '') {
   const h = p.hora_convocatoria?.slice(0, 5);
   return html`<section class="conv-cita">
     <span class="conv-cita-hora"><small>Hora</small><strong>${h ?? 'Por confirmar'}</strong></span>
@@ -120,6 +122,7 @@ function cita(p, gestiona) {
       ? `Publicada el ${dia(p.convocatoria_publicada_at)} a las ${hora(p.convocatoria_publicada_at)}`
       : 'Sin publicar · solo la ven los gestores'}</span>
     ${gestiona && html`<button type="button" class="conv-cita-editar" data-accion="editar-partido" data-id="${p.id}">${icono('editar')}${h ? 'Cambiar hora y lugar' : 'Poner hora y lugar'}</button>`}
+    ${extra}
   </section>`;
 }
 
@@ -253,11 +256,11 @@ export default {
         && html`<span class="contador"><b>${lista.length}</b><span class="oculto"> convocados</span></span>`}</h1>${editar && circulo(p)}</header>
       ${editar && listaPasos(p)}
       <p class="conv-partido">${nombreEquipo(p.rival)} · ${diaLargo(p.fecha)} · ${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}</p>
-      ${p.estado !== 'JUGADO' && cita(p, gestiona)}`;
+      ${p.estado !== 'JUGADO' && cita(p, gestiona, !editar && gestiona && publicada(p) && lista.length > 0 && difundir(p))}`;
 
     if (!editar) {
       return html`${cabecera}
-        ${gestiona && publicada(p) && lista.length > 0 && difundir(p)}
+        ${p.estado === 'JUGADO' && gestiona && publicada(p) && lista.length > 0 && difundir(p)}
         ${noPueden(p, lista)}
         ${estado.esEditor && html`<a class="conv-once" href="#/partido/${p.id}/alineacion">${icono('campo')}<span><strong>Alineación y datos</strong><small>Once, suplentes y estadísticas del partido</small></span>${icono('siguiente')}</a>`}
         ${!visible || !lista.length ? vacio('Aún no hay convocatoria', 'Aparecerá aquí en cuanto los entrenadores la publiquen.')

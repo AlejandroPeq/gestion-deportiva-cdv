@@ -1,0 +1,88 @@
+{
+  "nombre": "Revista",
+  "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
+  "orden": 30,
+  "letra": "limpia",
+  "letraDatos": "fina",
+  "sinFoto": true,
+  "efecto": "color",
+  "grano": 1.3,
+  "grupos": {
+    "1": [
+      [{ "x": 0.6, "y": 0.7, "h": 0.65, "deshace": 0.06, "alta": {"y": 0.68, "h": 0.832} },
+       { "tira": true, "orden": 1, "repite": 0, "detalle": {"x": 0.5, "y": 0.2, "zoom": 1.5}, "efecto": "club", "pie": {"x": 0.45, "y": 0.13, "zoom": 1.35} },
+       { "tira": true, "orden": 2, "repite": 0, "detalle": {"x": 0.5, "y": 0.45, "zoom": 1.1}, "efecto": "byn", "pie": {"x": 0.5, "y": 0.33, "zoom": 1.1} },
+       { "tira": true, "orden": 3, "repite": 0, "detalle": {"x": 0.5, "y": 0.72, "zoom": 1.6}, "efecto": "club", "pie": {"x": 0.45, "y": 0.93, "zoom": 1.25} }],
+      [{ "x": 0.5, "y": 0.7, "h": 0.65, "deshace": 0.06, "alta": {"y": 0.68, "h": 0.832} },
+       { "tira": true, "orden": 1, "repite": 0, "detalle": {"x": 0.5, "y": 0.2, "zoom": 1.5}, "efecto": "club", "pie": {"x": 0.45, "y": 0.13, "zoom": 1.35} },
+       { "tira": true, "orden": 2, "repite": 0, "detalle": {"x": 0.5, "y": 0.45, "zoom": 1.1}, "efecto": "byn", "pie": {"x": 0.5, "y": 0.33, "zoom": 1.1} },
+       { "tira": true, "orden": 3, "repite": 0, "detalle": {"x": 0.5, "y": 0.72, "zoom": 1.6}, "efecto": "club", "pie": {"x": 0.45, "y": 0.93, "zoom": 1.25} }]
+    ],
+    "2": [
+      [{ "x": 0.6, "y": 0.7, "h": 0.65, "deshace": 0.06, "alta": {"y": 0.68, "h": 0.832} },
+       { "tira": true, "orden": 2 },
+       { "tira": true, "orden": 1, "repite": 0, "detalle": {"x": 0.5, "y": 0.2, "zoom": 1.5}, "efecto": "club", "pie": {"x": 0.45, "y": 0.13, "zoom": 1.35} },
+       { "tira": true, "orden": 3, "repite": 0, "detalle": {"x": 0.5, "y": 0.72, "zoom": 1.6}, "efecto": "club", "pie": {"x": 0.45, "y": 0.93, "zoom": 1.25} }],
+      [{ "x": 0.68, "y": 0.69, "h": 0.66, "deshace": 0.06, "alta": {"y": 0.67, "h": 0.845} },
+       { "x": 0.36, "y": 0.62, "h": 0.56, "deshace": 0.06, "efecto": "byn", "orden": -9, "alta": {"y": 0.6, "h": 0.717} },
+       { "tira": true, "orden": 1, "repite": 0, "detalle": {"x": 0.5, "y": 0.2, "zoom": 1.5}, "efecto": "club", "pie": {"x": 0.45, "y": 0.13, "zoom": 1.35} },
+       { "tira": true, "orden": 2, "repite": 0, "detalle": {"x": 0.5, "y": 0.45, "zoom": 1.1}, "efecto": "byn", "pie": {"x": 0.5, "y": 0.33, "zoom": 1.1} },
+       { "tira": true, "orden": 3, "repite": 0, "detalle": {"x": 0.5, "y": 0.72, "zoom": 1.6}, "efecto": "club", "pie": {"x": 0.45, "y": 0.93, "zoom": 1.25} }]
+    ],
+    "3": [
+      [{ "x": 0.6, "y": 0.7, "h": 0.65, "deshace": 0.06, "alta": {"y": 0.68, "h": 0.832} },
+       { "tira": true, "orden": 1 },
+       { "tira": true, "orden": 3 },
+       { "tira": true, "orden": 2, "repite": 0, "detalle": {"x": 0.5, "y": 0.2, "zoom": 1.5}, "efecto": "club", "pie": {"x": 0.45, "y": 0.13, "zoom": 1.35} }]
+    ],
+    "4": [
+      [{ "x": 0.6, "y": 0.7, "h": 0.65, "deshace": 0.06, "alta": {"y": 0.68, "h": 0.832} },
+       { "tira": true, "orden": 2 },
+       { "tira": true, "orden": 1 },
+       { "tira": true, "orden": 3 }]
+    ],
+    "5": [
+      [{ "x": 0.6, "y": 0.7, "h": 0.65, "deshace": 0.06, "alta": {"y": 0.68, "h": 0.832} },
+       { "tira": true, "orden": 1 },
+       { "tira": true, "orden": 2 },
+       { "tira": true, "orden": 3 },
+       { "tira": true, "orden": 4 }]
+    ],
+    "6": [
+      [{ "x": 0.6, "y": 0.7, "h": 0.65, "deshace": 0.06, "alta": {"y": 0.68, "h": 0.832} },
+       { "tira": true, "orden": 1 },
+       { "tira": true, "orden": 2 },
+       { "tira": true, "orden": 3 },
+       { "tira": true, "orden": 4 },
+       { "tira": true, "orden": 5 }]
+    ]
+  },
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/matchday.svg" },
+    { "tipo": "imagen", "src": "fondos/cemento.webp", "tinta": "#2c303a", "mezcla": "multiply", "llena": true, "opacidad": 0.95 },
+    { "tipo": "escena", "x": 302, "y": 74, "w": 778, "h": 742, "opacidad": 0.5, "efecto": "byn", "mezcla": "multiply", "alta": {"y": 105, "h": 1020} },
+    { "tipo": "sello", "si": "!figuras", "color": true, "x": 420, "y": 40, "w": 640, "h": 720, "alta": {"y": 180, "h": 840, "w": 640} },
+    { "tipo": "composicion" },
+    { "tipo": "imagen", "src": "fondos/matchday-velo.svg", "si": "figuras" },
+    { "tipo": "imagen", "src": "fondos/matchday-campo.svg", "alta": {"y": 230, "h": 1350} },
+    { "tipo": "imagen", "src": "fondos/matchday-barras.svg", "si": "figuras" },
+    { "tipo": "lateral", "texto": "{club}", "x": 128, "y": 540, "alto": 12, "veces": 3, "raya": 56, "espacio": 0.12, "minusculas": true, "color": "principal+noche.3", "alta": {"y": 800, "raya": 90} },
+    { "tipo": "color", "color": "principal+noche.12", "x": 64, "y": 590, "w": 278, "h": 226, "alta": {"y": 900} },
+    { "tipo": "pila", "x": 92, "w": 226, "arriba": 622, "abajo": 548, "alinea": "arriba", "alta": {"arriba": 932, "abajo": 808}, "capas": [
+      { "tipo": "equipos", "alto": 21, "renglones": true, "minusculas": true, "letra": "limpia" },
+      { "tipo": "marcador", "si": "resultado", "alto": 58, "escudo": 0, "antes": 24, "letra": "limpia" },
+      { "tipo": "texto", "texto": "{fecha}", "alto": 13, "antes": 24, "color": "claro/.86", "minusculas": true },
+      { "tipo": "texto", "texto": "{hora}", "alto": 13, "antes": 12, "color": "claro/.86" },
+      { "tipo": "texto", "texto": "{campo}", "alto": 13, "antes": 12, "color": "claro/.86", "minusculas": true }
+    ] },
+    { "tipo": "color", "color": "principal+noche.12", "x": 342, "y": 816, "w": 674, "h": 150, "alta": {"y": 1126} },
+    { "tipo": "titulo", "x": 378, "y": 846, "w": 602, "alto": 82, "a": "left", "colores": ["claro"], "minusculas": "todo", "punto": true, "alta": {"y": 1156} },
+    { "tipo": "linea", "x": 372, "y": 780, "w": 640, "alto": 14, "partes": ["{competicion}"], "minusculas": true, "color": "principal+noche.3", "alta": {"y": 1090} },
+    { "tipo": "tira", "si": "figuras", "x": 64, "y": 1010, "w": 952, "h": 282, "colores": ["#c9cedb", "principal+claro.3"], "alta": {"y": 1310, "h": 430} },
+    { "tipo": "pila", "x": 64, "w": 952, "arriba": 1110, "abajo": 20, "si": "!figuras", "alinea": "centro", "alta": {"arriba": 1570, "abajo": 90}, "capas": [
+      { "tipo": "marcador", "alto": 74, "escudo": 150, "a": "center", "hueco": 0.5 },
+      { "tipo": "nombres", "de": "goleadores", "antes": 20, "alto": 20, "cabeza": 0.7, "a": "center", "titular": "claro/.7", "minusculas": true },
+      { "tipo": "frase", "antes": 16, "alto": 20, "a": "center", "minusculas": true }
+    ] }
+  ]
+}

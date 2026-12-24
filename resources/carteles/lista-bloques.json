@@ -1,0 +1,56 @@
+{
+  "nombre": "Bloques",
+  "para": ["CONVOCATORIA"],
+  "orden": 220,
+  "letra": "limpia",
+  "letraDatos": "limpia",
+  "sinFoto": true,
+  "efecto": "color",
+  "grupo": { "y": 0.66, "w": 0.84, "alta": {"y": 0.63, "w": 1.04} },
+  "grano": 1.3,
+  "grupos": {
+    "1": [
+      [{ "x": 0.78, "y": 0.985, "h": 0.72, "desde": 600, "cuerpo": {"y": 0.97, "h": 0.82, "alta": {"y": 0.945, "h": 0.98}}, "alta": {"y": 0.955, "h": 0.85} },
+       { "x": 0.86, "y": 0.5, "h": 0.5, "desde": 520, "capa": "fondo", "efecto": "club", "deshace": 0.22, "opacidad": 0.62, "repite": 0, "alta": {"y": 0.5, "h": 0.65} }]
+    ],
+    "2": [
+      [{ "x": 0.78, "y": 0.985, "h": 0.64, "desde": 600, "cuerpo": {"y": 0.97, "h": 0.73, "alta": {"y": 0.945, "h": 0.87}}, "alta": {"y": 0.955, "h": 0.755} },
+       { "x": 0.84, "y": 0.48, "h": 0.48, "desde": 520, "capa": "fondo", "efecto": "club", "deshace": 0.22, "opacidad": 0.62, "alta": {"y": 0.48, "h": 0.624} }]
+    ],
+    "3": [
+      [{ "x": 0.76, "y": 0.985, "h": 0.6, "desde": 600, "cuerpo": {"y": 0.97, "h": 0.68, "alta": {"y": 0.945, "h": 0.82}}, "alta": {"y": 0.955, "h": 0.708} },
+       { "x": 0.9, "y": 0.46, "h": 0.42, "desde": 520, "capa": "fondo", "efecto": "club", "deshace": 0.22, "opacidad": 0.62, "alta": {"y": 0.46, "h": 0.546} },
+       { "x": 0.68, "y": 0.44, "h": 0.4, "desde": 520, "capa": "fondo", "efecto": "club", "deshace": 0.22, "opacidad": 0.62, "alta": {"y": 0.44, "h": 0.52} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/bloques-lista.svg" },
+    { "tipo": "color", "si": "grupo", "color": "principal+noche.5", "x": 0, "y": 0, "w": 1080, "h": 300, "alta": {"h": 440} },
+    { "tipo": "escena", "x": 640, "w": 440, "y": 0, "h": 1350, "opacidad": 0.55, "efecto": "byn", "mezcla": "multiply", "alta": {"h": 1920}, "vacio": [] },
+    { "tipo": "imagen", "src": "fondos/cemento.webp", "tinta": "#1b1e27", "mezcla": "multiply", "llena": true, "opacidad": 0.7 },
+    { "tipo": "composicion", "capa": "fondo" },
+    { "tipo": "imagen", "src": "fondos/bloques-marcos-lista.svg", "si": "!grupo" },
+    { "tipo": "imagen", "src": "fondos/rayas.webp", "tinta": "noche", "opacidad": 0.7, "x": 420, "y": 60, "w": 660, "h": 1200, "alta": {"h": 1600} },
+    { "tipo": "sello", "si": "!figuras", "color": true, "x": 620, "y": 380, "w": 420, "h": 480, "sombra": "noche/.6", "alta": {"y": 600} },
+    { "tipo": "composicion", "sombra": "noche/.75" },
+    { "tipo": "imagen", "src": "fondos/luz.webp", "tinta": "acento", "mezcla": "screen", "opacidad": 0.5, "w": 1080 },
+    { "tipo": "imagen", "src": "fondos/humo-suelo.webp", "tinta": "claro", "x": 0, "y": 1080, "w": 1080, "h": 300, "opacidad": 0.4, "alta": {"y": 1560, "h": 400} },
+    { "tipo": "color", "color": "acento", "x": 0, "y": 66, "w": 26, "h": 150, "alta": {"y": 200} },
+    { "tipo": "sello", "color": true, "x": 946, "y": 60, "w": 78, "h": 90, "alta": {"y": 200} },
+    { "tipo": "color", "si": "grupo", "color": "principal+noche.6", "x": 0, "y": 880, "w": 1080, "h": 470, "alta": {"y": 1190, "h": 730} },
+    { "tipo": "pila", "x": 60, "w": 840, "arriba": 66, "abajo": 900, "si": "grupo", "alinea": "arriba", "alta": {"arriba": 200, "abajo": 1300}, "capas": [
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 150, "colores": ["claro"], "solo": 520 },
+      { "tipo": "equipos", "renglones": false, "alto": 27, "antes": 22, "colores": ["claro", "acento"] },
+      { "tipo": "linea", "partes": ["{fecha}", "{hora}", "{campo}"], "alto": 17, "antes": 20, "color": "claro" }
+    ] },
+    { "tipo": "pila", "x": 60, "w": 960, "arriba": 912, "abajo": 44, "si": "grupo", "alta": {"arriba": 1230, "abajo": 190}, "capas": [
+      { "tipo": "lista", "de": "convocados", "columnas": 3, "estira": true, "casilla": "claro", "numero": "principal+noche.45", "max": 240 }
+    ] },
+    { "tipo": "pila", "x": 60, "w": 520, "arriba": 66, "abajo": 56, "si": "!grupo", "alta": {"arriba": 200, "abajo": 190}, "capas": [
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 150, "colores": ["claro"], "solo": 520 },
+      { "tipo": "equipos", "renglones": true, "alto": 27, "antes": 28, "colores": ["claro", "acento"] },
+      { "tipo": "linea", "partes": ["{fecha}", "{hora}", "{campo}"], "alto": 17, "antes": 20, "color": "claro" },
+      { "tipo": "lista", "de": "convocados", "columnas": 1, "estira": true, "antes": 30, "casilla": "claro", "numero": "principal+noche.45", "tope": 56, "max": 420, "alta": {"tope": 76} }
+    ] }
+  ]
+}

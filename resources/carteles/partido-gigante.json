@@ -1,0 +1,49 @@
+{
+  "nombre": "Gigante",
+  "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
+  "orden": 180,
+  "grupo": { "y": 1, "w": 1.1 },
+  "letra": "dura",
+  "letraDatos": "limpia",
+  "sinFoto": true,
+  "efecto": "color",
+  "grano": 0.9,
+  "grupos": {
+    "1": [
+      [{ "x": 0.52, "y": 1.02, "h": 0.76, "deshace": 0, "alta": {"y": 1.02, "h": 1.003} }]
+    ],
+    "2": [
+      [{ "x": 0.35, "y": 1.02, "h": 0.74, "deshace": 0, "alta": {"y": 1.02, "h": 0.977} },
+       { "x": 0.68, "y": 1.02, "h": 0.72, "deshace": 0, "alta": {"y": 1.02, "h": 0.95} }]
+    ],
+    "3": [
+      [{ "x": 0.5, "y": 1.02, "h": 0.74, "deshace": 0, "alta": {"y": 1.02, "h": 0.977} },
+       { "x": 0.2, "y": 1.02, "h": 0.62, "deshace": 0, "orden": -9, "alta": {"y": 1.02, "h": 0.818} },
+       { "x": 0.8, "y": 1.02, "h": 0.62, "deshace": 0, "orden": -9, "alta": {"y": 1.02, "h": 0.818} }]
+    ],
+    "4": [
+      [{ "x": 0.38, "y": 1.02, "h": 0.7, "deshace": 0, "alta": {"y": 1.02, "h": 0.924} },
+       { "x": 0.64, "y": 1.02, "h": 0.68, "deshace": 0, "alta": {"y": 1.02, "h": 0.898} },
+       { "x": 0.13, "y": 1.02, "h": 0.58, "deshace": 0, "orden": -9, "alta": {"y": 1.02, "h": 0.766} },
+       { "x": 0.88, "y": 1.02, "h": 0.58, "deshace": 0, "orden": -9, "alta": {"y": 1.02, "h": 0.766} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/gigante.svg" },
+    { "tipo": "imagen", "src": "fondos/cemento.webp", "tinta": "#2c303a", "mezcla": "multiply", "llena": true, "opacidad": 0.35 },
+    { "tipo": "titulo", "apilado": true, "junto": true, "x": 44, "w": 992, "y": 150, "max": 400, "a": "center", "colores": ["principal+claro.12"], "alta": {"y": 300}, "estira": 1.75 },
+    { "tipo": "imagen", "src": "fondos/gigante-suelo.svg" },
+    { "tipo": "sello", "si": "!figuras", "color": true, "x": 340, "y": 520, "w": 400, "h": 460, "sombra": "noche/.6", "alta": {"y": 760} },
+    { "tipo": "composicion", "sombra": "noche/.55" },
+    { "tipo": "imagen", "src": "fondos/gigante-pie.svg" },
+    { "tipo": "imagen", "src": "fondos/luz.webp", "tinta": "principal+claro.5", "mezcla": "screen", "opacidad": 0.45, "y": 700, "h": 650, "alta": {"y": 1000, "h": 920} },
+    { "tipo": "sello", "color": true, "x": 946, "y": 50, "w": 70, "h": 80, "alta": {"y": 60} },
+    { "tipo": "pila", "x": 64, "w": 952, "arriba": 60, "abajo": 62, "alinea": "abajo", "alta": {"arriba": 190, "abajo": 170}, "capas": [
+      { "tipo": "marcador", "alto": 96, "escudo": 104, "letra": "dura", "hueco": 0.35 },
+      { "tipo": "equipos", "alto": 34, "antes": 30 },
+      { "tipo": "nombres", "de": "goleadores", "antes": 20, "alto": 22, "cabeza": 0.7, "titular": "principal+claro.45" },
+      { "tipo": "linea", "partes": ["{competicion}", "{fecha}", "{hora}", "{campo}"], "alto": 20, "antes": 22, "color": "principal+claro.45" },
+      { "tipo": "frase", "antes": 18, "alto": 20 }
+    ] }
+  ]
+}

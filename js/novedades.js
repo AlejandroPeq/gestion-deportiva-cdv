@@ -22,7 +22,15 @@ export const SECCIONES = {
 };
 
 export const NOVEDADES = [
+  { fecha: '2026-12-24', puntos: [
+    { seccion: 'estadisticas', titulo: 'Inteligencia deportiva', texto: 'Una pestaña nueva en Datos, solo para gestores: en qué somos fuertes, quién pesa más, cómo está el vestuario y cuál es el ADN del equipo.', gestores: true },
+    { seccion: 'estadisticas', titulo: 'Simulador de clasificación', texto: 'Dentro de Inteligencia deportiva: pon resultados a las próximas jornadas y mira cómo se mueve la tabla y dónde acabaríamos. No guarda nada.', gestores: true },
+    { seccion: 'cuotas', titulo: 'Studio: carteles para redes', texto: 'En Club > Studio creas el cartel del once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. Sube fotos sueltas, que no se guardan, o usa las de los jugadores: tocas a la persona, la app la recorta, la amplía y le pone el efecto. También hay diseños sin fotos. El del once también está en Alineación.', gestores: true },
+  ] },
   { fecha: '2026-12-23', puntos: [
+    { seccion: 'partidos', titulo: 'Opciones en círculos', texto: 'En Convocatoria y Disponibilidad, Avisar, Compartir y Convocar van en círculos dentro de la tarjeta, como en el cartel del partido.', gestores: true },
+    { seccion: 'eventos', titulo: 'Opciones en el cartel', texto: 'Editar, Menú, Avisar y Compartir van en círculos sobre el cartel del evento, como en partidos y entrenos.', gestores: true },
+    { seccion: 'entrenos', titulo: 'Los próximos entrenos, plegados', texto: 'En la lista de Entrenos salen los cuatro siguientes, y un botón abre el resto de la temporada.', gestores: true },
     { seccion: 'plantilla', titulo: 'Convocado y jugados', texto: 'En el cromo y en la ficha, de los porteros se cuentan los partidos a los que han ido convocados, jueguen o no. De los demás, los que han jugado.' },
     { seccion: 'plantilla', titulo: 'Los porteros, con sus goles encajados', texto: 'En su cromo y en su ficha salen los goles que han encajado, en total y partido a partido, en lugar de los marcados.' },
     { seccion: 'cuotas', titulo: 'La ropa de entrenamiento', texto: 'Ya puedes pedir la camiseta y la sudadera rojas de entrenamiento y el pantalón del chándal, dibujados como los de verdad. También salen en «Lleva también» de la convocatoria, con la Sudadera Chándal, el abrigo, la mochila, las espinilleras y el DNI.' },

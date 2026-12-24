@@ -24,7 +24,7 @@ function rendirse() {
   tarea = null;
   for (const url of [...pedidas.keys()]) resolver(url, url, false);
 }
-function pedir(url, blob) {
+function pedir(url, blob, ajustes = RECORTE) {
   if (listas.has(url)) return Promise.resolve(listas.get(url));
   if (pedidas.has(url)) return pedidas.get(url).promesa;
   const p = {};
@@ -37,7 +37,7 @@ function pedir(url, blob) {
       tarea.onmessage = ({ data }) => resolver(data.url, data.blob ? URL.createObjectURL(data.blob) : data.url, data.recortada);
       tarea.onerror = rendirse;
     }
-    tarea.postMessage({ url, blob, ajustes: RECORTE });
+    tarea.postMessage({ url, blob, ajustes });
   } catch { rendirse(); }
   return p.promesa;
 }
@@ -64,3 +64,14 @@ export function comoVa(url) {
 export const fotoLista = async url => (await pedir(url)).src;
 /** Prepara una foto que aún no se ha subido. `url` es la de URL.createObjectURL(blob). */
 export const prepararFoto = (url, blob) => pedir(url, blob);
+/** La foto para una imagen grande: igual, pero sin el borde de luz. No se guarda en el móvil. Devuelve { src, recortada }. */
+export async function fotoLimpia(url) {
+  const clave = `limpia:${url}`;
+  let f = listas.get(clave);
+  if (!f) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status);
+    f = await pedir(clave, await r.blob(), { ...RECORTE, borde: 0 });
+  }
+  return f.recortada ? f : { src: url, recortada: false };
+}

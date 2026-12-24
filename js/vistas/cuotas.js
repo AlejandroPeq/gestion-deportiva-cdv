@@ -5,7 +5,7 @@ import { html, icono, avatar, alias, aliasCorto, dia, diaISO, vacio, plural, men
 import { flotante, listaPlegable, avisados, bloque, verBloque } from './comunes.js';
 import { miJugador } from '../identidad.js';
 import { cuota, vigentes, pagosDe, deudores, pendientesDe, suma, euros, hayCuotas } from '../cuotas/calculos.js';
-import { PESTANAS_CLUB } from '../ropa/calculos.js';
+import { pestanasClub } from '../ropa/calculos.js';
 
 await listos;
 
@@ -52,7 +52,7 @@ function quienDebe() {
 export default {
   seccion: 'cuotas',
   titulo: () => 'Cuotas',
-  pestanas: PESTANAS_CLUB, // Club: Cuotas, Ropa e Ideas
+  pestanas: pestanasClub,
   acciones: {
     'nueva-cuota': () => formulario(),
     'cuotas-panel'(b) { pestana.v = b.dataset.valor; verBloque(b.closest('.bloque'), pestana.v); },

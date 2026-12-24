@@ -1,0 +1,51 @@
+{
+  "nombre": "Bandera",
+  "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
+  "orden": 50,
+  "grupo": { "y": 0.72, "w": 1.05 },
+  "letra": "impacto",
+  "letraDatos": "dato",
+  "sinFoto": true,
+  "efecto": "color",
+  "deshace": 0.1,
+  "grano": 1.2,
+  "grupos": {
+    "1": [
+      [{ "x": 0.5, "y": 0.7, "h": 0.62, "alta": {"y": 0.71, "h": 0.744} }],
+      [{ "x": 0.66, "y": 0.7, "h": 0.62, "alta": {"y": 0.71, "h": 0.744} }]
+    ],
+    "2": [
+      [{ "x": 0.34, "y": 0.7, "h": 0.58, "alta": {"y": 0.71, "h": 0.696} },
+       { "x": 0.68, "y": 0.7, "h": 0.56, "alta": {"y": 0.71, "h": 0.672} }]
+    ],
+    "3": [
+      [{ "x": 0.5, "y": 0.7, "h": 0.58, "alta": {"y": 0.71, "h": 0.696} },
+       { "x": 0.2, "y": 0.69, "h": 0.5, "orden": -9, "alta": {"y": 0.7, "h": 0.6} },
+       { "x": 0.8, "y": 0.69, "h": 0.5, "orden": -9, "alta": {"y": 0.7, "h": 0.6} }]
+    ],
+    "4": [
+      [{ "x": 0.37, "y": 0.7, "h": 0.55, "alta": {"y": 0.71, "h": 0.66} },
+       { "x": 0.66, "y": 0.7, "h": 0.53, "alta": {"y": 0.71, "h": 0.636} },
+       { "x": 0.13, "y": 0.68, "h": 0.46, "orden": -9, "alta": {"y": 0.69, "h": 0.552} },
+       { "x": 0.88, "y": 0.68, "h": 0.46, "orden": -9, "alta": {"y": 0.69, "h": 0.552} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "color", "color": "claro+noche.04" },
+    { "tipo": "imagen", "src": "fondos/bandera-franja-1.webp", "tinta": "acento" },
+    { "tipo": "imagen", "src": "fondos/bandera-franja-2.webp", "tinta": "principal+noche.08" },
+    { "tipo": "imagen", "src": "fondos/bandera-sombra.webp", "tinta": "noche", "mezcla": "multiply", "opacidad": 0.68 },
+    { "tipo": "imagen", "src": "fondos/bandera-brillo.webp", "mezcla": "screen" },
+    { "tipo": "composicion", "sombra": "noche/.75" },
+    { "tipo": "imagen", "src": "fondos/bandera-pie.svg" },
+    { "tipo": "pila", "x": 64, "w": 952, "arriba": 60, "abajo": 58, "alinea": "abajo", "alta": {"arriba": 190, "abajo": 200}, "capas": [
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 250, "a": "center", "colores": ["claro"], "gasta": "fondos/letra-gastada.webp", "desgaste": 0.4, "sombra": "noche/.7" },
+      { "tipo": "linea", "partes": ["{competicion}"], "alto": 28, "a": "center", "color": "claro", "reglas": "claro", "espacio": 0.22, "antes": 32 },
+      { "tipo": "marcador", "alto": 124, "escudo": 140, "a": "center", "antes": 34, "letra": "impacto" },
+      { "tipo": "equipos", "alto": 42, "antes": 28, "a": "center" },
+      { "tipo": "nombres", "de": "goleadores", "antes": 24, "alto": 31, "cabeza": 0.68, "a": "center", "titular": "claro/.7" },
+      { "tipo": "linea", "partes": ["{fecha}", "{hora}", "{campo}"], "alto": 30, "antes": 24, "a": "center", "color": "claro" },
+      { "tipo": "frase", "antes": 22, "alto": 29, "a": "center", "color": "claro/.85" }
+    ] }
+  ]
+}

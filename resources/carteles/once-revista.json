@@ -1,0 +1,43 @@
+{
+  "nombre": "Revista",
+  "para": ["ONCE"],
+  "orden": 80,
+  "grupo": { "x": 0.745, "y": 0.805, "w": 0.55, "alta": {"y": 0.71} },
+  "letra": "limpia",
+  "letraDatos": "fina",
+  "sinFoto": true,
+  "efecto": "color",
+  "grano": 1.3,
+  "grupos": {
+    "1": [
+      [{ "x": 0.75, "y": 0.86, "h": 0.76, "deshace": 0.06, "alta": {"y": 0.92, "h": 0.95} }]
+    ],
+    "2": [
+      [{ "x": 0.72, "y": 0.86, "h": 0.62, "deshace": 0.06, "alta": {"y": 0.92, "h": 0.775} },
+       { "x": 0.8, "y": 0.52, "h": 0.46, "deshace": 0.2, "efecto": "byn", "orden": -9, "alta": {"y": 0.58, "h": 0.575} }]
+    ],
+    "3": [
+      [{ "x": 0.75, "y": 0.86, "h": 0.58, "deshace": 0.06, "alta": {"y": 0.92, "h": 0.725} },
+       { "x": 0.64, "y": 0.5, "h": 0.42, "deshace": 0.2, "efecto": "byn", "orden": -9, "alta": {"y": 0.56, "h": 0.525} },
+       { "x": 0.88, "y": 0.5, "h": 0.42, "deshace": 0.2, "efecto": "byn", "orden": -8, "alta": {"y": 0.56, "h": 0.525} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/matchday.svg" },
+    { "tipo": "imagen", "src": "fondos/cemento.webp", "tinta": "#2c303a", "mezcla": "multiply", "llena": true, "opacidad": 0.95 },
+    { "tipo": "sello", "si": "!figuras", "color": true, "x": 570, "y": 300, "w": 450, "h": 520, "alta": {"y": 500} },
+    { "tipo": "composicion" },
+    { "tipo": "imagen", "src": "fondos/once-revista.svg" },
+    { "tipo": "color", "color": "principal+noche.12", "x": 520, "y": 960, "w": 496, "h": 130, "alta": {"y": 1365, "h": 186} },
+    { "tipo": "titulo", "x": 556, "y": 994, "w": 424, "alto": 62, "a": "left", "colores": ["claro"], "minusculas": "todo", "punto": true, "alta": {"y": 1430} },
+    { "tipo": "pila", "x": 100, "w": 390, "arriba": 106, "abajo": 290, "alta": {"arriba": 150, "abajo": 420}, "capas": [
+      { "tipo": "equipos", "alto": 21, "renglones": true, "minusculas": true, "letra": "limpia" },
+      { "tipo": "linea", "partes": ["{competicion}", "{fecha}", "{hora}", "{campo}"], "alto": 14, "antes": 24, "color": "claro/.86", "minusculas": true },
+      { "tipo": "lista", "estira": true, "antes": 34, "max": 300, "casilla": "claro", "numero": "principal+noche.12", "color": "claro", "tope": 74, "letra": "limpia", "minusculas": true, "alta": {"tope": 92} }
+    ] },
+    { "tipo": "pila", "x": 64, "w": 952, "arriba": 1180, "abajo": 30, "alinea": "centro", "alta": {"arriba": 1660, "abajo": 130}, "capas": [
+      { "tipo": "nombres", "de": "suplentes", "antes": 24, "alto": 21, "cabeza": 0.75, "color": "claro", "titular": "claro/.7", "minusculas": true, "a": "center" },
+      { "tipo": "frase", "antes": 18, "alto": 20, "a": "center", "minusculas": true }
+    ] }
+  ]
+}

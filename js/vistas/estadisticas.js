@@ -9,6 +9,7 @@ import { COMPETICION, nombreEquipo, tablaLiga, listaLarga, bloque, verBloque, de
 import { leyenda, aranaDoble, anillo, huecosAmarillas } from '../graficos.js';
 import { tono } from '../marca.js';
 import { panelEntrenos, accionesEntrenos, alEntrarEntrenos, montarEntrenos } from './asistencia.js';
+import { pestanasDatos } from './pestanas-datos.js';
 
 const RANKINGS = { minutos: 'Minutos', goles: 'Goles', titular: 'Titular', partidos: 'Partidos', convocatorias: 'Convocado', asistencias: 'Asistencias', tiros: 'Disparos', disparos: 'A puerta', corners: 'Córners', saques_puerta: 'Saques de puerta', faltas: 'Faltas', fueras_juego: 'Fueras de juego', amarillas: 'Amarillas', rojas: 'Rojas' };
 let campo = 'minutos', competicion = 'OFICIALES'; // sin amistosos, que se ven aparte
@@ -340,7 +341,7 @@ export function abrirEntrenos() { panel.equipo = panel.jugadores = 'entrenos'; t
 
 export default {
   seccion: 'estadisticas',
-  pestanas: [['estadisticas', 'Equipo'], ['estadisticas/jugadores', 'Jugadores']],
+  pestanas: () => pestanasDatos(),
   titulo: () => 'Datos',
   alEntrar: alEntrarEntrenos,
   acciones: {

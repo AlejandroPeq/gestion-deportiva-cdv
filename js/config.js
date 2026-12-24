@@ -411,6 +411,152 @@ export const EXCEL = {
     amistoso: 'AMIS.',      // encima de los días con amistoso
   },
 };
+
+// ---- Imágenes para redes sociales ------------------------------------------------------------
+// Las crean los gestores en Club > Studio y, la del once, también desde Alineación (js/cartel/). No usan la base de datos.
+// Para otro equipo basta con esto: las plantillas se dibujan con estos colores, esta letra y estos escudos.
+//   carpeta    donde están los diseños. Sale lo que haya en ella: una imagen suelta o un .json. Cómo se hacen: su LEEME.md
+//   tipos      las clases de imagen, en este orden. Quitar una de aquí la quita de la app; añadir otra la añade
+//     titulo     un renglón por elemento. Se puede cambiar en la pantalla
+//     partidos   de cuáles se puede hacer: porJugar, jugados, ganados, conOnce, conLista o todos
+//     datos      lo que se puede poner o quitar (los nombres están en `datos`): true, sale de entrada. Lo que el
+//                partido aún no tenga, como el resultado, no se ofrece
+//     fotos      cuántos jugadores se proponen de entrada (nunca un menor): 0, sin fotos; con dos o más, una composición
+//   formatos   [nombre, ancho, alto] en puntos. El ancho es siempre 1080; el diseño se adapta al alto
+//   escala     2: la imagen sale al doble de esos puntos (2160 de ancho). Más nitidez, más peso
+//   calidad    de 0 a 1, la del JPEG
+//   letras     las que usan los diseños. mayuscula: lo que miden las mayúsculas sobre el cuerpo (0.7 en la mayoría)
+//   colores    #rrggbb, seis cifras. principal, acento, claro (el blanco) y noche (el más oscuro). Las mezclas salen solas
+//   blanco     el escudo en un solo color claro, para los fondos
+//   rivales    el escudo de cada rival, con su código de la RFFM. Tiene que ser un fichero de la app: la RFFM no
+//              deja usar los suyos dentro de una imagen. Mejor sin fondo. Si falta, sale uno con sus iniciales
+//   camisetas  la que se pone en el diseño «Campo» a quien no tiene foto
+//   grano      textura fina de imprenta (0, sin ella)
+//   fotoGrande lado mayor, en píxeles, con el que se usa una foto elegida en el móvil. No se sube a ningún sitio
+//   Qué diseños valen para varias fotos, para una o para ninguna lo dice cada plantilla, y la pantalla solo ofrece esos
+export const CARTEL = {
+  activo: true,
+  carpeta: 'resources/carteles/',
+  // Cuando la foto es de un grupo (el equipo entero), estos diseños salen los primeros, en este orden. El nombre es el de su fichero, sin .json.
+  primeroGrupo: ['partido-marco', 'partido-panel', 'once-marco', 'lista-marco'],
+  tipos: {
+    ONCE: {
+      nombre: 'Once inicial', titulo: ['Once inicial'], partidos: 'conOnce', fotos: 1,
+      datos: { escudos: true, dorsales: true, suplentes: true, capitan: true, competicion: true, fecha: true, hora: true, campo: false },
+    },
+    PREVIA: {
+      nombre: 'Match day', titulo: ['Match', 'day'], partidos: 'porJugar', fotos: 3,
+      datos: { escudos: true, competicion: true, fecha: true, hora: true, campo: true },
+    },
+    RESULTADO: {
+      nombre: 'Full time', titulo: ['Full', 'time'], partidos: 'jugados', fotos: 3,
+      datos: { resultado: true, goleadores: true, escudos: true, competicion: true, fecha: false, hora: false, campo: false },
+    },
+    PROXIMO: {
+      nombre: 'Next match', titulo: ['Next', 'match'], partidos: 'porJugar', fotos: 0,
+      datos: { escudos: true, competicion: true, fecha: true, hora: true, campo: true },
+    },
+    VICTORIA: {
+      nombre: 'Victoria', titulo: ['Victoria'], partidos: 'ganados', fotos: 3,
+      datos: { resultado: true, goleadores: true, escudos: true, competicion: true, fecha: false, hora: false, campo: false },
+    },
+    CONVOCATORIA: {
+      nombre: 'Convocatoria', titulo: ['Convocatoria'], partidos: 'conLista', fotos: 0,
+      datos: { escudos: true, dorsales: true, competicion: true, fecha: true, hora: true, campo: true },
+    },
+    JUGADOR: {
+      nombre: 'Jugador del partido', titulo: ['Jugador', 'del partido'], partidos: 'jugados', fotos: 1,
+      datos: { dorsales: true, cifras: true, competicion: true, fecha: true },
+    },
+  },
+  datos: {
+    resultado: 'Resultado', goleadores: 'Goleadores', escudos: 'Escudos', dorsales: 'Dorsales', suplentes: 'Suplentes', capitan: 'Brazalete',
+    cifras: 'Sus números', competicion: 'Jornada', fecha: 'Día', hora: 'Hora', campo: 'Campo',
+  },
+  formatos: { PUBLICACION: ['Publicación', 1080, 1350], HISTORIA: ['Historia', 1080, 1920] },
+  escala: 2,
+  calidad: .93,
+  fotoGrande: 3600,
+  fotos: 6,                // cuántas, como mucho, en una composición
+  fotoFigura: 1500,        // de lado, las que se recortan. Más alto: más detalle y más espera
+  fotoTrozo: 1900,         // de lado, el trozo donde está la persona elegida, con el detalle de la foto original
+  // Cómo se trata la foto entera. Cada plantilla trae el suyo y se puede cambiar en la pantalla. `tonos`: de lo oscuro a lo claro;
+  // `fuerza`: cuánto se pasa a esos tonos; `conserva`: la ropa azul y roja se queda con los colores del club; `trama`: puntos de imprenta.
+  efectos: {
+    natural: { nombre: 'Natural' },
+    color: { nombre: 'Color vivo', contraste: 1.12, detalle: .4, contraluz: .3, luz: 'claro' },
+    ambiente: { nombre: 'Ambiente', tonos: ['noche', 'principal+noche.5', 'principal+claro.62', 'claro'], fuerza: .3, contraste: 1.26, detalle: .7, contraluz: .75, luz: 'principal+claro.45' },
+    club: { nombre: 'Un color', tonos: ['principal+noche.72', 'principal+noche.2', 'principal+claro.4', 'claro'], contraste: 1.25, detalle: .6 },
+    byn: { nombre: 'Blanco y negro', tonos: ['#0b0c10', '#7f828a', '#ffffff'], contraste: 1.3, detalle: .7, grano: .1 },
+    tinta: { nombre: 'Tinta', tonos: ['noche', '#3d4a66', '#aab2bd', '#f4efe6'], conserva: .9, contraste: 1.42, detalle: .9, grano: .3 },
+    trama: { nombre: 'Trama', tonos: ['principal+noche.55', '#f4efe6'], contraste: 1.25, detalle: .5, trama: .011 },
+  },
+  // El escudo del rival: 'gris', 'color', 'plano' (los dos, de un solo color) o 'sin' (su nombre en ese hueco).
+  escudoRival: 'gris',
+  escudosRival: { gris: 'Blanco y negro', plano: 'Un color', color: 'Original', sin: 'Sin escudo' },
+  // Las letras de las plantillas. `mayuscula`: lo que mide una mayúscula, sobre el cuerpo. La primera es la de las que no piden otra.
+  letras: {
+    cartel: { familia: 'Cartel CDV', fichero: 'resources/fonts/cartel-cdv.woff2', mayuscula: .7 },
+    impacto: { familia: 'Cartel Anton', fichero: 'resources/fonts/cartel/anton.woff2', mayuscula: .859 },
+    alta: { familia: 'Cartel Bebas', fichero: 'resources/fonts/cartel/bebas-neue.woff2', mayuscula: .7 },
+    dura: { familia: 'Cartel Gothic', fichero: 'resources/fonts/cartel/league-gothic.woff2', mayuscula: .735 },
+    limpia: { familia: 'Cartel Montserrat', fichero: 'resources/fonts/cartel/montserrat-800.woff2', mayuscula: .7 },
+    fina: { familia: 'Cartel Montserrat fina', fichero: 'resources/fonts/cartel/montserrat-600.woff2', mayuscula: .7 },
+    dato: { familia: 'Cartel Barlow', fichero: 'resources/fonts/cartel/barlow-condensed-600.woff2', mayuscula: .7 },
+    inclinada: { familia: 'Cartel Barlow inclinada', fichero: 'resources/fonts/cartel/barlow-condensed-700-italic.woff2', mayuscula: .7 },
+  },
+  colores: { principal: MARCA.color, acento: MARCA.acento, claro: '#ffffff', noche: '#090d1c' },
+  escudo: MARCA.logo,
+  blanco: 'resources/iconos/escudo-blanco.svg',
+  rivales: {
+    300573: 'resources/rivales/racing-moratalaz.webp',
+    1756: 'resources/rivales/cosmos-huracan.webp',
+    3359528: 'resources/rivales/nueva-castilla.webp',
+    13553631: 'resources/rivales/seccion-deportiva-pozo.webp',
+    15294528: 'resources/rivales/sport-villa-vallecas.webp',
+    8963930: 'resources/rivales/atletico-vallecas.webp',
+    21425700: 'resources/rivales/adepo-palomeras.webp',
+    739: 'resources/rivales/santa-eugenia.webp',
+    15370067: 'resources/rivales/rayo-vallecano.webp',
+    334372: 'resources/rivales/san-fermin.webp',
+    10657146: 'resources/rivales/independiente-vallecas.webp',
+    24017664: 'resources/rivales/madrid-sur.webp',
+    26694415: 'resources/rivales/madrid-sur-latina.webp',
+    8944292: 'resources/rivales/espanoleto.webp',
+  },
+  camisetas: { jugador: ROPA.prendas.PARTIDO.imagen, portero: ROPA.prendas.PORTERO_ROSA.imagen },
+  grano: .1,
+  textos: {
+    pestana: 'Studio',   // la de Club
+    suplentes: 'Suplentes',
+    goleadores: 'Goles',
+    capitan: 'C',
+    contra: '-',           // entre los dos equipos
+    versus: 'VS',          // entre los dos escudos, si aún no hay resultado
+    boton: ['Cartel del once', 'Una imagen para compartir en redes'], // el de Alineación
+    antes: { ONCE: 'El equipo aún no ve este once en la app. Si publicas la imagen ahora, se enterará por ella.', CONVOCATORIA: 'Esta convocatoria aún no está publicada en la app. Si compartes la imagen ahora, el equipo se enterará por ella.' },
+    menor: 'Sale algún menor. Asegúrate de tener permiso de su familia para publicarlo.',
+    fotos: 'Mira si sale algún menor en la foto. Asegúrate de tener permiso de su familia para publicarla.',
+    sinFotos: 'Sin fotos, los diseños están pensados para ir solos. Añade varias y la app monta la composición.',
+    preparando: 'Preparando las fotos…',
+    subir: { titulo: 'Subir fotos', raton: 'Pulsa aquí o arrástralas, una o varias. Solo se usan para esta imagen: no se guardan.', dedo: 'Una o varias. Solo se usan para esta imagen: no se guardan.' },
+    recorte: {
+      titulo: 'Quién sale', foto: 'Tu foto', listo: 'Listo', elegir: 'Elegir a quién se recorta', corregir: 'Corregir el recorte', ayuda: 'Toca a la persona, o elige al grupo entero, y retoca los bordes a mano.', varias: 'Hay varias personas en la foto: elige a una o al grupo entero.', todos: 'Todo el grupo',
+      modos: { elige: 'Elegir', quita: 'Borrar', pone: 'Recuperar' },
+      pistas: { elige: 'Toca a la persona que quieres recortar, o elige al grupo entero.', quita: 'Pasa por encima de lo que sobra.', pone: 'Pasa por encima de lo que falta.' },
+      acercar: { dedo: 'Con dos dedos, acercas la foto.', raton: 'Con la rueda del ratón, acercas la foto.' },
+      nadie: 'Ahí no se ve a nadie. Toca en el centro de la persona.', fallo: 'No se ha podido recortar. Prueba otra vez.',
+    },
+    deFondo: 'En esa foto no se ve a nadie de cerca: la ponemos de fondo.',
+    sinDisenos: 'No hay diseños para esta imagen.',
+    sitios: { '': 'Automático', arriba: 'Arriba', centro: 'En el centro', abajo: 'Abajo' }, // los textos, en un diseño hecho con una imagen suelta
+    tonos: { '': 'Automático', claro: 'Claros', oscuro: 'Oscuros' },
+    sinRecorte: 'En una foto no se ha encontrado a nadie: sale entera. Prueba con otra en la que se vea bien a la persona.',
+    sinPartido: { ONCE: 'Primero pon el once de un partido en Alineación.', CONVOCATORIA: 'Primero haz la convocatoria de un partido.', VICTORIA: 'Cuando ganéis un partido, saldrá aquí.' },
+    sinPartidos: 'No hay ningún partido para esta imagen.',
+  },
+};
+
 /** Formación con la que se abre el campo en Alineación: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-2-3-1';
 
@@ -520,6 +666,77 @@ export const TIEMPO = {
   cita: true,              // el enlace pequeño al final del detalle: Open-Meteo lo pide junto a los datos. Con false, solo en Datos
   fuente: { nombre: 'Open-Meteo', web: 'https://open-meteo.com/', licencia: 'https://creativecommons.org/licenses/by/4.0/deed.es' },
   servicio: 'https://api.open-meteo.com', // está repetida en index.html (connect-src): cámbiala también ahí
+};
+
+// ---- Inteligencia deportiva ---------------------------------------------------------
+/**
+ * La pestaña de Datos que solo ven los gestores: el equipo (con el simulador de la clasificación), el vestuario y el ADN.
+ * Los cálculos están en js/inteligencia/. Ninguna conclusión sale sin `muestra` partidos ni con una diferencia menor que su umbral.
+ */
+export const INTELIGENCIA = {
+  activa: true,               // con false, la pestaña no sale
+  pestana: 'Inteligencia deportiva', pestanaMovil: 'Inteligencia', // en la barra del móvil no cabe entero
+  espacios: { // el icono es uno de TRAZOS, en js/ui.js
+    equipo: { icono: 'estadisticas', nombre: 'Equipo', titulo: 'El equipo', texto: 'Cómo rendimos y hacia dónde vamos' },
+    vestuario: { icono: 'plantilla', nombre: 'Vestuario', titulo: 'El vestuario', texto: 'Compromiso, participación y bajas' },
+    adn: { icono: 'adn', nombre: 'ADN', titulo: 'El ADN', texto: 'Qué tipo de equipo somos' },
+  },
+  muestra: 3,                 // partidos que hacen falta en cada lado para comparar
+  ventana: 5,                 // partidos de la media en la evolución
+  tendencia: 4,               // partidos que se miran como «los últimos»
+  umbralPuntos: 0.35,         // puntos por partido: con menos diferencia, es lo mismo
+  cambioMinutos: 20,          // minutos por partido que hay que ganar o perder para salir en las tendencias
+  zonaAlta: 5,                // cuántos equipos son la zona alta, y otros tantos la baja
+  // Quién pesa más en el equipo: cuánto vale cada parte (suman 100). `prudencia`: con pocos partidos, el efecto en los puntos cuenta menos.
+  determinantes: { cuantos: 5, prudencia: 5, pesos: { gol: 30, decisivos: 20, efecto: 20, minutos: 20, solidez: 10 },
+    nombres: { gol: 'Goles y asistencias', decisivos: 'Goles que dan puntos', efecto: 'El equipo suma más con él', minutos: 'Minutos', solidez: 'Partidos sin encajar' } },
+
+  // ADN
+  tramos: [15, 30, 45, 60, 75, 90], // en qué trozos se parte el partido, por su último minuto
+  golesMinimos: 6,            // goles que hacen falta para decir cuándo se marca o se encaja más
+  ventajaGoles: 0.6,          // parte de los goles que tiene que juntar un lado para que mande
+  identidades: { // sale una, según el puesto en ataque y en defensa y cuándo se marca
+    COMPLETO: ['Equipo completo', 'De los que más marcan y de los que menos encajan del grupo.'],
+    CERROJO: ['Cerrojo', 'La portería es lo primero: de los que menos encajan del grupo.'],
+    VENDAVAL: ['Vendaval', 'Vivimos del gol: de los que más marcan del grupo, aunque atrás se sufra.'],
+    FONDISTA: ['Fondistas', 'Equilibrados atrás y arriba, y a más según avanza el partido.'],
+    MADRUGADOR: ['Madrugadores', 'Equilibrados atrás y arriba, con el gol en las primeras partes.'],
+    EQUILIBRIO: ['Equilibrio', 'Ni ataque ni defensa destacan: el equipo se sostiene en conjunto.'],
+    OBRAS: ['En construcción', 'Ataque y defensa aún están por debajo del grupo. Hay margen para crecer.'],
+  },
+
+  // Simulador de la clasificación. Nada de lo que se toca se guarda.
+  simulador: {
+    titulo: 'Simulador de clasificación', texto: 'Pon resultados a las próximas jornadas y mira cómo se mueve la tabla.',
+    boton: 'Iniciar',
+    aviso: 'Es un juego: no se guarda nada y nadie más lo ve.',
+    partidas: 2000,           // finales de liga que se imaginan para calcular dónde acabaríamos
+    prudencia: 6,             // partidos «normales» que se suman a cada equipo: más alto, menos se fía de los resultados de ahora
+    topeGoles: 9,
+    victoria: [1, 0], empate: [1, 1], // el marcador al tocar un escudo o el empate; luego se cambia
+    metas: [[1, 'Primeros'], [5, 'Entre los 5 primeros'], [8, 'En la mitad de arriba']],
+  },
+
+  // El vestuario
+  vestuario: {
+    entrenos: 8,              // entrenos que se miran como «ahora», y los otros tantos de antes para comparar
+    partidos: 5,              // partidos que se miran como «ahora»
+    minimoEntrenos: 4,        // con menos no se saca ninguna conclusión
+    constante: 0.75,          // desde qué parte de los entrenos se es constante
+    cambio: 0.2,              // cuánto tiene que cambiar la asistencia de uno para decir que sube o baja
+    faltasSeguidas: 3,        // entrenos seguidos sin venir (sin lesión ni enfermedad) que avisan
+    minutos: 0.5,             // parte de los minutos posibles desde la que se juega mucho
+    pesos: { entrenos: 35, partidos: 20, regularidad: 20, participacion: 15, puntualidad: 10 }, // el índice de cohesión y compromiso
+    nombres: { entrenos: 'Vienen a entrenar', partidos: 'Disponibles para los partidos', regularidad: 'Constantes', participacion: 'Tienen minutos', puntualidad: 'Llegan a su hora' },
+    explica: {
+      entrenos: 'Media de asistencia de la plantilla. Las lesiones y las enfermedades no restan.',
+      partidos: 'Quién ha podido estar en los últimos partidos, sin contar lesiones, enfermedades ni sanciones.',
+      regularidad: 'Jugadores que vienen al menos a tres de cada cuatro entrenos.',
+      participacion: 'Jugadores que han tenido minutos en los últimos partidos.',
+      puntualidad: 'Veces que se llega a la hora, de todas las que se viene.',
+    },
+    niveles: [[80, 'Vestuario muy unido'], [65, 'Buen compromiso'], [50, 'Hay margen de mejora'], [0, 'Hace falta hablarlo']], // desde qué índice
+  },
 };
 
 // ---- Orden de las listas ----------------------------------------------------------

@@ -49,10 +49,12 @@ const RUTAS = [
   [/^partido\/([\w-]+)\/convocatoria$/, () => import('./vistas/convocatoria.js')],
   [/^(?:partido\/([\w-]+)\/)?disponibilidad$/, () => import('./vistas/disponibilidad.js')],
   [/^cuotas$/, () => import('./vistas/cuotas.js')],
-  // Club: cuotas, ropa e ideas, con las pestañas unidas (js/ropa/calculos.js, PESTANAS_CLUB).
+  // Club: cuotas, ropa e ideas, con las pestañas unidas (js/ropa/calculos.js, pestanasClub).
   [/^ropa$/, () => import('./vistas/ropa.js')],
   [/^ideas(?:\/([\w-]+))?$/, () => import('./vistas/ideas.js')],
+  [/^imagenes$/, () => import('./vistas/imagenes.js'), true],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
+  [/^estadisticas\/inteligencia(?:\/(simulador|vestuario|adn))?$/, () => import('./vistas/inteligencia.js'), true],
   [/^eventos$/, () => import('./vistas/eventos.js')],
   [/^evento\/([\w-]+)$/, () => import('./vistas/evento.js')],
   // Entrenos. Para la plantilla: sus entrenos de la semana y la estrategia (js/vistas/vestuario.js y jugada.js).
@@ -335,7 +337,7 @@ subir.addEventListener('click', () => {
 document.querySelector('.pestanas').addEventListener('click', e => { if (e.target.closest('[aria-current]')) irArriba(); });
 $('temporada').addEventListener('change', e => elegirTemporada(e.target.value));
 // Escudos de la RFFM que no cargan: se quita la imagen y queda la inicial del equipo.
-addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.closest('.escudo, #cuenta, .perfil-foto, .cromo-dentro, .avatar')) e.target.remove(); }, true);
+addEventListener('error', e => { if (e.target instanceof HTMLImageElement && e.target.closest('.escudo, .in-escudo, #cuenta, .perfil-foto, .cromo-dentro, .avatar')) e.target.remove(); }, true);
 $('saltar').addEventListener('click', e => { e.preventDefault(); el.focus(); });
 
 // ---- Arranque ---------------------------------------------------------------

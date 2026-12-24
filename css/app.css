@@ -171,6 +171,8 @@ section > .lista + .titulo-seccion { margin-top: 24px; }
 .op:active > span { scale: .9; } .op svg { width: 21px; height: 21px; }
 .op small { color: rgb(255 255 255 / .86); font-size: .82rem; font-weight: 500; }
 .op.apagada { opacity: .45; }
+.conv-cita .ops { grid-column: 1 / -1; margin-top: 8px; } .dsp-panel .ops { margin-top: 18px; }
+@media (min-width: 744px) { :is(.conv-cita, .ev-cabecera) .ops { grid-auto-columns: 84px; justify-content: start; } }
 .ops.dos-filas { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; }
 .op > span { position: relative; } .op-hecha { position: absolute; top: -2px; right: -2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--azul); } .op-hecha svg { width: 12px; height: 12px; }
 @media (hover: hover) { .op:hover > span { background: rgb(255 255 255 / .26); } }

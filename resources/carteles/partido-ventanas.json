@@ -1,0 +1,62 @@
+{
+  "nombre": "Ventanas",
+  "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
+  "orden": 200,
+  "grupo": { "y": 0.745, "w": 1.02, "alta": {"y": 0.76} },
+  "letra": "limpia",
+  "letraDatos": "fina",
+  "sinFoto": true,
+  "claro": true,
+  "efecto": "color",
+  "grano": 0.9,
+  "grupos": {
+    "1": [
+      [{ "x": 0.66, "y": 0.725925925925926, "h": 0.43, "deshace": 0, "caja": [0, 0, 1080, 980], "alta": {"y": 0.7510416666666667, "h": 0.602, "caja": [0, 0, 1080, 1442]} },
+       { "x": 0.38, "y": 0.82, "h": 0.74, "w": 1.12, "deshace": 0, "capa": "fondo", "orden": 1, "caja": [150, 0, 780, 690], "alta": {"y": 0.82, "h": 1.02, "caja": [150, 0, 780, 1056]}, "repite": 0 }],
+      [{ "x": 0.34, "y": 0.725925925925926, "h": 0.43, "deshace": 0, "caja": [0, 0, 1080, 980], "alta": {"y": 0.7510416666666667, "h": 0.602, "caja": [0, 0, 1080, 1442]} },
+       { "x": 0.62, "y": 0.82, "h": 0.74, "w": 1.12, "deshace": 0, "capa": "fondo", "orden": 1, "caja": [150, 0, 780, 690], "alta": {"y": 0.82, "h": 1.02, "caja": [150, 0, 780, 1056]}, "repite": 0 }]
+    ],
+    "2": [
+      [{ "x": 0.66, "y": 0.725925925925926, "h": 0.43, "deshace": 0, "caja": [0, 0, 1080, 980], "alta": {"y": 0.7510416666666667, "h": 0.602, "caja": [0, 0, 1080, 1442]} },
+       { "x": 0.38, "y": 0.82, "h": 0.74, "w": 1.12, "deshace": 0, "capa": "fondo", "orden": 1, "caja": [150, 0, 780, 690], "alta": {"y": 0.82, "h": 1.02, "caja": [150, 0, 780, 1056]} }],
+      [{ "x": 0.34, "y": 0.725925925925926, "h": 0.43, "deshace": 0, "caja": [0, 0, 1080, 980], "alta": {"y": 0.7510416666666667, "h": 0.602, "caja": [0, 0, 1080, 1442]} },
+       { "x": 0.62, "y": 0.82, "h": 0.74, "w": 1.12, "deshace": 0, "capa": "fondo", "orden": 1, "caja": [150, 0, 780, 690], "alta": {"y": 0.82, "h": 1.02, "caja": [150, 0, 780, 1056]} }]
+    ],
+    "3": [
+      [{ "x": 0.54, "y": 0.725925925925926, "h": 0.42, "deshace": 0, "caja": [0, 0, 1080, 980], "alta": {"y": 0.7510416666666667, "h": 0.588, "caja": [0, 0, 1080, 1442]} },
+       { "x": 0.35, "y": 0.5111111111111111, "h": 0.44, "w": 1.7, "deshace": 0, "capa": "fondo", "orden": 1, "caja": [150, 0, 780, 690], "alta": {"y": 0.55, "h": 0.6248, "caja": [150, 0, 780, 1056]} },
+       { "x": 0.68, "y": 0.5111111111111111, "h": 0.46, "w": 1.7, "deshace": 0, "capa": "fondo", "orden": 2, "caja": [150, 0, 780, 690], "alta": {"y": 0.55, "h": 0.6532, "caja": [150, 0, 780, 1056]} }]
+    ],
+    "4": [
+      [{ "x": 0.36, "y": 0.725925925925926, "h": 0.4, "deshace": 0, "caja": [0, 0, 1080, 980], "alta": {"y": 0.7510416666666667, "h": 0.5599999999999999, "caja": [0, 0, 1080, 1442]} },
+       { "x": 0.7, "y": 0.725925925925926, "h": 0.38, "deshace": 0, "caja": [0, 0, 1080, 980], "alta": {"y": 0.7510416666666667, "h": 0.5319999999999999, "caja": [0, 0, 1080, 1442]} },
+       { "x": 0.36, "y": 0.5111111111111111, "h": 0.44, "w": 1.7, "deshace": 0, "capa": "fondo", "orden": 1, "caja": [150, 0, 780, 690], "alta": {"y": 0.55, "h": 0.6248, "caja": [150, 0, 780, 1056]} },
+       { "x": 0.66, "y": 0.5111111111111111, "h": 0.45, "w": 1.7, "deshace": 0, "capa": "fondo", "orden": 2, "caja": [150, 0, 780, 690], "alta": {"y": 0.55, "h": 0.639, "caja": [150, 0, 780, 1056]} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/ventanas.svg" },
+    { "tipo": "imagen", "src": "fondos/cemento.webp", "tinta": "#2c303a", "mezcla": "multiply", "llena": true, "opacidad": 0.45 },
+    { "tipo": "ventanas", "sombra": "noche/.45", "trozos": [[150, 96, 780, 236], [150, 360, 780, 330], [150, 718, 780, 262]], "alta": {"trozos": [[150, 190, 780, 330], [150, 556, 780, 500], [150, 1092, 780, 350]]}, "capas": [
+      { "tipo": "imagen", "src": "fondos/cielo-azul.svg" },
+      { "tipo": "imagen", "src": "fondos/cielo.webp", "tinta": "claro", "x": 100, "y": 60, "w": 900, "h": 940, "opacidad": 0.85, "alta": {"y": 160, "h": 1320} },
+      { "tipo": "escena", "x": 150, "y": 96, "w": 780, "h": 884, "efecto": "color", "alta": {"y": 190, "h": 1252}, "vacio": [{"tipo": "imagen", "src": "fondos/grada.webp", "tinta": "noche", "x": 100, "y": 96, "w": 900, "h": 300, "opacidad": 0.75, "alta": {"y": 190, "h": 400}}] }
+    ] },
+    { "tipo": "sello", "si": "!figuras", "color": true, "x": 270, "y": 170, "w": 540, "h": 620, "sombra": "noche/.6", "alta": {"y": 360, "h": 760} },
+    { "tipo": "composicion", "capa": "fondo", "sombra": "noche/.4" },
+    { "tipo": "composicion", "sombra": "noche/.6" },
+    { "tipo": "imagen", "src": "fondos/luz.webp", "tinta": "acento", "mezcla": "screen", "opacidad": 0.5, "w": 1080 },
+    { "tipo": "ventanas", "trozos": [[150, 1006, 780, 58]], "alta": {"trozos": [[150, 1476, 780, 80]]}, "capas": [
+      { "tipo": "color", "color": "principal" },
+      { "tipo": "equipos", "x": 170, "w": 740, "y": 1024, "alto": 22, "a": "center", "letra": "limpia", "alta": {"y": 1501, "alto": 30} }
+    ] },
+    { "tipo": "linea", "x": 100, "y": 50, "w": 880, "alto": 17, "a": "center", "partes": ["{campo}"], "espacio": 0.5, "color": "noche", "alta": {"y": 140} },
+    { "tipo": "pila", "x": 90, "w": 900, "arriba": 1092, "abajo": 44, "alinea": "centro", "alta": {"arriba": 1580, "abajo": 130}, "capas": [
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 92, "a": "center", "colores": ["principal"] },
+      { "tipo": "marcador", "si": "resultado", "alto": 70, "escudo": 76, "a": "center", "color": "noche", "antes": 22, "letra": "limpia" },
+      { "tipo": "nombres", "de": "goleadores", "antes": 14, "alto": 18, "cabeza": 0.7, "a": "center", "color": "noche" },
+      { "tipo": "linea", "partes": ["{competicion}", "{fecha}", "{hora}"], "alto": 18, "a": "center", "antes": 20, "espacio": 0.16, "color": "noche" },
+      { "tipo": "frase", "antes": 16, "alto": 18, "a": "center", "color": "noche" }
+    ] }
+  ]
+}

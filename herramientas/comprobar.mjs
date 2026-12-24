@@ -67,6 +67,21 @@ if (!fallos.length) {
   if (siglas !== valor('siglas')) avisos.push(`Las siglas de avisos.json (${siglas}) no son las de js/config.js (${valor('siglas')}).`);
 }
 
+// ---- Las plantillas de las imágenes para redes (CARTEL de js/config.js) ------------------------
+const cartel = config.match(/export const CARTEL = \{([\s\S]*?)\n\};/)?.[1] ?? '', carpeta = cartel.match(/carpeta: '([^']*)'/)?.[1];
+if (carpeta) {
+  // Un diseño que falte o tenga un error no sale en la app, pero no impide publicar: se ponen y se quitan ficheros con libertad.
+  for (const f of readdirSync(join(RAIZ, carpeta)).filter(x => x.endsWith('.json')).map(x => carpeta + x)) {
+    try { JSON.parse(leer(f)); } catch (e) { avisos.push(`${f} tiene un error y no saldrá: ${e.message}`); continue; }
+    for (const [, src] of leer(f).matchAll(/"(?:src|gasta)":\s*"([^"]+)"/g)) if (!hay(carpeta + src)) avisos.push(`${f} usa ${src}, que no está en ${carpeta}.`);
+    for (const [, e] of leer(f).matchAll(/"efecto":\s*"([^"]+)"/g)) if (!new RegExp(`^    ${e}: \\{ nombre`, 'm').test(cartel)) avisos.push(`${f} usa el efecto ${e}, que no está en CARTEL.efectos.`);
+    for (const [, l] of leer(f).matchAll(/"(?:letra|letraDatos)":\s*"([^"]+)"/g)) if (!new RegExp(`^    ${l}: \\{ familia`, 'm').test(cartel)) avisos.push(`${f} pide la letra ${l}, que no está en CARTEL.letras: no saldrá.`);
+  }
+  for (const [, f] of cartel.matchAll(/fichero: '([^']+)'/g)) if (!hay(f)) fallos.push(`Falta ${f}, una letra de CARTEL.letras.`);
+  for (const f of ['onnx.js', 'onnx.wasm', 'personas.onnx', 'figura.onnx', 'toque.onnx']) if (!hay(`resources/recorte/${f}`)) fallos.push(`Falta resources/recorte/${f}: no se podría quitar el fondo de las fotos.`);
+  for (const [, f] of cartel.matchAll(/'(resources\/rivales\/[^']+)'/g)) if (!hay(f)) avisos.push(`Falta ${f}: ese rival saldrá con sus iniciales.`);
+}
+
 avisos.forEach(x => console.log(`! ${x}`));
 fallos.forEach(x => console.log(`✗ ${x}`));
 console.log(fallos.length ? `\n${fallos.length} fallos: no se puede publicar así.` : `✓ Todo en orden: ${codigo.length} ficheros revisados.`);

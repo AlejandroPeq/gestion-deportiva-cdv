@@ -1,0 +1,71 @@
+// Las fotos de una composición, ya recortadas y con su efecto. El trabajo lo hace js/cartel/figuras-tarea.js.
+// Nada de esto se guarda ni se envía: vive mientras la pantalla está abierta.
+import { CARTEL } from '../config.js';
+
+let tarea, numero = 0;
+const esperan = new Map(), hechas = new Map(); // clave+efecto → promesa de { img, recortada }
+function mandar(mensaje, mudar = []) {
+  if (!tarea) {
+    tarea = new Worker(new URL('./figuras-tarea.js', import.meta.url), { type: 'module' });
+    tarea.onmessage = ({ data }) => { esperan.get(data.id)?.(data); esperan.delete(data.id); };
+    tarea.onerror = () => { tarea = null; hechas.clear(); buscadas.clear(); for (const [id, f] of esperan) { esperan.delete(id); f({ error: 'sin tarea' }); } };
+  }
+  const id = ++numero;
+  return new Promise(si => { esperan.set(id, si); tarea.postMessage({ ...mensaje, id }, mudar); });
+}
+/** Los puntos de una imagen o de un trozo suyo (`caja`, de 0 a 1), con `tope` como mucho de lado. */
+function puntos(img, tope = CARTEL.fotoFigura, [cx, cy, cw, ch] = [0, 0, 1, 1]) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, w0 = cw * iw, h0 = ch * ih, e = Math.min(1, tope / Math.max(w0, h0)), l = document.createElement('canvas');
+  l.width = Math.round(w0 * e); l.height = Math.round(h0 * e);
+  const g = l.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx * iw, cy * ih, w0, h0, 0, 0, l.width, l.height);
+  const d = g.getImageData(0, 0, l.width, l.height);
+  l.width = 0; // libera memoria, que en el móvil es poca
+  return d;
+}
+const buscadas = new Map();
+/** Dónde está la persona elegida en una foto: { caja, punto, cuantos, grupo } o { nadie }. Sin `punto`, la que más destaca, o el grupo si están todos juntos; 'todos', el grupo. */
+export function buscar(img, clave, punto) {
+  const k = `${clave}|${punto ?? ''}`;
+  if (!buscadas.has(k)) {
+    if (buscadas.size > 20) buscadas.delete(buscadas.keys().next().value);
+    buscadas.set(k, (async () => {
+      const d = puntos(img, punto === 'todos' ? 2000 : 1100), r = await mandar({ que: 'buscar', clave: k, datos: d.data, w: d.width, h: d.height, punto }, [d.data.buffer]);
+      if (r.error) throw new Error(r.error);
+      return { ...r, clave: k };
+    })().catch(e => { buscadas.delete(k); throw e; }));
+  }
+  return buscadas.get(k);
+}
+/**
+ * Prepara una foto. `clave`: la que la distingue; `recorta`: true, false o 'ya' (viene sin fondo); `efecto`: uno de
+ * CARTEL.efectos; `deshace`: cuánto se deshace por donde está cortada. `lado`: lo que mide como mucho, si basta con menos; `entera`: con el aire que tenía alrededor. Devuelve { img (un lienzo), recortada }.
+ */
+export function figura({ img, clave, recorta, uno, efecto, deshace = 0, entera = false, lado = 0 }, color) {
+  const suya = `${clave}|${recorta}|${entera}|${uno ? JSON.stringify([uno.punto, uno.trazos]) : ''}`, todo = `${suya}|${efecto}|${deshace}|${lado}`;
+  if (!hechas.has(todo)) {
+    // En el móvil hay poca memoria: se guardan muchas pequeñas y solo unas cuantas grandes.
+    const grandes = [...hechas.keys()].filter(k => !k.endsWith('|240'));
+    if (lado !== 240 && grandes.length > 9) hechas.delete(grandes[0]);
+    if (hechas.size > 60) hechas.delete(hechas.keys().next().value);
+    hechas.set(todo, (async () => {
+      const e = CARTEL.efectos[efecto], pide = { clave: suya, recorta, deshace, entera, lado, principal: CARTEL.colores.principal, acento: CARTEL.colores.acento, efecto: e?.contraste ? { ...e, tonos: e.tonos?.map(color), luz: e.luz && color(e.luz) } : null };
+      if (!lado && uno) pide.alto = CARTEL.fotoFigura; // la buena se amplía aquí, antes del efecto: así el grano y la luz salen finos
+      let r = await mandar(pide), trozo;
+      if (r.falta && uno) { // de una foto con más gente, solo ese trozo, con todo su detalle
+        const s = await buscar(img, clave, uno.punto);
+        if (s.nadie) pide.recorta = true; else { pide.uno = { clave: s.clave, caja: s.caja, trazos: uno.trazos }; trozo = s.caja; }
+      }
+      if (r.falta) { const d = puntos(img, trozo ? CARTEL.fotoTrozo : undefined, trozo); r = await mandar({ ...pide, datos: d.data, w: d.width, h: d.height }, [d.data.buffer]); }
+      if (r.error) throw new Error(r.error);
+      const l = document.createElement('canvas');
+      l.width = r.w; l.height = r.h;
+      l.getContext('2d').putImageData(new ImageData(r.datos, r.w, r.h), 0, 0);
+      return { img: l, recortada: !!r.recortada, entero: !!r.entero, lugar: r.lugar, mide: r.mide };
+    })().catch(e => { hechas.delete(todo); throw e; }));
+  }
+  return hechas.get(todo);
+}
+/** Al salir de la pantalla: suelta los modelos y las fotos, que ocupan bastante memoria. */
+export function soltar() { tarea?.terminate(); tarea = null; hechas.clear(); buscadas.clear(); esperan.clear(); }

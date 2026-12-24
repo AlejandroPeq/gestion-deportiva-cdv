@@ -56,12 +56,14 @@ export function cronologia(lista) {
 
 // ---- Lista ---------------------------------------------------------------------------
 export function porMeses(lista, fila) {
-  const proximos = lista.filter(e => !hecho(e)), pasados = lista.filter(hecho).reverse(), PRIMEROS = 8;
+  const proximos = lista.filter(e => !hecho(e)), pasados = lista.filter(hecho).reverse(), PRIMEROS = 8, PROXIMOS = 4;
   // Los meses se cortan igual en lo que se ve y en lo que se despliega.
   const grupos = (l, antes) => html`${porGrupos(l, mesDe).map(([m, es]) => html`${m !== antes && html`<h3 class="ea-mes">${nombreMes(m)}</h3>`}<ul class="lista">${es.map(fila)}</ul>`)}`;
   const cabeza = pasados.slice(0, PRIMEROS), cola = pasados.slice(PRIMEROS);
+  const cerca = proximos.slice(0, PROXIMOS), lejos = proximos.slice(PROXIMOS); // con el curso ya creado son decenas
   return html`
-    ${proximos.length > 0 && html`<section><header class="titulo-seccion"><h2 class="con-contador">Por hacer<span class="contador"><b>${proximos.length}</b></span></h2></header><ul class="lista">${proximos.map(fila)}</ul></section>`}
+    ${proximos.length > 0 && html`<section><header class="titulo-seccion"><h2 class="con-contador">Por hacer<span class="contador"><b>${proximos.length}</b></span></h2></header>
+      ${lejos.length > 2 ? listaLarga({ clave: 'entrenos-por-hacer', primeros: grupos(cerca), resto: grupos(lejos, mesDe(cerca.at(-1))), texto: `Ver ${plural(lejos.length, 'entreno')} más` }) : grupos(proximos)}</section>`}
     ${pasados.length > 0 && html`<section><header class="titulo-seccion"><h2 class="con-contador">Hechos<span class="contador"><b>${pasados.length}</b></span></h2></header>
       ${cola.length > 2 ? listaLarga({ clave: 'entrenos-hechos', primeros: grupos(cabeza), resto: grupos(cola, mesDe(cabeza.at(-1))), texto: `Ver ${plural(cola.length, 'entreno')} más` }) : grupos(pasados)}</section>`}`;
 }

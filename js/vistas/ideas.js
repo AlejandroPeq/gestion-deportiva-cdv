@@ -67,7 +67,7 @@ export default {
   seccion: 'cuotas',
   titulo: () => 'Ideas',
   // Con enlace directo, la pestaña Ideas sigue marcada.
-  pestanas: () => R.PESTANAS_CLUB.map(([r, t]) => [r === 'ideas' && destino() ? `ideas/${destino()}` : r, t]),
+  pestanas: () => R.pestanasClub().map(([r, t]) => [r === 'ideas' && destino() ? `ideas/${destino()}` : r, t]),
   acciones: {
     'compartir-idea': b => compartirTexto(textoIdea(R.idea(b.dataset.id))),
     async votar(b) {

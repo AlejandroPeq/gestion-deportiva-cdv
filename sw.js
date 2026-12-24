@@ -1,14 +1,14 @@
 // Service worker: la app arranca desde el móvil, también sin conexión.
 // Al publicar, .github/workflows/publicar.yml cambia VERSION por la de la app (AAAA.MM.N) y los móviles
 // se actualizan. En local, súbela a mano para probar una actualización.
-const VERSION = '2026-12-23.11';
+const VERSION = '2026-12-23.14';
 const APP = `cdv-app-${VERSION}`;
 
 const ARCHIVOS = [
   './', 'css/app.css', 'css/menu-fila.css', 'css/escritorio.css', 'css/mesa.css', 'manifest.webmanifest', 'resources/iconos/icono.svg', 'resources/iconos/icono-192.png',
   'resources/fonts/google-sans-latin.woff2', 'resources/fonts/google-sans-latin-ext.woff2',
   'js/app.js', 'js/ui.js', 'js/recortes.js', 'js/recortes-tarea.js', 'js/datos.js', 'js/vendor/supabase.js', 'js/avisos.js', 'js/identidad.js', 'js/personas.js', 'js/calculos.js', 'js/normativa.js', 'js/config.js', 'js/novedades.js', 'js/actualizar.js', 'js/campos.js', 'js/marca.js', 'js/formularios.js', 'js/fecha.js',
-  'js/fluido.js', 'js/tiras.js', 'js/menu.js', 'js/escritorio.js', 'js/escritorio/clasificacion.js', 'js/escritorio/cuotas.js', 'js/escritorio/disponibilidad.js', 'js/escritorio/evento.js', 'js/escritorio/eventos.js', 'js/escritorio/inicio.js', 'js/escritorio/multas.js', 'js/escritorio/partido.js', 'js/escritorio/partidos.js', 'js/escritorio/piezas.js', 'js/escritorio/plantilla.js', 'js/escritorio/tecnicos.js', 'js/pendientes.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/excel-hojas.js', 'js/excel-propio.js', 'js/excel-ventana.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js', 'js/vistas/multas-mes.js',
+  'js/fluido.js', 'js/tiras.js', 'js/menu.js', 'js/escritorio.js', 'js/escritorio/clasificacion.js', 'js/escritorio/cuotas.js', 'js/escritorio/disponibilidad.js', 'js/escritorio/evento.js', 'js/escritorio/eventos.js', 'js/escritorio/inicio.js', 'js/escritorio/multas.js', 'js/escritorio/partido.js', 'js/escritorio/partidos.js', 'js/escritorio/piezas.js', 'js/escritorio/plantilla.js', 'js/escritorio/tecnicos.js', 'js/pendientes.js', 'js/particulas.js', 'js/graficos.js', 'js/insights.js', 'js/excel.js', 'js/excel-hojas.js', 'js/excel-propio.js', 'js/excel-ventana.js', 'js/pdf.js', 'js/papel.js', 'js/informe.js', 'js/cartel.js', 'js/cartel/lienzo.js', 'js/cartel/disenos.js', 'js/cartel/piezas.js', 'js/cartel/datos.js', 'js/cartel/disenador.js', 'js/cartel/indice.js', 'js/cartel/indice-reglas.js', 'js/cartel/suelta.js', 'js/cartel/recorte.js', 'js/cartel/tinta.js', 'js/cartel/figuras.js', 'js/cartel/figuras-tarea.js', 'js/vistas/imagenes.js', 'css/cartel.css', 'resources/fonts/cartel-cdv.woff2', 'js/vistas/cromo.js', 'js/vistas/portada.js', 'js/vistas/comunes.js', 'js/vistas/inicio.js', 'js/vistas/plantilla.js', 'js/vistas/jugador.js', 'js/vistas/tecnico.js', 'js/vistas/multas.js', 'js/vistas/podio-multas.js', 'js/vistas/multas-mes.js',
   'js/vistas/partidos.js', 'js/vistas/temporada.js', 'js/vistas/clasificacion.js', 'js/vistas/fotos.js', 'js/fotos.js', 'js/fotos/estilos.js', 'js/fotos/visor.js', 'js/fotos/subir.js', 'js/fotos/preparar.js', 'js/fotos/recortar.js', 'js/vistas/fotos-partido.js', 'css/fotos.css', 'js/vistas/jornadas.js', 'js/vistas/partido.js', 'js/vistas/alineacion.js', 'js/vistas/apuntes.js', 'js/vistas/convocatoria.js', 'js/vistas/lecturas.js', 'js/vistas/estadisticas.js',
   'js/indumentaria.js', 'js/tiempo.js', 'js/presencia.js', 'js/activos.js', 'js/charla.js', 'js/charla-gestores.js', 'css/charla.css', 'js/disponibilidad.js', 'js/asistencia.js', 'js/lista.js', 'css/lista.css', 'js/asistencia-piezas.js', 'js/vistas/asistencia.js', 'css/asistencia.css', 'js/vistas/disponibilidad.js', 'css/cuotas.css', 'js/cuotas.js', 'js/cuotas/calculos.js', 'js/cuotas/estilos.js', 'js/cuotas/formularios.js', 'js/vistas/cuotas.js',
   'css/wrapped.css', 'resources/fonts/rotulo-cdv.woff2', 'js/wrapped.js', 'js/wrapped/calculos.js', 'js/wrapped/escenas.js', 'js/wrapped/visor.js', 'js/wrapped/particulas.js', 'js/wrapped/carta.js', 'js/wrapped/imagen.js',
@@ -22,6 +22,8 @@ const ARCHIVOS = [
   // Entrenos (solo gestores): se guardan igual, para usarlos en el campo sin cobertura.
   'css/entrenos.css', 'js/ejercicios.js', 'js/entrenos/estilos.js', 'js/entrenos/iconos.js', 'js/entrenos/campo.js', 'js/entrenos/catalogo.js', 'js/entrenos/datos.js', 'js/entrenos/agenda.js', 'js/entrenos/formularios.js', 'js/entrenos/hoja.js',
   'js/vistas/entrenos.js', 'js/vistas/entreno.js', 'js/vistas/pizarra.js', 'js/vistas/directo.js',
+  // Inteligencia deportiva (solo gestores), dentro de Datos.
+  'css/inteligencia.css', 'js/vistas/inteligencia.js', 'js/vistas/pestanas-datos.js', 'js/inteligencia/estilos.js', 'js/inteligencia/piezas.js', 'js/inteligencia/calculos.js', 'js/inteligencia/simular.js', 'js/inteligencia/plantel.js', 'js/inteligencia/equipo.js', 'js/inteligencia/simulador.js', 'js/inteligencia/vestuario.js', 'js/inteligencia/adn.js',
   // Entrenos de la plantilla: la semana y la estrategia, para repasarla también sin cobertura.
   'css/vestuario.css', 'js/entrenos/estilos-vestuario.js', 'js/entrenos/vestuario.js', 'js/entrenos/viva.js', 'js/vistas/vestuario.js', 'js/vistas/jugada.js',
 ];
@@ -67,6 +69,8 @@ self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // El recorte de fotos pesa mucho: lo guarda js/cartel/figuras-tarea.js aparte, para no repetirlo en cada versión.
+  if (/\/resources\/recorte\/.+\.(onnx|wasm)$/.test(url.pathname)) return;
   if (request.mode === 'navigate' && url.origin === location.origin) e.respondWith(deCache('./'));
   else if (url.origin === location.origin) e.respondWith(deCache(request, true));
   // Los datos de Supabase no pasan por aquí: los guarda la app (js/datos.js).

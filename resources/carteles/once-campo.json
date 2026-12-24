@@ -1,0 +1,23 @@
+{
+  "nombre": "Campo",
+  "para": ["ONCE"],
+  "orden": 100,
+  "letra": "impacto",
+  "letraDatos": "dato",
+  "sinFoto": true,
+  "grano": 1,
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/epica.svg" },
+    { "tipo": "imagen", "src": "fondos/focos.webp", "tinta": "principal+claro.62", "mezcla": "screen", "x": "-3.7%", "y": "-4.44%", "w": 1160, "h": 1100, "opacidad": 0.8 },
+    { "tipo": "imagen", "src": "fondos/humo.webp", "tinta": "principal+claro.12", "mezcla": "screen", "opacidad": 0.35, "llena": true },
+    { "tipo": "pila", "x": 56, "w": 968, "arriba": 58, "abajo": 50, "alta": {"arriba": 190, "abajo": 200}, "capas": [
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 170, "a": "center", "colores": ["claro"], "metal": true, "gasta": "fondos/letra-gastada.webp", "sombra": "noche/.8" },
+      { "tipo": "equipos", "antes": 26, "alto": 36, "a": "center" },
+      { "tipo": "linea", "antes": 18, "alto": 26, "partes": ["{competicion}", "{fecha}", "{hora}", "{campo}"], "a": "center", "color": "claro" },
+      { "tipo": "frase", "antes": 18, "alto": 26, "a": "center", "color": "principal+claro.45" },
+      { "tipo": "campo", "estira": true, "antes": 44 },
+      { "tipo": "nombres", "de": "suplentes", "antes": 30, "alto": 25, "cabeza": 0.8, "color": "claro", "titular": "principal+claro.45", "a": "center" }
+    ] },
+    { "tipo": "imagen", "src": "fondos/chispas.webp", "tinta": "principal+claro.7", "mezcla": "screen", "opacidad": 0.4, "llena": true }
+  ]
+}

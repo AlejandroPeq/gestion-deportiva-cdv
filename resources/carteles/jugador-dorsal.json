@@ -1,0 +1,34 @@
+{
+  "nombre": "Dorsal",
+  "para": ["JUGADOR"],
+  "orden": 150,
+  "letra": "impacto",
+  "letraDatos": "dato",
+  "sinFoto": true,
+  "efecto": "color",
+  "grano": 1.2,
+  "grupos": {
+    "1": [
+      [{ "x": 0.5, "y": 0.7, "h": 0.6, "alta": {"y": 0.71, "h": 0.72} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "color", "color": "claro+noche.04" },
+    { "tipo": "imagen", "src": "fondos/bandera-franja-1.webp", "tinta": "acento" },
+    { "tipo": "imagen", "src": "fondos/bandera-franja-2.webp", "tinta": "principal+noche.08" },
+    { "tipo": "imagen", "src": "fondos/bandera-sombra.webp", "tinta": "noche", "mezcla": "multiply", "opacidad": 0.68 },
+    { "tipo": "imagen", "src": "fondos/bandera-brillo.webp", "mezcla": "screen" },
+    { "tipo": "imagen", "src": "fondos/bandera-pie.svg", "opacidad": 0.7 },
+    { "tipo": "texto", "texto": "{dorsal}", "x": 60, "w": 960, "y": 90, "alto": 620, "a": "center", "color": "claro", "metal": true, "gasta": "fondos/letra-gastada.webp", "sombra": "noche/.85", "alta": {"y": 300} },
+    { "tipo": "composicion", "sombra": "noche/.8" },
+    { "tipo": "imagen", "src": "fondos/bandera-pie.svg" },
+    { "tipo": "pila", "x": 64, "w": 952, "arriba": 60, "abajo": 58, "alinea": "abajo", "alta": {"arriba": 190, "abajo": 200}, "capas": [
+      { "tipo": "texto", "texto": "{titular}", "alto": 34, "a": "center", "color": "claro/.85", "espacio": 0.16 },
+      { "tipo": "texto", "texto": "{jugador}", "letra": "impacto", "alto": 200, "a": "center", "color": "claro", "antes": 26 },
+      { "tipo": "cifras", "alto": 88, "a": "center", "antes": 34, "color": "claro", "segundo": "claro" },
+      { "tipo": "equipos", "alto": 38, "a": "center", "antes": 32, "color": "claro" },
+      { "tipo": "linea", "partes": ["{competicion}", "{fecha}"], "alto": 26, "a": "center", "antes": 18, "color": "claro" },
+      { "tipo": "frase", "antes": 18, "alto": 27, "a": "center", "color": "claro/.85" }
+    ] }
+  ]
+}

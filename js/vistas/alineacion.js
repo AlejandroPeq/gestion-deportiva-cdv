@@ -2,9 +2,9 @@
 // Trabaja sobre un borrador que solo se envía al pulsar Guardar.
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
 import { porPosicion, impedimentos, dorsales, FORMACIONES, huecoLibre, colocarOnce } from '../calculos.js';
-import { FORMACION } from '../config.js';
+import { FORMACION, CARTEL } from '../config.js';
 import { amplia } from '../escritorio.js';
-import { html, icono, alias, avatar, vacio, mensaje, fichas, confirmar } from '../ui.js';
+import { html, icono, alias, avatar, vacio, mensaje, fichas, confirmar, traer } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
 
 const NUEVO = { titular: false, minutos: 0, goles: 0, amarillas: 0, roja: false, pos_x: null, pos_y: null };
@@ -149,7 +149,9 @@ export default {
         <section><header class="titulo-seccion"><h2>Once</h2><span>${once.length} de ${MAX_TITULARES}</span></header>
           ${fichas('formacion', FORMACIONES.map(f => [f, f]), formacion, 'Formación')}
           ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y, datos: jugado ? { ...v, asistencias: asistencias.get(k) } : {} })), true, amplia())}
-          <p class="nota">${once.length ? sugerido ? 'El acta no dice dónde jugó cada uno: están puestos según su posición habitual. Arrástralos si hace falta y guarda.' : 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p>${amplia() && banco(dorsal)}</section>
+          <p class="nota">${once.length ? sugerido ? 'El acta no dice dónde jugó cada uno: están puestos según su posición habitual. Arrástralos si hace falta y guarda.' : 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p>
+          ${CARTEL.activo && once.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="cartel">${icono('compartir')}<span><strong>${CARTEL.textos.boton[0]}</strong><small>${CARTEL.textos.boton[1]}</small></span>${icono('siguiente')}</button>`}
+          ${amplia() && banco(dorsal)}</section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
           ${jugado && once.some(([, v]) => !v.minutos) && html`<button type="button" class="boton ancho" data-accion="noventa">Poner 90 minutos a los titulares</button>`}
           ${jugado && html`<a class="boton ancho" href="#/partido/${id}/datos">${icono('estadisticas')}Apuntar más datos</a>`}
@@ -193,6 +195,15 @@ export default {
       const { lista } = colocarOnce(titulares().map(([k]) => ({ k, jugador: jugador(k) })), [formacion]);
       lista.forEach(({ k, pos_x, pos_y }) => Object.assign(borrador.get(k), { pos_x, pos_y }));
       return 'repintar';
+    },
+    /** Con lo que se ve en la pantalla, aunque no se haya guardado. */
+    async cartel(b) {
+      const faltan = MAX_TITULARES - titulares().length;
+      if (faltan) return mensaje(`Completa el once para crear el cartel: ${faltan === 1 ? 'falta uno' : `faltan ${faltan}`}.`);
+      const dorsal = dorsales(estado), acta = new Map(estado.participaciones.filter(x => x.partido_id === id).map(x => [x.jugador_id, x.dorsal]));
+      const gente = [...borrador].map(([k, v]) => ({ jugador: jugador(k), dorsal: acta.get(k) ?? dorsal(jugador(k)), titular: v.titular, x: v.pos_x, y: v.pos_y })).filter(x => x.jugador);
+      b.disabled = true;
+      try { await (await traer(() => import('../cartel.js'))).abrirCartel(partido(id), gente); } finally { b.disabled = false; }
     },
     async guardar() {
       const p = partido(id);
