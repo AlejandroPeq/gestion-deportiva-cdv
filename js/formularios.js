@@ -577,7 +577,10 @@ function infoDatos() {
         ${fila('Versión de la app', VERSION_APP === 'desarrollo' ? 'Copia de tu ordenador, sin publicar' : VERSION_APP)}
       </ul><button type="button" class="boton" data-novedades>${icono('informe')}Ver las novedades</button>`,
     alMontar(form, { cerrar }) {
-      form.querySelector('[data-novedades]').addEventListener('click', () => { cerrar(); conVolver(() => { volverCuenta(); infoDatos(); }); verNovedades(); });
+      form.querySelector('[data-novedades]').addEventListener('click', async () => {
+        const todas = await traer(() => import('./novedades.js')).catch(e => { mensaje(e.message, { error: true }); });
+        if (todas) { cerrar(); conVolver(() => { volverCuenta(); infoDatos(); }); verNovedades(todas); }
+      });
     },
   });
 }

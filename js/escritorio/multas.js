@@ -2,7 +2,7 @@
 // (pendientes) o qué se repite más (historial). El podio es el de siempre (js/vistas/podio-multas.js).
 import { estado } from '../datos.js';
 import { morosos, multasTemporada, recientes, total, recargables, multado, multadoClave, fueraDePlazo, bloquea, agrupar } from '../calculos.js';
-import { html, icono, alias, avatar, euros, plural, vacio, segmentos, dia, fichas } from '../ui.js';
+import { html, alias, avatar, euros, plural, vacio, segmentos, dia } from '../ui.js';
 import { flotante, buscador, montarBuscador, borrarBusqueda, coincide } from '../vistas/comunes.js';
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { cabeza, cifras, tabla, persona, chip, panel } from './piezas.js';

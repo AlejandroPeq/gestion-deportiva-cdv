@@ -23,6 +23,8 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-24', puntos: [
+    { seccion: 'app', titulo: 'La guía, al día', texto: 'Las animaciones ya enseñan la app como es ahora, y hay un tema nuevo sobre el ordenador y la tablet. Está en el botón de tu cuenta.' },
+    { seccion: 'app', titulo: 'Guía para llevar un partido y usar Studio', texto: 'Dos temas nuevos: las opciones del partido, con su asistencia y sus multas, y cómo hacer un cartel paso a paso.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Inteligencia deportiva', texto: 'Una pestaña nueva en Datos, solo para gestores: en qué somos fuertes, quién pesa más, cómo está el vestuario y cuál es el ADN del equipo.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Simulador de clasificación', texto: 'Dentro de Inteligencia deportiva: pon resultados a las próximas jornadas y mira cómo se mueve la tabla y dónde acabaríamos. No guarda nada.', gestores: true },
     { seccion: 'cuotas', titulo: 'Studio: carteles para redes', texto: 'En Club > Studio creas el cartel del once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. Sube fotos sueltas, que no se guardan, o usa las de los jugadores: tocas a la persona, la app la recorta, la amplía y le pone el efecto. También hay diseños sin fotos. El del once también está en Alineación.', gestores: true },

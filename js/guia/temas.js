@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO, WRAPPED } from '../config.js';
+import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO, WRAPPED } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -22,7 +22,14 @@ export const GRUPOS = [
         [9.2, 'Volver arriba', 'Al bajar aparece una flecha: un toque y vuelves al principio.'],
         [11.8, 'Tu cuenta', 'El círculo de arriba a la derecha: quién eres, lo que tienes pendiente, tus avisos y esta guía.'],
       ],
-      notas: [['Un número azul en el menú', 'Es lo que tienes pendiente: confirmar una convocatoria, decir si puedes ir, un evento, una multa o una cuota. Al abrir el menú ves en qué sección está.'], ['En ordenador y tablet', 'El menú está siempre a la izquierda, con todas las secciones, y las pestañas, arriba. Tu cuenta es el círculo de abajo a la izquierda. En las tablas, toca una cabecera para ordenar; otro toque le da la vuelta y el tercero deja el orden de siempre.'], ['Sin conexión', 'La app se abre igual y enseña los últimos datos guardados. Arriba te avisa de que no hay red.']] },
+      notas: [['Un número azul en el menú', 'Es lo que tienes pendiente: confirmar una convocatoria, decir si puedes ir, un evento, una multa o una cuota. Al abrir el menú ves en qué sección está.'], ['Sin conexión', 'La app se abre igual y enseña los últimos datos guardados. Arriba te avisa de que no hay red.']] },
+    { id: 'grande', icono: 'ordenador', titulo: 'En ordenador y tablet', resumen: 'Más a la vista y con tablas', escena: equipo('escenaGrande'),
+      pasos: [
+        [0, 'El menú, siempre a la izquierda', 'Con todas las secciones. Las pestañas van arriba y tu cuenta, abajo a la izquierda.'],
+        [4.1, 'Ordena las tablas', 'Toca una cabecera. Otro toque le da la vuelta y el tercero deja el orden de siempre.'],
+        [7.1, 'El detalle, al lado', 'Toca a un jugador o un partido y se abre junto a la lista, sin salir de ella.'],
+      ],
+      notas: [['La tablet en vertical', 'El menú se queda en los iconos para dejar más sitio. Al girarla, la pantalla se recoloca sola.']] },
     { id: 'quien', icono: 'usuario', titulo: 'Di quién eres', resumen: 'Tu nombre, tu PIN y tu foto', escena: equipo('escenaQuien'),
       pasos: [
         [0, 'Busca tu nombre', 'En tu cuenta, toca «¿Quién eres?». Los jugadores están por líneas y el cuerpo técnico, en su pestaña. También puedes buscar.'],
@@ -66,11 +73,11 @@ export const GRUPOS = [
         ['¿Partido sin hora?', 'Se enseña la mínima y la máxima del día. Cuando se sepa la hora, sale la de ese rato.']] },
     { id: 'plantilla', icono: 'plantilla', titulo: 'Plantilla', resumen: 'Los cromos y la ficha de cada uno', escena: equipo('escenaPlantilla'),
       pasos: [
-        [0, 'Pasa los cromos', 'Desliza con el dedo. También puedes buscar por nombre o dorsal y filtrar por posición.'],
+        [0, 'Pasa los cromos', 'Desliza con el dedo. Cada uno lleva sus partidos, minutos, goles, asistencias y tarjetas. También puedes buscar por nombre o dorsal y filtrar por posición.'],
         [4.4, 'Abre una ficha', 'Toca un cromo. Sus minutos salen partido a partido: toca una barra para ver el detalle.'],
         [8.8, 'Cambia de pestaña', 'Estadísticas compara a cada jugador con el resto. En Multas ves las suyas.'],
       ],
-      notas: [['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.'],
+      notas: [['Los porteros', 'Su cromo dice en cuántos partidos ha ido convocado y los goles que ha encajado.'], ['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.'],
         ...(PRESENCIA.activo ? [['El halo verde', `Rodea la foto de quien tiene la app abierta en ese momento, en todas las pantallas, y se apaga solo al salir.${PRESENCIA.ven === 'TODOS' ? '' : ' Lo ven quienes han dicho quién son y los gestores.'}`]] : [])] },
     ...(PRESENCIA.activo && CHAT.activo && CHAT.entrada ? [{ id: 'mensajes', icono: 'charla', titulo: 'Mensajes', resumen: 'Escribe a quien está en la app', escena: equipo('escenaMensajes'),
       pasos: [
@@ -96,7 +103,7 @@ export const GRUPOS = [
         ['Los gestores', 'Pueden poner o corregir la fecha de cualquiera con el lápiz de su ficha.']] },
     { id: 'partidos', icono: 'partidos', titulo: 'Partidos', resumen: 'Calendario, resultados y clasificación', escena: equipo('escenaPartidos'),
       pasos: [
-        [0, 'Elige cómo verlos', 'En lista, en una línea de tiempo o por meses.'],
+        [0, 'Elige cómo verlos', 'Con los tres iconos de arriba: en una línea de tiempo, en lista o por meses.'],
         [4.7, 'Entra en un partido', 'El once sobre el campo, con los goles, las asistencias y las tarjetas de cada uno.'],
         [9.3, 'La clasificación', 'Toca un equipo para ver su detalle. En Resultados está también el resto del grupo.'],
       ],
@@ -112,7 +119,7 @@ export const GRUPOS = [
     { id: 'estrategia', icono: 'pizarra', titulo: 'Entrenos y estrategia', resumen: 'Tus entrenos y las jugadas para aprender', escena: estrategia('escenaEstrategia'),
       pasos: [
         [0, 'Tu próximo entreno', 'En Entrenos lo tienes en grande, con la cuenta atrás. Di si vas con un toque y, si no, cuéntales el motivo.'],
-        [4.1, 'Las jugadas del equipo', 'En la pestaña Estrategia están los córners, las faltas y lo que compartan los entrenadores. El anillo dice cuántas te sabes.'],
+        [3.7, 'Las jugadas del equipo', 'En la pestaña Estrategia están los córners, las faltas y lo que compartan los entrenadores. El anillo dice cuántas te sabes.'],
         [7.9, 'Repásala', 'Se mueve sola. Párala, mírala fase a fase o a cámara lenta. El halo blanco eres tú.'],
         [10.9, 'Me la sé', 'Márcala cuando la tengas aprendida. Si la cambian, vuelve a salir para repasar.'],
       ],
@@ -123,7 +130,7 @@ export const GRUPOS = [
         [3, 'Mira si vas', 'Arriba te dice si estás convocado, con la hora y el lugar de la convocatoria.'],
         [5.4, 'Toca «La he leído»', 'Confirma toda la plantilla, vayas convocado o no. Así se sabe quién falta.'],
       ],
-      notas: [['Qué ropa llevar', 'En la pestaña «Indumentaria», un maniquí lleva puesto lo que hay que ponerse para jugar. Detrás asoma el del portero: tócalo y se cambian el sitio. Si debajo sale «Trae también, por si acaso», mete también esas prendas. En «Lleva también» está lo demás que hay que traer.'], ['Si cambia algo', 'Cuando se publican cambios hay que volver a confirmarla.'], ['¿Te has equivocado?', 'Toca «Desmarcar» en tu tarjeta.']] },
+      notas: [['Qué ropa llevar', 'En la pestaña «Indumentaria», un maniquí lleva puesto lo que hay que ponerse para jugar. Detrás asoma el del portero: tócalo y se cambian el sitio. Si debajo sale «Trae también, por si acaso», mete también esas prendas. En «Lleva también» está lo demás que hay que traer, como la mochila, las espinilleras o el DNI.'], ['Si cambia algo', 'Cuando se publican cambios hay que volver a confirmarla.'], ['¿Te has equivocado?', 'Toca «Desmarcar» en tu tarjeta.']] },
     { id: 'multas', icono: 'multas', titulo: 'Multas', resumen: 'Quién debe, plazos y podio', escena: equipo('escenaMultas'),
       pasos: [
         [0, 'Lo que está por cobrar', 'El total del equipo y quién debe qué.'],
@@ -209,10 +216,19 @@ export const GRUPOS = [
     { id: 'quien-puede', icono: 'disponible', titulo: 'Con quién cuentas', resumen: 'La disponibilidad de la plantilla', escena: cuentas('escenaQuienPuede'),
       pasos: [
         [0, 'Cuántos pueden ir', 'Dentro del partido, en Disponibilidad, y por posición. Toca a un jugador para contestar por él.'],
-        [3.2, 'Avisa a los que faltan', 'Les llega una notificación para que contesten.'],
-        [6.9, 'Convoca con eso', 'En la convocatoria, cada uno lleva lo que ha dicho y puedes marcar a todos los que pueden.'],
+        [3.2, 'Avisa a los que faltan', 'Con el círculo «Avisar» les llega una notificación. «Compartir» manda el recuento por WhatsApp.'],
+        [6.4, 'Convoca con eso', '«Convocar» abre la convocatoria: cada uno lleva lo que ha dicho y puedes marcar a todos los que pueden.'],
       ],
       notas: [['También en los entrenos', 'En Asistencia, quien ha dicho que no puede sale ya como «no viene», con su motivo.'], ['Aviso automático', 'La app pregunta sola a quien no ha contestado cuando se acerca el partido.'], ['Quien no paga', 'Si no es convocable por una multa, sale en «No pueden» con el motivo, aunque haya dicho que puede. Al pagar vuelve a contar su respuesta. Lo mismo quien tiene una sanción deportiva para ese partido.']] },
+    { id: 'partido-gestor', icono: 'ajustes', titulo: 'Llevar un partido', resumen: 'Todo desde su cartel', escena: gestores('escenaPartidoGestor'),
+      pasos: [
+        [0, 'Las acciones, en círculos', 'Sobre el cartel del partido: convocatoria, alineación, datos, multa, fotos y editar. Un check señala lo que ya está publicado.'],
+        [3.2, 'Corrige los datos', 'Con «Editar» cambias la fecha, la hora y el campo, también en los de liga. Lo tuyo manda sobre la RFFM.'],
+        [9.7, 'Pasa lista', 'En Asistencia salen los convocados. Marca el reloj a quien llegue tarde y la multa se pone sola.'],
+      ],
+      notas: [['Partido, Asistencia y Resumen', 'Partido tiene lo que se prepara: disponibilidad, convocatoria y once. Resumen, cómo fue, con el informe en PDF.'],
+        ['Si la RFFM cambia la fecha', 'El partido te avisa y eliges: te quedas con la tuya o vuelves a sus datos.'],
+        ['Igual en eventos y entrenos', 'Sus acciones también son círculos sobre el cartel: editar, avisar, compartir, PDF, repetir…']] },
     { id: 'crear-partido', icono: 'partidos', titulo: 'Crear un amistoso', resumen: 'Partidos que no están en la RFFM', escena: gestores('escenaCrearPartido'),
       pasos: [
         [0, 'Toca «+ Partido»', 'Está en Partidos. Los de liga no hay que crearlos: llegan solos de la RFFM.'],
@@ -223,14 +239,13 @@ export const GRUPOS = [
       notas: [['Sube fotos de cualquier partido', `Desde que empieza, el partido tiene el botón «Fotos» en su cartel. ${FOTOS.porPartido ? `Caben ${FOTOS.porPartido} por partido: elige las mejores. Se` : 'Se'} reducen solas y se avisa al equipo. Antes de subirlas, toca una para recortarla o girarla.`], ['Ordena y cambia las que ya hay', 'Con fotos subidas, «Fotos» abre las de ese partido. Mantén pulsada una y arrástrala para cambiarla de sitio: la primera es la portada. Toca una o varias para cambiarlas, recortarlas o eliminarlas.'],
         ['Un campo que no está en la lista', 'Escribe su dirección, o su nombre seguido del enlace de Compartir de Google Maps. Con eso sale «Cómo llegar», y el enlace no se ve en la app.'],
         ['No cuenta para la liga', 'Los amistosos no suman puntos ni entran en las estadísticas de los jugadores. Se consultan aparte, en Datos.'],
-        ['Editar o eliminar', 'Desde el propio partido, en «Editar». Si lo eliminas, sus multas se conservan.'],
-        ['Corregir uno de liga', 'También con «Editar»: la fecha, la hora, el campo y su dirección. Lo tuyo manda sobre la RFFM. Si ella pone después otra fecha, el partido te avisa, y puedes volver a sus datos.']] },
+        ['Editar o eliminar', 'Desde el propio partido, en «Editar». Si lo eliminas, sus multas se conservan.']] },
     { id: 'convocar', icono: 'campana', titulo: 'Preparar la convocatoria', resumen: 'Convocar, publicar y avisar', escena: gestores('escenaConvocar'),
       pasos: [
         [0, 'Marca a los convocados', 'Desde el partido, en Convocatoria. Ahí mismo pones la hora y el lugar.'],
         [4.2, 'Publícala', 'Hasta entonces es un borrador que solo ven los gestores. Al publicar llega un aviso al equipo.'],
         [7.6, 'Mira quién la ha leído', 'Va contando las confirmaciones de toda la plantilla.'],
-        [10.2, 'Avisa o compártela', '«Avisar» llega a quien falta por leerla. «Compartir» la manda al grupo con el enlace.'],
+        [10.2, 'Avisa o compártela', 'Con los círculos de su tarjeta: «Avisar» llega a quien falta por leerla. «Compartir» la manda al grupo con el enlace.'],
       ],
       notas: [['Qué falta', 'El círculo junto al título avanza según preparas la convocatoria. Tócalo para ver los pasos y ve a cada uno desde ahí. Los convocados se completan con 18 o, si hay menos disponibles, con todos ellos; puedes marcar a más. La indumentaria cuenta cuando la abres, porque viene propuesta del último partido. Solo te orienta: puedes publicar aunque falte algo.'], ['En ordenador y tablet', 'Los convocados y la indumentaria salen a la vez, sin pestañas. En una pantalla ancha, los jugadores van en dos columnas y la indumentaria, al lado. Los botones de guardar y publicar están arriba a la derecha.'], ['La indumentaria', 'En la pestaña «Indumentaria», toca el maniquí o las prendas de al lado para cambiar camiseta, pantalón y medias, y abajo marca chándal, sudadera, camiseta de entreno o abrigo. Toca al portero, detrás, para elegir la suya: con la camiseta, el pantalón y las medias van a juego. Si dudas con el color, toca «Añadir por si acaso», marca las prendas de repuesto y pulsa «Listo»: vale solo para ese partido. Empieza con la del último partido y se publica con la convocatoria.'], ['Si cambias algo', 'Al publicar los cambios, todos tienen que volver a confirmar.'], ['Retirar o eliminar', '«Guardar borrador» guarda lo elegido sin que lo vean los jugadores. «Retirar» oculta la que ya está publicada sin perder nada. La papelera, al lado de publicar, elimina la convocatoria: borra los convocados, el once, la hora, el lugar y la indumentaria.']] },
     { id: 'once', icono: 'campo', titulo: 'Colocar el once', resumen: 'Formación y posiciones', escena: gestores('escenaOnce'),
@@ -246,7 +261,21 @@ export const GRUPOS = [
         [2.3, 'La app consulta la RFFM', `${HORARIO_RFFM}. Recoge el acta, si ya está publicada.`],
         [4.8, 'Llega el acta', 'Goles y tarjetas pasan a ser los oficiales y ya no se pueden cambiar.'],
       ],
-      notas: [['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Studio: carteles para redes', 'En Club > Studio creas la previa, el once, el resultado, la victoria y más, sin fotos o con una composición de varias. Con «Subir fotos» pones las que quieras: no se guardan. Si sale más gente, toca a quien quieras recortar, o elige «Todo el grupo», y corrige los bordes con «Borrar» y «Recuperar». El del once también está en Alineación.'], ['Informe en PDF', 'Desde la hora del partido, en su pestaña Resumen puedes sacar un informe con el once, los números y los jugadores.']] },
+      notas: [['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Informe en PDF', 'Desde la hora del partido, en su pestaña Resumen puedes sacar un informe con el once, los números y los jugadores.']] },
+    ...(CARTEL.activo ? [{ id: 'studio', icono: 'camara', titulo: CARTEL.textos.pestana, resumen: 'Carteles para las redes del equipo', escena: gestores('escenaStudio'),
+      pasos: [
+        [0, 'Elige qué anuncias', `En Club > ${CARTEL.textos.pestana}: la previa, el once, el resultado, la victoria, la convocatoria o el jugador del partido. Los datos salen solos.`],
+        [2.6, 'Sube tus fotos', 'Una o varias. Solo se usan para esa imagen: no se guardan ni salen de tu móvil.'],
+        [4, 'Toca a quien quieras', 'La app lo separa del fondo. Si algo no queda bien, corrige el borde con «Borrar» y «Recuperar».'],
+        [9.2, 'Cambia de diseño', 'Toca otro y la imagen se rehace. También puedes mover la foto, cambiarle el efecto y elegir qué datos salen.'],
+        [13.4, 'Compártela', 'Para una publicación o una historia, según el formato que elijas.'],
+      ],
+      notas: [['Foto de equipo', 'Si salís todos juntos, elige «Todo el grupo»: se recorta a la vez y salen primero los diseños pensados para eso.'],
+        ['Sin fotos', 'También hay diseños que van solos, con el escudo y los datos.'],
+        ['El escudo del rival', 'Sale en blanco y negro. Más abajo eliges el original, uno de un solo color o su nombre.'],
+        ['El cartel del once', 'También está en Alineación, con el once que tengas puesto.'],
+        ['Menores', 'Si sale alguno, la app te lo recuerda: asegúrate de tener permiso de su familia.'],
+        ['La primera foto tarda más', 'Se descarga lo que hace falta para recortar. Las siguientes van más rápidas.']] }] : []),
     { id: 'inteligencia', icono: 'adn', titulo: 'Inteligencia deportiva', resumen: 'El equipo, el vestuario y el ADN', escena: gestores('escenaInteligencia'),
       pasos: [
         [0, 'El equipo', 'En Datos, abre Inteligencia deportiva: cómo vamos, en qué somos fuertes y quién pesa más.'],
@@ -273,14 +302,14 @@ export const GRUPOS = [
       pasos: [
         [0, 'Crea una cuota', 'El importe, hasta cuándo se puede pagar y a quién le toca.'],
         [3.8, 'Marca quién paga', 'Un toque en su cara. Si te equivocas, puedes deshacerlo.'],
-        [8, 'Avisa a quien falta', 'Con «Avisar» le llega una notificación al móvil con el importe y la fecha.'],
+        [8, 'Avisa a quien falta', 'Con la campana le llega una notificación al móvil con el importe y la fecha.'],
       ],
       notas: [['A quién le llega', 'A quien ha dicho quién es en su móvil y tiene activado «Mis multas y cuotas». Como mucho, una vez por hora.'], ['Si cambias el importe', 'A quien ya la ha pagado no se le toca.'], ['Las ve todo el equipo', 'Pero solo los gestores pueden cambiarlas.']] },
     { id: 'llevar-ropa', icono: 'ropa', titulo: 'Llevar la ropa', resumen: 'Pedidos, tallas y entregas', escena: ropa('escenaLlevarRopa'),
       pasos: [
         [0, 'Cuántas pedir', 'En Ropa, «Pedidos» tiene cada pedido con sus prendas; «Entregas», la plantilla prenda a prenda y sus tallas; «Personales», lo que pide cada uno por su cuenta. ' + 'Cada prenda dice cuántas hay de cada talla y quién no ha elegido aún. Avisa a los que faltan con «Avisar».'],
         [4.4, 'Un toque por paso', 'Las fases son Encargado, Recibido y Entregado, cada una con su fecha. En cada pedido, «Fases del pedido» tiene Encargar, Recibir y Entregar, que mueven a todos a la vez (y cada carta de prenda, solo esa prenda); con «Recibir», a cada uno le llega un aviso. Si un jugador confirma que ya la tiene, pasa a Entregado él solo.'],
-        [8, 'Uno a uno', 'Toca una cara para cambiar su talla, sus unidades o cómo va.'],
+        [8, 'Uno a uno', 'En «Entregas», toca una cara para cambiar su talla, sus unidades o cómo va.'],
       ],
       notas: [['El pedido de la temporada', 'Crea un pedido con «Pedido». Puedes copiar las prendas del anterior y se apuntan solas a toda la plantilla.'],
         ['Altas a mitad de temporada', 'Si alguien entra nuevo, toca «Repartir» en el pedido y se le apuntan las prendas para todos.'],
@@ -337,7 +366,7 @@ export const GRUPOS = [
         [4.1, 'Una sola lista', 'Toca el reloj si llegó tarde o la equis si no vino. Debajo eliges el motivo y la multa, con su importe.'],
         [8.7, 'Los gráficos', 'En Datos, la pestaña Entrenos: en Equipo, lo de todos; en Jugadores, cada uno y el ranking. También está en su ficha.'],
       ],
-      notas: [['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['La multa se pone sola', 'Al marcar un retraso, o una falta sin justificar, con el importe de la normativa. Debajo la cambias por otra o la quitas. Si corriges la lista, la multa se va con ella, salvo que esté pagada o alguien la haya editado.'], ['Igual en los partidos', 'Cada partido tiene las pestañas Partido, Asistencia y Resumen. En Asistencia, con la convocatoria publicada, sale la misma lista con los convocados. Los importes son los de partido, que son otros.'], ['También el cuerpo técnico', 'Sale al final de la lista, con los mismos botones y las mismas multas, sin sanción deportiva. No cuenta en los porcentajes de asistencia.'], ['Otra multa', 'Por el móvil o la ropa: toca un nombre y «Otra multa», o «Multa» entre las opciones del cartel.'],
+      notas: [['Los que vienen', 'En cronología y en lista salen los 4 próximos. El botón de debajo abre los demás.'], ['El porcentaje', 'Las lesiones y las enfermedades no lo bajan. Trabajo, estudios o vacaciones, sí.'], ['La multa se pone sola', 'Al marcar un retraso, o una falta sin justificar, con el importe de la normativa. Debajo la cambias por otra o la quitas. Si corriges la lista, la multa se va con ella, salvo que esté pagada o alguien la haya editado.'], ['Igual en los partidos', 'Cada partido tiene las pestañas Partido, Asistencia y Resumen. En Asistencia, con la convocatoria publicada, sale la misma lista con los convocados. Los importes son los de partido, que son otros.'], ['También el cuerpo técnico', 'Sale al final de la lista, con los mismos botones y las mismas multas, sin sanción deportiva. No cuenta en los porcentajes de asistencia.'], ['Otra multa', 'Por el móvil o la ropa: toca un nombre y «Otra multa», o «Multa» entre las opciones del cartel.'],
         ['Qué ve cada jugador', 'Solo su asistencia y sus motivos. Los de los demás los ven solo los gestores.'], ['Sin apuntar', 'En los entrenos antiguos, quien no estaba en la lista de ese día no cuenta. Tócalo en Asistencia para añadirlo.']] },
     { id: 'al-campo', icono: 'reloj', titulo: 'En el campo', resumen: 'Tu móvil, de cronómetro', escena: entrenos('escenaCampo'),
       pasos: [

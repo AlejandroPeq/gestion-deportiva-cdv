@@ -326,7 +326,7 @@ const ACCIONES = [
   ]],
   ['Abrir la app', 'Tocar una sección o una pestaña', 'todos', 'No consulta la base de datos: usa lo que ya está leído.', [
     ['app', 'Cambia la dirección', 'Por ejemplo #/multas. RUTAS, en js/app.js, dice qué fichero de js/vistas la dibuja.'],
-    ['app', 'Descarga esa pantalla la primera vez', 'Cada pantalla es un fichero y sale de la copia de sw.js.'],
+    ['app', 'Carga esa pantalla la primera vez', 'Cada pantalla es un fichero y sale de la copia de sw.js. Casi todas se preparan solas con la app ya abierta. Studio e Inteligencia deportiva, solo al abrirlas.'],
     ['app', 'La dibuja con los datos en memoria', 'Las cuentas (podios, medias, rachas) se hacen en el móvil, en js/calculos.js.'],
   ]],
   ['Abrir la app', 'Instalar una versión nueva', 'todos', 'El botón «Actualizar» de la ventana de novedades.', [
@@ -385,7 +385,12 @@ const ACCIONES = [
     ['fn', 'Lo entrega en directo', 'Por Supabase Realtime, al buzón secreto del otro: el de su móvil y, si es gestor, el de su cuenta. Si no está, se pierde.'],
     ['app', 'Al otro le sale arriba', 'Y a ti, «Le ha llegado».'],
   ]],
-  ['Botón del avatar', 'Guía de la app', 'todos', '', [
+  ['Inicio', 'Ver «Tu temporada»', 'jugador', 'Al acabar la primera vuelta y al acabar la liga, durante una semana.', [
+    ['cfg', 'Qué días sale y cuánto dura', 'WRAPPED, en js/config.js.'],
+    ['app', 'Hace las cuentas y las anima', 'js/wrapped/, con los datos ya leídos. No consulta ni guarda nada en el servidor.'],
+    ['app', 'Compartir la carta', 'La imagen se dibuja en el móvil. Solo sale de él si la compartes.'],
+  ]],
+  ['Botón del avatar', 'Guía de la app', 'todos', 'Los temas de gestores solo salen con sesión de gestor.', [
     ['app', 'Descarga la guía', 'js/guia.js. Los textos están en js/guia/temas.js y las animaciones en js/guia/escenas-*.js.'],
     ['cfg', 'Usa tu escudo, tus colores y tus plazos', 'De js/config.js y js/normativa.js.'],
     ['app', 'Recuerda los temas vistos', 'Solo en este móvil.'],
@@ -758,7 +763,7 @@ const CAMBIOS = [
   ['El texto de una notificación', 'avisos.json', ['Busca el aviso por su nombre, por ejemplo «convocatoria».', 'Cambia titulo o texto. Lo que va entre llaves, como {rival}, lo rellena la app: no lo renombres.', 'Lo que va entre corchetes solo sale si hay dato.'], 'subir', 'En unos 5 minutos sale con el texto nuevo.'],
   ['Los regalos de cumpleaños', 'js/config.js', ['En REGALOS: los días antes y después del cumple, el largo del mensaje, el campo de fondo, los envoltorios y lo que puede haber dentro.', 'Si cambias los días, el mensaje, cuántos envoltorios hay o las claves de lo que hay dentro, pon lo mismo en regalos_reglas(), en supabase/1_base_de_datos.sql, y ejecútalo.'], 'subir', ''],
   ['Tu temporada: el resumen de cada jugador', 'js/config.js', ['En WRAPPED: dias es cuánto tiempo sale en Inicio (7). En ediciones, desde fija el día de cada una; con null sale sola al acabar la primera vuelta y al acabar la liga.', 'Para verlo antes: en tu cuenta de gestor, «Tu temporada: vista previa».'], 'subir', ''],
-  ['Las imágenes para redes', 'js/config.js', ['En CARTEL: los colores, la letra, el escudo, los textos, los formatos y las clases de imagen (tipos).', 'Para un diseño nuevo, guarda una imagen JPG o PNG en resources/carteles/: sale sola en la app, con los textos, los escudos y las fotos encima. Para quitarlo, borra el fichero. Su LEEME.md explica el tamaño, los nombres y cómo afinarlo.', 'Los efectos de las fotos están en efectos. Cómo sale de entrada el escudo del rival, en escudoRival: gris, plano, color o sin.', 'Para que salga el escudo de un rival, guarda su imagen en resources/rivales/ y ponla en rivales con su código de la RFFM.'], 'subir', ''],
+  ['Studio: las imágenes para redes', 'js/config.js', ['En CARTEL: los colores, la letra, el escudo, los textos, los formatos y las clases de imagen (tipos).', 'Para un diseño nuevo, guarda una imagen JPG o PNG en resources/carteles/: sale sola en la app, con los textos, los escudos y las fotos encima. Para quitarlo, borra el fichero. Su LEEME.md explica el tamaño, los nombres y cómo afinarlo.', 'Los efectos de las fotos están en efectos. Cómo sale de entrada el escudo del rival, en escudoRival: gris, plano, color o sin.', 'Para que salga el escudo de un rival, guarda su imagen en resources/rivales/ y ponla en rivales con su código de la RFFM.'], 'subir', ''],
   ['Inteligencia deportiva y el simulador', 'js/config.js', ['En INTELIGENCIA: el nombre de la pestaña, los pesos de los determinantes y del índice del vestuario, cuántos partidos hacen falta para opinar, los tramos del partido y las identidades del ADN.', 'En simulador: las metas que salen al final, cuántos finales se juegan y el marcador que se pone al tocar un escudo.', 'Con activa: false, la pestaña no sale.'], 'subir', ''],
   ['Dejar de mandar un aviso', 'avisos.json', ['Pon "activo": false en ese aviso.'], 'subir', ''],
   ['Las amarillas que suponen sanción', 'js/config.js', ['En SANCION_TARJETAS: cuántas amarillas, partidos sin jugar y textos.', 'El aviso al móvil lleva su propio 5: cámbialo también en supabase/1_base_de_datos.sql y ejecútalo.'], 'subir', ''],
@@ -793,7 +798,7 @@ const CAMBIOS = [
   ['El horario de lectura de la RFFM', 'supabase/1_base_de_datos.sql, apartado 9', ['Cambia el horario en cron.schedule. Va en hora UTC: por eso cada una lleva dos horas y una condición con la de Madrid.', 'Cambia también HORARIO_RFFM, en js/config.js: es el texto que se enseña.'], 'sql', ''],
   ['El orden del menú', 'index.html', ['Mueve los enlaces de «Menú principal».'], 'subir', ''],
   ['Lo que cuenta la app al actualizarse', 'js/novedades.js', ['Añade un punto arriba, con su sección, título y texto.'], 'subir', ''],
-  ['Los textos de la guía', 'js/guia/temas.js', ['Cada paso lleva el segundo de la animación, el título y el texto.'], 'subir', ''],
+  ['La guía: textos y animaciones', 'js/guia/temas.js', ['Cada paso lleva el segundo de la animación, el título y el texto.', 'Las animaciones están en js/guia/escenas-*.js. El menú, los botones y las listas que se repiten, en js/guia/piezas.js: se cambian una vez y valen para todas.', 'Los colores, el escudo y los plazos salen solos de la configuración.'], 'subir', ''],
 ];
 
 // ===== Avisos: [cuándo sale, a quién] =====
@@ -832,7 +837,7 @@ const REPLICAR = [
     'En GitHub: Settings, Pages, Source: «GitHub Actions». No subas nada a <code>main</code> hasta el paso 5.',
   ]],
   ['Pon tu equipo en la app', [
-    '<code>js/config.js</code>: CLUB, MARCA, SEDE (tu campo), las prendas de ROPA, CARTEL (las imágenes para redes) e INTELIGENCIA (metas del simulador y zonas de la tabla). La camiseta dibujada es la del CDV: usa otro dibujo o fotos.',
+    '<code>js/config.js</code>: CLUB, MARCA, SEDE (tu campo), las prendas de ROPA, CARTEL (Studio) e INTELIGENCIA (metas del simulador y zonas de la tabla). La camiseta dibujada es la del CDV: usa otro dibujo o fotos.',
     '<code>resources/iconos</code>: tus cinco ficheros, con los mismos nombres.',
     '<code>manifest.webmanifest</code> e <code>index.html</code>: el nombre y la descripción.',
     '<code>js/normativa.js</code>, <code>js/cuotas.js</code> y <code>js/ejercicios.js</code>: adáptalos. <code>js/campos.js</code>: quita los campos del otro grupo.',

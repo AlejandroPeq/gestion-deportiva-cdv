@@ -1,8 +1,9 @@
-// Escenas de la guía para los gestores: convocar, el once, multas, bajas, eventos y cuenta.
+// Escenas de la guía para los gestores: el partido, convocar, el once, Studio, multas, bajas, eventos y cuenta.
 // Las de los datos del acta están en escenas-datos.js y las de Entrenos, en escenas-entrenos.js.
+import { CARTEL, CLUB } from '../config.js';
 import { linea } from '../escenas.js';
 import {
-  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, selector, fila, aviso, hojita, tapa,
+  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, enPestana, club, accion, selector, fila, aviso, hojita, tapa,
   BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
 } from './piezas.js';
 
@@ -16,14 +17,14 @@ export function escenaInteligencia() {
   const equipo = `${caja(12, 66, 176, 124, { r: 16, f: AZUL })}${texto(24, 88, 'Primeros en defensa,', { t: 12.5, peso: 600 })}${texto(24, 102, 'décimos en ataque', { t: 12.5, peso: 600, color: CLARO })}${barras}<path d="M28 150L70 146 110 132 150 128 172 134" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">${t.anim('stroke-dashoffset', [[0, 1], [1.4, 1], [2.6, 0]])}</path>`;
   const equipos = ['Racing', 'Cosmos', 'Nosotros', 'Atlético'], alto = 24;
   const sube = 5.6; // al ganar, pasamos del tercero al primero
-  const tabla = equipos.map((n, i) => `<g>${t.mover([[sube, [0, 0]], [sube + .7, [0, i === 2 ? -2 * alto : i < 2 ? alto : 0]]])}${caja(12, 110 + i * alto, 176, 21, { r: 8, f: i === 2 ? NOCHE : SUP2 })}${texto(24, 124.500 + i * alto, n, { t: 9, peso: i === 2 ? 700 : 500 })}${i === 2 ? `${entre(t, 0, sube, texto(178, 124.500 + i * alto, '26', { t: 9.5, peso: 700, ancla: 'end' }))}${entre(t, sube, null, texto(178, 124.500 + i * alto, '29', { t: 9.5, peso: 700, ancla: 'end' }))}` : texto(178, 124.500 + i * alto, [28, 27, 0, 24][i], { t: 9.5, ancla: 'end' })}</g>`);
-  const simulador = `${caja(12, 66, 176, 36, { r: 14, f: SUP2 })}${pulsa(t, 52, 84, 5.3, `${caja(16, 70, 70, 28, { r: 10, f: SUP3 })}${entre(t, 5.3, null, caja(16, 70, 70, 28, { r: 10, f: AZUL }))}${centro(51, 87.500, 'Nosotros', { t: 9 })}`)}${centro(149, 87.500, 'Racing', { t: 9 })}${entre(t, 0, 5.3, centro(100, 87.500, 'Empate', { t: 7.5, color: SUAVE }))}${entre(t, 5.3, null, centro(100, 88, '1 - 0', { t: 11, peso: 700 }))}${tabla.filter((_, i) => i !== 2).join('')}${tabla[2]}`;
+  const tabla = equipos.map((n, i) => `<g>${t.mover([[sube, [0, 0]], [sube + .7, [0, i === 2 ? -2 * alto : i < 2 ? alto : 0]]])}${caja(12, 110 + i * alto, 176, 21, { r: 8, f: i === 2 ? NOCHE : SUP2 })}${texto(24, 124.5 + i * alto, n, { t: 9, peso: i === 2 ? 700 : 500 })}${i === 2 ? `${entre(t, 0, sube, texto(178, 124.5 + i * alto, '26', { t: 9.5, peso: 700, ancla: 'end' }))}${entre(t, sube, null, texto(178, 124.5 + i * alto, '29', { t: 9.5, peso: 700, ancla: 'end' }))}` : texto(178, 124.5 + i * alto, [28, 27, 0, 24][i], { t: 9.5, ancla: 'end' })}</g>`);
+  const simulador = `${caja(12, 66, 176, 36, { r: 14, f: SUP2 })}${pulsa(t, 52, 84, 5.3, `${caja(16, 70, 70, 28, { r: 10, f: SUP3 })}${entre(t, 5.3, null, caja(16, 70, 70, 28, { r: 10, f: AZUL }))}${centro(51, 87.5, 'Nosotros', { t: 9 })}`)}${centro(149, 87.5, 'Racing', { t: 9 })}${entre(t, 0, 5.3, centro(100, 87.5, 'Empate', { t: 7.5, color: SUAVE }))}${entre(t, 5.3, null, centro(100, 88, '1 - 0', { t: 11, peso: 700 }))}${tabla.filter((_, i) => i !== 2).join('')}${tabla[2]}`;
   const aro = 2 * Math.PI * 36;
   const vestuario = `${caja(12, 66, 176, 128, { r: 16, f: CLARO })}<g transform="rotate(-90 62 130)"><circle cx="62" cy="130" r="36" fill="none" stroke="${TINTA}" stroke-opacity=".12" stroke-width="9"/><circle cx="62" cy="130" r="36" fill="none" stroke="${AZUL}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${aro}" stroke-dashoffset="${aro}">${t.anim('stroke-dashoffset', [[0, aro], [8.3, aro], [9.4, aro * .19]])}</circle></g>${centro(62, 139, '81', { t: 25, peso: 700, color: TINTA })}
     ${[['Entrenan', .81], ['Constantes', .68], ['Con minutos', .91]].map(([n, v], i) => aparece(t, 8.6 + i * .3, `${texto(112, 98 + i * 31, n, { t: 8, color: TINTA })}${caja(112, 103 + i * 31, 64, 5, { r: 2.5, f: '#c3ccec' })}${caja(112, 103 + i * 31, 64 * v, 5, { r: 2.5, f: AZUL })}`)).join('')}`;
   const onda = s => Array.from({ length: 49 }, (_, i) => `${i ? 'L' : 'M'}${(100 + s * 20 * Math.sin(Math.PI * i / 16)).toFixed(1)} ${(92 + i * 2.05).toFixed(1)}`).join('');
   const adn = `${caja(12, 65, 176, 133, { r: 16, f: NOCHE })}${centro(100, 82, 'Cerrojo', { t: 18, peso: 700 })}<path d="${onda(-1)}" fill="none" stroke="${AZUL}" stroke-width="2.6"/><path d="${onda(1)}" fill="none" stroke="${CIELO}" stroke-width="2.6"/>
-    ${[['Defiende', 'Ataca', -1], ['En casa', 'Fuera', -1], ['1.ª parte', '2.ª parte', 1]].map(([a, b, m], i) => aparece(t, 11.5 + i * .4, `<path d="M80 ${108.400 + i * 32.800}H120" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="${100 + m * 20}" cy="${108.400 + i * 32.800}" r="4.500" fill="#fff"/>${texto(72, 111.500 + i * 32.800, a, { t: 8.5, ancla: 'end', color: m < 0 ? BLANCO : SUAVE })}${texto(128, 111.500 + i * 32.800, b, { t: 8.5, color: m > 0 ? BLANCO : SUAVE })}`)).join('')}`;
+    ${[['Defiende', 'Ataca', -1], ['En casa', 'Fuera', -1], ['1.ª parte', '2.ª parte', 1]].map(([a, b, m], i) => aparece(t, 11.5 + i * .4, `<path d="M80 ${108.4 + i * 32.8}H120" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="${100 + m * 20}" cy="${108.4 + i * 32.8}" r="4.5" fill="#fff"/>${texto(72, 111.5 + i * 32.8, a, { t: 8.5, ancla: 'end', color: m < 0 ? BLANCO : SUAVE })}${texto(128, 111.5 + i * 32.8, b, { t: 8.5, color: m > 0 ? BLANCO : SUAVE })}`)).join('')}`;
   return movil(t, `${titulo('Inteligencia')}${entre(t, 0, 3.6, equipo)}${pantalla(t, 3.6, 8, simulador)}${pantalla(t, 8, 11, vestuario)}${pantalla(t, 11, null, adn)}${cabecera()}`, {
     texto: 'El rendimiento del equipo, el simulador de la clasificación, el estado del vestuario y el ADN', foto: 7,
     mano: [[[0, FUERA], [4.3, FUERA], [5.1, [52, 88]], [5.6, [52, 88]], [6.8, FUERA]], [5.3]],
@@ -36,20 +37,74 @@ export function escenaConvocar() {
   const marca = [1.6, 2.4, null, 3.2]; // el tercero está de baja
   const lista = marca.map((s, i) => {
     const y = 68 + i * 34;
-    return `${fila(y, { i, uno: GENTE[i], dos: s ? ['Portero', 'Defensa', '', 'Delantero'][i] : ' ', h: 31 })}${s ? '' : texto(46, y + 24.5, 'De baja: lesión', { t: 8, color: '#ff7f98' })}
+    return `${fila(y, { i, uno: GENTE[i], dos: s ? ['Lateral', 'Medio', '', 'Delantero'][i] : ' ', h: 31 })}${s ? '' : texto(46, y + 24.5, 'De baja: lesión', { t: 8, color: '#ff7f98' })}
       <circle cx="172" cy="${y + 15.5}" r="8" fill="none" stroke="${SUP3}" stroke-width="2"/>${s ? nace(t, s, 172, y + 15.5, hecho(0, 0, 9)) : ''}`;
   }).join('');
-  const veces = [0, 1.6, 2.4, 3.2];
-  const publicar = `${boton(60, 219, 92, 'Guardar borrador', { h: 28, t: 9.5, f: SUP2, tinta: BLANCO })}${pulsa(t, 148, 219, 5, `${caja(110, 205, 76, 28, { r: 14, f: BLANCO })}${veces.map((s, n) => entre(t, s, veces[n + 1] ?? null, centro(148, 223, `Publicar · ${n}`, { t: 11, peso: 600, color: TINTA }))).join('')}`)}`;
+  // Junto al título, cuánto falta para tenerla lista. Avanza al marcar.
+  const progreso = `<circle cx="172" cy="50" r="11" fill="none" stroke="${SUP3}" stroke-width="4"/><circle cx="172" cy="50" r="11" fill="none" stroke="${AZUL}" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset=".5" transform="rotate(-90 172 50)">${t.anim('stroke-dashoffset', [[3.2, .5], [3.7, .25], [4, .25], [4.4, 0]])}</circle>${entre(t, 0, 3.4, centro(172, 53, '2', { t: 8.5, peso: 700 }))}${entre(t, 3.4, 4.2, centro(172, 53, '3', { t: 8.5, peso: 700 }))}${entre(t, 4.2, null, centro(172, 53, '4', { t: 8.5, peso: 700 }))}`;
+  const publicar = `<circle cx="26" cy="219" r="14" fill="${SUP2}"/>${ico('papelera', 26, 219, 13, '#ff7f98')}${boton(82, 219, 84, 'Guardar borrador', { h: 28, t: 9, f: SUP2, tinta: BLANCO })}${pulsa(t, 158, 219, 5, boton(158, 219, 60, 'Publicar', { h: 28, t: 10.5 }))}`;
   // Publicada: sale un aviso a cada móvil y van llegando las lecturas.
   const movilillo = (x, i) => `<g>${caja(x, 74, 34, 58, { r: 9, f: SUP2 })}${caja(x + 3, 78, 28, 50, { r: 6, f: '#0b0d12' })}${nace(t, 6.6 + i * .25, x + 17, 90, `${caja(-12, -6, 24, 12, { r: 4, f: BLANCO })}<circle cx="-6" r="2.5" fill="${AZUL}"/>`)}${nace(t, [8, 9, 99, 8.6][i], x + 17, 114, hecho(0, 0, 8))}</g>`;
   const llegada = `${titulo('Publicada')}${[0, 1, 2, 3].map(i => movilillo(14 + i * 46, i)).join('')}
     ${[[6, 0], [8, 1], [8.6, 2], [9, 3]].map(([s, n], k, l) => entre(t, k ? s : 0, l[k + 1]?.[0], texto(12, 158, `${n} de 4 la han leído`, { t: 12, peso: 600 }))).join('')}
-    ${pulsa(t, 55, 190, 10.7, `${caja(12, 174, 84, 32, { r: 16, f: SUP2 })}${ico('campana', 32, 190, 13, CIELO)}${texto(43, 193.5, 'Avisar')}`)}${caja(104, 174, 84, 32, { r: 16, f: SUP2 })}${ico('compartir', 121, 190, 13, CIELO)}${texto(131, 193.5, 'Compartir')}`;
-  return movil(t, `${pantalla(t, 0, 5.4, `${titulo('Convocatoria')}${lista}${publicar}`)}${pantalla(t, 5.8, null, llegada)}${tapa}${cabecera()}
+    ${caja(12, 170, 176, 56, { r: 16, f: NOCHE })}${pulsa(t, 60, 190, 10.7, accion(60, 190, 'campana', 'Avisar', { r: 14 }))}${accion(140, 190, 'compartir', 'Compartir', { r: 14 })}`;
+  return movil(t, `${pantalla(t, 0, 5.4, `${titulo('Convocatoria')}${progreso}${lista}${publicar}`)}${pantalla(t, 5.8, null, llegada)}${tapa}${cabecera()}
     ${aviso(t, 11.2, null, 'Aviso enviado', 'A quien aún no la ha leído')}`, {
     texto: 'Marca a los convocados, publica y avisa a quien falte por leerla', foto: 9.8,
-    mano: [[[0, FUERA], [1.4, [172, 86]], [1.8, [172, 86]], [2.2, [172, 120]], [2.6, [172, 120]], [3, [172, 188]], [3.5, [172, 188]], [4.6, [120, 220]], [5.3, [120, 220]], [6.4, FUERA], [9.6, FUERA], [10.4, [55, 192]], [11, [55, 192]], [12, FUERA]], [1.6, 2.4, 3.2, 5, 10.7]],
+    mano: [[[0, FUERA], [1.4, [172, 86]], [1.8, [172, 86]], [2.2, [172, 120]], [2.6, [172, 120]], [3, [172, 188]], [3.5, [172, 188]], [4.6, [160, 221]], [5.3, [160, 221]], [6.4, FUERA], [9.6, FUERA], [10.4, [62, 192]], [11, [62, 192]], [12, FUERA]], [1.6, 2.4, 3.2, 5, 10.7]],
+  });
+}
+
+// ---- Todo lo de un partido, desde su cartel ----------------------------------------------
+export function escenaPartidoGestor() {
+  const t = linea(14.5);
+  const acciones = [['plantilla', 'Convocatoria'], ['campo', 'Alineación'], ['estadisticas', 'Datos'], ['multas', 'Multa'], ['camara', 'Fotos'], ['editar', 'Editar']];
+  const donde = i => [44 + (i % 3) * 56, 117 + Math.floor(i / 3) * 37];
+  const cartel = `${caja(12, 42, 176, 150, { r: 20, f: AZUL })}${texto(24, 58, 'Liga · Jornada 14', { t: 8 })}${centro(100, 78, 'Rival A', { t: 15, peso: 600 })}
+    ${entre(t, 0, 8, centro(100, 94, 'Domingo, 12:00 · En casa', { t: 8.5, color: CLARO }))}${entre(t, 8, null, centro(100, 94, 'Domingo, 11:30 · En casa', { t: 8.5, peso: 700 }))}
+    ${acciones.map(([i, s], k) => { const [x, y] = donde(k), b = accion(x, y, i, s); return aparece(t, .3 + k * .15, k === 5 ? pulsa(t, x, y, 3.4, b) : b); }).join('')}
+    ${nace(t, 1.8, 54, 107, hecho(0, 0, 5.5, { f: BLANCO, color: TINTA }))}`;
+  const dato = (y, nombre, valor) => `${texto(14, y, nombre, { t: 8, color: SUAVE })}${caja(12, y + 5, 176, 24, { r: 10, f: SUP2 })}${valor(y + 21)}`;
+  const hoja = `${dato(90, 'Fecha y hora', y => `${entre(t, 0, 5.2, texto(22, y, 'Domingo 10 · 12:00', { peso: 600 }))}${entre(t, 5.2, null, texto(22, y, 'Domingo 10 · 11:30', { peso: 600 }))}`)}${dato(130, 'Campo', y => texto(22, y, 'Campo municipal', { peso: 600 }))}
+    ${texto(14, 176, 'Lo tuyo manda sobre la RFFM', { t: 8, peso: 400, color: SUAVE })}${pulsa(t, 100, 209, 7.2, boton(100, 209, 172, 'Guardar', { h: 28, t: 11 }))}`;
+  const marca = (y, tarde) => `${caja(121, y - 11, 62, 22, { r: 11, f: NOCHE })}${tarde ? `${entre(t, 0, 12, `<circle cx="132" cy="${y}" r="8.5" fill="${AZUL}"/>`)}${entre(t, 12, null, `<circle cx="152" cy="${y}" r="8.5" fill="${AZUL}"/>`)}` : `<circle cx="132" cy="${y}" r="8.5" fill="${AZUL}"/>`}${['hecho', 'reloj', 'cerrar'].map((i, k) => ico(i, 132 + k * 20, y, 10)).join('')}`;
+  const asistencia = `${titulo('Asistencia')}${[0, 1, 3].map((g, i) => { const y = 84 + i * 32, tarde = i === 1; return `${cara(24, y, 10, g)}${texto(40, y - 1, GENTE[g], { t: 9.5, peso: 600 })}${tarde ? `${entre(t, 0, 12, texto(40, y + 9, 'Viene', { t: 7.5, color: SUAVE }))}${entre(t, 12, null, texto(40, y + 9, 'Tarde · 2 €', { t: 7.5, color: CIELO }))}` : texto(40, y + 9, 'Viene', { t: 7.5, color: SUAVE })}${marca(y, tarde)}`; }).join('')}
+    ${nace(t, 12.4, 100, 176, boton(0, 0, 150, 'Multa puesta: llegar tarde', { h: 24, t: 9, f: NOCHE, tinta: CIELO }))}`;
+  return movil(t, `${pantalla(t, 0, 10.2, cartel)}${pantalla(t, 10.5, null, asistencia)}${tapa}${cabecera()}${menu(t, [[0, 'partidos']])}${pestanas(t, ['Partido', 'Asistencia', 'Resumen'], [[0, 0], [10, 1]])}${hojita(t, 3.8, 7.7, 52, 'Editar partido', hoja)}`, {
+    texto: 'Las acciones del partido, en círculos sobre su cartel, y sus tres pestañas', foto: 2.8,
+    mano: [[[0, FUERA], [2.8, [158, 156]], [3.6, [158, 156]], [4.8, [110, 109]], [5.4, [110, 109]], [6.6, [110, 211]], [7.4, [110, 211]], [8.4, FUERA], [9.4, enPestana(1, 3)], [10.2, enPestana(1, 3)], [11.4, [152, 118]], [12.2, [152, 118]], [13.2, FUERA]], [3.4, 5.1, 7.2, 9.9, 12]],
+  });
+}
+
+// ---- Studio: imágenes para redes ---------------------------------------------------------------
+export function escenaStudio() {
+  const t = linea(17.5), T = CARTEL.textos, nombres = ['PREVIA', 'RESULTADO', 'ONCE'].map(k => CARTEL.tipos[k].nombre);
+  /** Una persona de pie hasta la cintura, sin fondo. `f`: camiseta. */
+  const figura = (x, y, k, f = '#dfe6ff', piel = '#c98f6b') => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-17 34V12Q-17 2 -7 0L0 3 7 0Q17 2 17 12V34z" fill="${f}"/><path d="M-17 20h34v5h-34z" fill="${AZUL}"/><circle cy="-10" r="8.5" fill="${piel}"/><path d="M-8.5 -11Q-8 -20 0 -20T8.5 -11Q4 -15 -2 -15T-8.5 -11z" fill="${TINTA}"/></g>`;
+  /** Un cartel de 88 × 110. `f`: fondo; `foto`: con el jugador; `marco`: el diseño con línea alrededor. */
+  let van = 0;
+  const cartel = (x, y, k, { f = AZUL, foto = false, marco = false, tinta = BLANCO } = {}) => `<g transform="translate(${x} ${y}) scale(${k})"><clipPath id="guia-cartel${++van}"><rect width="88" height="110" rx="6"/></clipPath><g clip-path="url(#guia-cartel${van})"><rect width="88" height="110" fill="${f}"/><path d="M50 0H88V110H14z" fill="#fff" fill-opacity=".08"/>
+    ${CARTEL.tipos.PREVIA.titulo.map((s, i) => centro(44, 26 + i * 22, s.toUpperCase(), { t: 21, peso: 700, color: tinta })).join('')}${foto ? figura(44, 66, 1.3) : `<circle cx="44" cy="69" r="13" fill="none" stroke="${tinta}" stroke-width="2"/>${centro(44, 73, 'VS', { t: 11, peso: 700, color: tinta })}`}
+    <rect y="88" width="88" height="22" fill="${NOCHE}" fill-opacity=".82"/>${centro(44, 96, `${CLUB.medio} - Rival A`, { t: 7, peso: 600 })}${centro(44, 103, 'Domingo, 12:00', { t: 5.5, color: CLARO })}${marco ? `<rect x="4" y="4" width="80" height="102" fill="none" stroke="#fff" stroke-width="1.5"/>` : ''}</g></g>`;
+  const tipos = `<g>${caja(12, 66, 54, 19, { r: 9.5, f: AZUL })}${nombres.map((s, i) => centro([39, 98, 158][i], 78.5, s, { t: 8, peso: i ? 500 : 600, color: i ? SUAVE : BLANCO })).join('')}</g>`;
+  const compartir = (y, s) => { const b = `${caja(12, y - 12, 176, 24, { r: 12, f: BLANCO })}${ico('compartir', 58, y, 11, TINTA)}${texto(68, y + 3.5, 'Compartir o guardar', { t: 9, peso: 600, color: TINTA })}`; return s ? pulsa(t, 100, y, s, b) : b; };
+  const subir = `${caja(12, 236, 176, 38, { r: 13, f: SUP2, extra: `stroke="${AZUL}" stroke-width="1.5"` })}${ico('compartir', 32, 255, 14, CIELO)}${texto(48, 252, T.subir.titulo, { t: 10, peso: 600 })}${texto(48, 264, 'Una o varias. No se guardan', { t: 7.5, color: SUAVE })}`;
+  const antes = `<g>${t.mover([[1.4, [0, 0]], [2.4, [0, -82]]])}${titulo(T.pestana)}${tipos}${cartel(56, 92, 1)}${compartir(217)}${pulsa(t, 100, 255, 3.2, subir)}</g>`;
+  // Quién sale: tres personas en la foto; se toca a la del centro y las demás se apagan.
+  const foto = `<clipPath id="guia-studio-foto"><rect x="12" y="66" width="176" height="104" rx="12"/></clipPath><g clip-path="url(#guia-studio-foto)"><rect x="12" y="66" width="176" height="104" fill="#25508a"/><rect x="12" y="132" width="176" height="38" fill="#2d6b4a"/>
+    ${figura(50, 130, 1.2, '#7f9be0', '#a8714f')}${figura(152, 130, 1.2, '#7f9be0', '#e0b08c')}<rect x="12" y="66" width="176" height="104" fill="${NOCHE}" opacity="0">${t.anim('opacity', [[5.8, 0], [6.3, .82]])}</rect>${figura(100, 124, 1.45)}</g>
+    <circle cx="100" cy="122" r="40" fill="none" stroke="#fff" stroke-width="2" opacity="0">${t.anim('opacity', [[5.8, 0], [6, .9], [6.8, 0]])}${t.anim('r', [[5.8, 14], [6.8, 48]])}</circle>`;
+  const M = T.recorte.modos, quien = `${foto}${selector(t, [M.elige, M.quita, M.pone], [[0, 0], [7.2, 1]], 176)}${pulsa(t, 100, 215, 8.6, boton(100, 215, 172, T.recorte.listo, { h: 24, t: 10.5 }))}`;
+  // Con la foto: se cambia de diseño y el cartel se rehace.
+  const estilos = [{ f: AZUL, foto: true }, { f: '#dfe6ff', foto: true, marco: true, tinta: NOCHE }, { f: NOCHE, foto: true, marco: true }];
+  const muestras = estilos.map((o, i) => cartel(24 + i * 54, 176, .5, o)).join('');
+  const despues = `${entre(t, 0, 11.4, cartel(48, 42, 1.18, estilos[0]))}${entre(t, 11.4, null, cartel(48, 42, 1.18, estilos[2]))}
+    ${muestras}<g>${t.mover([[11.2, [0, 0]], [11.6, [108, 0]]])}<rect x="22" y="174" width="48" height="59" rx="5" fill="none" stroke="${CIELO}" stroke-width="2"/></g>`;
+  const final = `${cartel(41, 44, 1.34, estilos[2])}${compartir(212, 14.4)}`;
+  return movil(t, `${pantalla(t, 0, 3.7, antes)}${pantalla(t, 9.2, 13.2, despues)}${pantalla(t, 13.4, null, final)}${tapa}${cabecera()}${entre(t, 0, 9, club(t, 3, true))}${hojita(t, 4, 9, 32, T.recorte.titulo, quien)}
+    ${aviso(t, 15, null, 'Imagen lista', 'Para tus historias o para el grupo')}`, {
+    texto: 'Sube una foto, toca a quien quieras recortar, elige un diseño y comparte la imagen', foto: 12.4,
+    mano: [[[0, FUERA], [1.3, [150, 170]], [2.4, [150, 88]], [2.9, [110, 175]], [3.5, [110, 175]], [5.4, [100, 124]], [6, [100, 124]], [6.8, [100, 188]], [7.4, [100, 188]], [8.2, [110, 217]], [8.8, [110, 217]], [10.8, [154, 206]], [11.6, [154, 206]], [13.8, [110, 214]], [14.6, [110, 214]], [15.6, FUERA]], [3.2, 5.8, 7.1, 8.6, 11.3, 14.4], [[1.4, 2.4]]],
   });
 }
 
@@ -75,18 +130,18 @@ export function escenaCrearPartido() {
 // ---- El once -------------------------------------------------------------------------------------
 export function escenaOnce() {
   const t = linea(13);
-  // Dos dibujos: 4-4-2 y 4-3-3. Al cambiar de formación, cada ficha va a su sitio.
-  const A = [[100, 190], [36, 160], [78, 165], [122, 165], [164, 160], [36, 126], [78, 131], [122, 131], [164, 126], [78, 97], [122, 97]];
-  const B = [[100, 190], [36, 160], [78, 165], [122, 165], [164, 160], [62, 130], [100, 136], [138, 130], [156, 98], [44, 98], [100, 91]];
+  // Dos dibujos: 4-2-3-1 y 4-4-2. Al cambiar de formación, cada ficha va a su sitio.
+  const A = [[100, 190], [36, 160], [78, 165], [122, 165], [164, 160], [78, 140], [122, 140], [40, 114], [100, 117], [160, 114], [100, 91]];
+  const B = [[100, 190], [36, 160], [78, 165], [122, 165], [164, 160], [78, 131], [122, 131], [36, 126], [78, 97], [164, 126], [122, 97]];
   const fichas = A.map(([x, y], i) => {
     const dx = B[i][0] - x, dy = B[i][1] - y, ultimo = i === 10;
-    return `<g>${t.mover([[5.6, [0, 0]], [6.4, [dx, dy]], ...(ultimo ? [[8.3, [dx, dy]], [9.1, [dx + 22, dy + 14]]] : [])])}${nace(t, 1 + i * .22, x, y, `<circle r="9" fill="${i ? BLANCO : CIELO}"/>${centro(0, 3.5, i + 1, { t: 9, peso: 700, color: TINTA })}`)}</g>`;
+    return `<g>${t.mover([[5.6, [0, 0]], [6.4, [dx, dy]], ...(ultimo ? [[8.3, [dx, dy]], [9.1, [dx + 20, dy + 12]]] : [])])}${nace(t, 1 + i * .22, x, y, `<circle r="9" fill="${i ? BLANCO : CIELO}"/>${centro(0, 3.5, i + 1, { t: 9, peso: 700, color: TINTA })}`)}</g>`;
   }).join('');
-  return movil(t, `${selector(t, ['4-4-2', '4-3-3', '3-5-2'], [[0, 0], [5.6, 1]], 50, { suelto: true })}
+  return movil(t, `${selector(t, ['4-2-3-1', '4-4-2', '4-3-3'], [[0, 0], [5.6, 1]], 50, { suelto: true })}
     ${caja(12, 78, 176, 126, { r: 14, f: NOCHE })}<path d="M12 141H188M100 157a16 16 0 1 0 0-32 16 16 0 0 0 0 32zM64 204v-18h72v18M64 78v18h72V78" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.3"/>${fichas}
     ${pulsa(t, 100, 222, 11, boton(100, 222, 172, 'Guardar alineación', { h: 26, t: 10.5 }))}${cabecera()}${nace(t, 11.4, 176, 222, hecho(0, 0, 9))}`, {
     texto: 'Elige a los titulares, cambia la formación y arrastra a cada uno a su sitio', foto: 7.5,
-    mano: [[[0, FUERA], [4.8, [100, 61]], [5.9, [100, 61]], [7.8, [100, 93]], [8.3, [100, 93]], [9.1, [122, 107]], [9.7, [122, 107]], [10.7, [110, 223]], [11.3, [110, 223]], [12.2, FUERA]], [5.6, 11], [[8.2, 9.2]]],
+    mano: [[[0, FUERA], [4.8, [100, 61]], [5.9, [100, 61]], [7.8, [122, 99]], [8.3, [122, 99]], [9.1, [142, 111]], [9.7, [142, 111]], [10.7, [110, 223]], [11.3, [110, 223]], [12.2, FUERA]], [5.6, 11], [[8.2, 9.2]]],
   });
 }
 
@@ -145,7 +200,7 @@ export function escenaCuenta() {
   const t = linea(11);
   const acceso = `${texto(14, 88, 'Email', { t: 8, color: SUAVE })}${caja(12, 93, 176, 26, { r: 10, f: SUP2 })}<rect x="22" y="103" height="5" rx="2.5" width="0" fill="${BLANCO}">${t.anim('width', [[1, 0], [1.8, 92]])}</rect>${texto(14, 134, 'Contraseña', { t: 8, color: SUAVE })}${caja(12, 139, 176, 26, { r: 10, f: SUP2 })}${ico('ojo', 174, 152, 12, SUAVE)}${[0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${25 + i * 10}" cy="152" r="2.6" fill="${BLANCO}" opacity="0">${t.ver(2 + i * .09, null, .05)}</circle>`).join('')}${pulsa(t, 100, 209, 3.4, boton(100, 209, 172, 'Entrar', { h: 28, t: 11 }))}`;
   const opcion = (y, i, a, b) => fila(y, { ic: i, uno: a, dos: b, h: 36, f: SUP2 });
-  const cuenta = `${opcion(76, 'movil', 'Móviles de los jugadores', 'Desbloquea a quien olvide su PIN')}${opcion(118, 'descargar', 'Exportar datos a Excel', 'Elige las hojas y el formato')}${opcion(160, 'candado', 'Cambiar contraseña', 'Cuando quieras')}
+  const cuenta = `${opcion(76, 'movil', 'Móviles del equipo', 'Quién es cada uno y desbloquear')}${opcion(118, 'descargar', 'Exportar datos a Excel', 'Elige las hojas y el formato')}${opcion(160, 'candado', 'Cambiar contraseña', 'La de tu usuario')}
     ${[[76, 5.6], [118, 7.2], [160, 8.8]].map(([y, s]) => `<rect x="12" y="${y}" width="176" height="36" rx="11" fill="none" stroke="${CIELO}" stroke-width="2" opacity="0">${t.ver(s, s + 1.4)}</rect>`).join('')}`;
   return movil(t, `${titulo('Inicio')}${caja(12, 68, 176, 80, { r: 18, f: AZUL })}${cabecera()}${entre(t, 4, null, `<circle cx="180" cy="22" r="11" fill="#fff"/>${ico('usuario', 180, 22, 12, TINTA)}`)}${menu(t, [[0, 'inicio']])}
     ${hojita(t, .5, 3.9, 48, 'Gestión administrativa', acceso)}${hojita(t, 5, null, 40, 'Tu cuenta', cuenta)}`, {

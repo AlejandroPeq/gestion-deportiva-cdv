@@ -3,7 +3,7 @@
 //
 // Lo que hay en la base de datos solo se lee con campo_regalos(): quién lo dejó, qué había dentro y el mensaje no
 // salen hasta que se abre (el mensaje, solo para quien cumple). Estilos en css/regalos.css, clases rg-.
-import { estado, jugador, persona, quienEs, rpc, rpcLlave, avisar } from '../datos.js';
+import { jugador, persona, quienEs, rpc, rpcLlave, avisar } from '../datos.js';
 import { html, icono, hoja, avatar, alias, aliasCorto, mensaje, vacio, entregar, plural, compartirTexto } from '../ui.js';
 import { miPersona, unido, elegirJugador } from '../identidad.js';
 import { volver } from './comunes.js';
@@ -24,7 +24,7 @@ const AZUL = deMarca('#3d6bff'), CIELO = deMarca('#8fb4ff'), CLARO = deMarca('#d
 const n1 = v => Math.round(v * 10) / 10;
 
 /** Lo que puede haber dentro y los envoltorios: REGALOS en js/config.js. */
-export const CONTENIDOS = REGALOS.contenidos;
+const CONTENIDOS = REGALOS.contenidos;
 const nombreDe = c => CONTENIDOS[c]?.nombre ?? 'Regalo';
 const fraseDe = c => CONTENIDOS[c]?.frase ?? 'algo especial';
 /** Papel, lazo y adorno de cada envoltorio, con los azules de la marca. */
@@ -379,7 +379,7 @@ function regaloEnCampo(r, i, j) {
     ${de && html`<span class="rg-de">${avatar(de)}</span>`}${r.mio && !r.abierto_at && html`<span class="rg-tuyo">Tuyo</span>`}</button>`;
 }
 
-function estadoTexto(j) {
+function estadoTexto() {
   const n = lista.length, abiertos = lista.filter(r => r.abierto_at).length;
   if (esMio()) {
     if (!n) return temp.abierta ? `Aquí te dejan regalos tus compañeros (tú no puedes dejarte uno). Tienen hasta ${plural(REGALOS.diasDespues, 'día', 'días')} después de tu cumple: invítales para que no se les pase.` : 'Este año no te dejaron regalos.';
@@ -416,7 +416,7 @@ export default {
         <li><b>${anosQueCumple(j)}</b><span>años</span></li>
       </ul>
       ${fallo && html`<p class="rg-error">${fallo}</p>`}
-      <p class="rg-estado">${estadoTexto(j)}</p>
+      <p class="rg-estado">${estadoTexto()}</p>
       <figure class="rg-campo ${colocar && 'colocando'}" data-campo>
         ${crudo(`<svg viewBox="-5 -5 110 164" aria-hidden="true">${cesped()}</svg>`)}
         ${lista.map((r, i) => regaloEnCampo(r, i, j))}

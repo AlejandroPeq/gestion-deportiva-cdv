@@ -11,10 +11,14 @@ Está pensada sobre todo para el móvil, donde se puede instalar como una app m�
 
 ## Qué se puede hacer
 
+En el móvil, un botón abajo abre las ocho secciones, con las pestañas de cada una al lado. En ordenador y tablet hay un menú lateral y pantallas propias, con tablas y la ficha al lado de la lista.
+
 ### Inicio
 El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria, la previsión del tiempo para la hora del partido y un resumen de cómo va el equipo.
 
 Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https://open-meteo.com/).
+
+Arriba salen los compañeros que tienen la app abierta. Los mayores de edad confirmados por un gestor pueden escribirse mensajes, que no se guardan.
 
 ### Plantilla
 - Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada. Si la foto tiene el fondo liso, la app lo quita sola.
@@ -54,11 +58,18 @@ Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https:
 - En los entrenos se cuenta con todos salvo con quien avise. Sale en Asistencia, con su motivo.
 - Las respuestas solo las ven los gestores y el propio jugador. Del entreno, el jugador solo ve el día, la hora y el lugar.
 
-### Cuotas
+### Club: cuotas
 - Cuánto falta por cobrar, quién ha pagado cada cuota, quién debe y, para cada jugador, si está al día. Están en el menú y en el botón de la cuenta.
 - Los gestores crean las cuotas, eligen a quién le toca cada una, marcan quién paga con un toque y avisan al móvil de quien falta. El resto del equipo las ve, sin poder cambiarlas.
 
 La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las puede leer cualquiera que abra la app.
+
+### Club: ropa e ideas
+- **Ropa:** cada jugador pone sus tallas, ve por dónde va su ropa, dice cuándo la tiene y puede pedir prendas por su cuenta. Los gestores abren los pedidos y los llevan por fases: encargar, recibir y entregar.
+- **Ideas:** cualquiera del equipo propone mejoras y las vota. Los gestores deciden cuáles salen adelante.
+
+### Club: Studio (solo gestores)
+Carteles para redes: el once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. La app recorta a la persona de la foto en el propio móvil, y las fotos que se suben no se guardan. Los diseños son los ficheros de `resources/carteles`, y su [LEEME](resources/carteles/LEEME.md) explica cómo añadir otros.
 
 ### Eventos
 - Comidas, cenas, reuniones y otros planes del equipo, con su sitio y un botón para llegar con Google Maps.
@@ -71,10 +82,14 @@ Acompañantes, cuerpo técnico, dirección y otros cargos tienen cada uno su reg
 ### Datos
 - **Equipo:** puntos frente al ritmo de los rivales, goles por partido, comparación con el grupo, rendimiento en casa y fuera, y tarjetas.
 - **Jugadores:** goleadores, minutos por jornada, puntos del equipo con y sin cada jugador en el once, y rankings.
+- **Entrenos:** la asistencia. Los gestores ven la de todos y cada jugador, la suya.
+- **Inteligencia deportiva** (solo gestores): en qué es fuerte el equipo, quién pesa más, cómo está el vestuario, el ADN y un simulador de la clasificación que no guarda nada.
 - Los titulares se generan solos a partir de los resultados.
 
-### Entrenos (solo gestores)
-Un espacio privado para preparar los entrenamientos. No lo ve nadie más que los gestores.
+### Entrenos
+**Para los jugadores:** los entrenos de la semana (día, hora y lugar), con los botones para decir si van, y Estrategia, con las jugadas que los gestores han compartido, animadas.
+
+**Para los gestores,** un espacio privado para preparar los entrenamientos. Los jugadores no ven los ejercicios ni las notas.
 - **Agenda:** el próximo entreno, la semana con los partidos marcados y la lista de entrenos. Un entreno nuevo se crea eligiendo fecha, duración (de 15 a 240 minutos) y un plan tipo (intensidad, táctica, previa, recuperación o en blanco). Los ejercicios salen ya repartidos en el tiempo y se pueden ajustar.
 - **Plan de la sesión** (pestañas Plan, Asistencia y Resumen): ejercicios en orden con su hora de inicio, minutos e intensidad. Se reordenan arrastrando, y un botón ajusta los minutos a la duración. También incluye la asistencia en una sola lista (quién viene, quién llega tarde, por qué se falta y la multa que toca, que se pone sola), un botón para poner otras multas, la carga del día y la valoración al terminar.
 - **Pizarra:** campo completo, medio campo, área o espacio libre. Tiene fichas con petos de colores, material (conos, picas, vallas, escaleras, miniporterías…), zonas, textos y flechas de carrera, pase, conducción y tiro. Cada ejercicio puede tener varias fases que se animan, también en vista 3D. Se puede deshacer y exportar como imagen.
@@ -88,7 +103,7 @@ El catálogo de ejercicios, los tipos de trabajo y sus colores, las sesiones tip
 ### Guía de la app
 Está en el botón de la cuenta, arriba a la derecha, para jugadores y gestores. Explica cada sección con una animación corta y unos pasos que se van marcando.
 - Se puede seguir de principio a fin o saltar a un tema desde el índice, que recuerda en cada móvil lo que ya se ha visto.
-- Los gestores tienen además sus temas: convocar, disponibilidad, colocar el once, multas, cuotas, eventos y Entrenos.
+- Los gestores tienen además sus temas: llevar un partido, convocar, disponibilidad, colocar el once, multas, cuotas, ropa, eventos, Entrenos y Studio.
 - Reúne toda la ayuda de la app: ninguna otra pantalla lleva la suya.
 
 ### Notificaciones

@@ -58,6 +58,8 @@ for (const nombre of ['nombre', 'corto', 'equipo']) {
   if (!index.includes(valor(nombre))) avisos.push(`index.html no lleva «${valor(nombre)}» (CLUB.${nombre} de js/config.js): se vería el nombre antiguo un instante al abrir.`);
 }
 
+for (const [, f] of index.matchAll(/rel="modulepreload" href="([^"]+)"/g)) if (!hay(f)) avisos.push(`index.html adelanta ${f}, que no existe.`);
+
 // ---- Ficheros JSON --------------------------------------------------------------------------
 for (const f of ['manifest.webmanifest', 'avisos.json']) {
   try { JSON.parse(leer(f)); } catch (e) { fallos.push(`${f} tiene un error: ${e.message}`); }

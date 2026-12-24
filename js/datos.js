@@ -268,9 +268,9 @@ export async function vincularCuenta(id, pin) {
   ponerCuenta(deCuenta(r));
   refrescar();
 }
-/** Gestores: todas las cuentas. [{ cuenta, nombre, persona, mia }] */
 /** Vuelve a mirar quién es esta sesión: puede haberla unido otro gestor. */
 export const mirarCuenta = () => (estado.usuario ? comprobarEditor() : null);
+/** Gestores: todas las cuentas. [{ cuenta, nombre, persona, mia }] */
 export const cuentasGestores = async () => (await rpc('cuentas_gestores')).map(c => ({ ...c, persona: dueno(c) }));
 /** Gestores: dice quién es la cuenta de otro, o la deja sin nadie (`id` vacío). */
 export async function corregirCuenta(cuenta, id) {

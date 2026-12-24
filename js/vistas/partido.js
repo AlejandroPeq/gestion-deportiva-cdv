@@ -95,7 +95,7 @@ export default {
     const multas = estado.sanciones.filter(s => s.partido_id === id);
     const [local, visitante] = equipos(p);
     if (pestana.id !== id) pestana = { id, v: 'once' };
-    const ve = estado.esEditor ? cual(p, t) : 'todo', en = k => ve === 'todo' || ve === k;
+    const ve = estado.esEditor ? cual(p, t) : 'todo';
     const paneles = [
       ['once', 'Once', once.length > 0 && html`${campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia())}
         ${formacion && html`<p class="nota">Colocación orientativa, según la posición de cada uno.</p>`}`],

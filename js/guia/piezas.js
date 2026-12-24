@@ -6,7 +6,7 @@
 //   aparece / entre    enseñan algo a partir de un segundo, con fundido o de golpe
 import { dedo, escena } from '../escenas.js';
 import { trazo } from '../ui.js';
-import { MARCA } from '../config.js';
+import { CARTEL, MARCA } from '../config.js';
 import { tono } from '../marca.js';
 
 export const BLANCO = '#f5f6f8', TINTA = '#0a0b0e', SUAVE = '#a3a9bf', SUP = '#1f222a', SUP2 = '#2a2e39', SUP3 = '#343949';
@@ -54,13 +54,13 @@ export const cabecera = (conPunto = false) => `<image href="${MARCA.logo}" x="12
 export const tapa = `<rect width="200" height="36" fill="${FONDO}"/>`;
 export const titulo = (s, y = 56) => texto(12, y, s, { t: 20, peso: 600 });
 
-const MENU = ['inicio', 'plantilla', 'multas', 'cuotas', 'partidos', 'eventos', 'estadisticas'];
+const MENU = ['inicio', 'plantilla', 'multas', 'cuotas', 'partidos', 'entrenos', 'eventos', 'estadisticas'];
 // «cuotas» es la sección Club (cuotas, ropa e ideas): sale con su escudo.
 const dibujoMenu = k => trazo(k === 'cuotas' ? 'club' : k);
-export const Y_MENU = 212;
+const Y_MENU = 212;
 // el botón con la sección, que se queda solo donde no hay pestañas, y el panel que abre.
-const SIN_PESTANAS = ['inicio', 'cuotas', 'eventos'];
-const NOMBRES = { inicio: 'Inicio', plantilla: 'Plantilla', multas: 'Multas', cuotas: 'Club', partidos: 'Partidos', eventos: 'Eventos', estadisticas: 'Datos' };
+const SIN_PESTANAS = ['inicio', 'eventos'];
+const NOMBRES = { inicio: 'Inicio', plantilla: 'Plantilla', multas: 'Multas', cuotas: 'Club', partidos: 'Partidos', entrenos: 'Entrenos', eventos: 'Eventos', estadisticas: 'Datos' };
 /** Dónde está cada sección en el panel, y el botón que lo abre. */
 export const enPanel = k => [30 + (MENU.indexOf(k) % 4) * 46.7, 136 + Math.floor(MENU.indexOf(k) / 4) * 36];
 export const BOTON_MENU = [25, Y_MENU];
@@ -85,6 +85,8 @@ export function pestanas(t, nombres, pasos) {
   return `<g>${t.mover(pasos.flatMap(([s, i], k) => (k ? [[s, [x(pasos[k - 1][1]), 0]], [s + .35, [x(i), 0]]] : [[0, [x(i), 0]]])))}${caja(0, Y_MENU - 14, w, 28, { r: 14, f: AZUL })}</g>
     ${nombres.map((n, i) => texto(x(i) + w / 2, Y_MENU + 2.8, n, { t: nombres.length > 2 ? 7.4 : 8.5, ancla: 'middle', color: pasos[0][1] === i ? '#fff' : '#c3c9de', extra: t.anim('fill', pasos.map(([s, k], j) => [j ? s + .15 : 0, k === i ? '#fff' : '#c3c9de']), { saltos: true }) })).join('')}`;
 }
+/** El menú de Club con sus pestañas y la `i` abierta. `gestor`: con la de Studio. */
+export const club = (t, i, gestor = false) => `${menu(t, [[0, 'cuotas']])}${pestanas(t, ['Cuotas', 'Ropa', 'Ideas', ...(gestor ? [CARTEL.textos.pestana] : [])], [[0, i]])}`;
 /** Centro de una pestaña, para tocarla: `n`, cuántas hay. */
 export const enPestana = (i, n) => [48 + 141 / n * (i + .5), Y_MENU];
 /** Selector de dentro de una pantalla, como las pestañas de un evento: `pasos`, [[segundo, número de opción], …]. `suelto`: el de los filtros, sin caja y en azul. */
@@ -95,6 +97,16 @@ export function selector(t, nombres, pasos, y = 40, { suelto = false } = {}) {
 }
 /** Centro de una opción del selector, para tocarla. */
 export const enSelector = (i, n, y = 40) => [12 + 176 / n * (i + .5), y + 12];
+/** Una acción de un cartel: su icono en un círculo y el nombre debajo. */
+export const accion = (x, y, i, s, { r = 13, f = '#ffffff24', color = BLANCO } = {}) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>${ico(i, x, y, r, color)}${texto(x, y + r + 10, s, { t: 7.5, ancla: 'middle' })}`;
+/** La cápsula de iconos para elegir cómo se ve una lista: `pasos`, [[segundo, número de icono], …]. */
+export function capsula(t, iconos, pasos, y = 74) {
+  const x = i => 188 - (iconos.length - i) * 26;
+  return `${caja(x(0) - 2, y - 13, iconos.length * 26 + 2, 26, { r: 13 })}<g>${t.mover(pasos.flatMap(([s, i], k) => (k ? [[s, [x(pasos[k - 1][1]), 0]], [s + .35, [x(i), 0]]] : [[0, [x(i), 0]]])))}<circle cx="12" cy="${y}" r="11" fill="${BLANCO}"/></g>
+    ${iconos.map((n, i) => pasos.map(([s, k], j) => entre(t, j ? s + .15 : 0, pasos[j + 1] ? pasos[j + 1][0] + .15 : null, ico(n, x(i) + 12, y, 11, k === i ? TINTA : SUAVE))).join('')).join('')}`;
+}
+/** Centro de un icono de la cápsula, para tocarlo. */
+export const enCapsula = (i, n, y = 74) => [200 - (n - i) * 26, y + 2];
 /** Una fila de lista: cara o icono, dos líneas de texto y lo que lleve a la derecha. */
 export const fila = (y, { i, ic, uno, dos = '', lado = '', h = 32, f = SUP, x = 12, w = 176 }) => `${caja(x, y, w, h, { r: 11, f })}${ic ? ico(ic, x + 17, y + h / 2, 14, CIELO) : cara(x + 17, y + h / 2, 10, i)}
   ${texto(x + 34, y + (dos ? h / 2 - 1.5 : h / 2 + 3.5), uno, { t: 10, peso: 600 })}${dos ? texto(x + 34, y + h / 2 + 9, dos, { t: 8, peso: 400, color: SUAVE }) : ''}${lado}`;

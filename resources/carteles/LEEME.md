@@ -1,6 +1,6 @@
 # Diseños de las imágenes para redes
 
-La app enseña en Club > Imágenes **los diseños que haya en esta carpeta**. Para añadir uno, guarda aquí su fichero. Para quitarlo, bórralo. No hay que tocar nada más: al publicar se rehace sola la lista (`indice.json`) y en tu ordenador se lee la carpeta directamente.
+La app enseña en Club > Studio **los diseños que haya en esta carpeta**. Para añadir uno, guarda aquí su fichero. Para quitarlo, bórralo. No hay que tocar nada más: al publicar se rehace sola la lista (`indice.json`) y en tu ordenador se lee la carpeta directamente.
 
 ## Lo más fácil: una imagen
 

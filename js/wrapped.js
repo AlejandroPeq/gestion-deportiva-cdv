@@ -2,7 +2,7 @@
 // Sale dos veces por temporada y unos días cada una: se ajusta en WRAPPED (js/config.js). Las cuentas están en js/wrapped/calculos.js
 // y las escenas, en js/wrapped/escenas.js. Estilos en css/wrapped.css, con prefijo wr-.
 import { estado, alCambiar } from './datos.js';
-import { html, icono, hoja, avatar, aliasCorto, mensaje, traer, dia, plural } from './ui.js';
+import { html, hoja, avatar, aliasCorto, mensaje, traer, dia, plural } from './ui.js';
 import { miJugador, miTecnico, unido, elegirJugador } from './identidad.js';
 import { porPlantilla, dorsales } from './calculos.js';
 import { campoPersona, montarCampoPersona } from './personas.js';

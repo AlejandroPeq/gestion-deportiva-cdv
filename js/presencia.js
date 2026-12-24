@@ -19,7 +19,6 @@ const dentro = new Map(); // quién -> hasta cuándo se le ve dentro; Infinity m
 let reloj = 0, lista = false, listaAntes = false; // lista: ya se sabe quién está
 /** Ids de quienes tienen la app abierta, solo gente del equipo. Al cambiar se lanza en window el evento 'cdv:dentro'. */
 export const quienesDentro = () => [...estado.jugadores, ...estado.cuerpo_tecnico].map(claveDe).filter(id => dentro.has(id));
-export const presenciaLista = () => lista;
 /** Para usar la misma conexión (js/activos.js): { abrir(cliente, quien), cerrar() }. Hay una sola por móvil. */
 export const conConexion = c => conectados.push(c);
 

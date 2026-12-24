@@ -60,7 +60,7 @@ export function clasificar(base, puestos = new Map(), hasta = Infinity) {
   return ordenar(sumar(base, m), base, m);
 }
 /** La última jornada que toca lo simulado; 0 si no hay nada puesto. */
-export const ultimaPuesta = (base, puestos) => (puestos.size ? base.partidos.reduce((m, p) => (puestos.has(p.id) ? Math.max(m, p.jornada) : m), 0) : 0);
+const ultimaPuesta = (base, puestos) => (puestos.size ? base.partidos.reduce((m, p) => (puestos.has(p.id) ? Math.max(m, p.jornada) : m), 0) : 0);
 /** El puesto de un equipo tras cada jornada: [{ jornada, puesto, puntos, simulada }]. */
 export function camino(base, puestos, k) {
   const fin = Math.max(base.jugadas, ultimaPuesta(base, puestos));

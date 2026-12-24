@@ -13,7 +13,7 @@ export const con = (color, a) => { const n = parseInt(color.slice(1), 16); retur
 /** Mezcla de dos colores: 0, el primero; 1, el segundo. */
 export const mezcla = (a, b, t) => `#${[1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
 /** Números al azar que salen siempre iguales: el mismo cartel, cada vez que se dibuja. */
-export const azarDe = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+const azarDe = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 
 export function lapiz(g, A, H) {
   const lineal = (x0, y0, x1, y1, pasos) => { const d = g.createLinearGradient(x0, y0, x1, y1); pasos.forEach(([n, c]) => d.addColorStop(n, c)); return d; };

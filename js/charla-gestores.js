@@ -52,7 +52,7 @@ export function ajustesChat() {
 }
 
 /** Toda la plantilla en una lista: la fecha de cada uno y si está confirmada. */
-export function verEdades() {
+function verEdades() {
   const js = jugadores().sort((a, b) => !a.fecha_nacimiento - !b.fecha_nacimiento), // primero los que ya se pueden confirmar
     ts = tecnicos();
   let si = null, form; // confirmados, según el servidor

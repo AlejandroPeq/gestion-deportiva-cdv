@@ -22,7 +22,7 @@ export function cuenta(e) {
 }
 /** Para una fila estrecha, donde ya se dice cuántos vinieron. */
 export const conTarde = c => (c.tarde ? ` · ${c.tarde} tarde` : '');
-export const enTexto = c => [plural(c.faltan, 'ausencia'), c.tarde && plural(c.tarde, 'retraso')].filter(Boolean).join(' · ');
+const enTexto = c => [plural(c.faltan, 'ausencia'), c.tarde && plural(c.tarde, 'retraso')].filter(Boolean).join(' · ');
 const pct = p => (p == null ? '' : `${Math.round(p * 100)} %`);
 
 export const barra = (lista, vista) => {

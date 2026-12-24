@@ -16,7 +16,7 @@ body main > * + * { margin-top: var(--hueco); }
 .m-titulo p { color: var(--suave); }
 .m-n { margin-left: .4em; color: var(--suave); font-size: .62em; font-weight: 400; letter-spacing: 0; vertical-align: .16em; }
 .m-lado { display: flex; align-items: center; gap: 10px; }
-body .m-cabeza :is(.fichas, .segmentos) { flex: none; margin: 0; padding: 4px; gap: 2px; border-radius: 99px; background: var(--sup); }
+body .m-cabeza :is(.fichas, .segmentos) { flex: none; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 4px; gap: 2px; border-radius: 99px; background: var(--sup); }
 body .m-cabeza :is(.fichas, .segmentos) > button { flex: none; min-width: 0; min-height: calc(var(--fila) - 6px); height: calc(var(--fila) - 6px); padding: 0 14px; border-radius: 99px; background: none; font-size: .9rem; }
 body .m-cabeza .fichas > [aria-pressed=true] { color: var(--tinta); } body .m-cabeza .fichas > [aria-pressed=true]::before { background: #fff; }
 body .m-cabeza .vista-iconos > button { padding: 0 12px; } .m-cabeza .vista-iconos .icono { width: 19px; height: 19px; }
@@ -89,6 +89,10 @@ body .boton.m-mini { height: calc(var(--fila) - 12px); padding: 0 14px; backgrou
 .m-tarjetas { display: inline-flex; align-items: center; gap: 5px; } .m-tarjetas .tarjeta { width: 8px; height: 11px; border-radius: 2px; } .m-tarjetas .tarjeta.roja { margin-left: 6px; }
 .m-tabla td:has(> .m-motivo) { width: 40%; max-width: 0; } .m-motivo { display: block; overflow: hidden; text-overflow: ellipsis; } .m-motivo small { margin-left: 8px; font-size: .84rem; }
 @media (max-width: 1539px) { .m-tabla .ancha { display: none; } .m-con-barra .m-barra { width: 44px; } } @media (max-width: 1099px) { .m-tabla .media { display: none; } }
+/* Balance del cuerpo técnico: la función, en su columna o, si no cabe, bajo el nombre. */
+@media (min-width: 1100px) { .m-balance .m-persona small { display: none; } }
+/* Tablet de pie: los nombres largos, en dos líneas, para que quepan todas las columnas. */
+@media (max-width: 999px) { :is(.m-balance, .m-con-lado > .m-tabla) :is(th, td) { padding-inline: 5px; } :is(.m-balance, .m-con-lado > .m-tabla) :is(th, td):first-child { padding-left: 14px; } :is(.m-balance, .m-con-lado > .m-tabla) :is(th, td):last-child { padding-right: 14px; } .m-equipo-fila > :is(b, .escudo) { flex: none; } :is(.m-balance .m-persona, .m-equipo-fila) :is(strong, small) { white-space: normal; text-wrap: balance; line-height: 1.2; } }
 
 /* Tabla con algo al lado */
 .m-con-ficha, .m-con-lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hueco); align-items: start; }
@@ -211,7 +215,6 @@ body[data-vista=partido-convocatoria] main > .conv-cita, body[data-vista=partido
 .m-banco { padding: 12px 8px 10px; } .m-banco ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px; } .m-banco button { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px; border-radius: 99px; background: var(--sup-2); font-size: .9rem; } .m-banco button:hover { background: var(--sup-3); }
 
 /* ---- Disponibilidad ---- */
-.m-responder { display: flex; align-items: center; gap: 8px; } .m-responder .dsp-sello { width: 22px; height: 22px; }
 
 /* ---- Bloques con pestañas: en grande se ven todos sus apartados a la vez ---- */
 body:is([data-vista=jugador], [data-vista=tecnico], [data-vista=multas-podio]) .bloque { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hueco); padding: 0; background: none; }
@@ -222,7 +225,6 @@ body:is([data-vista=jugador], [data-vista=tecnico]) .bloque .lista { grid-templa
 
 /* ---- Evento ---- */
 body .m-evento .ev-cabecera { padding: 16px 22px; border-radius: var(--r); } body .m-evento .ev-cabecera h1 { margin: 0; font-size: 2rem; } body .m-evento .ev-cabecera p { margin: 6px 0 12px; font-size: .93rem; } body .m-evento .ev-cabecera .cartel-arriba { margin-bottom: 4px; }
-body :is(.m-evento, .m-detalle) .partido-gestion > * { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: calc(var(--fila) + 2px); border-radius: 99px; }
 body .m-evento .ev-pestanas { display: none; } body .m-evento .ev-tu { padding: 12px 16px; border-radius: var(--r); }
 .m-pila { display: grid; gap: var(--hueco); min-width: 0; } .m-con-lado > div > .fichas { margin: 0 0 10px; } body .m-con-lado > div > .fichas button { min-height: 38px; height: 38px; font-size: .88rem; }
 .m-hacer { gap: 8px; padding: 12px; } body .m-panel.dsp-panel { padding: 14px 10px; }
@@ -282,7 +284,6 @@ body .en-lateral .en-leyenda li :is(span, b) { white-space: nowrap; } body .en-l
 body .hoja .buscador input { background: var(--sup-2); } body .hoja:has(.buscador) .en-elegibles { max-height: none; }
 @media (min-width: 1160px) { .m-inicio:not(:has(> .preparar)) > .m-proximo { grid-column: span 8; } }
 body .panel:empty { display: none; }
-body[data-vista=partido-convocatoria] .partido-gestion > * { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 9px; min-height: calc(var(--fila) + 4px); border-radius: 99px; }
 body .m-partes .conv-panel .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); column-gap: 18px; } body .m-partes .conv-panel .fila { min-height: calc(var(--fila) + 6px); padding-block: 4px; }
 @media (min-width: 1340px) { body .m-partes .conv-panel .ind { max-width: 520px; margin-inline: auto; } }
 body .en-lateral { grid-template-columns: minmax(0, 1fr); } body .en-lateral > * { min-width: 0; } body .en-lateral .en-leyenda { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } body .en-lateral .en-leyenda li { min-width: 0; } body .en-lateral .en-leyenda li span { overflow: hidden; text-overflow: ellipsis; }

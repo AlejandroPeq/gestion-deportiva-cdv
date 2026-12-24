@@ -34,7 +34,7 @@ export function filasTecnicos(marcas, cerrada = false) {
   });
 }
 /** Los convocados de un partido. Si el acta quita a quien no fue, sigue aquí por lo que se le marcó. */
-export function listaPartido(p) {
+function listaPartido(p) {
   const suyas = estado.partido_asistencia.filter(a => a.partido_id === p.id), marcas = new Map(suyas.filter(a => a.jugador_id).map(a => [a.jugador_id, a]));
   const ids = new Set(participacionesDe(estado, p.id).map(x => x.jugador_id));
   if (p.estado === 'JUGADO') marcas.forEach((_, id) => ids.add(id));
@@ -60,7 +60,7 @@ async function marcarPartido(id, quien, situacion, { motivo = null, tarde = fals
 // ---- Multas ----------------------------------------------------------------------------
 const claseDe = motivo => motivo.split('_')[0]; // TARDE o AUSENCIA
 /** Todas las de ese entreno o partido, también las puestas a mano. */
-export const multasDe = l => estado.sanciones.filter(s => (l.clase === 'partido' ? s.partido_id === l.id : s.entrenamiento_id === l.id || (s.contexto === 'ENTRENAMIENTO' && s.fecha === l.dia)));
+const multasDe = l => estado.sanciones.filter(s => (l.clase === 'partido' ? s.partido_id === l.id : s.entrenamiento_id === l.id || (s.contexto === 'ENTRENAMIENTO' && s.fecha === l.dia)));
 /** Las que se pueden poner a quien llega tarde o falta, según la norma de ese sitio: [[motivo, norma]]. */
 const opciones = (l, clase) => Object.entries(NORMATIVA[l.contexto]).filter(([k]) => claseDe(k) === clase);
 const sinMultas = j => j.juvenil || j.activo === false;

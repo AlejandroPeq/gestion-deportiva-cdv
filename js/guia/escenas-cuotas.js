@@ -2,7 +2,7 @@
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
 import { linea } from '../escenas.js';
 import {
-  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, fila, aviso, hojita, tapa,
+  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, club, accion, fila, aviso, hojita, tapa,
   BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, NOCHE, CLARO, GENTE, BOTON_MENU, enPanel, panelMenu,
 } from './piezas.js';
 
@@ -35,16 +35,16 @@ export function escenaDisponibilidad() {
 export function escenaQuienPuede() {
   const t = linea(13.5);
   const bola = (x, c, s, n) => `<circle cx="${x}" cy="128" r="3" fill="${c}"/>${texto(x + 6, 131, `${s} ${n}`, { t: 7.5, peso: 400, color: SUAVE })}`;
-  const recuento = `${titulo('Disponibilidad')}${caja(12, 68, 176, 72, { r: 18 })}
+  const recuento = `${titulo('Disponibilidad')}${caja(12, 68, 176, 126, { r: 18 })}
     ${entre(t, 0, 5.2, texto(24, 101, '11', { t: 28, peso: 600 }))}${entre(t, 5.2, null, texto(24, 101, '14', { t: 28, peso: 600 }))}${texto(64, 100, 'pueden ir', { t: 10, color: SUAVE })}
     ${caja(24, 110, 152, 8, { r: 3, f: SUP3 })}<g>${barra(t, 110, 24, 84, AZUL, .4, 8)}</g>${aparece(t, 5.2, caja(108, 110, 22, 8, { r: 0, f: AZUL }), { dy: 0 })}${aparece(t, 1, `${caja(132, 110, 9, 8, { r: 0, f: LILA })}${caja(143, 110, 14, 8, { r: 0, f: ROSA })}`, { dy: 0 })}
     ${bola(26, AZUL, 'Pueden', '')}${bola(72, LILA, 'Dudan', '1')}${bola(116, ROSA, 'No', '2')}
-    ${pulsa(t, 100, 162, 3.2, boton(100, 162, 176, 'Avisar a los que faltan', { h: 28 }))}`;
+    ${pulsa(t, 45, 158, 3.2, accion(45, 158, 'campana', 'Avisar'))}${accion(100, 158, 'compartir', 'Compartir')}${pulsa(t, 155, 158, 6.5, accion(155, 158, 'plantilla', 'Convocar'))}`;
   const convocar = `${titulo('Convocatoria')}${pulsa(t, 100, 82, 8.5, boton(100, 82, 176, 'Marcar a los que pueden', { h: 28, f: SUP2, tinta: BLANCO }))}
     ${[0, 1, 2].map(i => fila(102 + i * 35, { i, uno: GENTE[i], dos: ['Puede', 'No puede: trabaja', 'Puede'][i], lado: `<circle cx="172" cy="${118 + i * 35}" r="8" fill="none" stroke="${SUP3}" stroke-width="2"/>${i === 1 ? '' : nace(t, 8.7 + i * .15, 172, 118 + i * 35, hecho(0, 0, 9))}` })).join('')}`;
   return movil(t, `${pantalla(t, 0, 6.6, recuento)}${pantalla(t, 6.9, null, convocar)}${cabecera()}${menu(t, [[0, 'partidos', false]])}${aviso(t, 3.8, 6.4, '¿Puedes ir el sábado?', 'Dilo con un toque')}`, {
     texto: 'Cuántos pueden ir, un aviso a los que faltan y la convocatoria medio hecha', foto: 5.8,
-    mano: [[[0, FUERA], [2.4, [120, 164]], [3.6, [120, 164]], [5, FUERA], [7.2, FUERA], [8, [130, 84]], [9, [130, 84]], [10.2, FUERA]], [3.2, 8.5]],
+    mano: [[[0, FUERA], [2.4, [47, 160]], [3.6, [47, 160]], [4.4, FUERA], [5.4, FUERA], [6.1, [157, 160]], [6.7, [157, 160]], [8, [130, 84]], [9, [130, 84]], [10.2, FUERA]], [3.2, 6.5, 8.5]],
   });
 }
 
@@ -61,7 +61,7 @@ export function escenaCuotas() {
     ${caja(24, 119, 152, 8, { r: 4, f: SUP3 })}${barra(t, 119, 24, 104, AZUL, 3.4, 8)}
     ${caja(12, 146, 176, 40, { r: 14, f: '#d9d0ff' })}${cara(32, 166, 11, 1)}${texto(50, 163, 'Debes 20 €', { t: 11, peso: 600, color: TINTA })}${texto(50, 175, 'Cuota de enero, hasta el 31 ene', { t: 7.5, color: '#4a5170' })}`;
   const quien = `${texto(14, 56, 'Cuota de enero', { t: 13, peso: 600 })}${texto(186, 56, '4 de 6', { t: 9, color: SUAVE, ancla: 'end' })}${caras(t, i => (i === 1 || i === 4 ? null : 0))}${caja(14, 162, 172, 8, { r: 4, f: SUP3 })}${barra(t, 162, 14, 115, AZUL, 7, 8)}`;
-  return movil(t, `${pantalla(t, 0, 2.8, inicio)}${pantalla(t, 3.1, 6.4, total)}${pantalla(t, 6.7, null, quien)}${tapa}${cabecera()}${menu(t, [[0, 'inicio'], [2.5, 'cuotas']])}${panelMenu(t, 1.4, 2.5, 'inicio')}`, {
+  return movil(t, `${pantalla(t, 0, 2.8, inicio)}${pantalla(t, 3.1, 6.4, total)}${pantalla(t, 6.7, null, quien)}${tapa}${cabecera()}${menu(t, [[0, 'inicio'], [2.5, 'cuotas']])}${entre(t, 2.9, null, pestanas(t, ['Cuotas', 'Ropa', 'Ideas'], [[0, 0]]))}${panelMenu(t, 1.4, 2.5, 'inicio')}`, {
     texto: 'Lo que debes, lo que falta por cobrar y quién ha pagado cada cuota', foto: 5,
     mano: [[[0, FUERA], [1, BOTON_MENU], [1.6, BOTON_MENU], [2.1, enPanel('cuotas')], [2.7, enPanel('cuotas')], [3.8, FUERA], [5, [150, 160]], [5.6, [150, 160]], [6.4, [150, 90]], [7.4, FUERA]], [1.3, 2.4], [[5.6, 6.4]]],
   });
@@ -72,10 +72,10 @@ export function escenaLlevarCuotas() {
   const t = linea(12.5);
   const alta = `${caja(14, 82, 172, 30, { r: 11, f: SUP2 })}${texto(26, 101, 'Cuota de enero')}${caja(14, 118, 172, 30, { r: 11, f: SUP2 })}${texto(26, 137, '20 € cada uno')}${GENTE.map((_, i) => nace(t, 1.4 + i * .1, 30 + i * 28, 170, cara(0, 0, 11, i))).join('')}${pulsa(t, 100, 207, 3, boton(100, 207, 172, 'Crear cuota', { h: 28, t: 11 }))}`;
   const pagan = { 0: 5, 2: 6, 4: 7 }, cobrado = [[0, 4.99, '0 de 6'], [5, 5.99, '1 de 6'], [6, 6.99, '2 de 6'], [7, null, '3 de 6']];
-  const cuotas = `${texto(14, 56, 'Cuota de enero', { t: 13, peso: 600 })}${cobrado.map(([a, b, s]) => entre(t, a, b, texto(186, 56, s, { t: 9, color: SUAVE, ancla: 'end' }))).join('')}${caras(t, i => pagan[i] ?? null)}`;
+  const cuotas = `${texto(14, 56, 'Cuota de enero', { t: 13, peso: 600 })}${pulsa(t, 174, 52, 8.6, `<circle cx="174" cy="52" r="11" fill="${SUP2}"/>${ico('campana', 174, 52, 12)}`)}${cobrado.map(([a, b, s]) => entre(t, a, b, texto(156, 56, s, { t: 9, color: SUAVE, ancla: 'end' }))).join('')}${caras(t, i => pagan[i] ?? null)}`;
   const bloqueo = `<rect width="200" height="270" fill="${NOCHE}"/><rect width="200" height="270" fill="#060709" fill-opacity=".45"/>${texto(100, 70, '18:30', { t: 40, peso: 600, ancla: 'middle' })}${texto(100, 88, 'lunes, 11 de enero', { t: 9, peso: 400, ancla: 'middle', color: CLARO })}`;
-  return movil(t, `${pantalla(t, 0, 9.2, `${cuotas}${pulsa(t, 100, 174, 8.6, boton(100, 174, 172, 'Avisar', { f: SUP2, tinta: BLANCO, h: 28, t: 11 }))}`)}${tapa}${cabecera()}${menu(t, [[0, 'cuotas']])}${hojita(t, .5, 3.5, 44, 'Nueva cuota', alta)}<g opacity="0">${t.ver(9.5)}${bloqueo}</g>${aviso(t, 10.1, null, 'Cuota de 20 € por pagar', 'Cuota de enero, hasta el 31 de enero', 112)}`, {
+  return movil(t, `${pantalla(t, 0, 9.2, cuotas)}${tapa}${cabecera()}${club(t, 0, true)}${hojita(t, .5, 3.5, 44, 'Nueva cuota', alta)}<g opacity="0">${t.ver(9.5)}${bloqueo}</g>${aviso(t, 10.1, null, 'Cuota de 20 € por pagar', 'Cuota de enero, hasta el 31 de enero', 112)}`, {
     texto: 'Crea una cuota, marca quién paga y avisa a los demás', foto: 7.6,
-    mano: [[[0, FUERA], [2.3, [110, 209]], [3.3, [110, 209]], [4.6, [42, 90]], [5.2, [42, 90]], [5.7, [158, 90]], [6.2, [158, 90]], [6.7, [100, 130]], [7.4, [100, 130]], [8.2, [120, 176]], [9, [120, 176]], [10, FUERA]], [3, 5, 6, 7, 8.6]],
+    mano: [[[0, FUERA], [2.3, [110, 209]], [3.3, [110, 209]], [4.6, [42, 90]], [5.2, [42, 90]], [5.7, [158, 90]], [6.2, [158, 90]], [6.7, [100, 130]], [7.4, [100, 130]], [8.2, [174, 54]], [9, [174, 54]], [10, FUERA]], [3, 5, 6, 7, 8.6]],
   });
 }

@@ -440,11 +440,6 @@ main.entra .comparativa-barra i { animation: llena .9s .15s cubic-bezier(.2, .8,
 .plegable-caras { display: flex; flex: none; transition: opacity .25s; } .plegable-caras .avatar { width: 34px; height: 34px; font-size: .74rem; box-shadow: 0 0 0 3px var(--sup); } .plegable-caras .avatar + .avatar { margin-left: -10px; }
 .plegable-lista[open] .plegable-caras { opacity: 0; }
 .plegable-lista > .lista { padding: 8px 0 14px; }
-.partido-gestion { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 8px 0 18px; }
-.conv-once + .partido-gestion { margin-top: -10px; }
-.partido-gestion > * { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 80px; border-radius: 22px; background: var(--sup); color: inherit; font-size: .92rem; font-weight: 500; cursor: pointer; transition: background .2s; }
-.partido-gestion > :hover { background: var(--sup-2); }
-.partido-gestion .icono { width: 23px; height: 23px; color: var(--cielo); }
 
 /* ---- Podio ---- */
 .lugar-1 { order: 2; } .lugar-2 { order: 1; } .lugar-3 { order: 3; }

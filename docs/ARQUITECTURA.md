@@ -49,6 +49,7 @@ css/
   entrenos.css          Solo se descarga al entrar en Entrenos (gestores)
   vestuario.css         Solo se descarga al entrar en Entrenos de la plantilla y Estrategia
   eventos.css           Solo se descarga al entrar en Eventos
+  lista.css, fotos.css, cumples.css, regalos.css, charla.css, wrapped.css, cartel.css   Cada una, al abrir lo suyo: pasar lista, fotos de los partidos, cumpleaños, regalos, mensajes, «Tu temporada» y Studio
   cuotas.css            Solo se descarga al entrar en Cuotas
   ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
@@ -89,13 +90,14 @@ js/
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
   presencia.js          Quién tiene la app abierta: el halo verde de los avatares (Supabase Realtime)
   activos.js, charla.js, charla-gestores.js   Mensajes entre activos: tira de Inicio y envío, ventana de la conversación y ajustes de los gestores
+  indumentaria.js       La ropa de la convocatoria: el maniquí, la elección del gestor y lo que hay que llevar
   pendientes.js, cumples.js     Lo que le queda por hacer al jugador, y cumpleaños (su campo de regalos: vistas/regalos.js)
   wrapped.js, wrapped/  «Tu temporada»: el resumen de cada jugador en Inicio. Fechas y cuentas (calculos.js), escenas, visor, partículas en WebGL, la carta con su media (carta.js) e imagen para compartir
   papel.js              Hoja blanca de los PDF para imprimir
   vendor/supabase.js    Librería de Supabase, dentro de la app: no depende de otra web
   vistas/               Una pantalla por fichero
   entrenos/, eventos/, cuotas/, ropa/   Piezas de esas secciones: cálculos, ventanas, imágenes de la ropa con su dorsal e informes en PDF
-  guia/                 Textos (temas.js) y animaciones (escenas-*.js) de la guía
+  guia/                 Textos (temas.js), animaciones (escenas-*.js) y las piezas con que se dibujan (piezas.js) de la guía
 resources/
   fonts/                Google Sans, las letras de la camiseta y la del cartel del once (licencias en OFL*.txt)
   iconos/               Escudo e iconos de la app instalada
@@ -103,6 +105,7 @@ resources/
 herramientas/
   comprobar.mjs         Revisión de la app. Se pasa sola antes de publicar
   dibujar-ropa.mjs      Vuelve a dibujar las imágenes de resources/ropa/ (solo para cambiar un dibujo)
+  vestir-maniqui.mjs, maniqui.glsl   Lo mismo con las del maniquí de la convocatoria
 .github/workflows/publicar.yml   Revisa, pone la versión y publica solo los ficheros de la app
 supabase/               Solo en local: no se sube a GitHub
   1_base_de_datos.sql   TODA la base de datos. Se puede repetir sin perder datos
@@ -122,7 +125,7 @@ docs/
 
 Para cambiar el orden del menú basta con editar `index.html`.
 
-**Club** es una sección con las pestañas Cuotas, Ropa, Ideas y, para gestores, Imágenes. En el menú es el enlace `#/cuotas` con el escudo, y las cuatro vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
+**Club** es una sección con las pestañas Cuotas, Ropa, Ideas y, para gestores, Studio (la dirección sigue siendo `#/imagenes`). En el menú es el enlace `#/cuotas` con el escudo, y las cuatro vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
 
 En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
 
@@ -135,7 +138,8 @@ Los números azules del menú, del avatar y de las cajitas de la cuenta son lo q
 Toda la ayuda está en un solo sitio: la guía que se abre desde el botón de la cuenta. Los jugadores ven los temas generales y los gestores, además, los suyos. Ninguna pantalla lleva ayuda propia.
 
 - **`js/guia/temas.js`** tiene los textos, por grupos y temas. Cada paso lleva el segundo de la animación al que corresponde, y se resalta cuando llega.
-- **`js/guia/escenas-*.js`** dibuja las animaciones en SVG. `piezas.js` trae el móvil, el menú, los botones y las listas en pequeño, para montar una nueva con pocas líneas.
+- **`js/guia/escenas-*.js`** dibuja las animaciones en SVG. `piezas.js` trae el móvil, el menú, los botones y las listas en pequeño, para montar una nueva con pocas líneas: `club()` pone las pestañas de Club, `accion()` los botones redondos y `capsula()` la fila de iconos. Si cambia el menú de la app, cambia `MENU` ahí y sale en todas.
+- **Los temas con interruptor** (como Studio, que depende de `CARTEL.activo`) no salen si esa parte está apagada.
 - **Al cambiar una pantalla**, hay que revisar su tema y su animación: deben llevar los mismos botones y pestañas.
 - El escudo y los colores salen de `MARCA`, y el horario, los plazos y los recargos, de la configuración. Los nombres de las animaciones son inventados.
 
@@ -183,7 +187,9 @@ Qué guarda cada tabla y cómo se relacionan está en el [manual](MANUAL.html#da
 ### Rendimiento
 
 - La portada está en el HTML, así que se ve antes de que cargue el JavaScript.
-- Las pantallas y sus estilos se descargan al usarlos, y el resto se precarga con la app ya abierta.
+- Las pantallas y sus estilos se descargan al usarlos, y el resto se precarga con la app ya abierta. Las que llevan `true` en el cuarto valor de `RUTAS` (`js/app.js`) no se precargan: Studio e Inteligencia deportiva, que son grandes y solo de gestores, se cargan al abrirlas.
+- `index.html` pide por adelantado (`modulepreload`) lo que hace falta para Inicio, para no descargar los ficheros de uno en uno. Si Inicio empieza a usar un módulo nuevo, se añade ahí. `herramientas/comprobar.mjs` avisa si uno ya no existe.
+- `js/novedades.js` se carga después de abrir, cuando hay que mirar si queda algo por enseñar.
 - `sw.js` guarda todos los ficheros en el móvil: desde la segunda visita se abre sin esperar a la red.
 - La única librería es la de Supabase y va dentro de la app (`js/vendor/supabase.js`). Cómo actualizarla, en el [manual](MANUAL.html#mantener).
 
@@ -212,7 +218,7 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js`, `PRESENCIA` | El halo de quien está en la app: apagarlo, color, quién lo ve y cuánto dura al salir. Ver «Quién está en la app» |
 | `js/config.js`, `CHAT` | Los mensajes entre activos: dónde se ve quién está (`entrada`: `INICIO`, `CABECERA` o nada), si la ve también un gestor sin nombre (`gestorSinNombre`, solo para mirar), si llevan el nombre debajo (`nombres`), letras por mensaje y texto del aviso. Lo que manda (encendido, quién escribe, límites y mayores de edad) se cambia en la app. Ver «Mensajes entre activos» |
 | `js/config.js`, `PARTIDOS_DE` | Cómo se llaman los partidos en el cromo y la ficha: convocado en los porteros, jugados en los demás |
-| `js/config.js`, `PORTEROS` | Textos del cromo y la ficha de los porteros. Sus partidos son los convocados, jueguen o no. Los goles encajados los calcula `encajadosDe()`, en `js/calculos.js`. No se guarda el minuto de los goles del rival: si juegan dos porteros, o el único se va antes del final, y el equipo encajó, ese partido no se suma y la ficha lo dice |
+| `js/config.js`, `PORTEROS` | Textos del cromo y la ficha de los porteros. Sus partidos son los convocados, jueguen o no. Los goles encajados los calcula `encajadosDe()`, en `js/calculos.js`. Aún no usa el minuto de los goles del rival (está en `goles_partido`): si juegan dos porteros, o el único se va antes del final, y el equipo encajó, ese partido no se suma y la ficha lo dice |
 | `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
 | `js/config.js`, `PIZARRA` | Tamaño de las fichas en cada campo, del material y del nombre, y radio que responde al dedo. Lo aplica `js/entrenos/campo.js` al dibujar: no se guarda con el ejercicio |
 | `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |

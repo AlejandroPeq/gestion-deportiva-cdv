@@ -13,7 +13,7 @@ if (!document.querySelector('link[data-asistencia]')) {
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 export const nombreMes = m => MESES[Number(m.slice(5)) - 1];
 export const pct = parte => (parte == null ? '–' : `${Math.round(parte * 100)} %`);
-export const PUNTUAL = 'var(--azul)', TARDE = 'var(--cielo)', FALTO = 'var(--sup-3)';
+const PUNTUAL = 'var(--azul)', TARDE = 'var(--cielo)', FALTO = 'var(--sup-3)';
 const LEYENDA = [{ texto: 'A su hora', color: PUNTUAL }, { texto: 'Tarde', color: TARDE }, { texto: 'No vino', color: FALTO }];
 export const claseDe = m => (m.estado === 'VIENE' ? (m.tarde ? 'tarde' : 'vino') : m.estado === 'MARGEN' ? 'margen' : excusada(m) ? 'baja' : 'falta');
 export const textoDe = m => (m.estado === 'VIENE' ? (m.tarde ? 'Vino, pero tarde' : 'Vino') : m.estado === 'MARGEN' ? 'Al margen' : `No vino: ${porQue(m.motivo).toLowerCase()}`);
@@ -37,7 +37,7 @@ export function porQueFaltan(marcas, titulo) {
 }
 
 /** Cada entreno en su día, un renglón por mes. Con `enlazar`, lleva al entreno. */
-export function diaADia(marcas, enlazar) {
+function diaADia(marcas, enlazar) {
   const meses = porGrupos(marcas, mesDe).reverse();
   const celda = m => {
     const n = Number(diaISO(aFecha(m.fecha)).slice(8)), c = claseDe(m), texto = `${diaLargo(m.fecha)}: ${textoDe(m).toLowerCase()}`;
@@ -50,7 +50,7 @@ export function diaADia(marcas, enlazar) {
 }
 
 /** Resumen de una persona en un anillo. `media`: la del equipo, de 0 a 1, si se puede enseñar. */
-export function cabezaPersona(marcas, { media = null, titulo = 'Asistencia', accion = '' } = {}) {
+function cabezaPersona(marcas, { media = null, titulo = 'Asistencia', accion = '' } = {}) {
   const r = resumir(marcas), racha = rachaDe(marcas), dif = media != null && r.parte != null && Math.round((r.parte - media) * 100);
   return html`<section class="as-persona"><header class="titulo-seccion"><h2>${titulo}</h2>${accion}</header>
     <div class="as-anillo">${anillo([{ valor: r.vino - r.tarde, color: PUNTUAL }, { valor: r.tarde, color: TARDE }], r.cuenta || 1, pct(r.parte), r.cuenta ? `${r.vino} de ${r.cuenta}` : 'De baja')}

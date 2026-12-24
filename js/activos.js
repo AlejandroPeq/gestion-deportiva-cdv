@@ -12,7 +12,7 @@ import { CHAT, PRESENCIA } from './config.js';
 import { estado, persona, config, alCambiar, miChat, miBuzon, enviarMensaje, acusarRecibo } from './datos.js';
 import { miPersona, unido } from './identidad.js';
 import { quienesDentro, conConexion } from './presencia.js';
-import { html, icono, avatar, alias, aliasCorto, mensaje, plural, traer } from './ui.js';
+import { html, avatar, alias, aliasCorto, mensaje, plural, traer } from './ui.js';
 
 const estilos = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/charla.css' });
 document.head.append(estilos);
@@ -160,7 +160,7 @@ function avisoMensaje(de, texto) {
 
 // ---- Abrir ------------------------------------------------------------------------------------------
 const ventana = (nombre, ...args) => traer(() => import('./charla.js')).then(m => m[nombre](...args)).catch(e => mensaje(e.message, { error: true }));
-export const abrirCharla = id => ventana('verCharla', id);
+const abrirCharla = id => ventana('verCharla', id);
 /** Al tocar a alguien: su conversación, o su ficha si no se le puede escribir. */
 export function tocar(id) {
   if (puedeEscribir(id) || charlas.get(id)?.mensajes.length) return abrirCharla(id);

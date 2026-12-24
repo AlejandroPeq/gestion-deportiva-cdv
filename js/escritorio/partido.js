@@ -3,7 +3,7 @@
 import { estado, config, partido, jugador } from '../datos.js';
 import { participacionesDe, porPuesto, dorsales, colocarOnce, esPropio, sinHora, expulsado, deLiga, jugados, POSICIONES, porFecha } from '../calculos.js';
 import { html, icono, alias, avatar, diaLargo, dia, hora, vacio, aFecha, euros } from '../ui.js';
-import { PESTANAS_LIGA, equipos, etiquetaPartido, lugar, cuentaAtras, campo, volver, nombreEquipo, capitalizar, destino, tablaLiga, rachaLiga, marcaResultado, filaMulta } from '../vistas/comunes.js';
+import { PESTANAS_LIGA, equipos, etiquetaPartido, lugar, cuentaAtras, campo, volver, capitalizar, destino, tablaLiga, rachaLiga, marcaResultado, filaMulta } from '../vistas/comunes.js';
 import { bloqueLecturas, accionesLectura, pideLectura } from '../vistas/lecturas.js';
 import { banquillo, accionEditar, avisoFecha } from '../vistas/partido.js';
 import { tarjetaPartido, accionesDisponibilidad, verTodos, admite, repaso, cuantos, barra } from '../disponibilidad.js';

@@ -31,6 +31,7 @@ import './activos.js'; // la tira de Inicio, los mensajes y su aviso
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, plantilla, icono, imgFoto, claveDe, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
 
+// [dirección, cómo se carga, solo gestores, no se precarga]. Studio e Inteligencia pesan y se abren poco: se traen al entrar.
 const RUTAS = [
   [/^$/, () => import('./vistas/portada.js')],
   [/^inicio$/, () => import('./vistas/inicio.js')],
@@ -52,9 +53,9 @@ const RUTAS = [
   // Club: cuotas, ropa e ideas, con las pestañas unidas (js/ropa/calculos.js, pestanasClub).
   [/^ropa$/, () => import('./vistas/ropa.js')],
   [/^ideas(?:\/([\w-]+))?$/, () => import('./vistas/ideas.js')],
-  [/^imagenes$/, () => import('./vistas/imagenes.js'), true],
+  [/^imagenes$/, () => import('./vistas/imagenes.js'), true, true],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
-  [/^estadisticas\/inteligencia(?:\/(simulador|vestuario|adn))?$/, () => import('./vistas/inteligencia.js'), true],
+  [/^estadisticas\/inteligencia(?:\/(simulador|vestuario|adn))?$/, () => import('./vistas/inteligencia.js'), true, true],
   [/^eventos$/, () => import('./vistas/eventos.js')],
   [/^evento\/([\w-]+)$/, () => import('./vistas/evento.js')],
   // Entrenos. Para la plantilla: sus entrenos de la semana y la estrategia (js/vistas/vestuario.js y jugada.js).
@@ -372,7 +373,7 @@ pintarMarco();
 navegar();
 refrescar().then(() => {
   // Con la app ya en pantalla se precargan las demás vistas para que abran al instante.
-  (window.requestIdleCallback ?? setTimeout)(() => RUTAS.forEach(([, cargar, privada]) => (!privada || gestor()) && cargar().catch(() => {})));
+  (window.requestIdleCallback ?? setTimeout)(() => RUTAS.forEach(([, cargar, privada, alEntrar]) => !alEntrar && (!privada || gestor()) && cargar().catch(() => {})));
   precargar();
 });
 

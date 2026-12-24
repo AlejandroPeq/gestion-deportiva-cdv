@@ -80,7 +80,7 @@ export function escenaPizarra() {
 export function escenaJugadores() {
   const t = linea(9.5);
   const huecos = [[80, 50, BLANCO, TINTA], [80, 100, BLANCO, TINTA], [190, 50, PETO, '#fff'], [190, 100, PETO, '#fff']];
-  const gente = [['Lamas', 'LA', tono('#4a74ff')], ['Juanjo', 'JU', tono('#2a55b4')], ['Gabi', 'GA', tono('#6d8fe8')], ['Pala', 'PA', tono('#5a73c4')]];
+  const gente = [['Dani', 'DA', tono('#4a74ff')], ['Leo', 'LE', tono('#2a55b4')], ['Nico', 'NI', tono('#6d8fe8')], ['Hugo', 'HU', tono('#5a73c4')]];
   const llegan = [1.7, 2.2, 2.7, 3.2];
   const vacios = huecos.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4" stroke-dasharray="3 2.4">${t.anim('opacity', [[llegan[i] + .4, 1], [llegan[i] + .45, 0]])}</circle>`).join('');
   // Cada avatar vuela desde la fila de abajo a su ficha; con «Mezclar» se cruzan dos.
@@ -156,7 +156,7 @@ export function escenaAsistencia() {
     const y = 80 + i * 28, falta = g === 4, tarde = g === 1;
     const estado = (texto1, n, color) => `${texto(38, y + 8, texto1, { t: 6.5, color: SUAVE })}${boton3(y, n, color)}`;
     return `${caja(121, y - 11, 62, 22, { r: 11, f: P.NOCHE })}${cara(24, y, 9, g)}${texto(38, y - 1, P.GENTE[g], { t: 8.5 })}${tarde ? `${P.entre(t, 0, 4.9, estado('Viene', 0, P.AZUL))}${P.entre(t, 4.9, null, estado('Tarde · 1 €', 1, P.AZUL))}`
-      : falta ? `${P.entre(t, 0, 6.1, estado('Viene', 0, P.AZUL))}${P.entre(t, 6.1, 7.4, estado('No viene', 2, P.AZUL))}${P.entre(t, 7.4, null, estado('Trabajo', 2, P.AZUL))}` : estado('Viene', 0, P.AZUL)}${[0, 1, 2].map(n => dibujo(y, n)).join('')}`;
+      : falta ? `${P.entre(t, 0, 6.1, estado('Viene', 0, P.AZUL))}${P.entre(t, 6.1, 7.4, estado('No viene', 2, '#ff7f98'))}${P.entre(t, 7.4, null, estado('Trabajo', 2, '#ff7f98'))}` : estado('Viene', 0, P.AZUL)}${[0, 1, 2].map(n => dibujo(y, n)).join('')}`;
   }).join('');
   const motivos = [['LESION', 'Lesión'], ['ENFERMEDAD', 'Enfermedad'], ['TRABAJO', 'Trabajo'], ['ESTUDIOS', 'Estudios'], ['VACACIONES', 'Vacaciones'], ['OTRO', 'Otro']].map(([k, s], i) => {
     const x = 41 + (i % 3) * 59, y = 168 + Math.floor(i / 3) * 35, b = `${caja(x - 27, y - 15, 54, 31, { r: 9 })}${ico(k, x, y - 5, 11, P.CIELO)}${texto(x, y + 10, s, { t: 7, ancla: 'middle' })}`;

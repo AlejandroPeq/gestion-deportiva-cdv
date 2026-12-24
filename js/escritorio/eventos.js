@@ -1,5 +1,5 @@
 // Eventos en ordenador y tablet: todos a la izquierda y, al lado, el que se está mirando, con todo a la vista.
-import { estado, hayTabla } from '../datos.js';
+import { hayTabla } from '../datos.js';
 import { html, dia, hora, plural } from '../ui.js';
 import { miPersona } from '../identidad.js';
 import { tipoDe } from '../eventos.js';

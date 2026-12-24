@@ -3,7 +3,7 @@
 import { INTELIGENCIA as I } from '../config.js';
 import { jugados, balance, resultado, estadisticas, deLiga, partidosTemporada, participacionesDe, esPortero } from '../calculos.js';
 import { conApuntes } from '../insights.js';
-import { aFecha, diaISO } from '../ui.js';
+import { diaISO } from '../ui.js';
 
 export const PUNTOS = { V: 3, E: 1, D: 0 };
 export const puntosDe = p => PUNTOS[resultado(p)];

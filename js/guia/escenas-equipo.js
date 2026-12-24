@@ -1,9 +1,9 @@
 // Escenas de la guía para todo el equipo: la app en pequeño, con un dedo que la va usando.
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
-import { linea } from '../escenas.js';
-import { PRESENCIA } from '../config.js';
+import { dedo, linea } from '../escenas.js';
+import { CLUB, MARCA, PRESENCIA, SELLO_PORTADA } from '../config.js';
 import {
-  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, selector, enSelector, fila, aviso, hojita, tapa,
+  lamina, movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, selector, enSelector, capsula, enCapsula, fila, aviso, hojita, tapa,
   BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, BOTON_MENU, enPanel, enPestana, panelMenu,
 } from './piezas.js';
 
@@ -16,7 +16,7 @@ const derecha = (y, s) => texto(178, y, s, { t: 9, ancla: 'end' });
 export function escenaMoverse() {
   const t = linea(14);
   const inicio = `${titulo('Inicio')}${caja(12, 68, 176, 70, { r: 16, f: AZUL })}${texto(24, 88, 'Próximo partido', { t: 9 })}${texto(24, 110, 'Domingo, 12:00', { t: 16, peso: 600 })}${caja(12, 144, 84, 46, { r: 14 })}${caja(104, 144, 84, 46, { r: 14 })}`;
-  const plantilla = `${titulo('Plantilla')}${[0, 1, 2, 3].map(i => fila(68 + i * 35, { i, uno: GENTE[i], dos: ['Portero', 'Central', 'Extremo', 'Delantero'][i], lado: flecha(176, 84 + i * 35) })).join('')}`;
+  const plantilla = `${titulo('Plantilla')}${[0, 1, 2, 3].map(i => fila(68 + i * 35, { i, uno: GENTE[i], dos: ['Lateral', 'Medio', 'Portero', 'Delantero'][i], lado: flecha(176, 84 + i * 35) })).join('')}`;
   const jugado = (i, m, gana) => fila(68 + i * 35, { ic: 'partidos', uno: RIVALES[(i + 3) % 4], dos: 'En casa', lado: `${texto(160, 88 + i * 35, m, { t: 11, peso: 700, ancla: 'end' })}<circle cx="172" cy="${84 + i * 35}" r="4" fill="${gana ? AZUL : SUP3}"/>` });
   const partidos = `${titulo('Partidos')}
     ${entre(t, 5.2, 7.3, [0, 1, 2].map(i => fila(68 + i * 35, { ic: 'partidos', uno: RIVALES[i], dos: 'Por jugar', lado: derecha(88 + i * 35, ['12:00', '18:30', '11:00'][i]) })).join(''))}
@@ -32,6 +32,29 @@ export function escenaMoverse() {
   });
 }
 
+// ---- En ordenador y tablet --------------------------------------------------------------
+export function escenaGrande() {
+  const t = linea(13), X = 12, Y = 24; // la pantalla ocupa toda la lámina: menú, tabla y ficha a la vez
+  const secciones = [['inicio', 'Inicio'], ['plantilla', 'Plantilla'], ['multas', 'Multas'], ['club', 'Club'], ['partidos', 'Partidos'], ['entrenos', 'Entrenos'], ['eventos', 'Eventos'], ['estadisticas', 'Datos']];
+  const alto = i => Y + 40 + i * 17;
+  const lateral = `${caja(X, Y, 64, 202, { r: 0, f: '#12141b' })}${texto(X + 23, Y + 19, CLUB.siglas, { t: 8, peso: 600 })}<image href="${MARCA.logo}" x="${X + 7}" y="${Y + 8}" width="12" height="14"/>
+    <g>${t.mover([[2.2, [0, 0]], [2.6, [0, 17]]])}${caja(X + 4, alto(0) - 8, 56, 16, { r: 6, f: NOCHE })}</g>
+    ${secciones.map(([i, s], k) => `${ico(i, X + 13, alto(k), 9)}${texto(X + 23, alto(k) + 2.8, s, { t: 7.5 })}`).join('')}${cara(X + 13, Y + 187, 7, 0)}${texto(X + 24, Y + 190, GENTE[0], { t: 7.5 })}`;
+  const inicio = `${texto(86, Y + 22, `Hola, ${GENTE[0]}`, { t: 13, peso: 600 })}${caja(86, Y + 32, 214, 58, { r: 9, f: AZUL })}${texto(96, Y + 48, 'Próximo partido', { t: 7 })}${texto(96, Y + 64, RIVALES[0], { t: 13, peso: 600 })}${texto(96, Y + 78, 'Domingo, 12:00', { t: 8, color: CLARO })}
+    ${[0, 1, 2].map(i => caja(86 + i * 73, Y + 98, 68, 42, { r: 9 })).join('')}${caja(86, Y + 148, 104, 46, { r: 9 })}${caja(196, Y + 148, 104, 46, { r: 9 })}`;
+  // La tabla: al tocar «Goles» se ordena, y al elegir a uno sale su ficha al lado.
+  const goles = [1, 3, 0, 8, 2], puesto = [3, 1, 4, 0, 2], y = i => Y + 62 + i * 26;
+  const filas = goles.map((n, i) => `<g>${t.mover([[4.8, [0, 0]], [5.4, [0, (puesto[i] - i) * 26]]])}${i === 3 ? entre(t, 8, null, caja(88, y(3) - 11, 126, 22, { r: 6, f: NOCHE })) : ''}${cara(100, y(i), 7.5, i)}${texto(113, y(i) + 3, GENTE[i], { t: 8.5, peso: 600 })}${texto(166, y(i) + 3, [12, 10, 14, 13, 9][i], { t: 8.5, ancla: 'end', color: SUAVE })}${texto(203, y(i) + 3, n, { t: 8.5, peso: 700, ancla: 'end' })}</g>`).join('');
+  const cabeza = (x, s) => texto(x, Y + 44, s, { t: 7, color: SUAVE, ancla: 'end' });
+  const tabla = `${boton(110, Y + 14, 48, 'Jugadores', { h: 17, t: 7.5 })}${texto(170, Y + 16.8, 'Cuerpo técnico', { t: 7.5, color: SUAVE, ancla: 'middle' })}${caja(84, Y + 31, 134, 162, { r: 9 })}${texto(92, Y + 44, 'Jugador', { t: 7, color: SUAVE })}${cabeza(166, 'Partidos')}
+    ${entre(t, 0, 4.8, cabeza(203, 'Goles'))}${entre(t, 4.8, null, `${texto(196, Y + 44, 'Goles', { t: 7, peso: 700, ancla: 'end' })}${ico('abajo', 203, Y + 41.5, 8, CIELO, 2.6)}`)}${filas}`;
+  const cromo = `<g transform="translate(226 ${Y + 31})"><path d="M0 7Q24 7 37 0Q50 7 74 7V92Q62 101 37 108Q12 101 0 92z" fill="${AZUL}" stroke="${CIELO}"/>${cara(42, 37, 17, 3)}${texto(13, 27, 9, { t: 12, peso: 700, ancla: 'middle' })}${texto(13, 36, 'DC', { t: 6.5, ancla: 'middle' })}${texto(37, 70, GENTE[3], { t: 10, peso: 700, ancla: 'middle' })}${texto(37, 84, '13 partidos · 8 goles', { t: 6, ancla: 'middle', color: CLARO })}</g>${boton(263, Y + 153, 74, 'Ver su ficha', { h: 19, t: 8 })}`;
+  const vista = `<rect x="${X}" y="${Y}" width="296" height="202" fill="#0b0d12"/>${entre(t, 0, 2.5, inicio)}${pantalla(t, 2.7, null, tabla)}${aparece(t, 8.2, cromo, { dx: 14, dy: 0 })}`;
+  return lamina(`<rect x="${X - 5}" y="${Y - 5}" width="306" height="212" rx="12" fill="${SUP3}"/><g>${t.anim('opacity', [[0, 0], [.3, 1], [t.dur - .4, 1], [t.dur, 0]])}${vista}${lateral}</g>
+    ${dedo(t, [[0, [330, 240]], [1.6, [46, alto(1) + 2]], [2.5, [46, alto(1) + 2]], [4.2, [194, Y + 43]], [5, [194, Y + 43]], [7.2, [126, y(0) + 2]], [8.1, [126, y(0) + 2]], [9.8, [330, 240]]], [2.1, 4.7, 7.8])}`, {
+    texto: 'En pantallas grandes, el menú a la izquierda, tablas que se ordenan y el detalle al lado', foto: 9.5 });
+}
+
 // ---- ¿Quién eres? ---------------------------------------------------------------------
 export function escenaQuien() {
   const t = linea(12);
@@ -40,10 +63,10 @@ export function escenaQuien() {
   const elegir = `${[0, 1, 2].map(opcion).join('')}
     ${entre(t, 3.2, null, `<rect x="12" y="90" width="176" height="32" rx="11" fill="none" stroke="${CIELO}" stroke-width="2"/>${hecho(172, 106, 8)}`)}
     ${entre(t, 3.2, null, pulsa(t, 100, 217, 5, `${caja(14, 203, 172, 28, { r: 14, f: BLANCO })}${enBoton(`Soy ${GENTE[0]}`)}`))}`;
-  // Ya elegido: su cara vuela al botón de la cuenta y queda con candado.
+  // Ya elegido: su cara vuela al botón de la cuenta y queda con su check.
   const tuya = `<g transform="translate(29 106)" opacity="0">${t.anim('opacity', [[5.3, 0], [5.35, 1]])}${t.mover([[5.4, [0, 0]], [6.3, [151, -84]]])}${cara(0, 0, 11, 0)}</g>
     ${aparece(t, 7, `${caja(12, 70, 176, 62, { r: 18, f: NOCHE })}${cara(42, 101, 20, 0)}${texto(72, 98, GENTE[0], { t: 14, peso: 600 })}${texto(72, 112, 'Es el jugador de este móvil', { t: 8, peso: 400, color: CLARO })}`)}
-    ${nace(t, 7.8, 172, 84, `<circle r="10" fill="${BLANCO}"/>${ico('candado', 0, 0, 12, TINTA)}`)}
+    ${nace(t, 7.8, 187, 30, `<circle r="5.5" fill="${SELLO_PORTADA.color}" stroke="#0b0d12" stroke-width="1.5"/>${ico('hecho', 0, 0, 7, TINTA, 3.4)}`)}
     ${nace(t, 9.6, 57, 116, `<circle r="9" fill="${AZUL}" stroke="${NOCHE}" stroke-width="2"/>${ico('camara', 0, 0, 10)}`)}
     ${aparece(t, 8.2, `${fila(142, { ic: 'partidos', uno: 'Confirmas la convocatoria' })}${fila(178, { ic: 'eventos', uno: 'Votas en los eventos' })}`)}`;
   return movil(t, `${titulo('Tu app')}${cabecera()}${hojita(t, .6, 5.3, 52, '¿Quién eres?', elegir)}${tuya}`, {
@@ -55,13 +78,13 @@ export function escenaQuien() {
 // ---- Mensajes entre activos ------------------------------------------------------------------
 export function escenaMensajes() {
   const t = linea(11.5), VERDE = PRESENCIA.color;
-  const activo = (x, i) => `<circle cx="${x}" cy="86" r="15.500" fill="none" stroke="${VERDE}" stroke-width="1.600"/>${cara(x, 86, 13.5, i)}`;
+  const activo = (x, i) => `<circle cx="${x}" cy="86" r="15.5" fill="none" stroke="${VERDE}" stroke-width="1.6"/>${cara(x, 86, 13.5, i)}`;
   const inicio = `${titulo('Inicio')}${[0, 1, 2].map(i => aparece(t, .5 + i * .35, activo(29 + i * 42, i))).join('')}${caja(12, 114, 176, 62, { r: 16, f: AZUL })}${texto(24, 134, 'Próximo partido', { t: 9 })}${texto(24, 156, 'Domingo, 12:00', { t: 16, peso: 600 })}`;
   const globo = (y, w, s, mio) => `${caja(mio ? 188 - w : 12, y, w, 24, { r: 12, f: mio ? AZUL : SUP2 })}${texto(mio ? 188 - w / 2 : 12 + w / 2, y + 15.5, s, { t: 9, ancla: 'middle' })}`;
   const charla = `${aparece(t, 5, `${globo(116, 104, '¿Vas en coche?', 1)}`)}${aparece(t, 5.6, texto(186, 151, 'Le ha llegado', { t: 7.5, color: SUAVE, ancla: 'end' }), { hasta: 6.3 })}${aparece(t, 6.4, globo(148, 78, 'Sí, a las 8'))}
     ${caja(12, 200, 146, 28, { r: 14, f: SUP2 })}${entre(t, 0, 4, texto(24, 217.5, 'Escribe un mensaje', { t: 9, color: SUAVE }))}${entre(t, 4, 4.9, texto(24, 217.5, '¿Vas en coche?', { t: 9 }))}${entre(t, 4.9, null, texto(24, 217.5, 'Escribe un mensaje', { t: 9, color: SUAVE }))}
-    ${pulsa(t, 175, 214, 4.8, `<circle cx="175" cy="214" r="13.500" fill="${BLANCO}"/>${ico('subir', 175, 214, 13, TINTA)}`)}`;
-  const plantilla = `${titulo('Plantilla')}${[3, 4, 5].map((i, k) => fila(68 + k * 35, { i, uno: GENTE[i], dos: ['Portero', 'Central', 'Extremo'][k], lado: flecha(176, 84 + k * 35) })).join('')}`;
+    ${pulsa(t, 175, 214, 4.8, `<circle cx="175" cy="214" r="13.5" fill="${BLANCO}"/>${ico('subir', 175, 214, 13, TINTA)}`)}`;
+  const plantilla = `${titulo('Plantilla')}${[3, 4, 5].map((i, k) => fila(68 + k * 35, { i, uno: GENTE[i], dos: ['Delantero', 'Central', 'Medio'][k], lado: flecha(176, 84 + k * 35) })).join('')}`;
   return movil(t, `${pantalla(t, 0, 7.4, inicio)}${pantalla(t, 7.6, null, plantilla)}${tapa}${cabecera()}${hojita(t, 3, 7.3, 58, GENTE[1], charla)}
     ${aparece(t, 8.6, `${caja(8, 10, 184, 38, { r: 19, f: BLANCO })}${cara(28, 29, 11, 1)}${texto(46, 26.5, GENTE[1], { t: 9.5, peso: 700, color: TINTA })}${texto(46, 38, '¿Te recojo?', { t: 8.5, peso: 400, color: '#5a5f70' })}${pulsa(t, 158, 29, 10.4, boton(158, 29, 56, 'Responder', { f: AZUL, tinta: BLANCO, h: 22, t: 9 }))}`, { dy: -30 })}`, {
     texto: 'Toca la foto de quien está en la app, escríbele y sabrás si le ha llegado', foto: 6.8,
@@ -111,7 +134,7 @@ export function escenaInicio() {
   const t = linea(13);
   const cifra = (x, n) => texto(x, 131, n, { t: 15, peso: 600, ancla: 'middle' }), unidad = (x, s) => texto(x, 141, s, { t: 7, peso: 400, ancla: 'middle', color: CLARO });
   const segundos = [0, 1, 2, 3, 4, 5].map(i => entre(t, i, i === 5 ? null : i + 1, cifra(160, 42 - i))).join('');
-  const cartel = `${caja(12, 46, 176, 146, { r: 20, f: AZUL })}${texto(24, 64, 'Próximo partido', { t: 8.5 })}${texto(24, 86, RIVALES[0], { t: 19, peso: 600 })}${texto(24, 99, 'Domingo · En casa', { t: 8, peso: 400, color: CLARO })}
+  const cartel = `${caja(12, 46, 176, 146, { r: 20, f: AZUL })}${texto(24, 64, 'Próximo partido', { t: 8.5 })}${texto(24, 86, RIVALES[0], { t: 19, peso: 600 })}${texto(24, 99, 'Domingo, 12:00 · En casa', { t: 8, peso: 400, color: CLARO })}
     ${[['4', 'días'], ['18', 'h'], ['07', 'min']].map(([n, s], i) => cifra(40 + i * 40, n) + unidad(40 + i * 40, s)).join('')}${segundos}${unidad(160, 's')}
     ${caja(20, 150, 160, 32, { r: 12, f: 'rgba(6,7,9,.28)' })}${ico('mapa', 34, 166, 13)}${texto(46, 163.5, 'Campo municipal', { t: 9, peso: 600 })}${texto(46, 174, 'Convocatoria 10:45', { t: 7.5, peso: 400, color: CLARO })}
     ${pulsa(t, 158, 166, 4, boton(158, 166, 36, 'Ruta', { h: 18, t: 8 }))}`;
@@ -128,8 +151,9 @@ export function escenaInicio() {
 // ---- Plantilla ----------------------------------------------------------------------------------------
 export function escenaPlantilla() {
   const t = linea(13);
-  const cromo = i => `<g transform="translate(${52 + i * 106} 74)"><path d="M0 9Q30 9 48 0Q66 9 96 9V104Q80 116 48 124Q16 116 0 104z" fill="${i % 2 ? NOCHE : AZUL}" stroke="${CIELO}" stroke-width="1.5"/>${cara(48, 52, 25, i + 1)}
-    ${texto(9, 30, [4, 8, 1, 9][i], { t: 15, peso: 700 })}${texto(48, 93, GENTE[i], { t: 13, peso: 700, ancla: 'middle' })}${texto(48, 105, ['12 partidos', '10 partidos', '14 partidos', '9 goles'][i], { t: 7.5, peso: 400, ancla: 'middle', color: CLARO })}</g>`;
+  const cromo = i => `<g transform="translate(${52 + i * 106} 66)"><path d="M0 9Q30 9 48 0Q66 9 96 9V104Q80 116 48 124Q16 116 0 104z" fill="${i % 2 ? NOCHE : AZUL}" stroke="${CIELO}" stroke-width="1.5"/>${cara(54, 41, 22, i)}
+    ${texto(18, 32, [4, 8, 1, 9][i], { t: 15, peso: 700, ancla: 'middle' })}${texto(18, 42, ['LD', 'MC', 'POR', 'DC'][i], { t: 7.5, peso: 600, ancla: 'middle' })}${texto(48, 79, GENTE[i], { t: 13, peso: 700, ancla: 'middle' })}<path d="M10 84H86M48 88V108" stroke="${CIELO}" stroke-opacity=".4"/>
+    ${[[i === 2 ? 'Convocado' : 'Jugados', [12, 10, 14, 13][i]], ['Minutos', [860, 540, 990, 780][i]], [i === 2 ? 'Encajados' : 'Goles', [1, 3, 9, 8][i]], ['Asist.', [4, 6, 0, 2][i]]].map(([s, n], k) => `${texto(k < 2 ? 8 : 52, 95 + (k % 2) * 10, s, { t: 6, peso: 400, color: CLARO })}${texto(k < 2 ? 45 : 89, 95 + (k % 2) * 10, n, { t: 7, peso: 700, ancla: 'end' })}`).join('')}</g>`;
   const lista = `${titulo('Plantilla')}<g>${t.mover([[1.6, [0, 0]], [2.3, [-106, 0]], [3.2, [-106, 0]], [3.9, [-212, 0]]])}${[0, 1, 2, 3].map(cromo).join('')}</g>`;
   const barras = [90, 90, 45, 0, 72, 90, 30, 90].map((m, i) => {
     const h = Math.max(3, m * .58), s = 5.6 + i * .08;
@@ -137,7 +161,7 @@ export function escenaPlantilla() {
   }).join('');
   const anillo = (cx, p, s, nombre, color) => `<circle cx="${cx}" cy="156" r="24" fill="none" stroke="${SUP3}" stroke-width="7"/><circle cx="${cx}" cy="156" r="24" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 ${cx} 156)">${t.anim('stroke-dashoffset', [[9.4, 1], [10.4, 1 - p]])}</circle>${texto(cx, 160, s, { t: 11, peso: 700, ancla: 'middle' })}${texto(cx, 194, nombre, { t: 8, ancla: 'middle', color: SUAVE })}`;
   const nombre = (s, x, pasos) => texto(x, 118, s, { t: 8.5, ancla: 'middle', color: SUAVE, extra: pasos ? t.anim('fill', pasos, { saltos: true }) : '' });
-  const ficha = `${caja(0, 36, 200, 62, { r: 0, f: NOCHE })}${cara(40, 68, 21, 3)}${texto(72, 66, GENTE[2], { t: 18, peso: 600 })}${texto(72, 80, 'Portero · 24 años', { t: 8.5, peso: 400, color: CLARO })}
+  const ficha = `${caja(0, 36, 200, 62, { r: 0, f: NOCHE })}${cara(40, 68, 21, 2)}${texto(72, 66, GENTE[2], { t: 18, peso: 600 })}${texto(72, 80, 'Portero · 24 años', { t: 8.5, peso: 400, color: CLARO })}
     ${caja(10, 104, 180, 22, { r: 11 })}<g>${t.mover([[9.1, [0, 0]], [9.4, [60, 0]]])}${caja(12, 106, 56, 18, { r: 9, f: BLANCO })}</g>${nombre('Partidos', 40, [[0, TINTA], [9.2, SUAVE]])}${nombre('Estadísticas', 100, [[0, SUAVE], [9.2, TINTA]])}${nombre('Multas', 160)}
     <g>${t.anim('opacity', [[9.1, 1], [9.3, 0]])}${barras}</g><g opacity="0">${t.ver(9.4)}${anillo(58, .82, '82%', 'Minutos', AZUL)}${anillo(142, .64, '11', 'Convocatorias', CIELO)}</g>`;
   return movil(t, `${pantalla(t, 0, 5, lista)}${pantalla(t, 5.3, null, ficha)}${tapa}${cabecera()}${menu(t, [[0, 'plantilla'], [5, 'plantilla', false]])}${entre(t, 0, 5, pestanas(t, ['Jugadores', 'Cuerpo técnico'], [[0, 0]]))}`, {
@@ -150,10 +174,11 @@ export function escenaPlantilla() {
 const ONCE = [[100, 158], [40, 138], [80, 142], [120, 142], [160, 138], [40, 114], [80, 118], [120, 118], [160, 114], [80, 93], [120, 93]];
 export function escenaPartidos() {
   const t = linea(14);
-  const formas = selector(t, ['Lista', 'Cronología', 'Mes'], [[0, 0], [2.6, 1]], 67, { suelto: true });
+  const formas = `${texto(12, 77, '9 jugados · 5 por jugar', { t: 8.5, color: SUAVE })}${capsula(t, ['lista', 'cronologia', 'partidos'], [[0, 0], [2.6, 1]])}`;
   const lista = `<g>${t.anim('opacity', [[2.6, 1], [2.8, 0]])}${[0, 1].map(i => fila(96 + i * 35, { ic: 'partidos', uno: RIVALES[i], dos: ['En casa', 'Fuera'][i], lado: derecha(116 + i * 35, ['12:00', '18:30'][i]) })).join('')}</g>`;
-  const cronologia = `<g opacity="0">${t.ver(2.9)}<path d="M14 130H186" stroke="${SUP3}" stroke-width="3" stroke-linecap="round"/><path d="M14 130H110" stroke="${AZUL}" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">${t.trazar(3, 3.9)}</path>
-    ${[20, 50, 80, 110, 140, 170].map((x, i) => nace(t, 3.1 + i * .12, x, 130, `<circle r="9" fill="${i < 4 ? AZUL : SUP2}" stroke="#0b0d12" stroke-width="2"/>${i < 4 ? texto(0, 3, 'VVEV'[i], { t: 8, peso: 700, ancla: 'middle' }) : ''}`)).join('')}${texto(110, 112, 'Hoy', { t: 9, peso: 600, ancla: 'middle' })}</g>`;
+  const cronologia = `<g opacity="0">${t.ver(2.9)}<path d="M24 104V188" stroke="${SUP3}" stroke-width="2"/><path d="M24 104V160" stroke="${AZUL}" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">${t.trazar(3, 3.7)}</path>
+    ${[['V', '3-0', AZUL, BLANCO], ['E', '1-1', '#c7cef5', TINTA], ['V', '2-1', AZUL, BLANCO], ['', '12:00', SUP2, BLANCO]].map(([s, m, f, c], i) => { const y = 104 + i * 27;
+      return `${nace(t, 3.1 + i * .15, 24, y, `<circle r="9" fill="${f}" stroke="#0b0d12" stroke-width="2"/>${texto(0, 3, s, { t: 8, peso: 700, ancla: 'middle', color: c })}`)}${aparece(t, 3.2 + i * .15, `${texto(42, y - 1, RIVALES[i], { t: 9.5, peso: 600 })}${texto(42, y + 9, i % 2 ? 'Fuera' : 'En casa', { t: 7.5, peso: 400, color: SUAVE })}${derecha(y + 3, m)}`, { dy: 0 })}`; }).join('')}</g>`;
   // Detalle: el once entra en el campo por líneas y salen sus goles.
   const detalle = `${texto(100, 54, RIVALES[0], { t: 11, peso: 600, ancla: 'middle' })}${texto(100, 74, '3-0', { t: 19, peso: 700, ancla: 'middle' })}
     ${caja(12, 80, 176, 92, { r: 12, f: NOCHE })}<path d="M12 126H188M100 138a12 12 0 1 0 0-24 12 12 0 0 0 0 24zM70 172v-14h60v14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
@@ -166,7 +191,7 @@ export function escenaPartidos() {
   return movil(t, `${pantalla(t, 0, 5.2, `${titulo('Partidos')}${formas}${lista}${cronologia}`)}${pantalla(t, 5.5, 9.3, detalle)}${pantalla(t, 9.7, null, tabla)}
     ${tapa}${cabecera()}${menu(t, [[0, 'partidos'], [5.2, 'partidos', false], [9.3, 'partidos']])}<g>${t.anim('opacity', [[5.2, 1], [5.4, 0], [9.3, 0], [9.5, 1]])}${pestanas(t, ['Calendario', 'Resultados', 'Clasificación'], [[0, 0], [9.6, 2]])}</g>`, {
     texto: 'Calendario, detalle de cada partido con su once y clasificación del grupo', foto: 8.6,
-    mano: [[[0, FUERA], [2.2, [100, 78]], [3, [100, 78]], [4.6, [110, 132]], [5.2, [110, 132]], [6, FUERA], [10, FUERA]], [2.6, 4.9]],
+    mano: [[[0, FUERA], [2.2, enCapsula(1, 3)], [3, enCapsula(1, 3)], [4.6, [110, 106]], [5.2, [110, 106]], [6, FUERA], [10, FUERA]], [2.6, 4.9]],
   });
 }
 
@@ -174,18 +199,18 @@ export function escenaPartidos() {
 export function escenaConvocatoria() {
   const t = linea(12);
   const sello = (y, s, f, tinta) => boton(164, y, 40, s, { h: 17, t: 8, f, tinta });
-  const filas = [1, 0, 3].map((i, k) => { const y = 150 + k * 35; return fila(y, { i, uno: GENTE[i], dos: ['Defensa', 'Medio', 'Delantero'][k],
+  const filas = [1, 0, 3].map((i, k) => { const y = 160 + k * 35; return fila(y, { i, uno: GENTE[i], dos: ['Medio', 'Lateral', 'Delantero'][k],
     lado: i ? sello(y + 16, i === 1 ? '18:02' : '18:15', NOCHE, CIELO) : entre(t, 0, 6.2, sello(y + 16, 'Sin leer', SUP3, SUAVE)) + entre(t, 6.2, null, sello(y + 16, 'Ahora', AZUL, '#fff')) }); }).join('');
-  const dice = (a, b) => `${texto(54, 86, a, { peso: 700 })}${texto(54, 97, b, { t: 8, peso: 400, color: CLARO })}`;
-  const yo = `${caja(12, 66, 176, 46, { r: 16, f: AZUL, dentro: t.anim('fill', [[0, AZUL], [6.2, NOCHE]], { saltos: true }) })}${cara(34, 89, 13, 0)}
-    ${entre(t, 0, 6.2, `${dice('Convocado', GENTE[0])}${pulsa(t, 154, 89, 6, boton(154, 89, 58, 'La he leído', { h: 22, t: 8.5 }))}`)}${entre(t, 6.2, null, dice(`Leída, ${GENTE[0]}`, 'Estás convocado'))}${nace(t, 6.3, 170, 89, hecho(0, 0, 10, { f: BLANCO, color: TINTA }))}`;
-  const cuantos = n => texto(12, 130, n, { t: 14, peso: 700 });
-  const barra = `${entre(t, 0, 6.3, cuantos(14))}${entre(t, 6.3, null, cuantos(15))}${texto(33, 130, 'de 20 la han leído', { t: 9, peso: 400, color: SUAVE })}${caja(12, 137, 176, 6, { r: 3, f: SUP3 })}<rect x="12" y="137" height="6" rx="3" fill="${CIELO}" width="123">${t.anim('width', [[6.3, 123], [6.9, 132]])}</rect>`;
+  const dice = (a, b) => `${texto(54, 82, `${a}, ${GENTE[0]}`, { peso: 700 })}${texto(54, 93, b, { t: 8, peso: 400, color: CLARO })}`;
+  const yo = `${caja(12, 66, 176, 60, { r: 16, f: NOCHE, dentro: t.anim('height', [[6.2, 60], [6.6, 36]]) })}${cara(34, 84, 12, 0)}
+    ${entre(t, 0, 6.2, `${dice('Estás convocado', 'Confirma que la has leído')}${pulsa(t, 100, 111, 6, boton(100, 111, 160, 'La he leído', { h: 20, t: 9 }))}`)}${entre(t, 6.2, null, dice('Leída', 'Estás convocado'))}${nace(t, 6.3, 174, 84, hecho(0, 0, 9, { f: BLANCO, color: TINTA }))}`;
+  const cuantos = n => texto(12, 143, n, { t: 14, peso: 700 });
+  const barra = `${entre(t, 0, 6.3, cuantos(14))}${entre(t, 6.3, null, cuantos(15))}${texto(33, 143, 'de 20 la han leído', { t: 9, peso: 400, color: SUAVE })}${caja(12, 149, 176, 6, { r: 3, f: SUP3 })}<rect x="12" y="149" height="6" rx="3" fill="${CIELO}" width="123">${t.anim('width', [[6.3, 123], [6.9, 132]])}</rect>`;
   return movil(t, `<g>${t.anim('opacity', [[2.6, 1], [2.9, 0]])}${titulo('Inicio')}${caja(12, 68, 176, 80, { r: 18, f: AZUL })}${texto(24, 90, RIVALES[0], { t: 16, peso: 600 })}${caja(12, 156, 176, 38, { r: 14 })}</g>
-    ${pantalla(t, 3, null, `${titulo('Convocatoria')}${yo}${barra}${filas}`)}${tapa}${cabecera()}
+    ${pantalla(t, 3, null, `${titulo('Convocatoria')}${yo}<g>${t.mover([[6.2, [0, 0]], [6.6, [0, -24]]])}${barra}${filas}</g>`)}${tapa}${cabecera()}
     ${aviso(t, .9, 2.7, 'Convocatoria publicada', `${RIVALES[0]} · Domingo, 12:00`)}`, {
     texto: 'Llega el aviso, la abres y confirmas con un toque', foto: 7.5,
-    mano: [[[0, FUERA], [1.9, [110, 32]], [2.7, [110, 32]], [4.2, FUERA], [5.5, [154, 91]], [6.3, [154, 91]], [7.5, FUERA]], [2.4, 6]],
+    mano: [[[0, FUERA], [1.9, [110, 32]], [2.7, [110, 32]], [4.2, FUERA], [5.5, [110, 113]], [6.3, [110, 113]], [7.5, FUERA]], [2.4, 6]],
   });
 }
 

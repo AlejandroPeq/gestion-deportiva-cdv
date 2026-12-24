@@ -284,7 +284,7 @@ export function enlaceRuta(ruta) {
  * Lo que un gestor escribe como campo: un nombre, una dirección, unas coordenadas o un enlace de Google Maps, solos o
  * detrás del nombre («La Mina https://maps.app.goo.gl/...»). `nombre` es lo que se enseña: nunca el enlace ni los números.
  */
-export function sitioEscrito(texto) {
+function sitioEscrito(texto) {
   const t = (texto ?? '').trim();
   const enlace = t.match(/https?:\/\/\S+/i)?.[0], m = !enlace && t.match(/\(?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\)?/);
   const punto = m ? `${m[1]}, ${m[2]}` : '', quitar = enlace ?? m?.[0];

@@ -139,7 +139,7 @@ const paraCiclo = x => x?.amarillas === 1;
  * Se cumplen por orden de fecha en la misma competición; los amistosos no valen y los aplazados esperan a su nueva fecha.
  * De la roja directa solo se sabe que hay que mirarla (`segura: false`): los partidos los decide el Comité.
  */
-export function sancionesTarjetas(e, jugadorId) {
+function sancionesTarjetas(e, jugadorId) {
   const suyas = new Map(e.participaciones.filter(x => x.jugador_id === jugadorId && x.convocado).map(x => [x.partido_id, x]));
   const fuera = new Map(), R = SANCION_TARJETAS;
   if (![...suyas.values()].some(x => x.amarillas > 0 || x.roja)) return fuera;

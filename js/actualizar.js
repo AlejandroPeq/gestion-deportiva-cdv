@@ -1,13 +1,13 @@
 // Versiones nuevas: el service worker, la ventana de novedades y la recarga.
 // Lo que se cuenta está en js/novedades.js.
 import { estado } from './datos.js';
-import { NOVEDADES, SECCIONES } from './novedades.js';
 import { VERSION_APP } from './config.js';
 import { fluir } from './fluido.js';
 import { html, icono, hoja, trazo, diaLargo } from './ui.js';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const DESARROLLO = 'desarrollo';
+const novedades = () => import('./novedades.js'); // solo cuando hacen falta: es un fichero largo
 
 // ---- Qué ha visto este móvil ---------------------------------------------------
 const VISTAS = 'cdv:novedades'; // títulos ya enseñados
@@ -33,7 +33,7 @@ function sinVer(lista) {
 const MEJORAS = [{ seccion: 'app', titulo: 'Mejoras y correcciones', texto: 'Pequeños ajustes para que todo vaya mejor.' }];
 
 /** Los puntos agrupados por sección, en el orden de SECCIONES. */
-function grupos(puntos, secciones = SECCIONES) {
+function grupos(puntos, secciones) {
   const de = p => (secciones[p.seccion] ? p.seccion : 'app');
   return html`<div class="nov-grupos">${Object.entries(secciones).map(([k, [ic, nombre]]) => [ic, nombre, puntos.filter(p => de(p) === k)]).filter(([, , ps]) => ps.length)
     .map(([ic, nombre, ps], i) => html`<section class="nov-grupo" style="--i:${i}"><h3><span class="nov-icono">${icono(trazo(ic) ? ic : 'hecho')}</span>${nombre}</h3>
@@ -52,11 +52,11 @@ function ventana({ titulo, version, cuerpo, boton, extra, alEnviar }) {
   return d;
 }
 
-/** Todas las novedades, por fecha: desde la ventana de Datos de la app. */
-export const verNovedades = () => ventana({
+/** Todas las novedades (js/novedades.js), por fecha: desde la ventana de Datos de la app. */
+export const verNovedades = ({ NOVEDADES, SECCIONES }) => ventana({
   titulo: 'Novedades', version: VERSION_APP, boton: 'Entendido', alEnviar: () => {},
   cuerpo: html`${NOVEDADES.map(n => ({ ...n, puntos: n.puntos.filter(p => !p.gestores || estado.esEditor) })).filter(n => n.puntos.length)
-    .map(n => html`<div><p class="nov-fecha">${diaLargo(n.fecha)}</p>${grupos(n.puntos)}</div>`)}`,
+    .map(n => html`<div><p class="nov-fecha">${diaLargo(n.fecha)}</p>${grupos(n.puntos, SECCIONES)}</div>`)}`,
 });
 
 // ---- Cuándo se enseña --------------------------------------------------------------
@@ -84,13 +84,13 @@ async function ofrecer(aplicar) {
   ofrecida = true;
   // La app abierta es la antigua: las novedades y el número se piden a la publicada.
   const t = Date.now();
-  const [nov, conf] = await Promise.all([import(`./novedades.js?${t}`), import(`./config.js?${t}`)].map(p => p.catch(() => null)));
+  const [nov, conf] = await Promise.all([import(`./novedades.js?${t}`).catch(novedades), import(`./config.js?${t}`)].map(p => p.catch(() => null)));
   cuandoSePueda(() => {
-    const todas = nov?.NOVEDADES ?? NOVEDADES, puntos = sinVer(todas);
+    const todas = nov?.NOVEDADES ?? [], puntos = sinVer(todas);
     guardarVistas(todas);
     const d = ventana({
       titulo: 'Hay una versión nueva', version: conf?.VERSION_APP, boton: 'Actualizar',
-      cuerpo: html`${grupos(puntos.length ? puntos : MEJORAS, nov?.SECCIONES)}`,
+      cuerpo: html`${grupos(puntos.length ? puntos : MEJORAS, nov?.SECCIONES ?? { app: ['hecho', 'La app'] })}`,
       extra: html`<button type="button" class="boton" data-cerrar>Luego</button>`,
       alEnviar() {
         d.classList.add('actualizando');
@@ -156,10 +156,10 @@ export function vigilarVersion(haySucio) {
   if ('serviceWorker' in navigator && (!local || location.search.startsWith('?sw'))) conServiceWorker();
   else if (local) enLocal();
   // Si se actualizó sin preguntar, las novedades se cuentan al entrar (no sobre la portada).
-  if (estrena) return guardarVistas(NOVEDADES, true);
-  setTimeout(() => cuandoSePueda(() => {
+  if (estrena) { novedades().then(n => guardarVistas(n.NOVEDADES, true)).catch(() => {}); return; }
+  setTimeout(() => novedades().then(({ NOVEDADES, SECCIONES }) => cuandoSePueda(() => {
     const puntos = sinVer(NOVEDADES);
     guardarVistas(NOVEDADES);
-    if (puntos.length) ventana({ titulo: 'Novedades', version: VERSION_APP, boton: 'Entendido', alEnviar: () => {}, cuerpo: grupos(puntos) });
-  }, () => estado.cargado && /^#\/\w/.test(location.hash)), 1200);
+    if (puntos.length) ventana({ titulo: 'Novedades', version: VERSION_APP, boton: 'Entendido', alEnviar: () => {}, cuerpo: grupos(puntos, SECCIONES) });
+  }, () => estado.cargado && /^#\/\w/.test(location.hash))).catch(() => {}), 1200); // si no llega, la próxima vez
 }

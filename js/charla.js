@@ -4,7 +4,7 @@ import { persona, esTecnico } from './datos.js';
 import { demarcacion, funcionTecnico } from './calculos.js';
 import { quienesDentro } from './presencia.js';
 import { charla, puedeEscribir, escribir, ponerAbierta, vaciar, silenciado, silenciar, bloqueado, bloquear, gente, numero, tocar, textoNadie } from './activos.js';
-import { html, icono, avatar, alias, hoja, mensaje, seguirTeclado, plural } from './ui.js';
+import { html, icono, avatar, alias, hoja, mensaje, seguirTeclado } from './ui.js';
 
 const rol = id => (esTecnico(id) ? funcionTecnico(persona(id)) : demarcacion(persona(id))) || (esTecnico(id) ? 'Cuerpo técnico' : 'Jugador');
 const ESTADOS = { enviando: 'Enviando', llegado: 'Le ha llegado', perdido: 'No le ha llegado' };

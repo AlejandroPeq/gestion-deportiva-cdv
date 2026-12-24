@@ -1,7 +1,7 @@
 // Escenas de la guía sobre los entrenos de la plantilla: la semana y las jugadas de estrategia.
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
 import { linea } from '../escenas.js';
-import { movil, texto, caja, ico, boton, aparece, entre, nace, pantalla, cabecera, titulo, hecho, BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO } from './piezas.js';
+import { movil, texto, caja, ico, boton, aparece, entre, nace, pantalla, cabecera, titulo, hecho, menu, pestanas, enPestana, BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO } from './piezas.js';
 
 const FUERA = [230, 250], CAMPO = '#0f1a47', FRANJA = '#132154', NARANJA = '#ff7a4d';
 
@@ -36,9 +36,9 @@ export function escenaEstrategia() {
     ${caja(12, 186, 176, 34, { r: 14, f: SUP })}<circle cx="30" cy="203" r="9" fill="#fff"/>${texto(30, 206, 'Tú', { t: 7, peso: 700, color: TINTA, ancla: 'middle' })}${texto(46, 200, 'Sales con peto blanco', { t: 8.5, peso: 600 })}${texto(46, 211, 'Con Leo y Nico', { t: 7.5, color: SUAVE })}
     ${caja(12, 226, 176, 32, { r: 14, f: SUP2 })}${entre(t, 7.8, 10.9, `<circle cx="30" cy="242" r="9" fill="none" stroke="${SUP3}" stroke-width="2"/>${texto(46, 245, '¿Te la sabes?', { t: 9.5, peso: 600 })}`)}
     ${aparece(t, 10.9, `${caja(12, 226, 176, 32, { r: 14, f: AZUL })}${hecho(30, 242, 9, { f: BLANCO, color: AZUL })}${texto(46, 245, 'Me la sé', { t: 9.5, peso: 600 })}`, { dy: 0 })}`;
-  return movil(t, `${pantalla(t, 0, 3.8, semana)}${pantalla(t, 4.1, 7.6, lista)}${pantalla(t, 7.9, null, jugada)}${cabecera()}`, {
+  return movil(t, `${pantalla(t, 0, 3.8, semana)}${pantalla(t, 4.1, 7.6, lista)}${pantalla(t, 7.9, null, jugada)}${cabecera()}${entre(t, 0, 7.7, `${menu(t, [[0, 'entrenos']])}${pestanas(t, ['Semana', 'Estrategia'], [[0, 0], [3.7, 1]])}`)}`, {
     texto: 'Dices si vas al entreno, abres una jugada y la repasas hasta sabértela', foto: 9.9,
-    mano: [[[0, FUERA], [1.2, [56, 174]], [2, [56, 174]], [3, FUERA], [6, [150, 150]], [7, [150, 150]], [8, FUERA], [10.2, [120, 242]], [11.1, [120, 242]], [12, FUERA]], [1.8, 6.8, 10.9]],
+    mano: [[[0, FUERA], [1.2, [56, 174]], [2, [56, 174]], [3.3, enPestana(1, 2)], [4, enPestana(1, 2)], [6, [150, 150]], [7, [150, 150]], [8, FUERA], [10.2, [120, 242]], [11.1, [120, 242]], [12, FUERA]], [1.8, 3.7, 6.8, 10.9]],
   });
 }
 

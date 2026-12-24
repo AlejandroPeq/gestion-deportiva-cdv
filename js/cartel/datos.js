@@ -43,7 +43,7 @@ export function genteDe(p) {
   return participacionesDe(estado, p.id).map(x => ({ x, jugador: estado.jugadores.find(j => j.id === x.jugador_id) })).filter(x => x.jugador)
     .map(({ x, jugador }) => ({ jugador, dorsal: x.dorsal ?? dorsal(jugador), titular: x.titular, x: x.pos_x, y: x.pos_y, minutos: x.minutos, goles: x.goles, asistencias: x.asistencias }));
 }
-export const enOrden = gente => [...gente].sort((a, b) => porPuesto({ ...a, pos_x: a.x, pos_y: a.y }, { ...b, pos_x: b.x, pos_y: b.y }));
+const enOrden = gente => [...gente].sort((a, b) => porPuesto({ ...a, pos_x: a.x, pos_y: a.y }, { ...b, pos_x: b.x, pos_y: b.y }));
 /** El capitán: el del acta de este partido o, si aún no la hay, el último que lo fue y está en el once. */
 export function capitanDe(p, once) {
   const dentro = new Set(once.map(x => x.jugador.id)), fecha = new Map(estado.partidos.map(x => [x.id, x]));
@@ -68,7 +68,7 @@ async function retrato(j) {
   } catch { return null; } // sin conexión: sale sin ella
 }
 /** La foto que hace de fondo, en las plantillas que tienen sitio para ella (la pieza `escena`). */
-export const esEscena = (f, pl) => !!f.fondo && !!escenaDe(pl);
+const esEscena = (f, pl) => !!f.fondo && !!escenaDe(pl);
 /** Qué foto va en cada sitio: [[foto, sitio]…]. Un sitio con `repite` vuelve a usar una de ellas, y no se mueve con los mandos. */
 function reparto(a, pl) {
   if (!pl.grupos) return a.fotos.map(f => [f, null]);

@@ -2,7 +2,7 @@
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
 import { linea } from '../escenas.js';
 import {
-  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, hojita, tapa, aviso,
+  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, club, hojita, tapa, aviso,
   BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
 } from './piezas.js';
 
@@ -30,7 +30,7 @@ export function escenaRopa() {
     ${pulsa(t, 100, 116, 7.2, boton(100, 116, 152, 'Ya las tengo', { h: 20, t: 9, f: TINTA, tinta: BLANCO }))}
     ${caja(12, 138, 176, 40, { r: 14 })}${prenda(MEDIAS, 32, 158, 22, '#8fb4ff')}${texto(48, 155, 'Medias', { t: 9, peso: 600 })}${texto(48, 167, 'Entregadas', { t: 7.5, color: SUAVE })}
     ${[0, 1, 2, 3, 4].map(i => `${estrella(124 + i * 13, 158, false)}${i < 4 ? aparece(t, 9.6 + i * .08, estrella(124 + i * 13, 158, true), { dy: 0 }) : ''}`).join('')}`;
-  return movil(t, `${pantalla(t, 0, 6.5, taquilla)}${pantalla(t, 6.8, null, llegada)}${tapa}${cabecera()}${menu(t, [[0, 'cuotas']])}
+  return movil(t, `${pantalla(t, 0, 6.5, taquilla)}${pantalla(t, 6.8, null, llegada)}${tapa}${cabecera()}${club(t, 1)}
     ${hojita(t, 2.4, 4.6, 58, 'Pantalón', elegir)}${aviso(t, 5.8, 6.8, 'Tu ropa ya ha llegado', 'Tus medias están listas')}`, {
     texto: 'Tu taquilla con tus tallas, la talla de cada prenda y la ropa que recoges', foto: 5.2,
     mano: [[[0, FUERA], [1.6, [146, 160]], [2.2, [146, 160]], [2.8, [79, 146]], [3.6, [79, 146]], [4, [110, 188]], [4.5, [110, 188]], [5.4, FUERA], [6.6, [120, 118]], [7.4, [120, 118]], [8.6, [164, 160]], [9.8, [164, 160]], [10.6, FUERA]], [2, 3.4, 4.2, 7.2, 9.6]],
@@ -51,7 +51,7 @@ export function escenaIdeas() {
   const nueva = `${texto(16, 74, 'La idea', { t: 8, color: SUAVE })}${caja(14, 80, 172, 28, { r: 10, f: SUP2 })}${aparece(t, 5.8, texto(24, 98, 'Botellas con el escudo', { t: 9 }), { dy: 0 })}
     ${['Ropa', 'Material', 'Vestuario'].map((s, i) => `${caja(14 + i * 58, 116, 54, 20, { r: 10, f: i === 1 ? BLANCO : SUP2 })}${texto(41 + i * 58, 129.5, s, { t: 7.5, peso: 600, ancla: 'middle', color: i === 1 ? TINTA : BLANCO })}`).join('')}
     ${pulsa(t, 100, 160, 6.8, boton(100, 160, 172, 'Proponer', { h: 26, t: 10 }))}`;
-  return movil(t, `${pantalla(t, 0, 7.6, lista)}${pantalla(t, 7.9, null, logro)}${tapa}${cabecera()}${menu(t, [[0, 'cuotas']])}${hojita(t, 4.6, 7.2, 50, 'Nueva idea', nueva)}`, {
+  return movil(t, `${pantalla(t, 0, 7.6, lista)}${pantalla(t, 7.9, null, logro)}${tapa}${cabecera()}${club(t, 2)}${hojita(t, 4.6, 7.2, 50, 'Nueva idea', nueva)}`, {
     texto: 'Apoya las ideas que más te gustan con tus 3 votos y propón las tuyas', foto: 3.6,
     mano: [[[0, FUERA], [2.2, [167, 118]], [3.4, [167, 118]], [4.2, FUERA], [6.2, [110, 162]], [7, [110, 162]], [7.6, FUERA]], [3.2, 6.8]],
   });
@@ -60,15 +60,19 @@ export function escenaIdeas() {
 // ---- Los gestores llevan el pedido ---------------------------------------------------------------
 export function escenaLlevarRopa() {
   const t = linea(13);
+  const gente = `${[0, 1, 2, 3, 4, 5].map(i => { const x = 34 + (i % 3) * 66, y = 140 + Math.floor(i / 3) * 34;
+    return `${caja(x - 28, y - 14, 56, 30, { r: 10, f: SUP2 })}${cara(x - 14, y, 9, i)}${texto(x - 2, y + 3, GENTE[i], { t: 7.5 })}`; }).join('')}`;
   const recuento = `${titulo('Ropa')}${caja(12, 64, 176, 56, { r: 16 })}${prenda(CAMISETA, 32, 82, 22)}${texto(48, 86, 'Camiseta', { t: 10, peso: 600 })}
-    ${[['S', 3], ['M', 8], ['L', 9], ['XL', 3]].map(([s, n], i) => `${caja(20 + i * 40, 98, 36, 16, { r: 8, f: BLANCO })}${texto(38 + i * 40, 109.5, `${n} ${s}`, { t: 8, peso: 600, ancla: 'middle', color: TINTA })}`).join('')}
-    ${[0, 1, 2, 3, 4, 5].map(i => { const x = 34 + (i % 3) * 66, y = 140 + Math.floor(i / 3) * 34;
-      return `${caja(x - 28, y - 14, 56, 30, { r: 10, f: SUP2 })}${cara(x - 14, y, 9, i)}${texto(x - 2, y + 3, GENTE[i], { t: 7.5 })}${entre(t, 6.4 + i * .06, null, caja(x - 28, y - 14, 56, 30, { r: 10, f: 'none', extra: `stroke="${CIELO}" stroke-width="1.5"` }))}`; }).join('')}`;
-  const botones = `${pulsa(t, 100, 82, 5.6, boton(100, 82, 172, 'Ha llegado · 23', { h: 26, t: 10 }))}`;
-  return movil(t, `${pantalla(t, 0, null, recuento)}${tapa}${cabecera()}${menu(t, [[0, 'cuotas']])}
-    ${hojita(t, 4.4, 6.2, 54, 'Camiseta', `${texto(100, 72, 'Pasan a «Recibido»', { t: 9, ancla: 'middle', color: SUAVE })}${botones}`)}
-    ${aviso(t, 8, 10.5, 'Tu ropa ya ha llegado', 'Tu camiseta está lista', 112)}`, {
-    texto: 'Cuántas de cada talla pedir y un toque para avisar de que ha llegado', foto: 3,
-    mano: [[[0, FUERA], [1.2, [100, 106]], [2.6, [100, 106]], [3.6, FUERA], [5, [110, 84]], [5.8, [110, 84]], [6.8, FUERA]], [5.6]],
+    ${[['S', 3], ['M', 8], ['L', 9], ['XL', 3]].map(([s, n], i) => `${caja(20 + i * 40, 98, 36, 16, { r: 8, f: BLANCO })}${texto(38 + i * 40, 109.5, `${n} ${s}`, { t: 8, peso: 600, ancla: 'middle', color: TINTA })}`).join('')}${gente}`;
+  // Las fases: el botón blanco es el que toca. Al pulsarlo, las 23 pasan al siguiente.
+  const fase = (i, s, nota, desde, hasta) => { const x = 20 + i * 54.5, dentro = (n, si) => `${caja(x, 96, 51, 52, { r: 11, f: si ? BLANCO : SUP3 })}${texto(x + 25.5, 113, n, { t: 13, peso: 700, ancla: 'middle', color: si ? TINTA : SUAVE })}${texto(x + 25.5, 126, s, { t: 8.5, peso: 600, ancla: 'middle', color: si ? TINTA : SUAVE })}${texto(x + 25.5, 138, nota, { t: 6, peso: 400, ancla: 'middle', color: si ? '#5a6070' : SUAVE })}`;
+    return `${desde == null ? dentro(0, false) : `${desde ? entre(t, 0, desde, dentro(0, false)) : ''}${entre(t, desde, hasta, dentro(23, true))}${hasta ? entre(t, hasta, null, dentro(0, false)) : ''}`}`; };
+  const fases = `${titulo('Ropa')}${caja(12, 66, 176, 92, { r: 16 })}${texto(22, 85, 'Fases del pedido', { t: 9.5, peso: 600 })}${fase(0, 'Encargar', 'sin encargar')}${pulsa(t, 100, 122, 5.6, fase(1, 'Recibir', 'por recibir', 0, 5.8))}${fase(2, 'Entregar', 'por entregar', 5.8)}`;
+  const uno = `${titulo('Entregas')}${caja(12, 66, 176, 48, { r: 16 })}${prenda(CAMISETA, 34, 90, 28)}${texto(54, 88, 'Camiseta', { t: 11, peso: 600 })}${texto(54, 100, 'Toca a cada uno', { t: 8, color: SUAVE })}${gente}${nace(t, 11.6, 122, 128, hecho(0, 0, 6))}`;
+  const suya = `${texto(16, 106, 'Talla', { t: 8, color: SUAVE })}${tallas(t, 126, 2, 0)}${['Encargado', 'Recibido', 'Entregado'].map((s, i) => boton(43 + i * 57, 164, 54, s, { h: 24, t: 8.5, f: SUP2, tinta: BLANCO })).join('')}${pulsa(t, 157, 164, 10.4, `${entre(t, 9, 10.5, boton(100, 164, 54, 'Recibido', { h: 24, t: 8.5, f: AZUL, tinta: BLANCO }))}${entre(t, 10.5, null, boton(157, 164, 54, 'Entregado', { h: 24, t: 8.5, f: AZUL, tinta: BLANCO }))}`)}`;
+  return movil(t, `${pantalla(t, 0, 4.1, recuento)}${pantalla(t, 4.4, 7.7, fases)}${pantalla(t, 8, null, uno)}${tapa}${cabecera()}${club(t, 1, true)}
+    ${hojita(t, 9.2, 11.2, 66, GENTE[1], suya)}${aviso(t, 6.2, 7.8, 'Tu ropa ya ha llegado', 'Tu camiseta está lista')}`, {
+    texto: 'Cuántas de cada talla pedir, un toque para pasar de fase y el detalle de cada uno', foto: 5.2,
+    mano: [[[0, FUERA], [1.2, [100, 106]], [2.6, [100, 106]], [3.6, FUERA], [5, [104, 124]], [5.8, [104, 124]], [6.8, FUERA], [8.4, [100, 142]], [9, [100, 142]], [10, [157, 166]], [10.7, [157, 166]], [11.8, FUERA]], [5.6, 8.8, 10.4]],
   });
 }
