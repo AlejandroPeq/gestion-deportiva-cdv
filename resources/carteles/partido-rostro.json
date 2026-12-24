@@ -1,0 +1,63 @@
+{
+  "nombre": "Rostro",
+  "para": ["PREVIA", "RESULTADO", "PROXIMO", "VICTORIA"],
+  "orden": 219.5,
+  "grupo": { "y": 0.84, "w": 1.06, "deshace": 0.1, "alta": {"y": 0.76} },
+  "letra": "cartel",
+  "letraDatos": "dato",
+  "sinFoto": true,
+  "efecto": "color",
+  "grano": 1.3,
+  "grupos": {
+    "1": [
+      [{ "x": 0.58, "y": 0.85, "h": 0.42, "deshace": 0.14, "cuerpo": {"y": 0.9, "h": 0.53, "alta": {"y": 0.87, "h": 0.65}}, "alta": {"y": 0.82, "h": 0.525} },
+       { "x": 0.33, "y": 0.84, "h": 0.84, "capa": "fondo", "deshace": 0.28, "efecto": "ambiente", "repite": 0, "orden": -5, "alta": {"y": 0.82, "h": 1.092} }],
+      [{ "x": 0.42, "y": 0.85, "h": 0.42, "deshace": 0.14, "cuerpo": {"y": 0.9, "h": 0.53, "alta": {"y": 0.87, "h": 0.65}}, "alta": {"y": 0.82, "h": 0.525} },
+       { "x": 0.68, "y": 0.84, "h": 0.84, "capa": "fondo", "deshace": 0.28, "efecto": "ambiente", "repite": 0, "orden": -5, "alta": {"y": 0.82, "h": 1.092} }]
+    ],
+    "2": [
+      [{ "x": 0.56, "y": 0.85, "h": 0.42, "deshace": 0.14, "cuerpo": {"y": 0.9, "h": 0.53, "alta": {"y": 0.87, "h": 0.65}}, "alta": {"y": 0.82, "h": 0.525} },
+       { "x": 0.33, "y": 0.84, "h": 0.84, "capa": "fondo", "deshace": 0.28, "efecto": "ambiente", "orden": -5, "alta": {"y": 0.82, "h": 1.092} }],
+      [{ "x": 0.44, "y": 0.85, "h": 0.42, "deshace": 0.14, "cuerpo": {"y": 0.9, "h": 0.53, "alta": {"y": 0.87, "h": 0.65}}, "alta": {"y": 0.82, "h": 0.525} },
+       { "x": 0.68, "y": 0.84, "h": 0.84, "capa": "fondo", "deshace": 0.28, "efecto": "ambiente", "orden": -5, "alta": {"y": 0.82, "h": 1.092} }]
+    ],
+    "3": [
+      [{ "x": 0.47, "y": 0.85, "h": 0.36, "deshace": 0.14, "cuerpo": {"y": 0.9, "h": 0.45, "alta": {"y": 0.87, "h": 0.56}}, "alta": {"y": 0.82, "h": 0.45} },
+       { "x": 0.33, "y": 0.8, "h": 0.8, "capa": "fondo", "deshace": 0.28, "efecto": "ambiente", "orden": -5, "alta": {"y": 0.78, "h": 1.04} },
+       { "x": 0.76, "y": 0.77, "h": 0.5, "capa": "fondo", "deshace": 0.28, "efecto": "color", "orden": -2, "alta": {"y": 0.75, "h": 0.65} }],
+      [{ "x": 0.53, "y": 0.85, "h": 0.36, "deshace": 0.14, "cuerpo": {"y": 0.9, "h": 0.45, "alta": {"y": 0.87, "h": 0.56}}, "alta": {"y": 0.82, "h": 0.45} },
+       { "x": 0.68, "y": 0.8, "h": 0.8, "capa": "fondo", "deshace": 0.28, "efecto": "ambiente", "orden": -5, "alta": {"y": 0.78, "h": 1.04} },
+       { "x": 0.25, "y": 0.77, "h": 0.5, "capa": "fondo", "deshace": 0.28, "efecto": "color", "orden": -2, "alta": {"y": 0.75, "h": 0.65} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/rostro.svg" },
+    { "tipo": "imagen", "src": "fondos/cristales.webp", "tinta": "noche", "mezcla": "multiply", "opacidad": 0.75, "llena": true },
+    { "tipo": "imagen", "src": "fondos/trazos.webp", "tinta": "acento+claro.25", "mezcla": "screen", "opacidad": 0.35, "llena": true },
+    { "tipo": "escena", "opacidad": 0.6, "efecto": "byn", "mezcla": "multiply", "vacio": [] },
+    { "tipo": "imagen", "src": "fondos/rociado.webp", "tinta": "claro", "y": "-0.74%", "h": 420, "opacidad": 0.95, "alta": {"h": 520}, "grupo": {"opacidad": 0.2} },
+    { "tipo": "sello", "si": "!figuras", "color": true, "x": 320, "y": 210, "w": 440, "h": 540, "sombra": "noche/.8", "alta": {"y": 420, "x": 290, "w": 500, "h": 640} },
+    { "tipo": "composicion", "capa": "fondo", "sombra": "noche/.6" },
+    { "tipo": "imagen", "src": "fondos/luz.webp", "tinta": "acento+claro.3", "mezcla": "screen", "opacidad": 0.3, "w": 1080 },
+    { "tipo": "imagen", "src": "fondos/rostro-pie.svg" },
+    { "tipo": "imagen", "src": "fondos/cristales.webp", "tinta": "acento+claro.35", "mezcla": "screen", "opacidad": 0.3, "llena": true },
+    { "tipo": "titulo", "apilado": true, "junto": true, "max": 230, "x": 56, "w": 968, "y": 872, "a": "center", "colores": ["claro"], "sombra": "noche/.6", "gasta": "fondos/letra-gastada.webp", "desgaste": 0.35, "alta": {"y": 1220, "max": 260}, "grupo": {"x": 210, "w": 800, "y": 118, "alta": {"y": 430}} },
+    { "tipo": "composicion", "sombra": "noche/.85" },
+    { "tipo": "imagen", "src": "fondos/chispas.webp", "tinta": "claro+acento.3", "mezcla": "screen", "opacidad": 0.55, "llena": true },
+    { "tipo": "imagen", "src": "fondos/estadio-datos.svg", "opacidad": 0.55 },
+    { "tipo": "logo", "de": "rffm", "x": 60, "y": 60, "w": 118, "sombra": "noche/.5", "alta": {"y": 190, "w": 136} },
+    { "tipo": "columna", "texto": "{campo}", "x": 992, "y": 300, "w": 26, "h": 420, "max": 1, "letra": "inclinada", "color": "claro", "alta": {"y": 480, "h": 520}, "grupo": {"opacidad": 0} },
+    { "tipo": "color", "si": ["diaN", "!grupo"], "color": "acento+noche.2", "x": 54, "y": 616, "w": 174, "h": 128, "alta": {"y": 954, "h": 150} },
+    { "tipo": "texto", "si": "!grupo", "texto": "{diaN}", "x": 66, "y": 640, "w": 150, "alto": 92, "a": "center", "color": "claro", "letra": "impacto", "baja": 340, "alta": {"y": 980, "alto": 110} },
+    { "tipo": "texto", "si": "!grupo", "texto": "{mes}", "x": 66, "y": 756, "w": 150, "alto": 32, "a": "center", "color": "acento+noche.2", "letra": "limpia", "placa": "claro", "alta": {"y": 1118} },
+    { "tipo": "pila", "x": 64, "w": 952, "arriba": 1100, "abajo": 50, "alinea": "abajo", "alta": {"arriba": 1480, "abajo": 180}, "capas": [
+      { "tipo": "marcador", "si": "resultado", "alto": 96, "escudo": 104, "a": "center", "letra": "cartel" },
+      { "tipo": "marcador", "si": "!resultado", "alto": 50, "escudo": 96, "a": "center" },
+      { "tipo": "equipos", "alto": 44, "a": "center", "antes": 20 },
+      { "tipo": "linea", "si": "grupo", "partes": ["{fecha}", "{campo}"], "alto": 27, "a": "center", "color": "claro", "antes": 16 },
+      { "tipo": "linea", "partes": ["{competicion}", "{hora}"], "alto": 27, "a": "center", "color": "claro/.85", "antes": 16 },
+      { "tipo": "nombres", "de": "goleadores", "antes": 16, "alto": 25, "cabeza": 0.7, "a": "center", "titular": "claro/.7" },
+      { "tipo": "frase", "alto": 25, "a": "center", "antes": 14 }
+    ] }
+  ]
+}

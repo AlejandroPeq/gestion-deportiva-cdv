@@ -292,6 +292,25 @@ export const PIEZAS = {
   /** Un texto con datos: '{rival}'. Si le falta alguno, no sale. `placa`: el color de su fondo, inclinado. */
   texto(l, d, c, h, cx) {
     const t = rellenar(c.texto, d), alto = c.alto ?? 40;
+    if (t && c.suelo) { // tumbado en el suelo: `suelo` es lo que mide el borde de lejos, sobre el de cerca
+      l.aparte(h.x, h.y, h.w, h.h, (k, g, W, H) => {
+        const cerca = Object.assign(document.createElement('canvas'), { width: g.canvas.width, height: g.canvas.height }), q = cerca.getContext('2d'), F = cerca.height;
+        q.scale(cerca.width / W, F / H);
+        PIEZAS.texto(cx.lapiz(q), d, { ...c, suelo: 0, llena: true }, { x: 0, y: 0, w: W, h: H }, cx);
+        for (let i = 0, de = 0; i < F; i++) {
+          const n = c.suelo + (1 - c.suelo) * (i + 1) / F, a = (1 / c.suelo - 1 / n) / (1 / c.suelo - 1) * F;
+          g.drawImage(cerca, 0, de, cerca.width, Math.max(.5, a - de), W * (1 - n) / 2, i * H / F, W * n, H / F + .4);
+          de = a;
+        }
+        cerca.width = 0;
+      });
+      return h.h;
+    }
+    if (t && c.llena) { // estirado hasta ocupar justo su hueco
+      const pinta = k => { const [n] = k.texto(t, -9999, -9999, { alto: 100 }); k.g.save(); k.g.translate(h.x, h.y); k.g.scale(h.w / n, h.h / 100); k.texto(t, 0, 100, { alto: 100, color: cx.color(c.color ?? 'claro'), contorno: c.contorno }); k.g.restore(); };
+      if (c.gasta) letraConCuerpo(l, c, cx, h, pinta); else pinta(l);
+      return h.h;
+    }
     if (t && (c.metal || c.gasta || c.ventana)) {
       const liso = { ...c, metal: null, gasta: null, ventana: null }, mide = PIEZAS.texto(cx.ensayo, d, liso, h, cx);
       letraConCuerpo(l, c, cx, { ...h, h: mide }, k => PIEZAS.texto(k, d, liso, h, cx));
@@ -371,6 +390,35 @@ export const PIEZAS = {
     if (!c.nombre || (k === 'rival' && d.rivalEnLetra)) return lado;
     const n = l.texto(nombre, sx + lado / 2, y + lado + c.nombre * 1.7, { alto: c.nombre, a: 'center', max: c.max ?? lado * 1.4, color: cx.color(c.color ?? 'claro') })[1];
     return lado + c.nombre * .7 + n;
+  },
+  /** Un logo de CARTEL.logos: el del club, el de la federación… Se quita desde la pantalla. Con `tinta`, en un solo color. */
+  logo(l, d, c, { x, y, w, h }, cx) {
+    const i = d.logos[c.de];
+    if (!i) return 0;
+    h = c.h ? h : w * (i.naturalHeight || i.height) / (i.naturalWidth || i.width);
+    if (!c.tinta && !c.sombra) { l.dentro(i, x, y, w, h); return h; }
+    l.aparte(x, y, w, h, (k, g, W, H) => {
+      k.dentro(c.tinta ? d.enUno(i, cx.color(c.tinta)) : i, 0, 0, W, H);
+    }, { sombra: c.sombra && cx.color(c.sombra), desenfoque: 24 });
+    return h;
+  },
+  /** Un texto de pie, que llena su hueco de alto. `baja`: se lee hacia abajo. `reparte`: separa las letras en vez de estirarlas. */
+  columna(l, d, c, { x, y, w, h }, cx) {
+    const t = rellenar(c.texto, d);
+    if (!t) return 0;
+    const pinta = (k, x, y) => {
+      k.g.save();
+      if (c.baja) { k.g.translate(x, y); k.g.rotate(Math.PI / 2); k.g.translate(0, -w); } else { k.g.translate(x, y + h); k.g.rotate(-Math.PI / 2); }
+      const color = cx.color(c.color ?? 'claro'), [n] = k.texto(t, -9999, -9999, { alto: w }), letras = [...t];
+      if (c.reparte) {
+        const f = Math.min(1, h * .8 / n), sep = letras.length > 1 ? (h - n * f) / (letras.length - 1) : 0;
+        let va = 0;
+        letras.forEach(s => { va += k.texto(s, va, w * (1 + f) / 2, { alto: w * f, color })[0] + sep; });
+      } else { k.g.scale(Math.min(h / n, c.max ?? 9), 1); k.texto(t, 0, w, { alto: w, color }); }
+      k.g.restore();
+    };
+    if (c.gasta) letraConCuerpo(l, c, cx, { x, y, w, h }, k => pinta(k, x, y)); else pinta(l, x, y);
+    return h;
   },
   /** El escudo del club en un solo color, de fondo. Va siempre, aunque se quiten los escudos. */
   sello(l, d, c, { x, y, w, h }, cx) {

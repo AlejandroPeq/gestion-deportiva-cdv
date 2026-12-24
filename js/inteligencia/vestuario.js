@@ -1,7 +1,7 @@
 // El observatorio del vestuario: el índice de cohesión y compromiso, y de dónde sale.
 import { INTELIGENCIA } from '../config.js';
 import { estado } from '../datos.js';
-import { proximo, partidosTemporada, bajasVigentes, MOTIVOS_BAJA, rutaFicha } from '../calculos.js';
+import { proximo, partidosTemporada, porPlantilla, bajasVigentes, MOTIVOS_BAJA, rutaFicha } from '../calculos.js';
 import { sesiones, falloSesiones } from '../asistencia.js';
 import { repaso, cuantos } from '../disponibilidad.js';
 import { html, icono, avatar, alias, aliasCorto, plural, dia, fichas } from '../ui.js';
@@ -26,7 +26,7 @@ function indice(c) {
 }
 
 function disponibles() {
-  const p = proximo(partidosTemporada(estado)), grupos = p && repaso(p), n = grupos && cuantos(grupos), activos = estado.jugadores.filter(j => j.activo);
+  const p = proximo(partidosTemporada(estado)), grupos = p && repaso(p), n = grupos && cuantos(grupos), activos = estado.jugadores.filter(j => j.activo).sort(porPlantilla);
   const bajas = activos.map(j => ({ j, b: bajasVigentes(estado, j.id)[0] })).filter(x => x.b);
   const caras = (l, detalle) => html`<ul class="in-gente">${l.map(x => html`<li><a href="${rutaFicha(x.jugador)}">${avatar(x.jugador, 'mini')}<span>${aliasCorto(x.jugador)}<small>${detalle(x)}</small></span></a></li>`)}</ul>`;
   const razon = x => x.sancion || x.baja || x.r?.nota || 'No puede';

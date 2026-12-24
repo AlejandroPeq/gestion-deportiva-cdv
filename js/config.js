@@ -479,7 +479,18 @@ export const CARTEL = {
   fotoGrande: 3600,
   fotos: 6,                // cuántas, como mucho, en una composición
   fotoFigura: 1500,        // de lado, las que se recortan. Más alto: más detalle y más espera
+  hilos: 4,                // cuántas partes del recorte se hacen a la vez, como mucho. Más: acaba antes y gasta más memoria
   fotoTrozo: 1900,         // de lado, el trozo donde está la persona elegida, con el detalle de la foto original
+  // Los pasos por los que pasa una foto, según se ven en pantalla, y lo que suele tardar cada uno, en segundos. Solo reparte el
+  // porcentaje y calcula cuánto falta: cada móvil aprende su ritmo.
+  avance: {
+    abrir: ['Abriendo la foto', .4],
+    modelos: ['Preparando el recorte', 1.2],
+    buscar: ['Buscando a las personas', 1.8],
+    separar: ['Separando a cada persona', 1.8],
+    contorno: ['Perfilando el contorno', .8],
+    montar: ['Montando el cartel', .5],
+  },
   // Cómo se trata la foto entera. Cada plantilla trae el suyo y se puede cambiar en la pantalla. `tonos`: de lo oscuro a lo claro;
   // `fuerza`: cuánto se pasa a esos tonos; `conserva`: la ropa azul y roja se queda con los colores del club; `trama`: puntos de imprenta.
   efectos: {
@@ -497,6 +508,8 @@ export const CARTEL = {
   // Las letras de las plantillas. `mayuscula`: lo que mide una mayúscula, sobre el cuerpo. La primera es la de las que no piden otra.
   letras: {
     cartel: { familia: 'Cartel CDV', fichero: 'resources/fonts/cartel-cdv.woff2', mayuscula: .7 },
+    brocha: { familia: 'Cartel Brocha', fichero: 'resources/fonts/cartel/protest-revolution.woff2', mayuscula: .72 },
+    ancha: { familia: 'Cartel Ancha', fichero: 'resources/fonts/cartel/michroma.woff2', mayuscula: .75 },
     impacto: { familia: 'Cartel Anton', fichero: 'resources/fonts/cartel/anton.woff2', mayuscula: .859 },
     alta: { familia: 'Cartel Bebas', fichero: 'resources/fonts/cartel/bebas-neue.woff2', mayuscula: .7 },
     dura: { familia: 'Cartel Gothic', fichero: 'resources/fonts/cartel/league-gothic.woff2', mayuscula: .735 },
@@ -508,6 +521,12 @@ export const CARTEL = {
   colores: { principal: MARCA.color, acento: MARCA.acento, claro: '#ffffff', noche: '#090d1c' },
   escudo: MARCA.logo,
   blanco: 'resources/iconos/escudo-blanco.svg',
+  // Los logos que un diseño puede llevar con la pieza `logo`. En la pantalla se ponen o se quitan; `sale`: si sale de entrada.
+  // Para añadir otro (un patrocinador, otra federación), guarda su imagen sin fondo y ponlo aquí con su clave.
+  logos: {
+    club: { nombre: 'Escudo del club', imagen: MARCA.logo, sale: true },
+    rffm: { nombre: 'Logo de la RFFM', imagen: 'resources/carteles/logos/rffm.webp', sale: true },
+  },
   rivales: {
     300573: 'resources/rivales/racing-moratalaz.webp',
     1756: 'resources/rivales/cosmos-huracan.webp',
@@ -538,7 +557,7 @@ export const CARTEL = {
     menor: 'Sale algún menor. Asegúrate de tener permiso de su familia para publicarlo.',
     fotos: 'Mira si sale algún menor en la foto. Asegúrate de tener permiso de su familia para publicarla.',
     sinFotos: 'Sin fotos, los diseños están pensados para ir solos. Añade varias y la app monta la composición.',
-    preparando: 'Preparando las fotos…',
+    avance: { nombre: 'Preparando la foto', descarga: 'Descargando el recorte, solo la primera vez', foto: 'foto', de: 'de', quedan: 'Quedan unos {s} segundos', casi: 'Ya casi está' },
     subir: { titulo: 'Subir fotos', raton: 'Pulsa aquí o arrástralas, una o varias. Solo se usan para esta imagen: no se guardan.', dedo: 'Una o varias. Solo se usan para esta imagen: no se guardan.' },
     recorte: {
       titulo: 'Quién sale', foto: 'Tu foto', listo: 'Listo', elegir: 'Elegir a quién se recorta', corregir: 'Corregir el recorte', ayuda: 'Toca a la persona, o elige al grupo entero, y retoca los bordes a mano.', varias: 'Hay varias personas en la foto: elige a una o al grupo entero.', todos: 'Todo el grupo',
@@ -571,11 +590,26 @@ export const PIZARRA = {
 };
 
 // ---- Los partidos de cada jugador -------------------------------------------------------
-// Qué se lee en su cromo y en «Frente al equipo», en su ficha. De un portero cuentan los que ha ido convocado, juegue o no; de los
-// demás, los que han jugado. [en el cromo, en su ficha]
+// Los cuatro, iguales para todos, porteros incluidos. Salen en este orden en «Participación» y en «Frente al equipo», en su ficha.
+// Cada uno: el dato de estadisticas() (js/calculos.js): [en el cromo, en «Participación», en «Frente al equipo», icono de js/ui.js]
 export const PARTIDOS_DE = {
-  portero: ['Convocado', 'Partidos convocado'],
-  jugador: ['Jugados', 'Partidos jugados'],
+  convocatorias: ['Convocado', 'Convocado', 'Partidos convocado', 'disponible'],
+  partidos: ['Jugados', 'Jugados', 'Partidos jugados', 'campo'],
+  titular: ['Titular', 'Titular', 'Partidos de titular', 'plantilla'],
+  cero: ['A cero', 'Porterías a cero', 'Porterías a cero', 'club'],
+};
+export const PARTIDOS_TITULO = 'Participación';
+/** Minutos que hay que jugar para que un partido sin encajar cuente como portería a cero. Lo leen todas las cuentas de la app.
+ *  OJO: el aviso al móvil del portero lleva los suyos en supabase/1_base_de_datos.sql (busca «as porteria»). */
+export const MINUTOS_A_CERO = 45;
+export const PARTIDOS_NOTA = `Porterías a cero: partidos en los que ha jugado al menos ${MINUTOS_A_CERO} minutos y el equipo no encajó.`;
+
+// ---- Los datos del cromo ---------------------------------------------------------------
+// Qué datos lleva y en qué orden: de dos en dos, izquierda y derecha. Valen los cuatro de PARTIDOS_DE y además goles, encajados,
+// asistencias, minutos y tarjetas. El cromo crece con las filas.
+export const CROMO = {
+  jugador: ['convocatorias', 'goles', 'partidos', 'asistencias', 'titular', 'cero', 'minutos', 'tarjetas'],
+  portero: ['convocatorias', 'encajados', 'partidos', 'asistencias', 'titular', 'cero', 'minutos', 'tarjetas'],
 };
 
 // ---- Porteros ------------------------------------------------------------------------
@@ -740,8 +774,8 @@ export const INTELIGENCIA = {
 };
 
 // ---- Orden de las listas ----------------------------------------------------------
-/** En qué orden salen los jugadores en las listas del once y de la convocatoria. Son las claves de DEMARCACION, en js/calculos.js. */
-export const ORDEN_POSICIONES = ['POR', 'LD', 'DCD', 'DFC', 'DCI', 'LI', 'MCD', 'MD', 'MC', 'MI', 'MPA', 'ED', 'EI', 'DC'];
+/** En qué orden salen los jugadores en todas las listas que no tienen uno propio (puestos, deudas, fechas, llegada…). Son las claves de DEMARCACION, en js/calculos.js. */
+export const ORDEN_POSICIONES = ['POR', 'LD', 'DCD', 'DFC', 'DCI', 'LI', 'MD', 'MCD', 'MC', 'MI', 'MPA', 'ED', 'EI', 'DC'];
 
 // ---- Cómo llegar ---------------------------------------------------------------
 /** Cómo se calcula la ruta en Google Maps: driving (coche), transit (transporte público), walking o bicycling. */

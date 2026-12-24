@@ -2,7 +2,7 @@
 // Los partidos son los oficiales, como en Datos. Lo que no favorece a nadie no se dice: aquí se viene a celebrar.
 import { estado } from '../datos.js';
 import { WRAPPED } from '../config.js';
-import { temporadaDe, jugados, oficiales, deLiga, estadisticas, resultado, porFecha, participacionesDe, dorsales, total, agrupar } from '../calculos.js';
+import { temporadaDe, jugados, oficiales, deLiga, estadisticas, resultado, porFecha, participacionesDe, dorsales, total, agrupar, aCero } from '../calculos.js';
 import { resumir, rachaDe, marcasDe } from '../asistencia.js';
 import { textoMotivo } from '../normativa.js';
 import { aFecha, diaISO } from '../ui.js';
@@ -69,12 +69,12 @@ export function datosDe(j, e) {
   const [socio] = [...juntos].map(([id, minutos]) => ({ jugador: estado.jugadores.find(x => x.id === id), minutos })).filter(x => x.jugador).sort((a, b) => b.minutos - a.minutos);
 
   // Su partido: donde más hizo y, a igualdad, el de mejor resultado.
-  const nota = p => { const x = suyas.get(p.id), dif = p.goles_favor - p.goles_contra; return (x.goles ?? 0) * 5 + (x.asistencias ?? 0) * 3 + PUNTOS[resultado(p)] + Math.min(dif, 4) * .4 + (p.goles_contra === 0 && ['POR', 'DEF'].includes(j.posicion) ? 2.5 : 0) + x.minutos / 90; };
+  const nota = p => { const x = suyas.get(p.id), dif = p.goles_favor - p.goles_contra; return (x.goles ?? 0) * 5 + (x.asistencias ?? 0) * 3 + PUNTOS[resultado(p)] + Math.min(dif, 4) * .4 + (aCero(p, x) && ['POR', 'DEF'].includes(j.posicion) ? 2.5 : 0) + x.minutos / 90; };
   const mejor = juega.length ? [...juega].sort((a, b) => nota(b) - nota(a) || porFecha(b, a))[0] : null;
 
   // A quién ha marcado: un rival, una línea, aunque se juegue contra él dos veces.
   const goleadas = agrupar(juega.filter(p => suyas.get(p.id).goles > 0), 'rival').map(([rival, l]) => ({ rival, goles: l.reduce((t, p) => t + suyas.get(p.id).goles, 0) })).sort((a, b) => b.goles - a.goles);
-  const cero = juega.filter(p => p.goles_contra === 0 && suyas.get(p.id).minutos >= 45).length;
+  const cero = juega.filter(p => aCero(p, suyas.get(p.id))).length;
 
   const marcas = (marcasDe(j.id) ?? []).filter(m => { const d = diaISO(aFecha(m.fecha)); return temporadaDe(d) === e.temporada && d <= e.corte; });
   const entrenos = marcas.length ? { ...resumir(marcas), marcas, racha: rachaDe(marcas).mejor } : null;

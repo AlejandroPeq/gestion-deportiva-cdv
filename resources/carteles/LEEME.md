@@ -61,6 +61,7 @@ Los diseños que trae la app son ficheros `.json` con `capas`, y sus fondos est�
 - **`deshace`**: de 0 a 1, cuánto se deshace la figura por donde está cortada.
 - **`gasta`**: una textura que desgasta la letra (`fondos/letra-gastada.webp`). **`metal`**: `true` le da brillo y filo.
 - **`letra`** (de la plantilla o de una pieza): una de `CARTEL.letras`. `letraDatos`, la de los datos. `minusculas` las respeta y `espacio` separa las letras.
+- **`inclina`** (en cualquier pieza): la gira, en grados. **`tumba`**: la inclina como una cursiva.
 - **`ventana`** (en `titulo` y `texto`): las letras enseñan otras capas.
 - **`a`**: `left`, `center` o `right`.
 
@@ -100,7 +101,9 @@ En cada sitio: `x` (el centro) e `y` (el pie), de 0 a 1; `h` y `w`, lo que ocupa
 | `foto` | El jugador o la foto elegida | `figura` (`x` del centro de 0 a 1, `w`, `abajo`, `funde`), `escena` (esquinas de la foto, de 0 a 1), `filo`, `halo`, `vacio` (la pieza que sale sin foto) |
 | `titulo` | El título | `alto`, `colores`; `apilado` (un renglón por línea), `max`, `solo`, `junto`, `contorno`, `estira` (más alta, sin ensanchar), `silueta` (solo la línea de esas filas, para repetirlas delante de la figura) |
 | `vertical` | El título girado | `x`, `y`, `alto`, `sesgo`, `largo` |
-| `texto` | Un texto con datos: `"{rival}"` | `texto`, `alto`, `color`, `placa`, `contorno` |
+| `texto` | Un texto con datos: `"{rival}"` | `texto`, `alto`, `color`, `placa`, `contorno`; `llena: true` lo estira justo a su `w` × `h`; `suelo` lo tumba en perspectiva: de 0 a 1, lo que mide el borde de lejos sobre el de cerca |
+| `columna` | Un texto de pie, tan alto como su hueco | `texto`, `x`, `y`, `w`, `h`, `color`, `baja` (se lee hacia abajo), `reparte` (separa las letras en vez de estirarlas), `max` (lo que se estira como mucho), `gasta` |
+| `logo` | Un logo de `CARTEL.logos`, que en la pantalla se puede quitar | `de` (`club`, `rffm`), `x`, `y`, `w`, `h`, `tinta` (en un solo color), `sombra` |
 | `linea` | Varios datos separados por puntos | `partes`, `alto`, `color` |
 | `frase` | La frase libre | `alto`, `color` |
 | `equipos` | Los dos nombres | `alto`, `color` |
@@ -116,4 +119,8 @@ En cada sitio: `x` (el centro) e `y` (el pie), de 0 a 1; `h` y `w`, lo que ocupa
 | `cifras` | Los números del jugador | `alto`, `color`, `segundo` |
 | `barra` | Una barra | `largo`, `alto`, `color` |
 
-Datos para `texto` y `linea`: `club`, `rival`, `local`, `visitante`, `competicion`, `fecha`, `hora`, `campo`, `frase`, `titular` (el título en una línea), `jugador`, `dorsal` y `versus`.
+Datos para `texto` y `linea`: `club`, `rival`, `local`, `visitante`, `competicion`, `fecha`, `hora`, `campo`, `frase`, `titular` (el título en una línea), `jugador`, `dorsal`, `versus`, `marcador` («2-1»), `dia` («17 ene»), `diaN` («17»), `mes` («enero»), `siglas`, `equipo`, y `nombreA` y `nombreB` (el nombre del club, partido en dos).
+
+## Logos
+
+El escudo del club y el de la federación están en `CARTEL.logos` (`js/config.js`), cada uno con su nombre, su imagen (`logos/` de esta carpeta) y si sale de entrada. Para cambiar de federación, guarda ahí su logo, mejor sin fondo, y cambia la ruta. Para ponerlo en un diseño, añade la pieza `logo`.

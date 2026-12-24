@@ -1,6 +1,6 @@
 // Lo que se deduce de los eventos: votaciones, asistentes, cuentas y qué le falta a cada jugador.
 import { estado, jugador, esTecnico } from '../datos.js';
-import { temporadaDe, total } from '../calculos.js';
+import { temporadaDe, total, porPlantilla } from '../calculos.js';
 import { HORAS_EVENTO } from '../eventos.js';
 import { aFecha, diaISO, euros as sinCentimos } from '../ui.js';
 
@@ -53,7 +53,7 @@ export function asistentes(id) {
   const con = new Set(todas.map(a => a.jugador_id));
   return {
     van: todas.filter(a => a.estado === 'VOY'), dudan: todas.filter(a => a.estado === 'DUDA'), faltan: todas.filter(a => a.estado === 'NO'),
-    sinResponder: estado.jugadores.filter(j => j.activo && !con.has(j.id)),
+    sinResponder: estado.jugadores.filter(j => j.activo && !con.has(j.id)).sort(porPlantilla),
   };
 }
 /** Quien va sin ser jugador: { id, cargo, persona, paga, pagado, platos… }. `sinFicha`: aún no tiene registro propio. */

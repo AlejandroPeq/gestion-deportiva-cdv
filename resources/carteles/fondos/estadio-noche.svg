@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- La noche del estadio, con un resplandor. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1350"><stop offset="0" stop-color="{principal+noche.7}" stop-opacity="1"/><stop offset="0.5" stop-color="{principal+noche.42}" stop-opacity="1"/><stop offset="1" stop-color="{noche}" stop-opacity="1"/></linearGradient><radialGradient id="b" gradientUnits="userSpaceOnUse" cx="470" cy="560" r="620"><stop offset="0" stop-color="{claro}" stop-opacity="0.75"/><stop offset="0.35" stop-color="{acento+claro.3}" stop-opacity="0.5"/><stop offset="1" stop-color="{acento}" stop-opacity="0"/></radialGradient><radialGradient id="c" gradientUnits="userSpaceOnUse" cx="40" cy="860" r="520"><stop offset="0" stop-color="{acento}" stop-opacity="0.85"/><stop offset="1" stop-color="{acento}" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1350" fill="url(#a)"/>
+<rect width="1080" height="1350" fill="url(#b)"/>
+<rect width="1080" height="1350" fill="url(#c)"/>
+</svg>

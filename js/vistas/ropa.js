@@ -6,6 +6,7 @@ import { estado, jugador, recogerRopa, valorarRopa, cambiarEstadoRopa, avisarTal
 import { html, icono, avatar, aliasCorto, alias, dia, vacio, plural, mensaje, confirmar, euros } from '../ui.js';
 import { listaPlegable, avisados, bloque, verBloque } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
+import { porPlantilla } from '../calculos.js';
 import * as R from '../ropa/calculos.js';
 import { dibujo, probador } from '../ropa/dibujos.js';
 import { estrellas, anillo } from '../ropa/piezas.js';
@@ -248,7 +249,7 @@ function plantillaEquipada() {
 /** Gestores: las tallas de todos, para rellenar las que faltan. */
 function tallasPlantilla() {
   if (!estado.esEditor) return '';
-  const js = estado.jugadores.filter(j => j.activo).sort((a, b) => (a.dorsal ?? 100) - (b.dorsal ?? 100));
+  const js = estado.jugadores.filter(j => j.activo).sort(porPlantilla);
   const sin = js.filter(j => !R.tallasDe(j.id)?.superior || !R.tallasDe(j.id)?.inferior);
   return html`<section class="ro-tallas-equipo">${listaPlegable({
     clave: 'ropa-tallas', titulo: 'Tallas de la plantilla', jugadores: sin,

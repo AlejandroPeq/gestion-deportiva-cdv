@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO, WRAPPED } from '../config.js';
+import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO, WRAPPED, MINUTOS_A_CERO } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -73,11 +73,11 @@ export const GRUPOS = [
         ['¿Partido sin hora?', 'Se enseña la mínima y la máxima del día. Cuando se sepa la hora, sale la de ese rato.']] },
     { id: 'plantilla', icono: 'plantilla', titulo: 'Plantilla', resumen: 'Los cromos y la ficha de cada uno', escena: equipo('escenaPlantilla'),
       pasos: [
-        [0, 'Pasa los cromos', 'Desliza con el dedo. Cada uno lleva sus partidos, minutos, goles, asistencias y tarjetas. También puedes buscar por nombre o dorsal y filtrar por posición.'],
-        [4.4, 'Abre una ficha', 'Toca un cromo. Sus minutos salen partido a partido: toca una barra para ver el detalle.'],
+        [0, 'Pasa los cromos', 'Desliza con el dedo. Cada uno lleva sus partidos, porterías a cero, minutos, goles, asistencias y tarjetas. También puedes buscar por nombre o dorsal y filtrar por posición.'],
+        [4.4, 'Abre una ficha', 'Toca un cromo. Arriba, sus veces convocado, partidos jugados, de titular y porterías a cero. Debajo, sus minutos partido a partido: toca una barra para ver el detalle.'],
         [8.8, 'Cambia de pestaña', 'Estadísticas compara a cada jugador con el resto. En Multas ves las suyas.'],
       ],
-      notas: [['Los porteros', 'Su cromo dice en cuántos partidos ha ido convocado y los goles que ha encajado.'], ['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.'],
+      notas: [['Porterías a cero', `Son los partidos en los que ha jugado al menos ${MINUTOS_A_CERO} minutos y el equipo no encajó. Las tienen todos, no solo los porteros.`], ['Los porteros', 'En su cromo y en su ficha salen los goles que ha encajado, en lugar de los marcados.'], ['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.'],
         ...(PRESENCIA.activo ? [['El halo verde', `Rodea la foto de quien tiene la app abierta en ese momento, en todas las pantallas, y se apaga solo al salir.${PRESENCIA.ven === 'TODOS' ? '' : ' Lo ven quienes han dicho quién son y los gestores.'}`]] : [])] },
     ...(PRESENCIA.activo && CHAT.activo && CHAT.entrada ? [{ id: 'mensajes', icono: 'charla', titulo: 'Mensajes', resumen: 'Escribe a quien está en la app', escena: equipo('escenaMensajes'),
       pasos: [
@@ -270,12 +270,13 @@ export const GRUPOS = [
         [9.2, 'Cambia de diseño', 'Toca otro y la imagen se rehace. También puedes mover la foto, cambiarle el efecto y elegir qué datos salen.'],
         [13.4, 'Compártela', 'Para una publicación o una historia, según el formato que elijas.'],
       ],
-      notas: [['Foto de equipo', 'Si salís todos juntos, elige «Todo el grupo»: se recorta a la vez y salen primero los diseños pensados para eso.'],
+      notas: [['Foto de equipo', 'Si salís todos juntos, el equipo se recorta entero y salen primero los diseños pensados para eso. Para sacar solo a uno, pulsa «Elegir a quién se recorta».'],
         ['Sin fotos', 'También hay diseños que van solos, con el escudo y los datos.'],
         ['El escudo del rival', 'Sale en blanco y negro. Más abajo eliges el original, uno de un solo color o su nombre.'],
+        ['Los logos', 'Algunos diseños llevan el escudo del club y el logo de la RFFM. En «Qué sale» los pones o los quitas.'],
         ['El cartel del once', 'También está en Alineación, con el once que tengas puesto.'],
         ['Menores', 'Si sale alguno, la app te lo recuerda: asegúrate de tener permiso de su familia.'],
-        ['La primera foto tarda más', 'Se descarga lo que hace falta para recortar. Las siguientes van más rápidas.']] }] : []),
+        ['La primera foto tarda más', 'Se descarga lo que hace falta para recortar. Verás por qué paso va y cuánto queda. Las siguientes van más rápidas.']] }] : []),
     { id: 'inteligencia', icono: 'adn', titulo: 'Inteligencia deportiva', resumen: 'El equipo, el vestuario y el ADN', escena: gestores('escenaInteligencia'),
       pasos: [
         [0, 'El equipo', 'En Datos, abre Inteligencia deportiva: cómo vamos, en qué somos fuertes y quién pesa más.'],

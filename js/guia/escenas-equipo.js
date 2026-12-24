@@ -153,7 +153,7 @@ export function escenaPlantilla() {
   const t = linea(13);
   const cromo = i => `<g transform="translate(${52 + i * 106} 66)"><path d="M0 9Q30 9 48 0Q66 9 96 9V104Q80 116 48 124Q16 116 0 104z" fill="${i % 2 ? NOCHE : AZUL}" stroke="${CIELO}" stroke-width="1.5"/>${cara(54, 41, 22, i)}
     ${texto(18, 32, [4, 8, 1, 9][i], { t: 15, peso: 700, ancla: 'middle' })}${texto(18, 42, ['LD', 'MC', 'POR', 'DC'][i], { t: 7.5, peso: 600, ancla: 'middle' })}${texto(48, 79, GENTE[i], { t: 13, peso: 700, ancla: 'middle' })}<path d="M10 84H86M48 88V108" stroke="${CIELO}" stroke-opacity=".4"/>
-    ${[[i === 2 ? 'Convocado' : 'Jugados', [12, 10, 14, 13][i]], ['Minutos', [860, 540, 990, 780][i]], [i === 2 ? 'Encajados' : 'Goles', [1, 3, 9, 8][i]], ['Asist.', [4, 6, 0, 2][i]]].map(([s, n], k) => `${texto(k < 2 ? 8 : 52, 95 + (k % 2) * 10, s, { t: 6, peso: 400, color: CLARO })}${texto(k < 2 ? 45 : 89, 95 + (k % 2) * 10, n, { t: 7, peso: 700, ancla: 'end' })}`).join('')}</g>`;
+    ${[['Jugados', [12, 10, 11, 13][i]], ['Minutos', [860, 540, 990, 780][i]], [i === 2 ? 'Encajados' : 'Goles', [1, 3, 9, 8][i]], ['Asist.', [4, 6, 0, 2][i]]].map(([s, n], k) => `${texto(k < 2 ? 8 : 52, 95 + (k % 2) * 10, s, { t: 6, peso: 400, color: CLARO })}${texto(k < 2 ? 45 : 89, 95 + (k % 2) * 10, n, { t: 7, peso: 700, ancla: 'end' })}`).join('')}</g>`;
   const lista = `${titulo('Plantilla')}<g>${t.mover([[1.6, [0, 0]], [2.3, [-106, 0]], [3.2, [-106, 0]], [3.9, [-212, 0]]])}${[0, 1, 2, 3].map(cromo).join('')}</g>`;
   const barras = [90, 90, 45, 0, 72, 90, 30, 90].map((m, i) => {
     const h = Math.max(3, m * .58), s = 5.6 + i * .08;

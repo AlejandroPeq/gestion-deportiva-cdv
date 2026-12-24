@@ -2,7 +2,7 @@
 // Solo lo descargan los gestores. Lo que en la app ven solo ellos (bajas, disponibilidad y
 // entrenos) va marcado en la primera hoja, para saberlo antes de reenviar el Excel a nadie.
 import { estado, config, hayTabla, dueno, persona } from './datos.js';
-import { APUNTES, FUNCION_ACTA, MOTIVOS_BAJA, estadisticas, estadisticasTecnico, agrupar, multado, total, temporadas, temporadaDe, porFecha, porPlantilla, porPuesto, demarcacion, funcionTecnico, pesoTecnico, resultado, jugados, oficiales, esAmistoso, expulsado } from './calculos.js';
+import { APUNTES, FUNCION_ACTA, MOTIVOS_BAJA, estadisticas, estadisticasTecnico, agrupar, multado, total, temporadas, temporadaDe, porFecha, porPlantilla, suPlantilla, porPuesto, demarcacion, funcionTecnico, pesoTecnico, resultado, jugados, oficiales, esAmistoso, expulsado } from './calculos.js';
 import { textoMotivo, CONTEXTOS, DEPORTIVAS } from './normativa.js';
 import { aFecha, diaISO, alias } from './ui.js';
 import { ESTADOS } from './disponibilidad.js';
@@ -43,7 +43,6 @@ export function hojas() {
   const elPartido = de => [['Temporada', x => de(x).temporada], ['Competición', x => COMPETICION[de(x).competicion] ?? de(x).competicion], ['Jornada', x => de(x).jornada], ['Fecha', x => de(x).fecha, 'hora'], ['Rival', x => de(x).rival]];
   const elJugador = [['Jugador', x => nombre(x.jugador)], ['Situación', x => situacion(x.jugador)]];
   const conPartido = filas => filas.map(x => ({ ...x, partido: partidos.get(x.partido_id), jugador: jugadores.get(x.jugador_id) })).filter(x => x.partido);
-  const porNombre = (a, b) => nombre(a.jugador).localeCompare(nombre(b.jugador), 'es');
 
   // ---- Plantilla ----------------------------------------------------------------
   grupo = 'Plantilla';
@@ -95,14 +94,14 @@ export function hojas() {
     ['Para toda la plantilla', p => si(p.incluida)], ['Precio', p => (p.precio == null ? null : Number(p.precio)), 'euros'], ['Unidades', p => p.cuenta.total],
     ['Por tallas', p => p.cuenta.tallas.map(([t, n]) => `${n} ${t}`).join(' · ')], ['Sin talla', p => p.cuenta.sinTalla]], { tabla: 'ropa_prendas' });
   hoja('Ropa por jugador', 'Qué le toca a cada uno, su talla y cómo va', e.ropa_entregas.map(x => ({ ...x, jugador: jugadores.get(x.jugador_id), prenda: prendaRopa(x.prenda_id) })).filter(x => x.prenda)
-    .map(x => ({ ...x, pedido: pedidoRopa(x.prenda.pedido_id) })).sort((a, b) => porNombre(a, b) || a.prenda.orden - b.prenda.orden), [...elJugador, ['Pedido', x => x.pedido?.nombre], ['Prenda', x => x.prenda.nombre],
+    .map(x => ({ ...x, pedido: pedidoRopa(x.prenda.pedido_id) })).sort((a, b) => suPlantilla(a, b) || a.prenda.orden - b.prenda.orden), [...elJugador, ['Pedido', x => x.pedido?.nombre], ['Prenda', x => x.prenda.nombre],
     ['Talla', x => tallaDe(x)], ['Unidades', x => x.cantidad], ['Cómo va', x => ESTADOS_ROPA[x.estado]], ['Encargado el', x => x.encargada_el, 'dia'], ['Recibido el', x => x.recibida_el, 'dia'], ['Entregado el', x => x.entregada_el, 'dia'], ['Su nota (1 a 5)', x => x.nota]], { tabla: 'ropa_entregas' });
   const tallas = new Map(e.ropa_tallas.map(t => [t.jugador_id, t]));
   hoja('Tallas', 'Las tallas de cada jugador', e.jugadores.filter(j => j.activo || tallas.has(j.id)).sort(porPlantilla).map(j => ({ jugador: j, t: tallas.get(j.id) })), [...elJugador, ['Dorsal', x => x.jugador.dorsal],
     ['Arriba', x => x.t?.superior], ['Abajo', x => x.t?.inferior]], { tabla: 'ropa_tallas' });
   const personales = new Map((e.ropa_personales ?? []).map(p => [p.id, p]));
   hoja('Pedidos personales', 'Lo que pide cada jugador por su cuenta, prenda a prenda', (e.ropa_personal_lineas ?? []).map(l => ({ ...l, p: personales.get(l.personal_id) })).filter(l => l.p)
-    .map(l => ({ ...l, jugador: jugadores.get(l.p.jugador_id) })).sort((a, b) => (b.p.created_at ?? '').localeCompare(a.p.created_at ?? '') || porNombre(a, b)),
+    .map(l => ({ ...l, jugador: jugadores.get(l.p.jugador_id) })).sort((a, b) => (b.p.created_at ?? '').localeCompare(a.p.created_at ?? '') || suPlantilla(a, b)),
   [...elJugador, ['Fecha', l => l.p.created_at, 'hora'], ['Prenda', l => l.nombre], ['Tipo', l => TIPOS[l.tipo]?.texto], ['Talla', l => l.talla], ['Dorsal', l => l.dorsal], ['Unidades', l => l.cantidad],
     ['Precio', l => (l.precio == null ? null : Number(l.precio)), 'euros'], ['Cómo va', l => ESTADOS_PERSONAL[l.p.estado]], ['Encargado el', l => l.p.encargado_el, 'dia'], ['Recibido el', l => l.p.recibido_el, 'dia'], ['Entregado el', l => l.p.entregado_el, 'dia'], ['Total del pedido', l => (l.p.importe == null ? null : Number(l.p.importe)), 'euros'], ['Nota', l => l.p.nota]], { tabla: 'ropa_personales' });
   hoja('Ideas', 'Ideas para mejorar el club y sus votos', [...e.club_ideas].sort((a, b) => votosDe(b.id).length - votosDe(a.id).length), [['Idea', i => i.titulo], ['Por qué', i => i.detalle], ['Tema', i => TEMAS[i.tema]?.[0]],
@@ -120,12 +119,12 @@ export function hojas() {
   const citas = calendario.filter(p => p.citados.length || p.leidas).flatMap(p => {
     const dentro = new Map(p.citados.map(x => [x.jugador_id, x]));
     const ids = new Set([...dentro.keys(), ...(p.leidas?.keys() ?? []), ...(p.leidas && p.estado !== 'JUGADO' ? e.jugadores.filter(j => j.activo).map(j => j.id) : [])]);
-    return [...ids].map(id => ({ partido: p, jugador: jugadores.get(id), cita: dentro.get(id), leida: p.leidas?.get(id) })).sort((a, b) => !!b.cita - !!a.cita || porNombre(a, b));
+    return [...ids].map(id => ({ partido: p, jugador: jugadores.get(id), cita: dentro.get(id), leida: p.leidas?.get(id) })).sort((a, b) => !!b.cita - !!a.cita || suPlantilla(a, b));
   });
   hoja('Convocatorias', 'Quién iba convocado y cuándo confirmó que la había leído', citas, [...elPartido(x => x.partido), ...elJugador, ['Convocado', x => si(x.cita)], ['Titular', x => x.cita && si(x.cita.titular)],
     ['Leída', x => (x.leida ? 'Sí' : !x.partido.leidas ? '' : x.jugador?.juvenil ? 'No le toca' : 'No')], ['Leída el', x => x.leida, 'hora']]);
 
-  hoja('Disponibilidad', 'Lo que ha dicho cada jugador de cada partido', conPartido(e.disponibilidad).sort((a, b) => porFecha(a.partido, b.partido) || porNombre(a, b)), [...elPartido(d => d.partido), ...elJugador,
+  hoja('Disponibilidad', 'Lo que ha dicho cada jugador de cada partido', conPartido(e.disponibilidad).sort((a, b) => porFecha(a.partido, b.partido) || suPlantilla(a, b)), [...elPartido(d => d.partido), ...elJugador,
     ['Respuesta', d => ESTADOS[d.estado]?.[2] ?? d.estado], ['Nota', d => d.nota], ['Lo apuntó', d => (d.por_gestor ? 'Un gestor' : 'El jugador')], ['Respondido', d => d.respondido_at, 'hora']], { privada: true, tabla: 'disponibilidad' });
 
   // ---- Estadísticas -------------------------------------------------------------------
@@ -166,12 +165,12 @@ export function hojas() {
   const asistencia = agrupar(pasadas.flatMap(s => s.gente.map(a => ({ jugador: a.jugador, estado: a.estado, excusado: excusado(a), temporada: s.temporada }))), a => `${a.temporada} ${a.jugador.id}`)
     .map(([k, l]) => ({ ...l[0], n: l.length, vino: l.filter(a => a.estado === 'VIENE').length, margen: l.filter(a => a.estado === 'MARGEN').length, lesion: l.filter(a => a.excusado).length, minutos: enPizarra.get(k) ?? 0 }))
     .map(a => ({ ...a, parte: a.n > a.lesion ? a.vino / (a.n - a.lesion) : null })) // los de la lesión o enfermedad no restan
-    .sort((a, b) => recientes(a, b) || (b.parte ?? -1) - (a.parte ?? -1) || porNombre(a, b));
+    .sort((a, b) => recientes(a, b) || (b.parte ?? -1) - (a.parte ?? -1) || suPlantilla(a, b));
   hoja('Asistencia por jugador', 'Entrenos ya hechos: a cuántos fue cada uno', asistencia, [['Temporada', a => a.temporada], ...elJugador, ['Entrenos', a => a.n], ['Vino', a => a.vino], ['Al margen', a => a.margen], ['No vino', a => a.n - a.vino - a.margen], ['Lesión o enfermedad (no cuentan en el %)', a => a.lesion],
     ['% de asistencia', a => (a.parte == null ? null : Math.round(a.parte * 100))], ['Minutos en pizarra', a => a.minutos]], deEntrenos);
   const deEjercicio = [['Ejercicio', b => b.nombre], ['Tipo', b => CATEGORIAS[b.categoria]?.[0] ?? b.categoria], ['Minutos', b => b.minutos], ['Intensidad', b => INTENSIDAD[b.intensidad] ?? b.intensidad], ['Descripción', b => b.descripcion]];
   hoja('Ejercicios de entrenos', 'Lo que se hizo en cada sesión', sesiones.flatMap(s => s.bloques.map((b, i) => ({ ...b, sesion: s, puesto: i + 1 }))), [...elEntreno, ['Orden', b => b.puesto], ...deEjercicio,
-    ['Jugadores en la pizarra', b => (b.jugadores ?? []).map(id => alias(jugadores.get(id))).join(', ')]], deEntrenos);
+    ['Jugadores en la pizarra', b => (b.jugadores ?? []).map(id => jugadores.get(id)).sort(porPlantilla).map(alias).join(', ')]], deEntrenos);
   hoja('Mis ejercicios', 'La biblioteca de ejercicios del equipo', [...entrenos.ejercicios].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), deEjercicio, deEntrenos);
 
   // ---- Eventos -------------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { estado, config } from '../datos.js';
-import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, deLiga, esPropio, sinHora } from '../calculos.js';
+import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, porPlantilla, deLiga, esPropio, sinHora } from '../calculos.js';
 import { html, icono, diaLargo, hora, alias, aliasCorto, avatar, vacio, plural } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, caja, tablaLiga, nombreEquipo, destino, capitalizar } from './comunes.js';
 import { pideLectura, lecturas } from './lecturas.js';
@@ -124,7 +124,7 @@ export default {
     const pendiente = total(estado.sanciones.filter(s => !s.pagada));
     const cobrado = total(multasTemporada(estado).filter(s => s.pagada));
     const puesto = tablaLiga(estado, config()).find(f => f.rffm_equipo === config()?.rffm_equipo);
-    const activos = estado.jugadores.filter(j => j.activo);
+    const activos = estado.jugadores.filter(j => j.activo).sort(porPlantilla);
     const conRespuestas = sig && verTodos() && admite(sig);
     const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length || (conRespuestas && respuestaDe(sig, j.id)?.estado === 'NO')) : [];
     const dif = b.gf - b.gc;

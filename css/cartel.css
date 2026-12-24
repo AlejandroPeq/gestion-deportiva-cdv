@@ -44,6 +44,20 @@
 :is(.ct-soltar, .ct-elegir) span { display: grid; gap: 4px; min-width: 0; text-align: left; } :is(.ct-soltar, .ct-elegir) strong { font-weight: 500; } :is(.ct-soltar, .ct-elegir) small { color: var(--suave); font-size: .84rem; line-height: 1.35; }
 .ct-encima .ct-soltar { background: var(--azul); } .ct-encima .ct-soltar :is(small, .icono) { color: #fff; }
 .ct-elegir { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; background: var(--sup-2); }
+/* La foto que se está preparando: por qué paso va y cuánto falta (js/cartel/avance.js). */
+.ct-avance { position: absolute; z-index: 2; inset: 6px 0 16px; display: grid; place-items: center; pointer-events: none; animation: ct-aparece .3s both; } .ct-avance[hidden] { display: none; }
+.ct-avance > * { grid-area: 1 / 1; }
+.ct-avance-foto { position: relative; display: none; overflow: hidden; height: var(--alto, 100%); aspect-ratio: 4 / 5; max-width: 100%; border-radius: 18px; background: var(--sup-2); } .con-foto .ct-avance-foto { display: block; }
+.ct-avance-foto canvas { width: 100%; height: 100%; object-fit: contain; border-radius: 0; box-shadow: none; animation: none; }
+.ct-avance-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%) 0 0 / 260% 100%, linear-gradient(rgb(9 13 28 / .2), rgb(9 13 28 / .7)); animation: ct-luz 1.9s linear infinite; }
+.ct-avance-caja { position: relative; z-index: 1; align-self: end; display: grid; gap: 10px; width: min(300px, 100% - 32px); margin-bottom: 18px; padding: 14px 18px; border-radius: 18px; background: rgb(9 13 28 / .9); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 14px 30px rgb(0 0 0 / .4); }
+.ct-avance-caja p { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin: 0; font-size: .92rem; line-height: 1.3; } .ct-avance-caja strong { font-weight: 500; } .ct-avance-caja b { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ct-avance-caja small { color: rgb(255 255 255 / .72); font-size: .84rem; }
+.ct-avance-barra { height: 6px; border-radius: 6px; background: rgb(255 255 255 / .16); overflow: hidden; } .ct-avance-barra i { display: block; height: 100%; border-radius: 6px; background: var(--azul); transform-origin: 0 50%; scale: 0 1; }
+.ct-lienzo .ct-avance { inset: 0; } .ct-lienzo .ct-avance-caja { margin-bottom: 16px; }
+.ct-vista:has(.con-foto:not([hidden])) > canvas { visibility: hidden; }
+@keyframes ct-luz { from { background-position: 130% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+@keyframes ct-aparece { from { opacity: 0; } }
 /* Elegir a quién se recorta y corregirlo. */
 .ct-recorte { display: grid; gap: 14px; min-width: 0; } .ct-recorte > * { margin: 0; min-width: 0; }
 .ct-lienzo { position: relative; display: grid; justify-items: center; } .ct-lienzo canvas { display: block; width: 100%; height: min(46dvh, 760px); border-radius: 18px; background: var(--fondo); touch-action: none; cursor: crosshair; }

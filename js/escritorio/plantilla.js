@@ -6,6 +6,7 @@ import { html, icono, alias, vacio, fichas, diaISO, euros } from '../ui.js';
 import { flotante, buscador, montarBuscador, borrarBusqueda, coincide } from '../vistas/comunes.js';
 import { cromo } from '../vistas/cromo.js';
 import { cabeza, tabla, persona, chip } from './piezas.js';
+import { PARTIDOS_DE } from '../config.js';
 
 let filtro = 'TODOS', busqueda = '', modo = 'tabla', elegido = null;
 
@@ -39,7 +40,8 @@ function resultados() {
       { c: 'dorsal', t: 'Nº', largo: 'Dorsal', num: true, sube: true, v: f => f.dorsal ?? '', clase: 'corta' },
       { c: 'posicion', t: 'Posición', v: f => ['POR', 'DEF', 'MED', 'DEL'].indexOf(f.j.posicion) + 1, h: f => demarcacion(f.j) || '–' },
       { c: 'edad', t: 'Edad', num: true, sube: true, v: f => (f.j.fecha_nacimiento ? edad(f.j.fecha_nacimiento) : ''), clase: 'media holgada' },
-      n('partidos', 'PJ', 'Partidos jugados', 'partidos'), n('titular', 'Titular', 'Veces titular', 'titular', { clase: 'media' }),
+      n('convocatorias', 'Conv.', PARTIDOS_DE.convocatorias[2], 'convocatorias', { clase: 'ancha' }), n('partidos', 'PJ', PARTIDOS_DE.partidos[2], 'partidos'), n('titular', 'Titular', PARTIDOS_DE.titular[2], 'titular', { clase: 'media' }),
+      n('cero', PARTIDOS_DE.cero[0], PARTIDOS_DE.cero[2], 'cero', { clase: 'ancha' }),
       n('minutos', 'Minutos', 'Minutos', 'minutos', { h: f => html`<span class="m-con-barra"><span class="m-barra"><i style="width:${(f.s?.minutos ?? 0) / max * 100}%"></i></span>${f.s?.minutos ?? 0}</span>` }),
       n('goles', 'Goles', 'Goles', 'goles'), n('asistencias', 'Asist.', 'Asistencias', 'asistencias', { clase: 'media' }),
       { c: 'tarjetas', t: 'Tarjetas', num: true, clase: 'media', v: f => (f.s?.amarillas ?? 0) + (f.s?.rojas ?? 0) * 3, h: f => html`<span class="m-tarjetas"><i class="tarjeta amarilla"></i>${f.s?.amarillas ?? 0}<i class="tarjeta roja"></i>${f.s?.rojas ?? 0}</span>` },

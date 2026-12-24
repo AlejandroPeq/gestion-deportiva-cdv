@@ -1,5 +1,5 @@
 // Cálculos puros a partir de las tablas en caché (sin red ni DOM).
-import { MES_INICIO_TEMPORADA, HORAS_PARTIDO, SANCION_TARJETAS, ORDEN_POSICIONES } from './config.js';
+import { MES_INICIO_TEMPORADA, HORAS_PARTIDO, SANCION_TARJETAS, ORDEN_POSICIONES, MINUTOS_A_CERO } from './config.js';
 import { MAX_RECARGOS } from './normativa.js';
 import { aFecha, diaISO, hora, alias } from './ui.js';
 
@@ -14,7 +14,6 @@ export const DEMARCACION = {
 };
 /** Posición exacta en texto o, si no se sabe, la línea. */
 export const demarcacion = j => DEMARCACION[j.posicion_detalle]?.[0] ?? POSICION[j.posicion] ?? '';
-const ORDEN = Object.keys(POSICIONES);
 
 const suma = (filas, campo) => filas.reduce((t, f) => t + Number(f[campo] ?? 0), 0);
 export const total = filas => suma(filas, 'importe_total');
@@ -34,10 +33,9 @@ export const edad = nacimiento => {
   return h.getFullYear() - a - (cumplidos ? 0 : 1);
 };
 
-const linea = j => (j.posicion ? ORDEN.indexOf(j.posicion) : ORDEN.length);
-export const porPlantilla = (a, b) => linea(a) - linea(b) || (a.dorsal ?? 100) - (b.dorsal ?? 100) || alias(a).localeCompare(alias(b), 'es');
-
-// Listas del once y de la convocatoria: de portero a delantero, según ORDEN_POSICIONES (js/config.js).
+// ---- Orden de las listas ----------------------------------------------------------
+// De portero a delantero, según ORDEN_POSICIONES (js/config.js), y en el mismo puesto por dorsal. Hay tres maneras de pedirlo:
+// porPlantilla y suPlantilla (listas de la plantilla), porPosicion (con el dorsal de las actas) y porPuesto (por donde juega ese partido).
 // Quien solo tiene la línea va detrás de los de su línea; sin posición, al final.
 const puesto = (detalle, posicion) => {
   const i = ORDEN_POSICIONES.indexOf(detalle);
@@ -60,6 +58,10 @@ export function porPuesto(a, b) {
 }
 /** Lo mismo para una lista de jugadores, por la posición de su ficha. `dorsal`: lo que devuelve dorsales(). */
 export const porPosicion = dorsal => (a, b) => porPuesto({ jugador: a, dorsal: dorsal(a) }, { jugador: b, dorsal: dorsal(b) });
+/** Una lista de jugadores, con el dorsal de su ficha. Es el orden de cualquier lista que no tenga un motivo para llevar otro. */
+export const porPlantilla = porPosicion(j => j?.dorsal);
+/** Lo mismo para filas que llevan dentro a su jugador: { jugador }. */
+export const suPlantilla = (a, b) => porPlantilla(a.jugador, b.jugador);
 
 // ---- Multas -----------------------------------------------------------------
 // Plazo (normativa, nota 1): se paga en las dos quedadas (entreno o partido) a las que va después de
@@ -281,6 +283,9 @@ function totalEncajados(e, partidos, filas) {
   return { encajados: seguros.length ? seguros.reduce((a, b) => a + b, 0) : null, sinSaber: n.length - seguros.length };
 }
 
+/** Portería a cero de un jugador: jugó al menos MINUTOS_A_CERO (js/config.js) y el equipo no encajó en todo el partido. */
+export const aCero = (p, x) => Boolean(x) && x.minutos >= MINUTOS_A_CERO && p.goles_contra === 0;
+
 /** Totales por jugador en los partidos jugados que se pasen. Los porteros llevan además `encajados` y `sinSaber`. */
 export function estadisticas(e, ps) {
   const ids = new Map(jugados(ps).map(p => [p.id, p]));
@@ -289,6 +294,7 @@ export function estadisticas(e, ps) {
     convocatorias: f.length,
     partidos: f.filter(jugo).length,
     titular: f.filter(p => p.titular).length,
+    cero: f.filter(x => aCero(ids.get(x.partido_id), x)).length,
     suplente: f.filter(p => !p.titular).length, // convocado sin ser titular (como lo cuenta la RFFM)
     minutos: suma(f, 'minutos'), goles: suma(f, 'goles'),
     ...Object.fromEntries(APUNTES.map(({ campo }) => [campo, suma(f, campo)])), tiros: suma(f, 'disparos') + suma(f, 'disparos_fuera'),

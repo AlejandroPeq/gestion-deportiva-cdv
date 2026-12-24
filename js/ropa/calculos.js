@@ -3,6 +3,7 @@
 import { estado, jugador, dueno, hayTabla } from '../datos.js';
 import { diaISO } from '../ui.js';
 import { ROPA, CARTEL } from '../config.js';
+import { suPlantilla } from '../calculos.js';
 
 /** Pestañas de la sección Club, unidas al menú de abajo. Studio, solo para gestores. */
 export const pestanasClub = () => [['cuotas', 'Cuotas'], ['ropa', 'Ropa'], ['ideas', 'Ideas'], ...(CARTEL.activo && estado.esEditor ? [['imagenes', CARTEL.textos.pestana]] : [])];
@@ -62,7 +63,7 @@ export function tallasQueFaltan(jugadorId) {
 // ---- Entregas ---------------------------------------------------------------------
 const con = e => ({ ...e, jugador: jugador(e.jugador_id), prenda: prenda(e.prenda_id) });
 export const entregasDe = prendaId => estado.ropa_entregas.filter(e => e.prenda_id === prendaId).map(con)
-  .sort((a, b) => PASOS.indexOf(a.estado) - PASOS.indexOf(b.estado) || (a.jugador?.dorsal ?? 100) - (b.jugador?.dorsal ?? 100));
+  .sort((a, b) => PASOS.indexOf(a.estado) - PASOS.indexOf(b.estado) || suPlantilla(a, b));
 /** Lo del jugador en los pedidos vigentes, en el orden de cada pedido. */
 export function misEntregas(jugadorId) {
   const ps = vigentes();

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- El rojo del club, encendido por un lado. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><radialGradient id="a" gradientUnits="userSpaceOnUse" cx="330" cy="430" r="1150"><stop offset="0" stop-color="{acento+claro.06}" stop-opacity="1"/><stop offset="0.45" stop-color="{acento+noche.14}" stop-opacity="1"/><stop offset="1" stop-color="{acento+noche.68}" stop-opacity="1"/></radialGradient></defs>
+<rect width="1080" height="1350" fill="url(#a)"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- El papel vuelve abajo. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="1010" x2="0" y2="1230"><stop offset="0" stop-color="#edf1fa" stop-opacity="0"/><stop offset="0.8" stop-color="#edf1fa" stop-opacity="1"/><stop offset="1" stop-color="#edf1fa" stop-opacity="1"/></linearGradient></defs>
+<rect width="1080" height="1350" fill="url(#a)"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- Cada mitad vuelve abajo, para los datos. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="0" y2="1120"><stop offset="0" stop-color="#e6eaf3" stop-opacity="0"/><stop offset="1" stop-color="#e6eaf3" stop-opacity="0.97"/></linearGradient><linearGradient id="b" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="0" y2="1120"><stop offset="0" stop-color="{acento+noche.22}" stop-opacity="0"/><stop offset="1" stop-color="{acento+noche.22}" stop-opacity="0.97"/></linearGradient></defs>
+<path fill="url(#a)" d="M0 0h540v1350H0z"/><path fill="url(#b)" d="M540 0h540v1350H540z"/>
+</svg>

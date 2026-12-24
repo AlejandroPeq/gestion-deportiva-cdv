@@ -4,7 +4,7 @@
 import { html, avatar, aliasCorto, alias, dia, euros, imgFoto, icono, plural } from '../ui.js';
 import { equipos, nombreEquipo } from '../vistas/comunes.js';
 import { WRAPPED, CLUB } from '../config.js';
-import { DEMARCACION } from '../calculos.js';
+import { DEMARCACION, aCero } from '../calculos.js';
 import { carta, datosCarta } from './carta.js';
 
 const num = (n, clase = '') => html`<b class="wr-num ${clase}" data-sube="${n}">${n}</b>`;
@@ -53,7 +53,7 @@ function aportacion(d) {
 function mejor(d) {
   const p = d.mejor, x = d.enMejor;
   if (!p) return null;
-  const [a, b] = equipos(p), hizo = [x.goles > 0 && plural(x.goles, 'gol', 'goles'), x.asistencias > 0 && plural(x.asistencias, 'asistencia'), p.goles_contra === 0 && d.jugador.posicion !== 'DEL' && 'Portería a cero', `${x.minutos} minutos`].filter(Boolean);
+  const [a, b] = equipos(p), hizo = [x.goles > 0 && plural(x.goles, 'gol', 'goles'), x.asistencias > 0 && plural(x.asistencias, 'asistencia'), aCero(p, x) && d.jugador.posicion !== 'DEL' && 'Portería a cero', `${x.minutos} minutos`].filter(Boolean);
   return { clave: 'mejor', fondo: 'noche', luces: true, puntos: { tipo: 'deriva', y: .22, grande: 1.4 }, camara: [34, 88, 3, 180], texto: `Tu partido: ${a[0]} ${a[1]}, ${b[0]} ${b[1]}. ${enumerar(hizo)}`, cuerpo: html`
     <p class="wr-sobre">${p.jornada ? `Jornada ${p.jornada} · ` : ''}${dia(p.fecha)}</p><h2 class="wr-frase">Este fue tu partido</h2>
     <div class="wr-marcador">${[a, b].map(([nombre, goles]) => html`<div><span>${nombre}</span>${num(goles)}</div>`)}</div>

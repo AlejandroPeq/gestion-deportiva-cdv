@@ -1,0 +1,74 @@
+{
+  "nombre": "Mitades",
+  "para": ["JUGADOR"],
+  "orden": 229.7,
+  "grupo": { "y": 0.85, "w": 1.05, "deshace": 0.1, "alta": {"y": 0.765} },
+  "letra": "cartel",
+  "letraDatos": "dato",
+  "sinFoto": true,
+  "efecto": "color",
+  "grano": 1.2,
+  "grupos": {
+    "1": [
+      [{ "x": 0.5, "y": 0.8, "h": 0.62, "deshace": 0.16, "capa": "fondo", "alta": {"y": 0.78, "h": 0.787} }]
+    ],
+    "2": [
+      [{ "x": 0.52, "y": 0.83, "h": 0.38, "deshace": 0.16, "cuerpo": {"y": 0.865, "h": 0.46, "alta": {"y": 0.84, "h": 0.57}}, "alta": {"y": 0.81, "h": 0.483} },
+       { "x": 0.4, "y": 0.76, "h": 0.6, "deshace": 0.16, "capa": "fondo", "orden": -5, "alta": {"y": 0.74, "h": 0.762} }],
+      [{ "x": 0.48, "y": 0.83, "h": 0.38, "deshace": 0.16, "cuerpo": {"y": 0.865, "h": 0.46, "alta": {"y": 0.84, "h": 0.57}}, "alta": {"y": 0.81, "h": 0.483} },
+       { "x": 0.6, "y": 0.76, "h": 0.6, "deshace": 0.16, "capa": "fondo", "orden": -5, "alta": {"y": 0.74, "h": 0.762} }]
+    ],
+    "3": [
+      [{ "x": 0.5, "y": 0.83, "h": 0.38, "deshace": 0.16, "cuerpo": {"y": 0.865, "h": 0.46, "alta": {"y": 0.84, "h": 0.57}}, "alta": {"y": 0.81, "h": 0.483} },
+       { "x": 0.27, "y": 0.72, "h": 0.5, "deshace": 0.16, "capa": "fondo", "orden": -5, "alta": {"y": 0.7, "h": 0.635} },
+       { "x": 0.73, "y": 0.7, "h": 0.5, "deshace": 0.16, "capa": "fondo", "orden": -5, "alta": {"y": 0.68, "h": 0.635} }],
+      [{ "x": 0.27, "y": 0.83, "h": 0.36, "deshace": 0.16, "cuerpo": {"y": 0.865, "h": 0.43, "alta": {"y": 0.84, "h": 0.54}}, "alta": {"y": 0.81, "h": 0.457} },
+       { "x": 0.73, "y": 0.83, "h": 0.36, "deshace": 0.16, "cuerpo": {"y": 0.865, "h": 0.43, "alta": {"y": 0.84, "h": 0.54}}, "alta": {"y": 0.81, "h": 0.457} },
+       { "x": 0.5, "y": 0.72, "h": 0.56, "deshace": 0.16, "capa": "fondo", "orden": -5, "alta": {"y": 0.7, "h": 0.711} }]
+    ]
+  },
+  "capas": [
+    { "tipo": "imagen", "src": "fondos/mitades.svg" },
+    { "tipo": "imagen", "src": "fondos/cemento.webp", "tinta": "#59607a", "mezcla": "multiply", "llena": true, "opacidad": 0.5 },
+    { "tipo": "imagen", "src": "fondos/estadio.webp", "tinta": "noche", "opacidad": 0.22, "x": "-14.81%", "y": 330, "w": 1400, "h": 720, "alta": {"y": 520, "h": 900} },
+    { "tipo": "escena", "opacidad": 0.3, "efecto": "byn", "mezcla": "multiply", "vacio": [] },
+    { "tipo": "texto", "texto": "{dorsal}", "x": 120, "y": 160, "w": 840, "alto": 560, "a": "center", "letra": "impacto", "color": "claro", "sombra": "noche/.45", "gasta": "fondos/letra-gastada.webp", "desgaste": 0.2, "alta": {"y": 310, "alto": 680}, "grupo": {"opacidad": 0} },
+    { "tipo": "sello", "si": "!figuras", "color": true, "x": 340, "y": 280, "w": 400, "h": 500, "sombra": "noche/.6", "alta": {"y": 480, "x": 310, "w": 460, "h": 600} },
+    { "tipo": "composicion", "capa": "fondo", "sombra": "noche/.55" },
+    { "tipo": "imagen", "src": "fondos/mitades-pie.svg" },
+    { "tipo": "ventanas", "trozos": [[0, 0, 540, 1920]], "capas": [
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 210, "x": 60, "w": 960, "y": 890, "a": "center", "colores": ["acento"], "alta": {"y": 1240, "max": 240}, "grupo": {"y": 166, "max": 118, "alta": {"y": 450}} }
+    ] },
+    { "tipo": "ventanas", "trozos": [[540, 0, 540, 1920]], "capas": [
+      { "tipo": "titulo", "apilado": true, "junto": true, "max": 210, "x": 60, "w": 960, "y": 890, "a": "center", "colores": ["claro"], "alta": {"y": 1240, "max": 240}, "grupo": {"y": 166, "max": 118, "alta": {"y": 450}} }
+    ] },
+    { "tipo": "composicion", "sombra": "noche/.6" },
+    { "tipo": "imagen", "src": "fondos/mitades-pie.svg", "si": ["figuras"], "y": 110, "alta": {"y": 60} },
+    { "tipo": "logo", "de": "club", "x": 56, "y": 52, "w": 92, "alta": {"y": 190, "w": 110} },
+    { "tipo": "logo", "de": "rffm", "x": 916, "y": 52, "w": 108, "alta": {"y": 190, "w": 126} },
+    { "tipo": "ventanas", "trozos": [[0, 0, 540, 1920]], "capas": [
+      { "tipo": "linea", "partes": ["{competicion}"], "x": 170, "w": 740, "y": 88, "alto": 28, "a": "center", "letra": "inclinada", "color": "noche", "alta": {"y": 232, "alto": 34} }
+    ] },
+    { "tipo": "ventanas", "trozos": [[540, 0, 540, 1920]], "capas": [
+      { "tipo": "linea", "partes": ["{competicion}"], "x": 170, "w": 740, "y": 88, "alto": 28, "a": "center", "letra": "inclinada", "color": "claro", "alta": {"y": 232, "alto": 34} }
+    ] },
+    { "tipo": "columna", "texto": "{campo}", "x": 54, "y": 190, "w": 28, "h": 270, "max": 1, "letra": "inclinada", "color": "noche", "alta": {"y": 350, "h": 330}, "grupo": {"opacidad": 0} },
+    { "tipo": "columna", "texto": "{equipo}", "x": 998, "y": 190, "w": 28, "h": 270, "max": 1, "letra": "inclinada", "color": "claro", "alta": {"y": 350, "h": 330}, "grupo": {"opacidad": 0} },
+    { "tipo": "ventanas", "trozos": [[0, 0, 540, 1920]], "capas": [
+      { "tipo": "pila", "x": 60, "w": 960, "arriba": 1096, "abajo": 44, "alinea": "centro", "alta": {"arriba": 1490, "abajo": 190}, "capas": [
+        { "tipo": "texto", "texto": "{jugador}", "alto": 74, "a": "center", "color": "noche", "letra": "impacto" },
+        { "tipo": "cifras", "alto": 50, "a": "center", "color": "noche", "segundo": "noche", "antes": 18 },
+        { "tipo": "equipos", "alto": 26, "a": "center", "color": "noche", "antes": 16 },
+        { "tipo": "frase", "alto": 23, "a": "center", "color": "noche", "antes": 12 }
+      ] }
+    ] },
+    { "tipo": "ventanas", "trozos": [[540, 0, 540, 1920]], "capas": [
+      { "tipo": "pila", "x": 60, "w": 960, "arriba": 1096, "abajo": 44, "alinea": "centro", "alta": {"arriba": 1490, "abajo": 190}, "capas": [
+        { "tipo": "texto", "texto": "{jugador}", "alto": 74, "a": "center", "color": "claro", "letra": "impacto" },
+        { "tipo": "cifras", "alto": 50, "a": "center", "color": "claro", "segundo": "claro", "antes": 18 },
+        { "tipo": "equipos", "alto": 26, "a": "center", "color": "claro", "antes": 16 },
+        { "tipo": "frase", "alto": 23, "a": "center", "color": "claro", "antes": 12 }
+      ] }
+    ] }
+  ]
+}

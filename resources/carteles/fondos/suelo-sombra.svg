@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- La sombra que dejan las figuras. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><radialGradient id="a"><stop offset="0" stop-color="{noche}" stop-opacity=".55"/><stop offset="1" stop-color="{noche}" stop-opacity="0"/></radialGradient></defs><ellipse cx="540" cy="1032" rx="450" ry="46" fill="url(#a)"/>
+</svg>

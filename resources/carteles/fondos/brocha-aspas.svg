@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- Aspas de adorno. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<g stroke="{claro}" stroke-width="17" stroke-linecap="square">
+<path stroke-opacity="0.34" d="M46 736l48 48M94 736l-48 48"/>
+<path stroke-opacity="0.2" d="M106 788l48 48M154 788l-48 48"/>
+<path stroke-opacity="0.14" d="M18 830l40 40M58 830l-40 40"/>
+<path stroke-opacity="0.3" d="M959 774l52 52M1011 774l-52 52"/>
+<path stroke-opacity="0.16" d="M1016 850l36 36M1052 850l-36 36"/>
+<path stroke-opacity="0.16" d="M914 284l32 32M946 284l-32 32"/>
+</g>
+</svg>

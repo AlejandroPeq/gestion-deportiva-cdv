@@ -2,7 +2,8 @@
 // borra o se recupera con el dedo o el ratón. Todo queda en la foto mientras la pantalla está abierta: no se guarda ni se envía.
 import { CARTEL } from '../config.js';
 import { html, hoja, segmentos } from '../ui.js';
-import { buscar, figura } from './figuras.js';
+import { buscar, buscada, figura } from './figuras.js';
+import { crearAvance, pasosDe } from './avance.js';
 import { color } from './disenos.js';
 
 const T = CARTEL.textos.recorte, GROSOR = [.004, .05]; // del pincel, sobre el ancho de la foto
@@ -18,7 +19,8 @@ export function abrirRecorte(f, alListo) {
     <p class="ct-ayuda" data-pista></p>
     <button type="button" class="ct-todos" data-todos>${T.todos}</button>
     <div class="ct-pincel"><label class="campo"><span>Grosor</span><input type="range" name="grosor" min="0" max="1" step=".01" value=".25"></label><button type="button" data-atras-trazo>Deshacer</button></div>`;
-  const $ = s => el.querySelector(s), lienzo = $('canvas'), g = lienzo.getContext('2d'), aviso = $('.ct-trabajo');
+  const $ = s => el.querySelector(s), lienzo = $('canvas'), g = lienzo.getContext('2d'), aviso = $('.ct-trabajo'), barra = crearAvance();
+  $('.ct-lienzo').append(barra.el);
   const R = () => lienzo.width / lienzo.clientWidth, grosor = () => GROSOR[0] * Math.pow(GROSOR[1] / GROSOR[0], Number($('[name=grosor]').value));
 
   // ---- Ver ------------------------------------------------------------------------------
@@ -64,7 +66,8 @@ export function abrirRecorte(f, alListo) {
   }
   /** Vuelve a recortar con lo elegido. `encuadra`: acerca la vista a la persona. */
   async function recortar(encuadra) {
-    const mio = ++turno, tarda = setTimeout(() => { if (mio === turno) decir(CARTEL.textos.preparando); }, 250);
+    const mio = ++turno, tarda = setTimeout(() => { if (mio === turno) barra.empezar(buscada(f.clave, punto) ? ['contorno'].map(paso => ({ paso, de: f.clave })) : pasosDe([f.clave])); }, 250);
+    decir();
     try {
       const s = await buscar(img, f.clave, punto);
       if (mio !== turno || !vivo) return;
@@ -76,7 +79,7 @@ export function abrirRecorte(f, alListo) {
       trazo = null;
       decir(recorte ? '' : T.nadie);
       if (recorte && encuadra) { const [x, y, w, h] = r.lugar, m = Math.max(w, h) * .12; encuadrar([x - m, y - m, w + 2 * m, h + 2 * m]); } else pintar();
-    } catch (e) { console.error(e); if (mio === turno) decir(T.fallo); } finally { clearTimeout(tarda); if (mio === turno && aviso.textContent === CARTEL.textos.preparando) decir(); mandos(); }
+    } catch (e) { console.error(e); if (mio === turno) decir(T.fallo); } finally { clearTimeout(tarda); if (mio === turno) barra.acabar(); mandos(); }
   }
 
   // ---- Tocar ----------------------------------------------------------------------------
@@ -129,7 +132,7 @@ export function abrirRecorte(f, alListo) {
     else if ('atrasTrazo' in b.dataset) { trazos = trazos.slice(0, -1); recortar(); }
   });
 
-  hoja({ titulo: T.titulo, cuerpo: el, boton: T.listo, alEnviar: () => { alListo({ punto: recorte ? punto : f.punto, trazos: recorte ? trazos : f.trazos }); } }).addEventListener('close', () => { vivo = false; medida.disconnect(); });
+  hoja({ titulo: T.titulo, cuerpo: el, boton: T.listo, alEnviar: () => { alListo({ punto: recorte ? punto : f.punto, trazos: recorte ? trazos : f.trazos }); } }).addEventListener('close', () => { vivo = false; barra.cerrar(); medida.disconnect(); });
   const medida = new ResizeObserver(() => {
     const k = Math.min(2, devicePixelRatio), w = Math.round(lienzo.clientWidth * k), h = Math.round(lienzo.clientHeight * k);
     if (!w || (w === lienzo.width && h === lienzo.height)) return;

@@ -1,7 +1,7 @@
 // Inteligencia deportiva: qué dicen los datos del equipo (sin DOM). Se ajusta en INTELIGENCIA (js/config.js).
 // Regla de todo el fichero: si no hay partidos bastantes o la diferencia es pequeña, no se saca ninguna conclusión.
 import { INTELIGENCIA as I } from '../config.js';
-import { jugados, balance, resultado, estadisticas, deLiga, partidosTemporada, participacionesDe, esPortero } from '../calculos.js';
+import { jugados, balance, resultado, estadisticas, deLiga, partidosTemporada, participacionesDe, esPortero, aCero } from '../calculos.js';
 import { conApuntes } from '../insights.js';
 import { diaISO } from '../ui.js';
 
@@ -127,7 +127,7 @@ export function determinantes(e, ps) {
     const con = suyas.map(x => de.get(x.partido_id)), atras = esPortero(f.jugador) || f.jugador.posicion === 'DEF';
     const decisivos = sumar(suyas, x => { const p = de.get(x.partido_id); return puntosDe(p) - puntosCon(p.goles_favor - x.goles, p.goles_contra); });
     const k = I.determinantes.prudencia, efecto = (sumar(con, puntosDe) + k * base) / (con.length + k) - base;
-    const limpios = suyas.filter(x => x.minutos >= 45 && de.get(x.partido_id).goles_contra === 0).length;
+    const limpios = suyas.filter(x => aCero(de.get(x.partido_id), x)).length;
     return { ...f, decisivos, efecto, limpios, partes: { gol: f.goles + f.asistencias, decisivos, efecto: Math.max(0, efecto), minutos: f.minutos, solidez: atras ? limpios : 0 } };
   });
   const pesos = Object.entries(I.determinantes.pesos), tope = Object.fromEntries(pesos.map(([k]) => [k, Math.max(...filas.map(f => f.partes[k]), 0)]));

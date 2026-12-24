@@ -3,7 +3,7 @@
 import { INTELIGENCIA } from '../config.js';
 import { sumar, media } from './calculos.js';
 import { resumir, excusada, temporadaDeEntreno, porGrupos, rachaDe } from '../asistencia.js';
-import { participacionesDe, jugados, oficiales, partidosTemporada, bajaEn, sancionEn } from '../calculos.js';
+import { participacionesDe, porPlantilla, jugados, oficiales, partidosTemporada, bajaEn, sancionEn } from '../calculos.js';
 import { aFecha, diaISO } from '../ui.js';
 
 const V = INTELIGENCIA.vestuario, MEDICAS = ['LESION', 'ENFERMEDAD', 'SANCION'];
@@ -67,7 +67,7 @@ const pick = r => ({ parte: r.parte, vino: r.vino, cuenta: r.cuenta });
 /** Lo que juega y lo que entrena cada uno: [{ jugador, entrena, juega, antes, ahora, rumbo, linea, seguidas, minutos, partidos }]. */
 export function personas(e, ss, ps) {
   const posibles = sumar(ps, () => 90), n = V.entrenos;
-  return e.jugadores.filter(j => j.activo).map(j => {
+  return e.jugadores.filter(j => j.activo).sort(porPlantilla).map(j => {
     const marcas = ss.flatMap(s => s.marcas.filter(m => m.jugador.id === j.id)), r = resumir(marcas), sanas = marcas.filter(m => !excusada(m));
     const ahora = resumir(sanas.slice(-n)), antes = resumir(sanas.slice(0, -n)), jugadas = ps.flatMap(p => participacionesDe(e, p.id).filter(x => x.jugador_id === j.id)), minutos = sumar(jugadas, x => x.minutos ?? 0);
     const compara = ahora.cuenta >= V.minimoEntrenos && antes.cuenta >= V.minimoEntrenos, d = compara ? ahora.parte - antes.parte : null;

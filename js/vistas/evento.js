@@ -203,7 +203,7 @@ function mesa(e) {
   sitios.push(...Array.from({ length: libres }, (_, i) => ({ id: `libre${i}`, libre: true })));
   const silla = s => html`<li class="${s.clase} ${s.libre && 'libre'}" data-silla="${s.id}">${s.libre ? html`<span class="avatar">?</span>` : s.de ? html`<span class="avatar">+1</span><small>de ${aliasCorto(s.de)}</small>` : html`${avatar(s.j)}<small>${aliasCorto(s.j)}</small>`}</li>`;
   const texto = n ? (n === 1 ? 'Va 1 persona' : `Van ${n} personas`) : 'Aún no se ha apuntado nadie';
-  const filas = [['Va', van], ['Quizá', dudan], ['No va', faltan], ['Sin responder', [...sinResponder].sort(porPlantilla).map(j => ({ jugador: j, jugador_id: j.id }))]];
+  const filas = [['Va', van], ['Quizá', dudan], ['No va', faltan], ['Sin responder', sinResponder.map(j => ({ jugador: j, jugador_id: j.id }))]];
   const o = ev.decidida(e.id, 'PLAN');
   const total = van.length + dudan.length + faltan.length;
   return html`<section class="ev-gente"><header class="titulo-seccion"><h2>${tipoDe(e).mesa ? 'La mesa' : 'Quién va'}</h2></header>
@@ -379,7 +379,7 @@ const acciones = {
     mensaje('Evento publicado');
   },
   async 'avisar-evento'() {
-    const e = actual(), faltan = estado.jugadores.filter(j => ev.falta(e, j.id));
+    const e = actual(), faltan = estado.jugadores.filter(j => ev.falta(e, j.id)).sort(porPlantilla);
     if (!faltan.length) return mensaje('No falta nadie: todos han respondido y votado.');
     if (!await confirmar({ titulo: 'Avisar a los que faltan', boton: 'Enviar aviso', peligro: false, texto: `${faltan.length === 1 ? 'Le falta' : 'Les falta'} responder, votar o elegir platos a ${faltan.map(alias).join(', ')}.` })) return;
     mensaje(avisados(await avisarEvento(e.id)));

@@ -23,6 +23,10 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-24', puntos: [
+    { seccion: 'cuotas', titulo: 'Nueve diseños nuevos en Studio', texto: 'Pancarta, Franjas, Estadio, Brocha, Vertical, Rostro, Suelo, Mitades y Recuadro, con el escudo del club y el logo de la RFFM. Cada logo se quita en «Qué sale».', gestores: true },
+    { seccion: 'cuotas', titulo: 'Studio, más rápido', texto: 'Las fotos se recortan en menos de la mitad de tiempo. Mientras tanto ves la tuya, por qué paso va y cuántos segundos faltan.', gestores: true },
+    { seccion: 'plantilla', titulo: 'Los mismos números para todos', texto: 'En el cromo y en la ficha de cada jugador, porteros incluidos: cuántas veces ha ido convocado, cuántos partidos ha jugado, cuántos de titular y sus porterías a cero, que son los partidos en los que ha jugado al menos 45 minutos y el equipo no encajó. También se comparan con el equipo.' },
+    { seccion: 'plantilla', titulo: 'Todas las listas, en el mismo orden', texto: 'Los jugadores salen siempre por posición, de porteros a delanteros y de derecha a izquierda: en la plantilla, los entrenos, la disponibilidad, las cuotas, la ropa y el Excel. Los rankings, las deudas y lo que va por fecha siguen como estaban.' },
     { seccion: 'app', titulo: 'La guía, al día', texto: 'Las animaciones ya enseñan la app como es ahora, y hay un tema nuevo sobre el ordenador y la tablet. Está en el botón de tu cuenta.' },
     { seccion: 'app', titulo: 'Guía para llevar un partido y usar Studio', texto: 'Dos temas nuevos: las opciones del partido, con su asistencia y sus multas, y cómo hacer un cartel paso a paso.', gestores: true },
     { seccion: 'estadisticas', titulo: 'Inteligencia deportiva', texto: 'Una pestaña nueva en Datos, solo para gestores: en qué somos fuertes, quién pesa más, cómo está el vestuario y cuál es el ADN del equipo.', gestores: true },
@@ -33,7 +37,6 @@ export const NOVEDADES = [
     { seccion: 'partidos', titulo: 'Opciones en círculos', texto: 'En Convocatoria y Disponibilidad, Avisar, Compartir y Convocar van en círculos dentro de la tarjeta, como en el cartel del partido.', gestores: true },
     { seccion: 'eventos', titulo: 'Opciones en el cartel', texto: 'Editar, Menú, Avisar y Compartir van en círculos sobre el cartel del evento, como en partidos y entrenos.', gestores: true },
     { seccion: 'entrenos', titulo: 'Los próximos entrenos, plegados', texto: 'En la lista de Entrenos salen los cuatro siguientes, y un botón abre el resto de la temporada.', gestores: true },
-    { seccion: 'plantilla', titulo: 'Convocado y jugados', texto: 'En el cromo y en la ficha, de los porteros se cuentan los partidos a los que han ido convocados, jueguen o no. De los demás, los que han jugado.' },
     { seccion: 'plantilla', titulo: 'Los porteros, con sus goles encajados', texto: 'En su cromo y en su ficha salen los goles que han encajado, en total y partido a partido, en lugar de los marcados.' },
     { seccion: 'cuotas', titulo: 'La ropa de entrenamiento', texto: 'Ya puedes pedir la camiseta y la sudadera rojas de entrenamiento y el pantalón del chándal, dibujados como los de verdad. También salen en «Lleva también» de la convocatoria, con la Sudadera Chándal, el abrigo, la mochila, las espinilleras y el DNI.' },
     { seccion: 'partidos', titulo: 'Corrige un partido de liga', texto: 'En el partido, «Editar» cambia la fecha, la hora, el campo y su dirección. Manda sobre la RFFM, y puedes volver a sus datos cuando quieras.', gestores: true },

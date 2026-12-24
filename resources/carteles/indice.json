@@ -220,12 +220,147 @@
    "sinFoto": true
   },
   {
+   "id": "partido-pancarta",
+   "nombre": "Pancarta",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 212,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-franjas",
+   "nombre": "Franjas",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 214,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-estadio",
+   "nombre": "Estadio",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 216,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-brocha",
+   "nombre": "Brocha",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 218,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-vertical",
+   "nombre": "Vertical",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 219,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-rostro",
+   "nombre": "Rostro",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 219.5,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-suelo",
+   "nombre": "Suelo",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 219.60000000000002,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-mitades",
+   "nombre": "Mitades",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 219.7,
+   "sinFoto": true
+  },
+  {
+   "id": "partido-recuadro",
+   "nombre": "Recuadro",
+   "para": [
+    "PREVIA",
+    "RESULTADO",
+    "PROXIMO",
+    "VICTORIA"
+   ],
+   "orden": 219.8,
+   "sinFoto": true
+  },
+  {
    "id": "lista-bloques",
    "nombre": "Bloques",
    "para": [
     "CONVOCATORIA"
    ],
    "orden": 220,
+   "sinFoto": true
+  },
+  {
+   "id": "jugador-mitades",
+   "nombre": "Mitades",
+   "para": [
+    "JUGADOR"
+   ],
+   "orden": 229.7,
+   "sinFoto": true
+  },
+  {
+   "id": "jugador-recuadro",
+   "nombre": "Recuadro",
+   "para": [
+    "JUGADOR"
+   ],
+   "orden": 229.8,
+   "sinFoto": true
+  },
+  {
+   "id": "jugador-franjas",
+   "nombre": "Franjas",
+   "para": [
+    "JUGADOR"
+   ],
+   "orden": 2200,
    "sinFoto": true
   }
  ]

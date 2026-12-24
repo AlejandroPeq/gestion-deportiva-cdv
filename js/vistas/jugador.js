@@ -7,7 +7,7 @@ import { cromo, inclinar } from './cromo.js';
 import { marcasDe, puedoVer, esDeGestor, temporadaDeEntreno } from '../asistencia.js';
 import { persona as asistenciaDe } from '../asistencia-piezas.js';
 import { anillo, leyenda, comparativa, barrasMinutos, huecosAmarillas } from '../graficos.js';
-import { PORTEROS, PARTIDOS_DE } from '../config.js';
+import { PORTEROS, PARTIDOS_DE, PARTIDOS_TITULO, PARTIDOS_NOTA } from '../config.js';
 import { avisoFicha, accionesCumple, diaCumple, esHoy } from '../cumples.js';
 
 /** Periodo de una baja en texto: "Del 3 dic al 10 ene" o "Desde el 3 dic". */
@@ -38,8 +38,8 @@ const detalle = ({ p, x, encajados }) => html`<a class="fila" href="#/partido/${
 
 /** Filas de la comparación con los compañeros convocados alguna vez. Sin las que nadie ha sumado. */
 function frenteAlEquipo(s, todos) {
-  // De un portero cuentan los partidos convocado, también en los demás para comparar igual. Los encajados no se comparan: los demás no paran.
-  return [['Minutos', x => x.minutos, '′'], ...(esPortero(s.jugador) ? [[PARTIDOS_DE.portero[1], x => x.convocatorias, '']] : [[PARTIDOS_DE.jugador[1], x => x.partidos, ''], ['Goles', x => x.goles, '']]), ['Asistencias', x => x.asistencias, ''], ['Disparos', x => x.tiros, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
+  // Los partidos, iguales para todos. Los encajados de un portero no se comparan: los demás no paran.
+  return [...Object.entries(PARTIDOS_DE).map(([k, [, , texto]]) => [texto, x => x[k], '']), ['Minutos', x => x.minutos, '′'], ...(esPortero(s.jugador) ? [] : [['Goles', x => x.goles, '']]), ['Asistencias', x => x.asistencias, ''], ['Disparos', x => x.tiros, ''], ['Tarjetas', x => x.amarillas + x.rojas, '']]
     .map(([texto, f, unidad]) => {
       const valores = todos.map(f), valor = f(s), media = valores.reduce((a, b) => a + b, 0) / valores.length;
       return { texto, unidad, valor, max: Math.max(...valores), media, mediaTexto: unidad ? Math.round(media) : media.toFixed(1).replace('.', ',').replace(',0', ''),
@@ -69,6 +69,8 @@ function graficos(id, ps, todos) {
   // El último ya sale arriba, en el detalle: la lista desplegable trae los anteriores.
   const suyos = puntos.filter(({ x }, i) => x && i !== ultimo).reverse().map(y => html`<li>${detalle(y)}</li>`);
   return { partidos: html`
+    <section><h2>${PARTIDOS_TITULO}</h2><ul class="su-juego">${Object.entries(PARTIDOS_DE).map(([k, [, texto, , ic]]) => casilla(ic, s[k], texto))}</ul>
+      <p class="panel-pie">${PARTIDOS_NOTA}</p></section>
     <section><h2>Minutos por partido</h2>
       ${leyenda([{ texto: 'Titular', color: AZUL }, { texto: 'Suplente', color: CLARO }, { texto: 'Sin convocar', color: GRIS }, ...((portero ? s.encajados : s.goles) ? [{ texto: portero ? PORTEROS.largo : 'Goles', color: '#fff' }] : []), ...(s.amarillas ? [{ texto: 'Amarillas', color: 'var(--amarilla)' }] : [])])}
       ${barrasMinutos(puntos, ultimo)}
@@ -94,7 +96,7 @@ function graficos(id, ps, todos) {
       ${leyenda(serie)}</section>`}` };
 }
 
-/** Una casilla de «Su juego»: goles, asistencias y lo apuntado en cada partido. */
+/** Una casilla de «Participación» o de «Su juego»: partidos, goles, asistencias y lo apuntado en cada partido. */
 const casilla = (ic, n, texto) => html`<li class="${!n && 'cero'}">${icono(ic)}<b>${n ?? 0}</b><span>${texto}</span></li>`;
 
 /** El gráfico de minutos, desplazado hasta el último partido. */

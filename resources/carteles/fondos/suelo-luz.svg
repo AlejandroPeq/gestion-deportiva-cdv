@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- La luz del papel y la sombra del horizonte. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><radialGradient id="a" gradientUnits="userSpaceOnUse" cx="540" cy="560" r="900"><stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/><stop offset="0.7" stop-color="#ffffff" stop-opacity="0"/></radialGradient><linearGradient id="b" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="0" y2="1010"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/></linearGradient></defs>
+<rect width="1080" height="1350" fill="url(#a)"/>
+<rect width="1080" height="1350" fill="url(#b)"/>
+</svg>

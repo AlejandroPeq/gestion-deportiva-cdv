@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- La noche tapa el pie y la parte de abajo de las figuras. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="1350"><stop offset="0" stop-color="{principal+noche.86}" stop-opacity="0"/><stop offset="0.3" stop-color="{principal+noche.86}" stop-opacity="0.5"/><stop offset="0.62" stop-color="{principal+noche.9}" stop-opacity="0.72"/><stop offset="1" stop-color="{noche}" stop-opacity="0.97"/></linearGradient></defs>
+<rect width="1080" height="1350" fill="url(#a)"/>
+</svg>

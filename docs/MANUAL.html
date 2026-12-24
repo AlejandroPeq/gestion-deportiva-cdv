@@ -535,7 +535,7 @@ const ACCIONES = [
     ['app', 'Crea el PDF en el móvil', 'js/informe.js y js/pdf.js, con los datos ya leídos y el color de MARCA.'],
   ]],
   ['Partidos y convocatoria', 'Studio: carteles para redes', 'gestor', 'En Club > Studio. La del once, también en el partido, botón Alineación, con los once titulares puestos.', [
-    ['cfg', 'Clases de imagen, diseños, efectos, colores, letra, textos y escudos', 'CARTEL, en js/config.js. Los diseños no están en config: salen los ficheros que haya en resources/carteles/.'], ['app', 'Dibuja la imagen en el móvil', 'js/cartel/. Usa las fotos que se suban en ese momento, las de los jugadores o las del partido. Se toca a la persona, la recorta allí mismo y se corrige a mano: no se suben a ningún sitio ni se guardan. La primera vez descarga lo necesario (resources/recorte/). No guarda nada en la base de datos.'],
+    ['cfg', 'Clases de imagen, diseños, efectos, colores, letra, textos y escudos', 'CARTEL, en js/config.js. Los diseños no están en config: salen los ficheros que haya en resources/carteles/. Los logos (club y RFFM), en CARTEL.logos.'], ['app', 'Dibuja la imagen en el móvil', 'js/cartel/. Usa las fotos que se suban en ese momento, las de los jugadores o las del partido. Se toca a la persona, la recorta allí mismo y se corrige a mano: no se suben a ningún sitio ni se guardan. La primera vez descarga lo necesario (resources/recorte/). No guarda nada en la base de datos.'],
     ['app', 'La comparte o la descarga', 'Solo sale del móvil si el gestor la comparte.'],
   ]],
   // ---------- Multas ----------
@@ -790,6 +790,7 @@ const CAMBIOS = [
   ['La tarjeta del próximo entreno en Inicio', 'js/config.js, ENTRENO_INICIO', ['activo: false la quita. dias: con cuántos de antelación sale (14 como mucho).', 'titulo, aviso y dicho: sus textos.'], 'subir', ''],
   ['Las bajas que pueden ir al entreno', 'js/config.js, BAJA_ENTRENA', ['motivos: con cuáles se puede ir a trabajar aparte. De serie, la lesión y la enfermedad.', 'aparte, dice y nota: lo que se lee en Asistencia.'], 'subir', ''],
   ['Los motivos de ausencia y cómo se abre Entrenos', 'js/config.js, ASISTENCIA', ['motivos: su texto y su icono. La clave se guarda: si ya se ha usado, cambia solo el texto.', 'multaPorMotivo: qué motivos ponen multa solos. retraso.multa: false para que el retraso no la ponga.', 'minimo: entrenos para salir en el ranking. vista: linea, lista o mes. lejos: meses que avanza el calendario.'], 'subir', ''],
+  ['El orden de los jugadores en las listas', 'js/config.js, ORDEN_POSICIONES', ['Cambia las posiciones de sitio: manda en todas las listas que no van por puestos, deudas, fechas o llegada.', 'En la misma posición, primero el dorsal más bajo.'], 'subir', ''],
   ['La formación de partida', 'js/config.js', ['FORMACION: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2.'], 'subir', ''],
   ['El tamaño de las fichas en la pizarra', 'js/config.js', ['En PIZARRA: el radio de la ficha en cada campo, el material, la letra del nombre y la zona que responde al dedo.', 'Vale también para los ejercicios ya guardados.'], 'subir', ''],
   ['Los tipos de evento y sus cargos', 'js/eventos.js', ['Añade una línea en TIPOS o en CARGOS. No quites TECNICO ni ACOMPANANTE.'], 'subir', ''],

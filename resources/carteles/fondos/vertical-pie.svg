@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- Un poco de sombra bajo el marcador. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><radialGradient id="a" gradientUnits="userSpaceOnUse" cx="640" cy="1120" r="520"><stop offset="0" stop-color="{principal+noche.5}" stop-opacity="0.75"/><stop offset="1" stop-color="{principal+noche.5}" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1350" fill="url(#a)"/>
+</svg>

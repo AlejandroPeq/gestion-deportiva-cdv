@@ -1,6 +1,6 @@
 // Las cuentas de las cuotas: quién ha pagado, cuánto falta y quién debe.
 import { estado, jugador, hayTabla } from '../datos.js';
-import { temporadaDe, agrupar } from '../calculos.js';
+import { temporadaDe, agrupar, suPlantilla } from '../calculos.js';
 import { alias, euros as sinCentimos } from '../ui.js';
 import { miJugador } from '../identidad.js';
 
@@ -11,9 +11,9 @@ export const suma = filas => filas.reduce((t, f) => t + Number(f.importe), 0);
 
 export const hayCuotas = () => estado.cargado && hayTabla('cuotas') && hayTabla('cuota_pagos');
 export const cuota = id => estado.cuotas.find(c => c.id === id);
-/** A quién le toca una cuota. Por nombre, para que las caras no se muevan mientras se marca quién paga. */
+/** A quién le toca una cuota. Por posición y no por lo pagado: así las caras no se mueven mientras se marca quién paga. */
 export const pagosDe = id => estado.cuota_pagos.filter(p => p.cuota_id === id).map(p => ({ ...p, jugador: jugador(p.jugador_id) }))
-  .sort((a, b) => alias(a.jugador).localeCompare(alias(b.jugador), 'es'));
+  .sort(suPlantilla);
 /** Las de la temporada y las anteriores que alguien aún debe, de la más reciente a la más antigua. */
 export const vigentes = () => estado.cuotas.filter(c => temporadaDe(c.fecha) === estado.temporada || estado.cuota_pagos.some(p => p.cuota_id === c.id && !p.pagado))
   .sort((a, b) => b.fecha.localeCompare(a.fecha) || a.concepto.localeCompare(b.concepto, 'es'));

@@ -292,3 +292,6 @@ body .en-lateral { grid-template-columns: minmax(0, 1fr); } body .en-lateral > *
   body .m-evento .ev-tu { display: block; }
   body .conv-grupo .conv-jugador .numero { display: none; } body .conv-grupo .conv-jugador { gap: 8px; } body[data-vista=partido-convocatoria] main:has(.conv-panel) { grid-template-columns: 44px minmax(0, 1fr) 310px; } body[data-vista=partido-convocatoria] .ind-cuerpo { grid-template-columns: 128px minmax(0, 1fr); }
 }
+/* Con Convocado y Porterías a cero en la tabla de la plantilla, la edad y las barras esperan a una pantalla más ancha. */
+@media (min-width: 1540px) and (max-width: 1759px) { .m-con-ficha .m-tabla .holgada, .m-con-ficha .m-con-barra .m-barra { display: none; } }
+@media (min-width: 1540px) and (max-width: 1599px) { .m-con-ficha { grid-template-columns: minmax(0, 1fr) 250px; } }

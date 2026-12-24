@@ -2,6 +2,7 @@
 // marcan el pago tocando la casilla.
 import { listos } from '../cuotas/estilos.js';
 import { estado } from '../datos.js';
+import { porPlantilla } from '../calculos.js';
 import { html, icono, alias, dia, diaISO, vacio, plural } from '../ui.js';
 import { flotante } from '../vistas/comunes.js';
 import { vigentes, pagosDe, suma, euros, hayCuotas } from '../cuotas/calculos.js';
@@ -16,7 +17,7 @@ export default () => ({
     if (!lista.length) return html`${cabeza({ titulo: 'Cuotas' })}${vacio('Sin cuotas', estado.esEditor ? 'Crea la primera: eliges el importe y a quién le toca, y luego marcas quién paga con un toque.' : 'Los gestores aún no han creado ninguna.')}${flotante('nueva-cuota', 'Cuota')}`;
     const cobrado = suma(todos.filter(p => p.pagado)), falta = suma(todos) - cobrado, gente = new Map();
     for (const p of todos) { const x = gente.get(p.jugador_id) ?? { j: p.jugador, pagos: new Map(), debe: 0 }; x.pagos.set(p.cuota_id, p); if (!p.pagado) x.debe += Number(p.importe); gente.set(p.jugador_id, x); }
-    const filas = [...gente.values()].sort((a, b) => alias(a.j).localeCompare(alias(b.j), 'es')), deben = filas.filter(f => f.debe > 0), hoy = diaISO();
+    const filas = [...gente.values()].sort((a, b) => porPlantilla(a.j, b.j)), deben = filas.filter(f => f.debe > 0), hoy = diaISO();
     const vencidas = lista.filter(c => c.fecha < hoy && porCuota.get(c.id).some(p => !p.pagado));
     const casilla = (p, c) => { const texto = p.pagado ? 'Pagada' : c.fecha < hoy ? 'Vencida' : 'Pendiente', dentro = html`<i>${p.pagado && icono('hecho')}</i><span>${texto}</span>`;
       return estado.esEditor ? html`<button type="button" class="m-pago ${p.pagado ? 'si' : c.fecha < hoy && 'tarde'}" data-accion="pagar-cuota" data-id="${p.id}" aria-pressed="${String(p.pagado)}" aria-label="${alias(p.jugador)}, ${c.concepto}: ${texto}">${dentro}</button>` : html`<span class="m-pago ${p.pagado ? 'si' : c.fecha < hoy && 'tarde'}">${dentro}</span>`; };

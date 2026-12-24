@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- El palo y las cintas de la pancarta. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<g fill="none" stroke="{noche}" stroke-linecap="round"><path stroke-width="13" d="M92 132L186 590"/><path stroke-width="3" stroke="{claro}" stroke-opacity=".35" d="M89 134L183 590"/></g><path fill="{noche}" d="M978 60h7l22 330h-7z"/>
+</svg>

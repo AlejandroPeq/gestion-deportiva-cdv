@@ -1,7 +1,7 @@
 # Recortar a las personas de una foto
 
-Lo usa Club > Imágenes para quitar el fondo de las fotos. Todo ocurre en el móvil: las fotos no se envían a ningún sitio.
-Se descarga la primera vez que se añade una foto con fondo y se queda en ese móvil.
+Lo usa Club > Studio para quitar el fondo de las fotos. Todo ocurre en el móvil: las fotos no se envían a ningún sitio.
+Se descarga la primera vez que se entra en Studio y se queda en ese móvil. El trabajo se reparte en varios hilos: cuántos, en `CARTEL.hilos` (`js/config.js`).
 
 | Fichero | Qué es | Origen y licencia |
 | --- | --- | --- |

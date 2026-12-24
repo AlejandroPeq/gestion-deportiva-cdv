@@ -7,9 +7,10 @@ import { html, icono, alias, avatar, segmentos, fichas, mensaje, entregar } from
 import { abrirPersonas, campoPersona, montarCampoPersona } from '../personas.js';
 import { cargarFotos, fotosDe } from '../fotos.js';
 import { abrirImagen, dibujar as reducir } from '../fotos/preparar.js';
-import { plantilla, lista, dibujar, valeCon, colocaciones, escenaDe } from './disenos.js';
+import { plantilla, lista, dibujar, valeCon, colocaciones, escenaDe, logosDe } from './disenos.js';
 import { disenos as todos, olvidar } from './indice.js';
-import { buscar, soltar } from './figuras.js';
+import { buscar, calentar, soltar } from './figuras.js';
+import { crearAvance, pasosDe } from './avance.js';
 import { abrirRecorte } from './recorte.js';
 import * as D from './datos.js';
 
@@ -27,8 +28,9 @@ export function crearDisenador(fijo) {
   const el = document.createElement('div');
   el.className = `ct ${fijo ? 'ct-corto' : ''}`;
   const tipos = Object.entries(CARTEL.tipos), formatos = Object.entries(CARTEL.formatos), antes = recordado();
-  const a = { disenos: antes.disenos ?? {}, disenosGrupo: {}, formato: CARTEL.formatos[antes.formato] ? antes.formato : formatos[0][0], fotos: [], colocacion: 0, efecto: '', suelta: {}, escudoRival: CARTEL.escudosRival[antes.escudoRival] ? antes.escudoRival : CARTEL.escudoRival, frase: '' };
-  let p, gente = [], turno = 0, hechas = '', firma = '', tocada = false, datos = null, vivo = true, sel = 0, subidas = 0, plantillas = new Map(), indice = null;
+  const a = { disenos: antes.disenos ?? {}, disenosGrupo: {}, formato: CARTEL.formatos[antes.formato] ? antes.formato : formatos[0][0], fotos: [], colocacion: 0, efecto: '', suelta: {}, escudoRival: CARTEL.escudosRival[antes.escudoRival] ? antes.escudoRival : CARTEL.escudoRival, logos: { ...antes.logos }, frase: '' };
+  let p, gente = [], turno = 0, hechas = '', firma = '', tocada = false, datos = null, vivo = true, sel = 0, subidas = 0, plantillas = new Map(), indice = null, subiendo = 0;
+  const barra = crearAvance();
   const $ = s => el.querySelector(s), tipo = () => CARTEL.tipos[a.tipo], disenos = () => (indice ?? []).filter(d => d.para.includes(a.tipo)).map(d => [d.id, d.nombre]);
   /** Los diseños que valen para las fotos que hay: varias, una o ninguna. */
   const enGrupo = () => a.fotos.length === 1 && !!a.fotos[0].grupo, elegidos = () => (enGrupo() ? a.disenosGrupo : a.disenos); // con una foto del equipo se elige aparte
@@ -69,16 +71,17 @@ export function crearDisenador(fijo) {
   }
   const recolocar = (todas = true) => { (todas ? a.fotos : a.fotos.slice(sel, sel + 1)).forEach(f => Object.assign(f, { zoom: 1, x: 0, y: 0 })); ponerMandos(); };
   const ponerMandos = () => { for (const k of ['zoom', 'x', 'y']) { const m = $(`[name=${k}]`); if (m && a.fotos[sel]) m.value = a.fotos[sel][k]; } };
-  function sumar(...nuevas) {
+  /** Añade fotos. Con `pinta` a false, quien la llama hace después la imagen. */
+  function sumar(nuevas, pinta = true) {
     const caben = CARTEL.fotos - (!tocada && nuevas.some(f => f.de !== 'jugador') ? 0 : a.fotos.length);
     if (nuevas.length > caben) mensaje(`Caben ${CARTEL.fotos} fotos.`);
     if (caben < 1) return;
     if (!tocada && nuevas.some(f => f.de !== 'jugador')) a.fotos = []; // las propuestas dejan sitio a las suyas
     a.fotos.push(...nuevas.slice(0, caben));
-    cambian(a.fotos.length - 1);
+    cambian(a.fotos.length - 1, pinta);
   }
   /** Las fotos son otras, o van en otro orden. */
-  function cambian(cual = 0) { tocada = true; sel = Math.max(0, Math.min(cual, a.fotos.length - 1)); a.colocacion = 0; pintarPanel(); pintar(); }
+  function cambian(cual = 0, pinta = true) { tocada = true; sel = Math.max(0, Math.min(cual, a.fotos.length - 1)); a.colocacion = 0; pintarPanel(); if (pinta) pintar(); }
   const unaMas = () => a.fotos.filter(f => f.de === 'jugador').map(f => f.id);
   const cara = f => (f.de === 'jugador' ? avatar(estado.jugadores.find(j => j.id === f.id)) : html`<img src="${f.mini ?? f.url}" alt="">`);
   const quien = f => (f.de === 'jugador' ? alias(estado.jugadores.find(j => j.id === f.id)) : f.de === 'partido' ? 'Foto del partido' : 'Tu foto');
@@ -118,7 +121,7 @@ export function crearDisenador(fijo) {
         <label class="campo"><span>Frase</span><input name="frase" maxlength="90" autocomplete="off" placeholder="Opcional" value="${a.frase}"></label>
         ${conMarcador && html`<div class="ct-marcador" role="group" aria-label="Resultado">${[0, 1].map(i => html`<label class="campo"><span>${(p.local_visitante === 'LOCAL') === !i ? 'Nosotros' : 'Rival'}</span><input name="gol${i}" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${a.marcador[i]}"></label>`)}</div>
           <label class="campo"><span>Goleadores, separados por comas</span><input name="goleadores" maxlength="160" autocomplete="off" value="${a.goleadores}"></label>`}</section>
-      <section class="ct-bloque"><h2>Qué sale</h2><div class="ct-datos">${Object.keys(tipo().datos).filter(k => hay[k]).map(k => html`<button type="button" data-dato="${k}" aria-pressed="${String(!!a.datos[k])}">${icono('hecho')}${CARTEL.datos[k]}</button>`)}</div>
+      <section class="ct-bloque"><h2>Qué sale</h2><div class="ct-datos">${Object.keys(tipo().datos).filter(k => hay[k]).map(k => html`<button type="button" data-dato="${k}" aria-pressed="${String(!!a.datos[k])}">${icono('hecho')}${CARTEL.datos[k]}</button>`)}${logosDe(plantillas.get(diseno()) ?? { capas: [] }).map(k => html`<button type="button" data-logo="${k}" aria-pressed="${String(a.logos[k] ?? CARTEL.logos[k].sale)}">${icono('hecho')}${CARTEL.logos[k].nombre}</button>`)}</div>
         <div class="ct-efectos"><h3>Escudo del rival</h3>${fichas('escudo', Object.entries(CARTEL.escudosRival), a.escudoRival, 'Escudo del rival')}</div>
         ${a.tipo === 'ONCE' && html`<div data-capitan>${campoPersona('capitan', 'Capitán', a.capitan)}</div>`}</section>
       ${T.antes[a.tipo] && D.porEmpezar(p) && (a.tipo !== 'CONVOCATORIA' || !p.convocatoria_publicada_at) && html`<p class="ct-nota">${icono('ojo')}<span>${T.antes[a.tipo]}</span></p>`}
@@ -153,6 +156,7 @@ export function crearDisenador(fijo) {
       ${p ? html`<div class="ct-mesa"><div class="ct-lado"><div class="ct-vista espera"><div class="cargando"><i></i><i></i><i></i></div><canvas role="img" hidden></canvas><p class="ct-trabajo" role="status" hidden></p></div>
         ${!fijo && html`<button type="button" class="boton principal ct-compartir" data-compartir>${icono('compartir')}<span>${botonTexto()}</span></button>`}</div><div class="ct-panel"></div></div>`
       : html`<div class="vacio"><h2>Todavía no</h2><p>${T.sinPartido[a.tipo] ?? T.sinPartidos}</p></div>`}`;
+    $('.ct-vista')?.append(barra.el);
     pintarPanel();
     if (p) pintar();
   }
@@ -170,8 +174,9 @@ export function crearDisenador(fijo) {
   /** `rapida`: solo se ha movido la foto; valen los mismos datos y se dibuja con menos detalle. */
   async function pintar(rapida = false) {
     const mio = ++turno, vista = $('.ct-vista'), lienzo = $('.ct-vista canvas'), aviso = $('.ct-trabajo');
-    // Recortar tarda: la primera vez se descarga lo necesario y luego son unos segundos por foto.
-    const tarda = rapida ? 0 : setTimeout(() => { if (mio === turno) { aviso.textContent = T.preparando; aviso.hidden = false; } }, 700);
+    // Recortar tarda unos segundos por foto: se dice por dónde va. Al subir una, la barra ya está en marcha.
+    const tarda = rapida ? 0 : setTimeout(() => { if (mio === turno && !barra.activo && !vista.classList.contains('espera')) barra.empezar(pasosDe(a.fotos.filter(f => f.de !== 'jugador' && !f.lista && !conSuFondo(f)).map(f => f.clave), [], ['montar'])); }, 350);
+    if (!rapida) aviso.hidden = true;
     try {
       let pl = leida;
       if (!rapida) {
@@ -180,7 +185,9 @@ export function crearDisenador(fijo) {
         pl = await lista(diseno(), a);
         const nuevos = await D.reunir(a, p, gente, pl, 1000);
         if (mio !== turno || !vivo) return;
+        barra.poner('montar', .3);
         datos = nuevos;
+        a.fotos.forEach(f => { f.lista = true; });
         leida = pl;
         repasar();
         const falla = datos.fotos.find(f => f.falla && !avisadas.has(f.clave));
@@ -202,11 +209,11 @@ export function crearDisenador(fijo) {
     } catch (e) {
       console.error(e);
       if (mio === turno && vivo) mensaje('No se ha podido crear la imagen. Comprueba tu conexión y prueba otra vez.', { error: true });
-    } finally { clearTimeout(tarda); if (mio === turno && aviso && diseno()) aviso.hidden = true; }
+    } finally { clearTimeout(tarda); if (mio === turno && !rapida && !subiendo) barra.acabar(); }
   }
   /** Cada diseño, en pequeño y con lo que va a salir. De uno en uno, para no parar la pantalla. */
   async function miniaturas() {
-    const clave = JSON.stringify([a, p.id], (k, v) => (k === 'disenos' || k === 'disenosGrupo' || k === 'img' ? undefined : v));
+    const clave = JSON.stringify([a, p.id], (k, v) => (k === 'disenos' || k === 'disenosGrupo' || k === 'img' || k === 'lista' ? undefined : v));
     if (clave === hechas) return;
     hechas = clave;
     await new Promise(si => setTimeout(si, 250));
@@ -222,7 +229,7 @@ export function crearDisenador(fijo) {
   }
   let espera;
   const luego = (ms = 180) => { clearTimeout(espera); espera = setTimeout(pintar, ms); };
-  const recordar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ tipo: fijo ? antes.tipo : a.tipo, formato: a.formato, disenos: a.disenos, escudoRival: a.escudoRival })); } catch { /* modo privado */ } };
+  const recordar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ tipo: fijo ? antes.tipo : a.tipo, formato: a.formato, disenos: a.disenos, escudoRival: a.escudoRival, logos: a.logos })); } catch { /* modo privado */ } };
   async function compartir() {
     clearTimeout(espera);
     const pl = await lista(diseno(), a), d = await D.reunir(a, p, gente, pl);
@@ -245,11 +252,12 @@ export function crearDisenador(fijo) {
     else if (accion === 'escudo') { a.escudoRival = valor; marcar(); recordar(); pintar(); }
     else if (b.dataset.diseno) { elegidos()[a.tipo] = b.dataset.diseno; a.colocacion = 0; a.suelta = {}; recolocar(); recordar(); const y = scrollY, tira = b.parentElement.scrollLeft; pintarPanel(false); $('.ct-disenos').scrollLeft = tira; scrollTo(0, y); pintar(); }
     else if (b.dataset.foto) { sel = Number(b.dataset.foto); pintarPanel(false); }
-    else if (b.dataset.sumar === 'jugador') { const ya = unaMas(); abrirPersonas({ titulo: 'Añadir jugador', soloJugadores: true, jugadores: estado.jugadores.filter(j => j.activo && j.foto_url && !ya.includes(j.id)), nadie: 'No quedan jugadores con foto.', alElegir: id => sumar(deJugador(id)) }); }
+    else if (b.dataset.sumar === 'jugador') { const ya = unaMas(); abrirPersonas({ titulo: 'Añadir jugador', soloJugadores: true, jugadores: estado.jugadores.filter(j => j.activo && j.foto_url && !ya.includes(j.id)), nadie: 'No quedan jugadores con foto.', alElegir: id => sumar([deJugador(id)]) }); }
     else if (b.dataset.sumar === 'partido') { abierta = !abierta; pintarPanel(false); }
-    else if (b.dataset.elegir) { const url = b.dataset.elegir, i = a.fotos.findIndex(f => f.url === url); if (i < 0) sumar({ de: 'partido', url, mini: b.dataset.mini, clave: url, zoom: 1, x: 0, y: 0 }); else { a.fotos.splice(i, 1); cambian(); } }
+    else if (b.dataset.elegir) { const url = b.dataset.elegir, i = a.fotos.findIndex(f => f.url === url); if (i < 0) sumar([{ de: 'partido', url, mini: b.dataset.mini, clave: url, zoom: 1, x: 0, y: 0 }]); else { a.fotos.splice(i, 1); cambian(); } }
     else if (b.dataset.hacer) hacer(b.dataset.hacer);
     else if (b.dataset.dato) { const k = b.dataset.dato; a.datos[k] = !a.datos[k]; b.setAttribute('aria-pressed', String(a.datos[k])); pintar(); }
+    else if (b.dataset.logo) { const k = b.dataset.logo; a.logos[k] = !(a.logos[k] ?? CARTEL.logos[k].sale); b.setAttribute('aria-pressed', String(a.logos[k])); recordar(); pintar(); }
     else if ('compartir' in b.dataset) {
       if (b.getAttribute('aria-busy') === 'true') return;
       b.setAttribute('aria-busy', 'true');
@@ -289,21 +297,33 @@ export function crearDisenador(fijo) {
   });
   /** Fotos del móvil o del ordenador: solo viven aquí, mientras la pantalla está abierta. */
   async function subir(ficheros) {
-      const nuevas = [];
-      for (const fichero of ficheros.slice(0, CARTEL.fotos)) {
-        try { const i = await abrirImagen(fichero), img = reducir(i, i.naturalWidth, i.naturalHeight, CARTEL.fotoGrande); nuevas.push({ de: 'movil', img, mini: reducir(img, img.width, img.height, 160).toDataURL('image/jpeg', .8), clave: `movil-${++subidas}`, zoom: 1, x: 0, y: 0 }); }
-        catch { mensaje('Alguna foto no se puede abrir. Prueba con otra en JPG o PNG.', { error: true }); }
+    const nuevas = [], fs = ficheros.slice(0, CARTEL.fotos), claves = fs.map(() => `movil-${++subidas}`);
+    subiendo++;
+    barra.empezar(pasosDe(claves, ['abrir'], ['montar']));
+    try {
+      for (const [i, fichero] of fs.entries()) {
+        try {
+          const o = await abrirImagen(fichero), img = reducir(o, o.naturalWidth, o.naturalHeight, CARTEL.fotoGrande);
+          o.src = ''; // suelta la original cuanto antes
+          nuevas.push({ de: 'movil', img, mini: reducir(img, img.width, img.height, 160).toDataURL('image/jpeg', .8), clave: claves[i], zoom: 1, x: 0, y: 0 });
+          if (nuevas.length === 1) barra.foto(reducir(img, img.width, img.height, 900)); // se ve la suya desde el primer momento
+        } catch { mensaje('Alguna foto no se puede abrir. Prueba con otra en JPG o PNG.', { error: true }); }
       }
       if (!nuevas.length) return;
-      sumar(...nuevas);
-      // Si hay varias personas, o sale lejos, se pregunta quién.
-      for (const f of nuevas) buscar(f.img, f.clave).then(s => {
-        if (!vivo || s.nadie || !a.fotos.includes(f)) return;
-        if (s.grupo && !f.punto) { f.grupo = true; pintarPanel(false); pintar(); }
-        if ( s.cuantos < 2 && s.caja[2] * s.caja[3] > .3) return;
-        f.varias = s.cuantos > 1;
-        if (nuevas.length === 1 && !f.punto && !conSuFondo(f)) hacerRecorte(f); else pintarPanel(false);
-      }).catch(e => console.error(e));
+      barra.poner('abrir', 1);
+      sumar(nuevas, false);
+      // Antes de montar la imagen se mira quién sale: de eso depende el diseño, y así se hace una sola vez.
+      const vistos = await Promise.all(nuevas.map(f => (a.fotos.includes(f) ? buscar(f.img, f.clave).catch(e => { console.error(e); return { nadie: true }; }) : { nadie: true })));
+      if (!vivo) return;
+      nuevas.forEach((f, i) => { const s = vistos[i]; if (!s.nadie && !f.punto) Object.assign(f, { varias: s.cuantos > 1, grupo: !!s.grupo }); });
+      subiendo--;
+      pintarPanel(false);
+      await pintar();
+      subiendo++;
+      // Un equipo entero ya sale puesto. Si son varias personas sueltas, o alguien que sale lejos, se pregunta quién.
+      const [f] = nuevas, [s] = vistos;
+      if (vivo && nuevas.length === 1 && a.fotos.includes(f) && !s.nadie && !s.grupo && !f.punto && !conSuFondo(f) && (s.cuantos > 1 || s.caja[2] * s.caja[3] <= .3)) hacerRecorte(f);
+    } finally { subiendo--; if (!subiendo && !nuevas.length) { barra.acabar(false); } }
   }
   const hacerRecorte = f => abrirRecorte(f, r => { Object.assign(f, r, { grupo: r.punto === 'todos' }); avisadas.delete(f.clave); pintarPanel(false); pintar(); });
   // Con ratón, las fotos también se sueltan encima.
@@ -345,10 +365,14 @@ export function crearDisenador(fijo) {
     pintarPanel();
     pintar();
   }
+  // Lo que necesita el recorte se va abriendo mientras se elige la foto: en Studio, al entrar; en Alineación, al ir a subirla.
+  const adelantar = () => calentar().catch(() => {});
+  el.addEventListener('pointerdown', e => { if (e.target.closest('.ct-soltar')) adelantar(); });
+  if (!fijo && !navigator.connection?.saveData) setTimeout(() => { if (vivo) adelantar(); }, 1200);
   olvidar();
   ponerTipo(fijo?.tipo ?? (CARTEL.tipos[antes.tipo] ? antes.tipo : tipos[0][0]));
   entero();
   if (!fijo) alDia();
-  return { el, compartir, alDia, cerrar() { vivo = false; turno++; clearTimeout(espera); soltar(); } };
+  return { el, compartir, alDia, cerrar() { vivo = false; turno++; clearTimeout(espera); barra.cerrar(); soltar(); } };
 }
 export const botonTexto = () => (matchMedia('(pointer: coarse)').matches ? 'Compartir o guardar' : 'Descargar imagen');

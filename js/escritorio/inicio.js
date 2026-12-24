@@ -1,7 +1,7 @@
 // Inicio en ordenador y tablet: un panel con el próximo partido, lo que hay que preparar, las cifras de
 // la temporada, la tabla, los últimos partidos y quién debe. Todo a la vista, sin bajar.
 import { estado, config, persona as quien } from '../datos.js';
-import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, deLiga, oficiales, sinHora, estadisticas, rutaFicha, multadoClave } from '../calculos.js';
+import { participacionesDe, partidosTemporada, proximo, jugados, balance, morosos, multasTemporada, total, resultado, impedimentos, porPlantilla, deLiga, oficiales, sinHora, estadisticas, rutaFicha, multadoClave } from '../calculos.js';
 import { html, icono, diaLargo, dia, hora, aliasCorto, plural, euros } from '../ui.js';
 import { etiquetaPartido, lugar, racha, equipos, cuentaAtras, tablaLiga, nombreEquipo, destino, capitalizar, marcaResultado, tipoPartido } from '../vistas/comunes.js';
 import { miPersona } from '../identidad.js';
@@ -59,7 +59,7 @@ export default base => ({
     const ps = partidosTemporada(estado), sig = proximo(ps), hechos = jugados(ps), b = balance(deLiga(ps)), yo = quien(miPersona());
     const filas = tablaLiga(estado, config()), puesto = filas.find(f => f.rffm_equipo === config()?.rffm_equipo);
     const pendiente = total(estado.sanciones.filter(s => !s.pagada)), cobrado = total(multasTemporada(estado).filter(s => s.pagada));
-    const activos = estado.jugadores.filter(j => j.activo), conRespuestas = sig && verTodos() && admite(sig);
+    const activos = estado.jugadores.filter(j => j.activo).sort(porPlantilla), conRespuestas = sig && verTodos() && admite(sig);
     const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length || (conRespuestas && respuestaDe(sig, j.id)?.estado === 'NO')) : [];
     const deben = deudas(), entreno = tarjetaEntreno(), semana = tarjetaSemana(), evento = planEquipo(), cumple = tarjetaCumple();
     const despues = ps.filter(p => sig && p !== sig && p.estado === 'PROGRAMADO' && p.fecha > sig.fecha), agenda = [tarjetaWrapped(), cumple, entreno, semana, evento].filter(x => String(x)), gestor = estado.esEditor && sig;

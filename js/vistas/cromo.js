@@ -3,17 +3,27 @@
 // cromo), así que se ve igual a cualquier tamaño.
 import { DEMARCACION, demarcacion, funcionTecnico, esPortero } from '../calculos.js';
 import { html, icono, imgFoto, tono, partirNombre, marcaDe } from '../ui.js';
-import { MARCA, PORTEROS, PARTIDOS_DE } from '../config.js';
+import { MARCA, PORTEROS, PARTIDOS_DE, CROMO } from '../config.js';
 
 // Sin foto: una silueta, como un cromo por descubrir.
 const SILUETA = html`<svg class="cromo-silueta" viewBox="0 0 200 220" aria-hidden="true"><path d="M100 14c22 0 35 15 35 39 5 0 5 14-1 18-2 13-8 22-15 29v18c5 10 20 14 39 20 24 8 33 24 38 82H4c5-58 14-74 38-82 19-6 34-10 39-20v-18c-7-7-13-16-15-29-6-4-6-18-1-18 0-24 13-39 35-39z"/><path d="M76 126c4 13 13 20 24 20s20-7 24-20M36 172l-5 48M164 172l5 48"/></svg>`;
 
 const cifra = (texto, valor) => html`<span><i>${texto}</i><b>${valor}</b></span>`;
 
-/** Los partidos de un portero son los que ha ido convocado; los de los demás, los que han jugado. `s`: sus estadísticas de la temporada. `dorsal`: el suyo o el que más usa en las actas. */
+/** Los datos que no son partidos: [nombre, valor]. Los partidos salen de PARTIDOS_DE. */
+const DATOS = {
+  goles: ['Goles', s => s?.goles ?? 0],
+  encajados: [PORTEROS.corto, s => s?.encajados ?? '–'],
+  asistencias: ['Asist.', s => s?.asistencias ?? 0],
+  minutos: ['Minutos', s => s?.minutos ?? 0],
+  tarjetas: ['Tarjetas', s => html`${s?.amarillas ?? 0}<i class="tarjeta amarilla"></i>${s?.rojas ?? 0}<i class="tarjeta roja"></i>`],
+};
+const dato = (k, s) => (PARTIDOS_DE[k] ? cifra(PARTIDOS_DE[k][0], s?.[k] ?? 0) : cifra(DATOS[k][0], DATOS[k][1](s)));
+
+/** Qué datos lleva se elige en CROMO (js/config.js). `s`: sus estadísticas de la temporada. `dorsal`: el suyo o el que más usa en las actas. */
 export function cromo(j, s, dorsal) {
-  const { grande, pequeno } = partirNombre(j);
-  return html`<span class="cromo ${tono(j)}" ${marcaDe(j)}>
+  const { grande, pequeno } = partirNombre(j), datos = CROMO[esPortero(j) ? 'portero' : 'jugador'];
+  return html`<span class="cromo ${tono(j)}" style="--filas:${Math.ceil(datos.length / 2)}" ${marcaDe(j)}>
     <span class="cromo-marco"></span>
     <span class="cromo-dentro">
       <b class="cromo-fondo" aria-hidden="true">${dorsal ?? ''}</b>
@@ -26,9 +36,7 @@ export function cromo(j, s, dorsal) {
     </span>
     <span class="cromo-nombre" style="--letras:${Math.max(grande.length, 7)}"><strong>${grande}</strong>${pequeno && html`<small>${pequeno}</small>`}</span>
     <span class="cromo-datos">
-      ${esPortero(j) ? cifra(PARTIDOS_DE.portero[0], s?.convocatorias ?? 0) : cifra(PARTIDOS_DE.jugador[0], s?.partidos ?? 0)}${esPortero(j) ? cifra(PORTEROS.corto, s?.encajados ?? '–') : cifra('Goles', s?.goles ?? 0)}
-      ${cifra('Titular', s?.titular ?? 0)}${cifra('Asist.', s?.asistencias ?? 0)}
-      ${cifra('Minutos', s?.minutos ?? 0)}${cifra('Tarjetas', html`${s?.amarillas ?? 0}<i class="tarjeta amarilla"></i>${s?.rojas ?? 0}<i class="tarjeta roja"></i>`)}
+      ${datos.map(k => dato(k, s))}
     </span>
     <span class="cromo-brillo"></span>
   </span>`;

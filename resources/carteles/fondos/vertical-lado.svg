@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="2025" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+<!-- Sombra detrás del título. Los colores entre llaves salen de CARTEL.colores (js/config.js). -->
+<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="330" y2="0"><stop offset="0" stop-color="{principal+noche.35}" stop-opacity="0.95"/><stop offset="0.55" stop-color="{principal+noche.35}" stop-opacity="0.75"/><stop offset="1" stop-color="{principal+noche.35}" stop-opacity="0"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff"/></linearGradient><mask id="m"><rect y="480" width="330" height="870" fill="url(#b)"/></mask></defs>
+<rect width="330" height="1350" fill="url(#a)" mask="url(#m)"/>
+</svg>

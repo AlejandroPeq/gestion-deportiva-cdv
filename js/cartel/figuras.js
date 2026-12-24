@@ -4,11 +4,27 @@ import { CARTEL } from '../config.js';
 
 let tarea, numero = 0;
 const esperan = new Map(), hechas = new Map(); // clave+efecto → promesa de { img, recortada }
+/** Cuántos hilos se reparten el recorte: la mitad de los que tiene el aparato, hasta CARTEL.hilos. Con poca memoria, menos. */
+const hilos = () => { const memoria = navigator.deviceMemory ?? 4; return memoria < 4 ? 1 : Math.max(1, Math.min(CARTEL.hilos, memoria < 8 ? 3 : 9, Math.floor((navigator.hardwareConcurrency || 2) / 2))); }; // no todos dicen su memoria
+const miran = new Set();
+let listo = false, bajando = false;
+/** Avisa de por dónde va el recorte: `f` recibe { clave, paso, parte, cuantos }. Devuelve cómo dejar de escuchar. */
+export function seguir(f) { miran.add(f); return () => miran.delete(f); }
+/** Deja listo lo que necesita el recorte, para que la primera foto no espere a la descarga. */
+export const calentar = () => mandar({ que: 'calentar' }).then(r => { listo = !r.error; });
+/** Si ya está todo para recortar, y si se está descargando. */
+export const preparado = () => ({ listo, baja: bajando });
+/** Si ya se sabe quién hay en ese punto de la foto. */
+export const buscada = (clave, punto) => buscadas.has(`${clave}|${punto ?? ''}`);
+function contar(v) {
+  if (v.paso === 'modelos') { bajando = v.baja && v.parte < 1; listo = v.parte >= 1; }
+  miran.forEach(f => f({ ...v, clave: v.clave.slice(0, v.clave.lastIndexOf('|')) }));
+}
 function mandar(mensaje, mudar = []) {
   if (!tarea) {
-    tarea = new Worker(new URL('./figuras-tarea.js', import.meta.url), { type: 'module' });
-    tarea.onmessage = ({ data }) => { esperan.get(data.id)?.(data); esperan.delete(data.id); };
-    tarea.onerror = () => { tarea = null; hechas.clear(); buscadas.clear(); for (const [id, f] of esperan) { esperan.delete(id); f({ error: 'sin tarea' }); } };
+    tarea = new Worker(new URL('./figuras-tarea.js', import.meta.url), { type: 'module', name: String(hilos()) });
+    tarea.onmessage = ({ data }) => { if (data.avance) return contar(data.avance); esperan.get(data.id)?.(data); esperan.delete(data.id); };
+    tarea.onerror = () => { tarea = null; listo = bajando = false; hechas.clear(); buscadas.clear(); for (const [id, f] of esperan) { esperan.delete(id); f({ error: 'sin tarea' }); } };
   }
   const id = ++numero;
   return new Promise(si => { esperan.set(id, si); tarea.postMessage({ ...mensaje, id }, mudar); });
@@ -33,7 +49,10 @@ export function buscar(img, clave, punto) {
     buscadas.set(k, (async () => {
       const d = puntos(img, punto === 'todos' ? 2000 : 1100), r = await mandar({ que: 'buscar', clave: k, datos: d.data, w: d.width, h: d.height, punto }, [d.data.buffer]);
       if (r.error) throw new Error(r.error);
-      return { ...r, clave: k };
+      // Lo que ha salido vale también cuando se pide por su punto, o por el grupo: no se busca dos veces.
+      const s = { ...r, clave: k };
+      if (!punto && s.punto) buscadas.set(`${clave}|${s.punto}`, Promise.resolve(s));
+      return s;
     })().catch(e => { buscadas.delete(k); throw e; }));
   }
   return buscadas.get(k);
@@ -43,20 +62,21 @@ export function buscar(img, clave, punto) {
  * CARTEL.efectos; `deshace`: cuánto se deshace por donde está cortada. `lado`: lo que mide como mucho, si basta con menos; `entera`: con el aire que tenía alrededor. Devuelve { img (un lienzo), recortada }.
  */
 export function figura({ img, clave, recorta, uno, efecto, deshace = 0, entera = false, lado = 0 }, color) {
-  const suya = `${clave}|${recorta}|${entera}|${uno ? JSON.stringify([uno.punto, uno.trazos]) : ''}`, todo = `${suya}|${efecto}|${deshace}|${lado}`;
+  const base = `${clave}|${recorta}|${entera}`, todo = `${base}|${uno ? JSON.stringify([uno.punto, uno.trazos]) : ''}|${efecto}|${deshace}|${lado}`;
   if (!hechas.has(todo)) {
     // En el móvil hay poca memoria: se guardan muchas pequeñas y solo unas cuantas grandes.
     const grandes = [...hechas.keys()].filter(k => !k.endsWith('|240'));
     if (lado !== 240 && grandes.length > 9) hechas.delete(grandes[0]);
     if (hechas.size > 60) hechas.delete(hechas.keys().next().value);
     hechas.set(todo, (async () => {
-      const e = CARTEL.efectos[efecto], pide = { clave: suya, recorta, deshace, entera, lado, principal: CARTEL.colores.principal, acento: CARTEL.colores.acento, efecto: e?.contraste ? { ...e, tonos: e.tonos?.map(color), luz: e.luz && color(e.luz) } : null };
+      const e = CARTEL.efectos[efecto], pide = { clave: base, recorta, deshace, entera, lado, principal: CARTEL.colores.principal, acento: CARTEL.colores.acento, efecto: e?.contraste ? { ...e, tonos: e.tonos?.map(color), luz: e.luz && color(e.luz) } : null };
       if (!lado && uno) pide.alto = CARTEL.fotoFigura; // la buena se amplía aquí, antes del efecto: así el grano y la luz salen finos
-      let r = await mandar(pide), trozo;
-      if (r.falta && uno) { // de una foto con más gente, solo ese trozo, con todo su detalle
+      let trozo;
+      if (uno) { // de una foto con más gente, solo ese trozo, con todo su detalle
         const s = await buscar(img, clave, uno.punto);
-        if (s.nadie) pide.recorta = true; else { pide.uno = { clave: s.clave, caja: s.caja, trazos: uno.trazos }; trozo = s.caja; }
+        if (!s.nadie) { pide.uno = { clave: s.clave, caja: s.caja, trazos: uno.trazos }; pide.clave = `${base}|${JSON.stringify([s.punto, uno.trazos ?? []])}`; trozo = s.caja; }
       }
+      let r = await mandar(pide);
       if (r.falta) { const d = puntos(img, trozo ? CARTEL.fotoTrozo : undefined, trozo); r = await mandar({ ...pide, datos: d.data, w: d.width, h: d.height }, [d.data.buffer]); }
       if (r.error) throw new Error(r.error);
       const l = document.createElement('canvas');
@@ -68,4 +88,4 @@ export function figura({ img, clave, recorta, uno, efecto, deshace = 0, entera =
   return hechas.get(todo);
 }
 /** Al salir de la pantalla: suelta los modelos y las fotos, que ocupan bastante memoria. */
-export function soltar() { tarea?.terminate(); tarea = null; hechas.clear(); buscadas.clear(); esperan.clear(); }
+export function soltar() { tarea?.terminate(); tarea = null; hechas.clear(); buscadas.clear(); esperan.clear(); listo = bajando = false; }

@@ -6,10 +6,12 @@ import { edad, esPortero, porFecha, porPuesto, sinHora, partidosTemporada, parti
 import { alias, aliasCorto, aFecha, dia, hora, diaISO } from '../ui.js';
 import { nombreEquipo, etiquetaPartido, destino, lugar, capitalizar } from '../vistas/comunes.js';
 import { fotoLimpia } from '../recortes.js';
-import { cargar, color, colocaciones, lleva, escenaDe } from './disenos.js';
+import { cargar, color, colocaciones, lleva, logosDe, escenaDe } from './disenos.js';
 import { figura, buscar } from './figuras.js';
 import { tenir } from './tinta.js';
 
+const fCorta = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
+const fMes = new Intl.DateTimeFormat('es-ES', { month: 'long' });
 const fLarga = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 
 // ---- Partidos -----------------------------------------------------------------------------
@@ -136,8 +138,9 @@ export async function reunir(a, p, gente, pl, lado) {
   const pon = k => a.datos[k];
   const ficha = conFoto => async x => ({ id: x.jugador.id, nombre: aliasCorto(x.jugador), dorsal: x.dorsal, portero: esPortero(x.jugador), capitan: pon('capitan') && x.jugador.id === a.capitan, x: Number(x.x ?? 50), y: Number(x.y ?? 50), foto: conFoto ? await retrato(x.jugador) : null });
   const orden = enOrden(gente), once = orden.filter(x => x.titular);
+  const logos = Object.fromEntries(await Promise.all(logosDe(pl).filter(k => a.logos?.[k] ?? CARTEL.logos[k].sale).map(async k => [k, await cargar(CARTEL.logos[k].imagen)])));
   const [onceListo, convocados, fotos, escudo, blanco, suyo, camiseta, portero] = await Promise.all([
-    a.tipo === 'ONCE' ? Promise.all(once.map(ficha(true))) : [], a.tipo === 'CONVOCATORIA' ? Promise.all([...gente].sort((x, y) => (x.dorsal ?? 100) - (y.dorsal ?? 100)).map(ficha(false))) : [],
+    a.tipo === 'ONCE' ? Promise.all(once.map(ficha(true))) : [], a.tipo === 'CONVOCATORIA' ? Promise.all([...gente].sort(porPuesto).map(ficha(false))) : [],
     pl.grupos || lleva(pl, 'foto') ? Promise.all(reparto(a, pl).map(x => retocar(x, a, pl, lado))).then(fs => delGrupo(fs.filter(Boolean), pl)) : [],
     ...[CARTEL.escudo, CARTEL.blanco, CARTEL.rivales[p.rffm_rival], CARTEL.camisetas.jugador, CARTEL.camisetas.portero].map(cargar),
   ]);
@@ -146,10 +149,11 @@ export async function reunir(a, p, gente, pl, lado) {
   const foto = !pl.grupos && fotos[0], dePie = fotos.some(f => f.entero) && !(pon('resultado') && goles), delante = fotos.find(f => !f.sitio?.escena && !f.sitio?.tira), plano = a.escudoRival === 'plano', tinta = CARTEL.colores[pl.claro ? 'noche' : 'claro'];
   return {
     titulo: a.titulo.split('\n').map(t => t.trim().split(/\s+/).filter(Boolean)).filter(t => t.length), titular: a.titulo.replace(/\s+/g, ' ').trim(), frase: a.frase.trim(), versus: CARTEL.textos.versus,
+    siglas: CLUB.siglas, equipo: CLUB.equipo, nombreA: CLUB.nombre.split(' ').slice(0, -1).join(' '), nombreB: CLUB.nombre.split(' ').at(-1), logos, enUno: (i, tinta) => escudoEn(i, 'plano', tinta),
     club, rival, casa, local: casa ? club : rival, visitante: casa ? rival : club,
-    competicion: pon('competicion') ? etiquetaPartido(p) : '', fecha: pon('fecha') ? fLarga.format(aFecha(p.fecha)).replace(',', '') : '', hora: pon('hora') && !sinHora(p) ? hora(p.fecha) : '', campo: pon('campo') ? sitio : '',
+    competicion: pon('competicion') ? etiquetaPartido(p) : '', fecha: pon('fecha') ? fLarga.format(aFecha(p.fecha)).replace(',', '') : '', dia: pon('fecha') ? fCorta.format(aFecha(p.fecha)).replace('.', '') : '', diaN: pon('fecha') ? String(aFecha(p.fecha).getDate()) : '', mes: pon('fecha') ? fMes.format(aFecha(p.fecha)) : '', hora: pon('hora') && !sinHora(p) ? hora(p.fecha) : '', campo: pon('campo') ? sitio : '',
     // Los goles se escriben como en el marcador, el de casa primero; dentro van el nuestro y el suyo.
-    resultado: pon('resultado') && goles ? (casa ? goles : [...goles].reverse()) : null, goleadores: pon('goleadores') ? a.goleadores.split(',').map(t => t.trim()).filter(Boolean) : [],
+    resultado: pon('resultado') && goles ? (casa ? goles : [...goles].reverse()) : null, marcador: pon('resultado') && goles ? goles.join('-') : '', goleadores: pon('goleadores') ? a.goleadores.split(',').map(t => t.trim()).filter(Boolean) : [],
     escudos: !!pon('escudos'), dorsales: !!pon('dorsales'), once: onceListo, convocados, suplentes: pon('suplentes') ? orden.filter(x => !x.titular).map(x => aliasCorto(x.jugador)) : [],
     jugador: quien ? aliasCorto(quien) : '', dorsal: pon('dorsales') && suya?.dorsal != null ? String(suya.dorsal) : '', cifras: pon('cifras') ? cifrasDe(suya).map(([n, t]) => [String(n), t]) : [],
     foto: foto ? { ...foto, figura: foto.recortada || a.fotos[0].de === 'jugador' } : null, escena: !!foto && !foto.recortada && a.fotos[0].de !== 'jugador', fotos, figuras: fotos.some(f => !f.sitio?.escena), grupo: !!pl.grupo && fotos.some(esGrupo), fondo: fotos.some(f => f.sitio?.escena), pie: !dePie, izquierda: dePie && delante?.sitio?.x > .5, derecha: dePie && !(delante?.sitio?.x > .5), // dónde queda sitio para los textos, si la figura llega hasta abajo

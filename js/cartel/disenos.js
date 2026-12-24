@@ -62,6 +62,8 @@ export function plantilla(id) {
 }
 /** Si la plantilla usa esa pieza. */
 export const lleva = (p, ...tipos) => todas(p.capas).some(c => tipos.includes(c.tipo));
+/** Los logos que usa: claves de CARTEL.logos. */
+export const logosDe = p => [...new Set(todas(p.capas).filter(c => c.tipo === 'logo').map(c => c.de))].filter(k => CARTEL.logos[k]);
 /** Su sitio para una foto de fondo, si lo tiene. */
 export const escenaDe = p => todas(p.capas).find(c => c.tipo === 'escena');
 /** Para cuántas fotos vale: con `grupos`, para las que diga; con `sinFoto`, sin ninguna; con la pieza `foto`, para una. */
@@ -103,6 +105,10 @@ export function dibujar(p, datos, formato, escala, lienzo = document.createEleme
     if (!f) throw new Error(`La plantilla ${p.id} pide una pieza que no existe: ${c.tipo}`);
     lap.g.save();
     if (c.opacidad != null) lap.g.globalAlpha = c.opacidad;
+    if (c.inclina || c.tumba) { // gira o tumba la pieza entera, desde el centro de su borde de arriba
+      const px = hueco ? hueco.x + hueco.w / 2 : medida(c.x ?? 0, A) + medida(c.w ?? '100%', A) / 2, py = hueco?.y ?? medida(c.y ?? 0, H);
+      lap.g.translate(px, py); lap.g.rotate((c.inclina ?? 0) * Math.PI / 180); lap.g.transform(1, 0, -(c.tumba ?? 0), 1, 0, 0); lap.g.translate(-px, -py);
+    }
     try {
       const suya = { letra: c.letra ?? (['titulo', 'vertical'].includes(c.tipo) ? p.letra : p.letraDatos ?? p.letra) ?? BASE, minusculas: c.minusculas, espacio: c.espacio };
       return conLetra(suya, () => f(lap, datos, c, hueco ?? { x: medida(c.x ?? 0, A), y: medida(c.y ?? 0, H), w: medida(c.w ?? '100%', A), h: medida(c.h ?? '100%', H) }, cx) ?? 0);
