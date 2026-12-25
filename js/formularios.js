@@ -4,7 +4,7 @@ import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave
 import { POSICION, DEMARCACION, dorsalesActas, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, pesoTecnico, esPropio, sinHora } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
 import { html, plantilla, icono, imgFoto, avatar, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
-import { CLUB, CAMPO_PARTIDO, CORREGIR_PARTIDO, GESTORES, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
+import { ULTIMA_CONEXION, CLUB, CAMPO_PARTIDO, CORREGIR_PARTIDO, GESTORES, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
 import { prepararFoto } from './recortes.js';
 import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
@@ -571,6 +571,7 @@ function infoDatos() {
         ${fila('Última consulta a la RFFM', leida ? `${diaLargo(leida)}, ${hora(leida)}` : 'Aún no se ha consultado', 'Resultados, actas, clasificación y plantilla')}
         ${fila('Próximas consultas', HORARIO_RFFM, 'Si la RFFM corrige un acta, se recoge durante las tres semanas siguientes al partido')}
         ${fila('En este móvil', movil ? `${diaLargo(movil)}, ${hora(movil)}` : 'Cargando…', estado.sinConexion ? 'Sin conexión: son los últimos datos guardados' : 'Se refrescan solos al abrir la app')}
+        ${ULTIMA_CONEXION.activo && !!miPersona() && fila(...ULTIMA_CONEXION.textos.datos)}
         ${TIEMPO.activo && fila('El tiempo', enlace(TIEMPO.fuente.web, TIEMPO.fuente.nombre), html`${tiempo ? `Leído el ${diaLargo(tiempo).toLowerCase()}, ${hora(tiempo)}. ` : ''}Previsión redondeada y resumida por la app, con licencia ${enlace(TIEMPO.fuente.licencia, 'CC BY 4.0')}`)}
         ${fila('Versión de la app', VERSION_APP === 'desarrollo' ? 'Copia de tu ordenador, sin publicar' : VERSION_APP)}
       </ul><button type="button" class="boton" data-novedades>${icono('informe')}Ver las novedades</button>`,
@@ -593,7 +594,7 @@ export async function formCuenta() {
         ${atajos(true)}
         <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
           ${esSuperusuario() && html`<button type="button" class="entera" data-gestores>${icono('usuario')}<span><b>Gestores</b><small>Añadir, quitar y quién es cada uno</small></span>${icono('siguiente')}</button>`}
-          ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles del equipo</b><small>Quién es cada uno y desbloquear</small></span>${icono('siguiente')}</button>`}
+          ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles del equipo</b><small>Quién es cada uno, última conexión y desbloquear</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && WRAPPED.activo && html`<button type="button" class="entera" data-wrapped>${icono('trofeo')}<span><b>Tu temporada: vista previa</b><small>El resumen de cada jugador y cuándo sale</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Elige las hojas y el formato</small></span>${icono('siguiente')}</button>`}
           <button type="button" class="entera" data-clave>${icono('candado')}<span><b>Cambiar contraseña</b><small>La de tu usuario</small></span>${icono('siguiente')}</button>

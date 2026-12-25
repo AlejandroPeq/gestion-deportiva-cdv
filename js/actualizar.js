@@ -1,9 +1,9 @@
 // Versiones nuevas: el service worker, la ventana de novedades y la recarga.
 // Lo que se cuenta está en js/novedades.js.
 import { estado } from './datos.js';
-import { VERSION_APP } from './config.js';
+import { VERSION_APP, ACTUALIZACION } from './config.js';
 import { fluir } from './fluido.js';
-import { html, icono, hoja, trazo, diaLargo } from './ui.js';
+import { html, icono, hoja, trazo, diaLargo, mensaje } from './ui.js';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const DESARROLLO = 'desarrollo';
@@ -68,13 +68,17 @@ const cuandoSePueda = (f, vale = () => true) => {
   setTimeout(() => cuandoSePueda(f, vale), 1500);
 };
 
-let recargando = false;
+// La pantalla de carga (js/carga.js). Tras recargar la sigue la versión nueva.
+const carga = window.cdvCarga;
+let recargando = false, insistir = 0;
 /** Abre la versión nueva. Si el móvil no atiende la recarga, se insiste con otra dirección. */
 function recargar() {
   if (recargando) return;
   recargando = true;
+  if (!document.hidden) carga?.abrir(ACTUALIZACION, VERSION_APP);
+  carga?.avanzar(.35);
   location.reload();
-  setTimeout(() => location.replace(`${location.pathname}?v=${Date.now()}${location.hash}`), 4000);
+  insistir = setTimeout(() => location.replace(`${location.pathname}?v=${Date.now()}${location.hash}`), 3000);
 }
 
 let ofrecida = false;
@@ -84,6 +88,7 @@ async function ofrecer(aplicar) {
   ofrecida = true;
   // La app abierta es la antigua: las novedades y el número se piden a la publicada.
   const t = Date.now();
+  await carga?.preparar(ACTUALIZACION);
   const [nov, conf] = await Promise.all([import(`./novedades.js?${t}`).catch(novedades), import(`./config.js?${t}`)].map(p => p.catch(() => null)));
   cuandoSePueda(() => {
     const todas = nov?.NOVEDADES ?? [], puntos = sinVer(todas);
@@ -95,8 +100,10 @@ async function ofrecer(aplicar) {
       alEnviar() {
         d.classList.add('actualizando');
         d.querySelector('[data-enviar]').innerHTML = html`<i class="nov-giro"></i>Actualizando…`.toString();
+        carga?.abrir(ACTUALIZACION, VERSION_APP);
         aplicar();
-        return new Promise(() => {}); // la ventana sigue hasta que la página se recarga
+        // La ventana sigue debajo hasta que la página se recarga. Si se sale de la pantalla de carga sin haber cambiado, se cierra y se queda la app.
+        return new Promise(seguir => addEventListener('cdv:carga-fuera', seguir, { once: true }));
       },
     });
   });
@@ -105,11 +112,20 @@ async function ofrecer(aplicar) {
 // ---- Service worker -----------------------------------------------------------------
 function conServiceWorker() {
   const sw = navigator.serviceWorker;
-  let controlada = !!sw.controller, espera = null, pedida = false;
+  let controlada = !!sw.controller, espera = null, pedida = false, registro = null;
   const activar = () => {
     pedida = true;
-    espera?.postMessage('activar');
-    setTimeout(recargar, 6000); // si el cambio no llega, se recarga igual
+    const nueva = registro?.waiting ?? espera; // puede haber salido otra desde que se ofreció
+    nueva?.addEventListener('statechange', () => {
+      if (nueva.state === 'activating') carga?.avanzar(.2);
+      if (nueva.state === 'activated' && pedida) recargar(); // algún móvil no avisa del cambio (controllerchange)
+    });
+    // Si justo ahora la versión de antes estaba sirviendo algo, el navegador puede dejar el cambio en espera: se le insiste.
+    const pedir = () => { if (nueva?.state === 'installed' && pedida) { nueva.postMessage('activar'); setTimeout(pedir, 250); } };
+    pedir();
+    const tope = setTimeout(recargar, 3000); // si el cambio no llega, se recarga igual
+    // Ha preferido entrar sin esperar: no se le recarga la app por sorpresa.
+    addEventListener('cdv:carga-fuera', () => { clearTimeout(tope); clearTimeout(insistir); pedida = recargando = false; }, { once: true });
   };
   const hayNueva = r => {
     if (!r.waiting || !sw.controller) return;
@@ -119,6 +135,7 @@ function conServiceWorker() {
     else ofrecer(activar);
   };
   sw.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    registro = r;
     hayNueva(r);
     r.addEventListener('updatefound', () => {
       const nuevo = r.installing;
@@ -148,6 +165,16 @@ function enLocal() {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) mirar(); });
     setInterval(mirar, 30000);
   });
+}
+
+/** La primera pantalla ya está pintada: si se venía de actualizar, se quita la de carga. */
+export function yaSeVe() {
+  if (!carga?.puesta) return;
+  const igual = carga.anterior === VERSION_APP && VERSION_APP !== DESARROLLO;
+  if (igual) { carga.cerrar(); mensaje(ACTUALIZACION.fallo, { error: true }); return; }
+  // Dos fotogramas: lo pintado ya está en la pantalla. Con la app en segundo plano no hay fotogramas y va por tiempo.
+  const lista = () => carga.lista();
+  if (document.hidden) lista(); else requestAnimationFrame(() => requestAnimationFrame(lista));
 }
 
 /** Arranca todo. `haySucio` dice si la vista abierta tiene cambios sin guardar. */

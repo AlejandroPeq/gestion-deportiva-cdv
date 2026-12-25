@@ -776,6 +776,11 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .cubierta::after { content: ''; position: absolute; inset: 28% 0 0; background: linear-gradient(rgb(4 6 16 / 0), rgb(4 6 16 / .1) 22%, rgb(4 6 16 / .34) 44%, rgb(4 6 16 / .62) 64%, rgb(4 6 16 / .84) 82%, rgb(4 6 16 / .92)); pointer-events: none; } /* el azul de arriba se funde poco a poco hacia el negro */
 .cubierta-particulas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .cubierta-particulas:active { cursor: grabbing; }
+/* Con futbolistas, la luz del fondo baja para que se lean las caras, y el velo de abajo se aclara para no apagarlas. */
+.cubierta .luz::after { content: ''; position: absolute; inset: 0; background: #101d78; mix-blend-mode: multiply; opacity: 0; transition: opacity 1.6s; }
+.cubierta::after { transition: opacity 1.6s; }
+.cubierta.con-retrato .luz::after { opacity: 1; }
+.cubierta.con-retrato::after { opacity: .5; }
 /* Las iniciales del escudo se abren hasta formar el nombre del club. */
 .cubierta-club { position: absolute; top: calc(20px + env(safe-area-inset-top, 0px)); left: 22px; display: grid; font-size: min(2.75rem, 5.4vh); line-height: .98; letter-spacing: -.05em; text-shadow: 0 0 16px rgb(4 8 40 / .5); pointer-events: none; transition: opacity .35s, transform .5s; }
 .cubierta-club span { display: flex; }
@@ -1630,6 +1635,40 @@ button.conv-leida { padding: 6px 0; border-radius: 99px; cursor: pointer; }
 .novedades.actualizando [data-cerrar] { visibility: hidden; } .novedades.actualizando footer [data-cerrar] { display: none; } .novedades.actualizando [data-enviar] { opacity: 1; }
 .nov-giro { width: 18px; height: 18px; margin-right: 10px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: nov-giro .8s linear infinite; }
 @keyframes nov-giro { to { rotate: 1turn; } }
+
+/* ---- Pantalla de carga al actualizar (js/carga.js; ACTUALIZACION en js/config.js) ----
+   Todo se mueve con transform y opacity: sigue fluido aunque el móvil esté ocupado arrancando la versión nueva. */
+.carga { --carga-avance: 0; position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; outline: none; background: var(--fondo); color: var(--texto); font: 400 16px/1.4 'Google Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+.carga.entra { animation: carga-entra .25s ease-out; }
+.carga[open] { display: grid; grid-template: 1fr auto 1fr / 100%; justify-items: center; } .carga > * { grid-column: 1; }
+.carga::backdrop { background: none; }
+.carga-escudo { grid-row: 2; position: relative; display: grid; height: var(--carga-alto); }
+.carga-escudo img { display: block; width: auto; height: var(--carga-alto); max-width: 70vw; object-fit: contain; }
+.carga-escudo > img { filter: grayscale(1) brightness(.5); opacity: .5; }
+.carga-forma { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--carga-logo) center / contain no-repeat; mask: var(--carga-logo) center / contain no-repeat; }
+/* La ventana baja lo que falta y el escudo de dentro sube lo mismo: él no se mueve y solo se descubre. */
+.carga-lleno { position: absolute; inset: 0; overflow: hidden; transform: translateY(calc((1 - var(--carga-avance)) * 100%)); }
+.carga-lleno img { transform: translateY(calc((var(--carga-avance) - 1) * 100%)); }
+.carga-lleno, .carga-lleno img { transition: transform .7s cubic-bezier(.3, .7, .3, 1); }
+.carga-lleno::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 14px 3px var(--carga-color); transition: opacity .3s; }
+.carga-halo { position: absolute; inset: -75%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--carga-color) 62%, transparent), color-mix(in srgb, var(--carga-color) 20%, transparent) 48%, transparent); opacity: .5; }
+.carga-brillo { position: absolute; inset: 0 -60%; background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .55) 50%, transparent 58%); transform: translateX(-60%); }
+.carga-texto { grid-row: 3; position: relative; display: grid; align-content: start; justify-items: center; gap: 6px; margin-top: 44px; text-align: center; }
+.carga-texto p { min-height: 1.4em; color: var(--suave); font-size: .95rem; }
+.carga-salida { grid-row: 3; align-self: end; position: relative; display: grid; gap: 10px; width: min(100%, 340px); margin-bottom: calc(var(--abajo) + 8px); } .carga-salida .boton { width: 100%; }
+.carga.sigue * { transition: none; }
+.carga.lista .carga-lleno::after { opacity: 0; }
+.carga.fuera { opacity: 0; transition: opacity .38s ease-out; pointer-events: none; }
+@keyframes carga-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .carga:not(.quieta) .carga-halo { animation: carga-late var(--carga-ritmo) var(--carga-fase) ease-in-out infinite alternate; }
+  .carga:not(.quieta) .carga-brillo { animation: carga-cruza var(--carga-ritmo) var(--carga-fase) ease-in-out infinite; }
+  .carga.lista .carga-escudo { animation: carga-salta .5s var(--muelle); }
+  .carga.fuera .carga-escudo { scale: 1.18; transition: scale .4s ease-in; }
+}
+@keyframes carga-late { from { opacity: .5; transform: scale(.88); } to { opacity: 1; transform: scale(1.08); } }
+@keyframes carga-cruza { 0%, 35% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
+@keyframes carga-salta { from { scale: .94; } }
 @media (prefers-reduced-motion: no-preference) { .nov-grupo { animation: sube .6s calc(.12s + var(--i) * .08s) var(--muelle) backwards; } .novedades header h2 { animation: sube .7s .1s var(--muelle) backwards; } }
 
 /* ---- Eventos: aviso en el menú y en Inicio (el resto, en css/eventos.css) ---- */

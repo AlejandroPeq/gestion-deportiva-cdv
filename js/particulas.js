@@ -1,9 +1,10 @@
 // Enjambre de partículas en WebGL puro para la portada.
-// Los mismos puntos forman el escudo, un balón y un campo con su once.
+// Los mismos puntos forman el escudo, un balón, un campo con su once y, entre medias, a varios compañeros (js/retratos.js).
 // Todo el movimiento se calcula en la GPU: cada fotograma solo envía unos pocos números.
 
 import { tonoGl, acentoGl } from './marca.js';
 import { PORTADA } from './config.js';
+import { F } from './retratos.js';
 
 const gl3 = c => `vec3(${c.map(x => x.toFixed(3)).join(', ')})`;
 /** Un número de la configuración, como float de GLSL. */
@@ -13,12 +14,13 @@ const P = { movil: 9000, ordenador: 20000, sueltas: .05, rojas: .3, humo: .035, 
 const VERTICES = `
 attribute vec4 a, b;   // xyz en cada figura, w = brillo (2 rojo, 3 azul)
 attribute vec4 r;      // azar por partícula; w = 1 si flota libre
-uniform float t, mezcla, fuerza, salto, px, aspecto, bordeA, bordeB;
+uniform float t, mezcla, fuerza, salto, px, aspecto, bordeA, bordeB, retA, retB;
 uniform vec2 giroA, giroB, centro, escala, dedo;
 varying vec3 color;
 varying float alfa, nitido; // nitido: 1 enfocada, 0 desenfocada
 
 vec3 tinte(float w) {
+  if (w > 7.) { w -= 8.; return vec3(floor(w / 1024.), floor(mod(w, 1024.) / 32.), mod(w, 32.)) / 31.; } // un color entero: los retratos
   return w > 2.5 ? ${gl3(tonoGl([.32, .42, 1]))} : w > 1.5 ? ${gl3(acentoGl())} : mix(${gl3(tonoGl([.62, .82, 1]))}, vec3(1.), w);
 }
 vec3 girar(vec3 p, vec2 g) {
@@ -35,9 +37,10 @@ void main() {
   float borde = mix(bordeA * smoothstep(.6, 1., 1. - abs(pa.z)), bordeB * smoothstep(.6, 1., 1. - abs(pb.z)), k);
   float vuelo = sin(k * 3.1416);
   p += vuelo * .5 * vec3(sin(r.x * 40. + p.y * 3.), cos(r.x * 70. + p.x * 3.), sin(r.x * 90.));
-  p += .012 * vec3(sin(t * .9 + r.x * 50.), cos(t * .7 + r.x * 80.), 0.);
+  float ret = mix(retA, retB, k), vivo = 1. - ret * .85; // los retratos se mueven menos: si no, la cara no se lee
+  p += .012 * vivo * vec3(sin(t * .9 + r.x * 50.), cos(t * .7 + r.x * 80.), 0.);
   // Una de cada cinco se mece un poco más: la figura parece respirar sin dejar de leerse.
-  p += step(.8, fract(r.x * 7.)) * ${f(P.temblor * .022)} * vec3(sin(t * .5 + r.z * 40.), cos(t * .43 + r.x * 60.), 0.);
+  p += step(.8, fract(r.x * 7.)) * ${f(P.temblor * .022)} * vivo * vec3(sin(t * .5 + r.z * 40.), cos(t * .43 + r.x * 60.), 0.);
   float d = 3.4 / (3.4 - min(p.z, 2.6));
   vec2 s = centro + p.xy * d * escala;
   color = mix(tinte(a.w), tinte(b.w), k);
@@ -46,7 +49,7 @@ void main() {
   alfa *= 1. + borde * .8;
   // Profundidad: unas pocas (r.y alto, un 5 %) más grandes y desenfocadas, como si pasaran por delante;
   // las del fondo de la figura, algo borrosas. El desenfoque lo da el borde suave, sin filtros.
-  float cerca = smoothstep(${f(1 - P.desenfoque, .88)}, 1.0001, r.y);
+  float cerca = smoothstep(${f(1 - P.desenfoque, .88)}, 1.0001, r.y) * (1. - ret * step(r.w, .5));
   nitido = 1. - max(cerca, smoothstep(-.1, -.8, p.z) * .7);
   float tam = 1. + cerca * 1.6;
   alfa *= 1. - cerca * .5;
@@ -70,7 +73,7 @@ void main() {
   s += v / l / vec2(aspecto, 1.) * fuerza * .2 * exp(-l * l * 16.);
   s *= 1. + salto * salto * (3. + r.y * 6.);
   gl_Position = vec4(s, 0., 1.);
-  gl_PointSize = px * (.8 + r.y * 1.1) * d * tam * (1. + salto * 4.);
+  gl_PointSize = px * (.8 + r.y * 1.1) * mix(1., d, 1. - ret * .5) * tam * (1. - ret * ${f(1 - (innerWidth < 700 ? F.punto : F.puntoGrande))} * step(r.w, .5)) * (1. + salto * 4.);
   alfa *= 1. - salto * salto * .6;
 }`;
 const FRAGMENTOS = `
@@ -182,14 +185,17 @@ const REPOSO = +P.reposo || 4.6, MORFOSIS = +P.cambio || 1.9; // segundos
  * Arranca la animación sobre un canvas. Devuelve null si no hay WebGL.
  * `encuadre(ancho, alto)` da { x, y, radio } del centro de la figura en píxeles.
  * `imagen` es el escudo ya cargado; sin él se empieza por el balón.
+ * `pedirRetrato(n)` da los puntos de la siguiente figura de futbolistas, o null si no hay. `alCambiar(sonCaras)` avisa al pasar de figura.
  */
-export function enjambre(canvas, { encuadre, imagen }) {
+export function enjambre(canvas, { encuadre, imagen, pedirRetrato, alCambiar }) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = (innerWidth < 700 ? P.movil : P.ordenador) || 9000;
+  const chico = innerWidth < 700, BASE = (chico ? P.movil : P.ordenador) || 9000;
+  const N = pedirRetrato ? Math.max(BASE, chico ? F.movil : F.ordenador) : BASE; // las caras llevan más puntos y más finos
   const cadaSuelta = Math.max(2, Math.round(1 / (P.sueltas || .05)));
-  let dibujar = N;
+  let nivel = 1; // qué parte se dibuja: baja si el móvil va justo
+  const cuantas = q => (q.ret ? N : BASE);
 
   const prog = gl.createProgram();
   for (const [tipo, codigo] of [[gl.VERTEX_SHADER, VERTICES], [gl.FRAGMENT_SHADER, FRAGMENTOS]]) {
@@ -203,7 +209,7 @@ export function enjambre(canvas, { encuadre, imagen }) {
   gl.useProgram(prog);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const u = Object.fromEntries(['t', 'mezcla', 'fuerza', 'salto', 'px', 'aspecto', 'bordeA', 'bordeB', 'giroA', 'giroB', 'centro', 'escala', 'dedo'].map(n => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(['t', 'mezcla', 'fuerza', 'salto', 'px', 'aspecto', 'bordeA', 'bordeB', 'retA', 'retB', 'giroA', 'giroB', 'centro', 'escala', 'dedo'].map(n => [n, gl.getUniformLocation(prog, n)]));
   const sitio = Object.fromEntries(['a', 'b', 'r'].map(n => [n, gl.getAttribLocation(prog, n)]));
 
   const subir = datos => {
@@ -214,7 +220,8 @@ export function enjambre(canvas, { encuadre, imagen }) {
   };
   const figura = (lista, giro, borde = 0) => {
     const d = new Float32Array(N * 4);
-    for (let i = 0; i < N; i++) d.set(lista[i % lista.length], i * 4);
+    if (lista instanceof Float32Array) for (let i = 0; i < d.length; i += lista.length) d.set(lista.subarray(0, Math.min(lista.length, d.length - i)), i);
+    else for (let i = 0; i < N; i++) d.set(lista[i % lista.length], i * 4);
     return { b: subir(d), giro, borde };
   };
   const unir = (nombre, b) => {
@@ -228,14 +235,26 @@ export function enjambre(canvas, { encuadre, imagen }) {
 
   let arrastre = 0, inercia = 0;
   const vaiven = (t, amplitud, cabeceo) => [Math.sin(t * .6) * amplitud + arrastre, cabeceo];
-  const nube = figura(Array.from({ length: N }, () => [(azar() - .5) * 7, (azar() - .5) * 7, (azar() - .5) * 5, azar()]), t => [t * .1, 0]);
+  const nube = figura(Array.from({ length: BASE }, () => [(azar() - .5) * 7, (azar() - .5) * 7, (azar() - .5) * 5, azar()]), t => [t * .1, 0]);
   const figuras = [
-    ...(imagen ? [figura(escudo(N, imagen), t => vaiven(t, .3, 0))] : []),
-    figura(balon(N), t => [t * .35 + arrastre, .35], +P.borde || 0),
-    figura(campo(N), t => vaiven(t, .22, .05)),
+    ...(imagen ? [figura(escudo(BASE, imagen), t => vaiven(t, .3, 0))] : []),
+    figura(balon(BASE), t => [t * .35 + arrastre, .35], +P.borde || 0),
+    figura(campo(BASE), t => vaiven(t, .22, .05)),
   ];
 
-  let desde = nube, hacia = 0, mezcla = quieto ? 1 : 0, descanso = 0, salto = 0, saltando = null;
+  // ---- Futbolistas: entre figura y figura. Se preparan mientras se ve lo anterior; si no llegan a tiempo, se saltan.
+  const seguidos = F.forma === 'seguidos', tanda = seguidos ? F.cuantos : 1;
+  const cola = [];
+  let pidiendo = false, faltan = tanda, otra = 0; // otra: cuándo se vuelve a pedir si no había
+  const preparar = async () => {
+    if (cola.length >= tanda || pidiendo || !pedirRetrato || t < otra || N * nivel < F.minimo) return;
+    pidiendo = true;
+    const lista = await pedirRetrato(N).catch(() => null);
+    pidiendo = false;
+    if (!lista) otra = t + 1;
+    else if (!gl.isContextLost()) cola.push({ ...figura(lista, t => vaiven(t, seguidos ? .2 : .13, 0)), ret: 1 });
+  };
+  let desde = nube, actual = figuras[0], base = 0, mezcla = quieto ? 1 : 0, descanso = 0, salto = 0, saltando = null;
   let fuerza = 0, pulsado = false;
   const dedo = [5, 5];
   const medir = () => {
@@ -253,26 +272,31 @@ export function enjambre(canvas, { encuadre, imagen }) {
   };
   const siguiente = () => {
     if (mezcla < 1) return;
-    desde = figuras[hacia];
-    hacia = (hacia + 1) % figuras.length;
+    if (desde.ret) gl.deleteBuffer(desde.b);
+    desde = actual;
+    if (faltan && cola.length && N * nivel >= F.minimo) { actual = cola.shift(); faltan--; }
+    else { base = (base + 1) % figuras.length; actual = figuras[base]; faltan = tanda; }
     mezcla = 0;
     descanso = 0;
+    alCambiar?.(!!actual.ret);
   };
 
   function pintar(t) {
     unir('a', desde.b);
-    unir('b', figuras[hacia].b);
+    unir('b', actual.b);
     gl.uniform1f(u.t, t);
     gl.uniform1f(u.mezcla, mezcla);
     gl.uniform1f(u.salto, salto);
     gl.uniform1f(u.fuerza, fuerza);
     gl.uniform2fv(u.dedo, dedo);
     gl.uniform1f(u.bordeA, desde.borde || 0);
-    gl.uniform1f(u.bordeB, figuras[hacia].borde);
+    gl.uniform1f(u.bordeB, actual.borde || 0);
+    gl.uniform1f(u.retA, desde.ret || 0);
+    gl.uniform1f(u.retB, actual.ret || 0);
     gl.uniform2fv(u.giroA, desde.giro(t));
-    gl.uniform2fv(u.giroB, figuras[hacia].giro(t));
+    gl.uniform2fv(u.giroB, actual.giro(t));
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.POINTS, 0, dibujar);
+    gl.drawArrays(gl.POINTS, 0, Math.round(nivel * (cuantas(desde) + (cuantas(actual) - cuantas(desde)) * mezcla)));
   }
 
   let marco = 0, antes = 0, t = 0, media = 16;
@@ -284,9 +308,9 @@ export function enjambre(canvas, { encuadre, imagen }) {
     t += dt;
     // Si el móvil no llega a unos 45 fotogramas por segundo, se dibujan menos puntos.
     if (real < 200) media += (real - media) * .04;
-    if (media > 22 && dibujar > 2500) { dibujar = Math.round(dibujar * .75); media = 16; }
-    if (mezcla < 1) mezcla = Math.min(1, mezcla + dt / MORFOSIS);
-    else if (!pulsado && (descanso += dt) > REPOSO) siguiente();
+    if (media > 22 && BASE * nivel > 2500) { nivel *= .75; media = 16; }
+    if (mezcla < 1) mezcla = Math.min(1, mezcla + dt / (seguidos && (actual.ret || desde.ret) ? F.cambio : MORFOSIS));
+    else if ((preparar(), !pulsado) && (descanso += dt) > (seguidos && actual.ret ? F.reposo : REPOSO)) siguiente();
     arrastre += inercia;
     if (!pulsado) inercia *= .95;
     fuerza += ((pulsado || dedo[0] < 2 ? 1 : 0) - fuerza) * .1;

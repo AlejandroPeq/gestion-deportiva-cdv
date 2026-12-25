@@ -9,13 +9,14 @@ import { listos } from '../previa/estilos.js';
 import { vePrevia } from '../previa/boton.js';
 import { actasLeidas, leerActas } from '../previa/datos.js';
 import { analizar } from '../previa/calculos.js';
+import { enumerar, rellenar, sinNadie } from '../previa/sanciones.js';
 import { planteamiento, masDatos } from '../previa/masdatos.js';
 import { panel, espera, cifra, barra, pc } from '../inteligencia/piezas.js';
 
 await listos; // con sus estilos ya puestos, la pantalla no da un salto al abrir
 // La visita: con qué actas se pinta desde que se entra hasta que se sale. No cambia sola, para que la pantalla no se mueva mientras se lee.
 let visita = null; // { rival, actas, error, tarda, esperando }
-let entra = false; // la próxima vez que se pinte entera, con su animación
+let trasEspera = false; // se acaba de quitar la espera: lo de dentro de los paneles aparece con suavidad, solo esa vez
 
 /** Con las actas ya leídas se pinta a la primera. Si no, se espera a tenerlas (o a que falle o tarde demasiado) y se pinta una sola vez. */
 function abrir(rival, otraVez = false) {
@@ -27,7 +28,7 @@ function abrir(rival, otraVez = false) {
     clearTimeout(reloj);
     if (visita !== esta) return; // ya se ha salido
     Object.assign(esta, r, { esperando: false });
-    entra = true;
+    trasEspera = true;
     avisar();
   });
 }
@@ -63,10 +64,25 @@ function goleadores(a) {
   const max = a.goleadores[0].goles;
   return panel({ titulo: 'Quién marca', clase: 'pv-goles', lado: html`<small>${plural(a.goles, 'gol', 'goles')} en ${plural(a.conActa.length, 'partido')}</small>` }, html`<ol>${a.goleadores.map(j => html`<li>${dorsal(j)}<span><strong>${j.nombre}</strong><small>${pc(j.goles / a.goles)} de sus goles${j.penaltis > 0 && ` · ${j.penaltis} de penalti`}${j.marca > 0 && ` · ${j.marca} en los últimos ${a.recientes}`}</small>${barra(j.goles / max)}</span><b>${j.goles}</b></li>`)}</ol>`);
 }
+const estaFuera = (a, j) => !!a.sanciones?.seguros.some(s => s.id === j.id);
+const deTarjetas = (l, texto) => html`<ul>${l.map(s => html`<li>${dorsal(s.jugador)}<span><strong>${s.jugador.nombre}</strong><small>${texto(s)}</small></span></li>`)}</ul>`;
+/** Con quién no cuenta. Arriba, porque es lo primero que hay que saber: lo seguro, lo dudoso y lo que puede cambiar, cada cosa aparte. */
+function sanciones(s) {
+  const T = P.sanciones;
+  if (!s.actas) return panel({ titulo: T.titulo, clase: 'pv-sanciones' }, espera(T.sinActas));
+  const grupo = (k, texto, pie) => s[k].length > 0 && html`<section class="pv-s-${k}"><h3>${icono(k === 'seguros' ? 'tarjeta' : k === 'posibles' ? 'alerta' : k === 'antes' ? 'hecho' : 'reloj')}${T.grupos[k]}<b>${s[k].length}</b></h3>${deTarjetas(s[k], texto)}${pie && html`<p>${pie}</p>`}</section>`;
+  const contra = x => ({ dia: dia(x.fecha), rival: nombreEquipo(x.rival) }), motivo = x => x.texto, previo = s.previos.at(-1);
+  return panel({ titulo: T.titulo, clase: 'pv-sanciones', clave: 'pv-sanciones', nota: html`<p>${rellenar(T.fuente, { n: s.actas })} ${T.nota}</p>` }, html`
+    ${!s.seguros.length && html`<p class="pv-nadie">${icono('hecho')}<span>${sinNadie(s)}</span></p>`}
+    ${grupo('seguros', motivo)}${grupo('posibles', motivo)}
+    ${grupo('antes', x => rellenar(T.cumple, { motivo: x.texto, ...contra(x.partido) }))}
+    ${grupo('alLimite', x => `Lleva las de la ${x.texto}`, previo ? rellenar(T.limiteAntes, contra(previo)) : T.limite)}
+    ${s.faltan.length > 0 && html`<p class="pv-aviso">${icono('alerta')}<span>${rellenar(T.faltan[s.faltan.length > 1 ? 1 : 0], { actas: enumerar(s.faltan.map(x => `J${x.jornada}`)) })}</span></p>`}
+    ${s.previos.length > 0 && html`<p class="pv-aviso">${icono('reloj')}<span>${rellenar(T.previos, { lista: enumerar(s.previos.map(x => `${nombreEquipo(x.rival)} (${dia(x.fecha)})`)) })}</span></p>`}`);
+}
 function equipo(a) {
   return panel({ titulo: 'Con quién suele salir', clase: 'pv-once', clave: 'pv-once', nota: html`<p>El portero y los diez que más veces han sido titulares en sus últimos ${a.recientes} partidos. Los dorsales son los del acta.</p>` }, html`
-    ${a.sancionados.length > 0 && html`<ul class="pv-bajas">${a.sancionados.map(s => html`<li>${icono('tarjeta')}<span><strong>${s.jugador.nombre}</strong><small>${s.texto}</small></span></li>`)}</ul>`}
-    <ul class="pv-gente">${a.habituales.map(j => html`<li>${dorsal(j)}<span><strong>${j.nombre}</strong><small>${j.portero ? 'Portero' : [j.goles > 0 && plural(j.goles, 'gol', 'goles'), j.amarillas > 0 && plural(j.amarillas, 'amarilla'), j.rojas > 0 && plural(j.rojas, 'roja')].filter(Boolean).join(' · ') || plural(j.partidos, 'partido')}</small></span><i class="in-puntos" role="img" aria-label="Titular en ${j.ultimos} de los últimos ${a.recientes}">${Array.from({ length: a.recientes }, (_, i) => html`<i class="${i < j.ultimos && 'si'}"></i>`)}</i></li>`)}</ul>${a.dibujo && html`<p class="pv-nota">${P.dibujo.texto.replace('{dibujo}', a.dibujo.nombre).replace('{n}', a.dibujo.n).replace('{de}', a.dibujo.de)} ${P.dibujo.nota}</p>`}`);
+    <ul class="pv-gente">${a.habituales.map(j => html`<li class="${estaFuera(a, j) && 'fuera'}">${dorsal(j)}<span><strong>${j.nombre}</strong><small>${estaFuera(a, j) ? 'Sancionado' : j.portero ? 'Portero' : [j.goles > 0 && plural(j.goles, 'gol', 'goles'), j.amarillas > 0 && plural(j.amarillas, 'amarilla'), j.rojas > 0 && plural(j.rojas, 'roja')].filter(Boolean).join(' · ') || plural(j.partidos, 'partido')}</small></span><i class="in-puntos" role="img" aria-label="Titular en ${j.ultimos} de los últimos ${a.recientes}">${Array.from({ length: a.recientes }, (_, i) => html`<i class="${i < j.ultimos && 'si'}"></i>`)}</i></li>`)}</ul>${a.dibujo && html`<p class="pv-nota">${P.dibujo.texto.replace('{dibujo}', a.dibujo.nombre).replace('{n}', a.dibujo.n).replace('{de}', a.dibujo.de)} ${P.dibujo.nota}</p>`}`);
 }
 const COMPARA = { ataque: 'Goles a favor', defensa: 'Goles en contra', cero: 'Porterías a cero', casa: 'Puntos, ellos en casa', fuera: 'Puntos, ellos fuera', forma: `Puntos, últimos ${I.tendencia}`, igualados: 'Puntos en igualados' };
 function comparacion(a) {
@@ -80,7 +96,7 @@ const partidos = a => panel({ titulo: 'Sus últimos partidos', clase: 'pv-ultimo
 export default {
   seccion: 'partidos',
   titulo: () => P.boton,
-  alEntrar: () => { visita = null; entra = true; },
+  alEntrar: () => { visita = null; trasEspera = false; },
   desmontar: () => { visita = null; },
   acciones: {
     async 'previa-pdf'(b) {
@@ -97,11 +113,11 @@ export default {
     if (visita.esperando) return html`${atras}${hueco()}`;
     const a = analizar(estado, p, visita.actas), sinActas = !a.conActa.length;
     if (!a.ps.length) return html`${atras}${vacio('Aún no ha jugado', 'La previa sale de los partidos de liga del rival. Aparecerá con su primer resultado.')}`;
-    return html`${atras}<div class="in pv ${entra && 'in-entra'}"><div class="in-rejilla">
+    return html`${atras}<div class="in pv ${trasEspera && 'pv-llega'}"><div class="in-rejilla">
       <div class="pv-col">${heroe(p, a)}
       <button type="button" class="conv-once informe-boton" data-accion="previa-pdf" data-id="${p.id}">${icono('informe')}<span><strong>Informe de la previa</strong><small>En PDF, para imprimir o compartir</small></span>${icono('descargar')}</button>
       ${a.cs.length > 0 && minutos(a)}${partidos(a)}</div>
-      <div class="pv-col">${a.bastantes ? lista(a, 'dano') : panel({ titulo: P.titulos.dano, clase: 'pv-dano' }, espera(`Con ${I.muestra} partidos jugados se puede empezar a opinar. Lleva ${a.ps.length}.`))}
+      <div class="pv-col">${a.sanciones && sanciones(a.sanciones)}${a.bastantes ? lista(a, 'dano') : panel({ titulo: P.titulos.dano, clase: 'pv-dano' }, espera(`Con ${I.muestra} partidos jugados se puede empezar a opinar. Lleva ${a.ps.length}.`))}
       ${a.goleadores.length > 0 && goleadores(a)}${a.compara.length > 0 && comparacion(a)}</div>
       <div class="pv-col">${a.bastantes && lista(a, 'cuidado')}
       ${sinActas ? panel({ titulo: 'Quién juega y cuándo marca', clase: 'pv-once pv-sin-actas' }, html`${espera(visita.error || 'Aún no se han leído sus actas. Se leen las de los próximos rivales, el domingo por la noche y el lunes.', visita.error ? 'alerta' : 'reloj')}${visita.error && html`<button type="button" class="boton" data-accion="previa-reintentar" data-id="${p.id}">Volver a intentarlo</button>`}`)
@@ -110,5 +126,5 @@ export default {
       ${planteamiento(a.plan)}
     </div>${masDatos(a.mas, a.ps.length)}<div class="pv-origen"><p>Con ${plural(a.ps.length, 'partido')} de liga${!sinActas && a.conActa.length < a.ps.length ? ` y ${plural(a.conActa.length, 'acta')} leídas` : ''}. Los datos son de la RFFM.</p></div></div>`;
   },
-  montar() { if (!visita?.esperando) entra = false; },
+  montar() { if (!visita?.esperando) trasEspera = false; },
 };

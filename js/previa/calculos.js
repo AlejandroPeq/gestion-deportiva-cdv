@@ -3,12 +3,13 @@
 // Regla de todo el fichero: sin partidos bastantes, o si la diferencia es pequeña, no se saca ninguna conclusión.
 import { PREVIA as P, INTELIGENCIA as I } from '../config.js';
 import { config } from '../datos.js';
-import { deLiga, jugados, expulsado, sancionEn, porFecha } from '../calculos.js';
+import { deLiga, jugados, expulsado, porFecha } from '../calculos.js';
 import { capitalizar, tablaLiga } from '../vistas/comunes.js';
 import { diaISO, aFecha, plural } from '../ui.js';
 import { decimal } from '../insights.js';
 import { partidosGrupo, nuestros, facetas, balanceFacetas, cronicas, porTramos, marcador, identidad, decidirGoles, sumar } from '../inteligencia/calculos.js';
 import { detalle, planteamiento } from './detalle.js';
+import { sancionesRival } from './sanciones.js';
 
 /** 'DE LA FUENTE PEREZ, JUAN CARLOS' -> 'Juan de la Fuente'. `largo`: con los dos apellidos. */
 export function nombreCorto(nombre, largo = false) {
@@ -50,10 +51,14 @@ function habituales(gente) {
   const mas = (a, b) => b.ultimos - a.ultimos || b.titular - a.titular || b.minutos - a.minutos, salen = gente.filter(x => x.ultimos > 0).sort(mas);
   return [...salen.filter(x => x.portero).slice(0, 1), ...salen.filter(x => !x.portero).slice(0, 10)];
 }
-/** Quién se pierde nuestro partido por tarjetas, con las mismas reglas que los nuestros. Hacen falta todas sus actas. */
-function sancionados(gente, filas, ps, nuestro) {
-  const e = { partidos: ps, participaciones: filas.map(x => ({ partido_id: x.partido_liga_id, jugador_id: x.rffm_jugador, convocado: true, amarillas: x.amarillas, roja: x.roja })) };
-  return !nuestro ? [] : gente.flatMap(j => { const s = sancionEn(e, j.id, nuestro); return s ? [{ jugador: j, ...s }] : []; });
+/** Quién se pierde nuestro partido por tarjetas, y quién está cerca (js/previa/sanciones.js). Cada uno, con su jugador. */
+function tarjetas(gente, filas, todos, leidas, tabla, p, dia) {
+  const nuestro = todos.find(x => x.rffm_rival === config()?.rffm_equipo && x.jornada === p.jornada), hoy = diaISO(), de = new Map(gente.map(j => [j.id, j]));
+  if (!nuestro) return null;
+  // Contra un equipo retirado no hay partido, aunque la RFFM le ponga resultado.
+  const partidos = todos.map(x => ({ ...x, acta: leidas.has(x.id), sinJugar: !leidas.has(x.id) && !tabla.some(f => f.rffm_equipo === x.rffm_rival) }));
+  const r = sancionesRival({ partidos, nuestro, filas, dia: hoy < dia ? hoy : dia }), con = l => l.map(x => ({ ...x, jugador: de.get(x.id) })).sort((x, y) => y.jugador.titular - x.jugador.titular);
+  return { ...r, seguros: con(r.seguros), posibles: con(r.posibles), antes: con(r.antes), alLimite: con(r.alLimite) };
 }
 
 /** El tramo que de verdad destaca: el único máximo, y por encima de lo que daría el azar (PREVIA.desvios). */
@@ -131,7 +136,7 @@ export function analizar(e, p, actas) {
     const suya = fs.find(f => f.k === c), otra = c === 'casa' ? 'fuera' : c === 'fuera' ? 'casa' : c, nuestra = nuestras.find(f => f.k === otra);
     return suya && nuestra ? [{ k: c, suya, nuestra }] : [];
   });
-  const sancionada = conActa.length === ps.length ? sancionados(gente, filas, todos, todos.find(x => x.rffm_rival === config()?.rffm_equipo && x.jornada === p.jornada)) : [], bastantes = ps.length >= I.muestra;
+  const sanciones = tarjetas(gente, filas, todos, leidas, tabla, p, dia), bastantes = ps.length >= I.muestra;
   const lista = claves({ fs, juegaEnCasa: p.local_visitante === 'VISITANTE', arriba: puesto >= 0 && puesto < I.zonaAlta, cs, tramos, m, goleadores, goles, expulsiones, nuestrosTramos: mias.length >= I.muestra ? porTramos(mias) : null });
   const mas = detalle({ p, ps, conActa, cs, tramos, filas, gente, goles: actas?.goles ?? [], tabla, recientes: recientes.size, nuestro: config()?.rffm_equipo,
     grupo: partidosGrupo(e).filter(x => x.hecho), edades: actas?.edades,
@@ -139,8 +144,8 @@ export function analizar(e, p, actas) {
   return {
     ficha, mio, tabla, ps, ultimos, conActa, cs, tramos, m, fs, gente, goles, goleadores: goleadores.slice(0, P.goleadores), compara, recientes: recientes.size,
     habituales: habituales(gente), dibujo: dibujo && { nombre: dibujo[0], n: dibujo[1], de: recientes.size },
-    sancionados: sancionada, identidad: fs.length ? identidad(fs, tramos) : null, bastantes, claves: lista, mas,
-    plan: bastantes ? planteamiento(lista.hechos, { sancionados: sancionada, cambios: mas.cambios, goles, gente }) : [],
+    sanciones, identidad: fs.length ? identidad(fs, tramos) : null, bastantes, claves: lista, mas,
+    plan: bastantes ? planteamiento(lista.hechos, { sancionados: sanciones?.seguros ?? [], cambios: mas.cambios, goles, gente }) : [],
     anteriores: jugados(deLiga(e.partidos)).filter(x => x.id !== p.id && x.rffm_rival === k && aFecha(x.fecha) < aFecha(p.fecha)).sort(porFecha).reverse().slice(0, 3),
   };
 }

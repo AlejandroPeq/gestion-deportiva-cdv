@@ -24,8 +24,15 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-25', puntos: [
+    { seccion: 'app', titulo: 'Tu última conexión', texto: 'Los gestores del equipo ven cuándo abriste la app por última vez. Solo se guarda la última fecha, y tus compañeros no la ven.' },
+    { seccion: 'app', titulo: 'Quién entra en la app', texto: 'En tu cuenta, «Móviles del equipo» dice cuándo se conectó cada uno por última vez.', gestores: true },
+    { seccion: 'app', titulo: 'Todos con PIN', texto: 'Si dijiste quién eres antes de que hubiera PIN, la app te pide crearlo al abrirla. Es una sola vez. Los gestores que entran con su correo no lo necesitan.' },
+    { seccion: 'estadisticas', titulo: 'La cuenta de las cinco amarillas', texto: 'Cada 5 amarillas en liga, un partido sin jugar, y se cuentan otras 5. El total de la temporada sigue sumando. Una doble amarilla ya no pone la cuenta a cero.' },
+    { seccion: 'app', titulo: 'El equipo, en la portada', texto: 'Entre el escudo y el balón, las partículas forman a cinco compañeros al azar, con su última foto. Los ves cuando la app sabe quién eres.' },
+    { seccion: 'app', titulo: 'Actualizar, sin quedarse a la espera', texto: 'Al tocar «Actualizar», el escudo se va llenando hasta que la versión nueva está lista. Lo verás a partir de la próxima actualización.' },
+    { seccion: 'partidos', titulo: 'Los sancionados del rival', texto: 'Arriba en la Previa y en su PDF: quién no puede jugar, quién está sin confirmar y quién está a una amarilla de perderse el siguiente. Sale de las tarjetas de sus actas.' },
     { seccion: 'partidos', titulo: 'Mira quién ve el partido contigo', texto: 'Mientras se juega, debajo del marcador salen las fotos de quienes lo siguen en directo. Tócalas para ver sus nombres.' },
-    { seccion: 'app', titulo: 'Sin mensajes ni conectados', texto: 'Los mensajes entre compañeros y las fotos de quién está en la app se han quitado. Inicio queda más limpio y nadie ve cuándo entras.' },
+    { seccion: 'app', titulo: 'Sin mensajes ni conectados', texto: 'Los mensajes entre compañeros y las fotos de quién está en la app se han quitado. Inicio queda más limpio.' },
     { seccion: 'app', titulo: 'Inicio, más corto', texto: 'El último partido ocupa una sola fila, y lo de casa y fuera está en Datos, en «Localía».' },
     { seccion: 'partidos', titulo: 'Si falta la convocatoria, se nota', texto: 'En Inicio, la ficha del próximo partido lleva un reloj que late hasta que pones la hora y la publicas.', gestores: true },
     { seccion: 'cuotas', titulo: 'Recortes que no se notan', texto: 'En Studio, los jugadores salen enteros, con su pelo, sus manos y el balón, sin el verde del césped. Y cogen la luz y el color del cartel. Si una foto no se recorta bien, la app te avisa.', gestores: true },
@@ -110,7 +117,7 @@ export const NOVEDADES = [
     { seccion: 'partidos', titulo: 'Recorta y gira antes de subir', texto: 'Al elegir las fotos, toca una para quedarte con lo importante. La app les baja el peso casi sin perder calidad y te dice cuánto han adelgazado.', gestores: true },
     { seccion: 'plantilla', titulo: 'Sancionados por tarjetas', texto: 'La doble amarilla cuenta como roja y la app calcula quién se pierde el siguiente partido, por doble amarilla o por llegar a 5. Lo verás en su ficha.' },
     { seccion: 'partidos', titulo: 'La sanción, al convocar', texto: 'El sancionado por tarjetas sale como no disponible, con el motivo. Con una roja directa, apunta en su ficha una baja por sanción cuando la RFFM diga los partidos.', gestores: true },
-    { seccion: 'estadisticas', titulo: 'Cuántas amarillas te quedan', texto: 'En Datos y en cada ficha, las que lleva cada uno hacia las 5. Después de la sanción, o de una doble amarilla, se empieza de cero.' },
+    { seccion: 'estadisticas', titulo: 'Cuántas amarillas te quedan', texto: 'En Datos y en cada ficha, las que lleva cada uno hacia las 5. Después de la sanción se cuentan otras 5.' },
     { seccion: 'partidos', titulo: 'La indumentaria del portero', texto: 'En la convocatoria, jugador y portero salen juntos: toca al de detrás para verlo delante. Si eres portero, se abre por la tuya.' },
     { seccion: 'partidos', titulo: 'Lo que falta para convocar', texto: 'Al preparar la convocatoria, un círculo junto al título avanza con la hora, el lugar, los convocados y la indumentaria. Tócalo para ver lo que falta e ir a cada paso.', gestores: true },
     { seccion: 'partidos', titulo: 'Más ropa, por si acaso', texto: 'Si hay dudas con el color, toca «Añadir por si acaso» y marca las camisetas, los pantalones o las medias de repuesto. Vale solo para esa convocatoria.', gestores: true },

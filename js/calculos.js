@@ -157,7 +157,7 @@ function sancionesTarjetas(e, jugadorId) {
       if (cola.length) fuera.set(p.id, cola.shift());
       const x = suyas.get(p.id);
       if (!x || !jugados([p]).length) continue;
-      if (x.amarillas >= 2) { dobles++; if (R.dobleReinicia) amarillas = 0; poner('DOBLE', dobles >= R.reincidencia.dobles ? R.reincidencia.partidos : R.partidosDoble); }
+      if (x.amarillas >= 2) { dobles++; poner('DOBLE', dobles >= R.reincidencia.dobles ? R.reincidencia.partidos : R.partidosDoble); }
       else if (x.roja) poner('ROJA', 1);
       // En el último partido de la temporada, completar el ciclo no tiene sanción.
       const quedan = () => lista.some(o => o.temporada === p.temporada && o !== p && (o.estado === 'APLAZADO' || aFecha(o.fecha) > aFecha(p.fecha)));
@@ -177,10 +177,7 @@ export function proximasSanciones(e, jugadorId) {
 export function cicloAmarillas(e, jugadorId) {
   const orden = jugados(deLiga(partidosTemporada(e))), tope = SANCION_TARJETAS.amarillas;
   const suyas = new Map(e.participaciones.filter(x => x.jugador_id === jugadorId && x.convocado).map(x => [x.partido_id, x]));
-  const van = orden.reduce((n, p) => {
-    const x = suyas.get(p.id);
-    return paraCiclo(x) ? n + 1 : x?.amarillas >= 2 && SANCION_TARJETAS.dobleReinicia ? 0 : n;
-  }, 0) % tope;
+  const van = orden.filter(p => paraCiclo(suyas.get(p.id))).length % tope;
   return { van, tope, texto: rellenar(SANCION_TARJETAS.textos.ciclo, { van, n: tope }) };
 }
 export const notaCiclo = () => rellenar(SANCION_TARJETAS.textos.nota, { n: SANCION_TARJETAS.amarillas });

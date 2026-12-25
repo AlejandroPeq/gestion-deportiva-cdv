@@ -234,7 +234,7 @@ function disciplina(ps) {
   const conCiclo = deLiga(ps).length > 0; // en los amistosos no hay ciclo
   const fila = x => {
     const suyo = conCiclo && !x.persona.esTecnico, sancion = suyo && proximasSanciones(estado, x.persona.id)[0], ciclo = suyo && cicloAmarillas(estado, x.persona.id);
-    const pie = x.persona.esTecnico ? 'Cuerpo técnico' : sancion ? html`<span class="texto-mal">${sancion.segura ? 'Sancionado' : 'Por confirmar'}</span>` : suyo ? `${plural(x.amarillas, 'amarilla')} · ${ciclo.van} de ${ciclo.tope}` : plural(x.partidos, 'partido');
+    const pie = x.persona.esTecnico ? 'Cuerpo técnico' : sancion ? html`<span class="texto-mal">${sancion.segura ? 'Sancionado' : 'Por confirmar'}</span>${x.amarillas > 0 && ` · ${plural(x.amarillas, 'amarilla')}`}` : suyo ? `${plural(x.amarillas, 'amarilla')} · ${ciclo.van} de ${ciclo.tope}` : plural(x.partidos, 'partido');
     const dentro = html`${avatar(x.persona)}<span><span><strong>${alias(x.persona)}</strong><small>${pie}</small></span>
       <span class="dt-cartulinas">${Array.from({ length: x.rojas }, () => html`<i class="tarjeta roja"></i>`)}${suyo ? huecosAmarillas(ciclo) : Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla"></i>`)}</span></span>`;
     return html`<li aria-label="${alias(x.persona)}: ${[x.amarillas && plural(x.amarillas, 'amarilla'), x.rojas && plural(x.rojas, 'roja')].filter(Boolean).join(' y ')}">${x.persona.id ? html`<a href="${rutaFicha(x.persona)}">${dentro}</a>` : html`<a>${dentro}</a>`}</li>`;

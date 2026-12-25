@@ -5,12 +5,13 @@ import { sinHora, resultado } from '../calculos.js';
 import { nombreEquipo, destino, lugar, capitalizar } from '../vistas/comunes.js';
 import { cifra, pc } from '../inteligencia/piezas.js';
 import { papel, puntos, ZONAS, VAN, resumenDe } from './masdatos.js';
+import { enumerar, rellenar, sinNadie } from './sanciones.js';
 import { ANCHO } from '../pdf.js';
 import { g, M, UTIL, C, nuevaPagina, membrete, caja, txt, lineas, pies, componer, ensenar } from '../papel.js';
 
 const ROSA = '#e5486a', PASTEL = '#cfd9ff', PASTEL_ROSA = '#f9cdd7';
 const RES = { V: C.azul, E: '#8b93ad', D: ROSA };
-const HUECO = 12, MEDIO = (UTIL - HUECO) / 2;
+const ALTO_MINUTOS = 192, HUECO = 12, MEDIO = (UTIL - HUECO) / 2;
 
 const imagen = src => new Promise(si => { if (!src) return si(null); const i = new Image(); i.onload = () => si(i); i.onerror = () => si(null); i.src = src; });
 const saldo = x => `${plural(x.v, 'victoria')}, ${plural(x.e, 'empate')} y ${plural(x.d, 'derrota')}`;
@@ -64,7 +65,7 @@ function claves(a, y) {
 }
 
 function minutos(a, y) {
-  const t = a.tramos, h = 192, max = Math.max(1, ...t.tramos.flatMap(x => [x.favor, x.contra])), total = k => t[k][0] + t[k][1];
+  const t = a.tramos, h = ALTO_MINUTOS, max = Math.max(1, ...t.tramos.flatMap(x => [x.favor, x.contra])), total = k => t[k][0] + t[k][1];
   bloque('Cuándo marca y cuándo encaja', M, y, UTIL, h, C.azul, a.cs.length < a.ps.length ? `Se sabe el minuto en ${a.cs.length} de ${a.ps.length} partidos` : `En ${plural(a.cs.length, 'partido')}`);
   const x0 = M + 78, w = (UTIL - 92) / t.tramos.length, eje = y + 104, alto = 54;
   txt('Marca', M + 14, eje - 28, { cuerpo: 9.5, peso: 600, color: C.azul }); txt(plural(total('favor'), 'gol', 'goles'), M + 14, eje - 17, { cuerpo: 8, color: C.suave });
@@ -119,24 +120,48 @@ function ultimos(a, x, y, h) {
     yy += 39;
   });
 }
+const altoEquipo = a => 46 + Math.ceil(a.habituales.length / 2) * 27;
 function equipo(a, y) {
-  const filas = Math.ceil(a.habituales.length / 2), bajas = a.sancionados.slice(0, 4), h = 46 + filas * 27 + (bajas.length ? 14 + bajas.length * 14 : 0);
+  const filas = Math.ceil(a.habituales.length / 2), h = altoEquipo(a);
   let yy = bloque('Con quién suele salir', M, y, UTIL, h, C.azul, a.dibujo ? P.dibujo.corto.replace('{dibujo}', a.dibujo.nombre) : '');
   a.habituales.forEach((j, i) => {
     const x = M + 14 + Math.floor(i / filas) * (UTIL / 2), v = yy + (i % filas) * 27, fin = x + UTIL / 2 - 28;
     ficha(j.dorsal ?? '–', x, v, j.portero ? C.texto : PASTEL, j.portero ? '#fff' : C.texto, 19);
     txt(j.nombre, x + 27, v + 8, { cuerpo: 10, peso: 600, max: 150 });
-    txt(j.portero ? 'Portero' : [j.goles && plural(j.goles, 'gol', 'goles'), j.amarillas && plural(j.amarillas, 'amarilla'), j.rojas && plural(j.rojas, 'roja')].filter(Boolean).join(' · ') || plural(j.partidos, 'partido'), x + 27, v + 18.5, { cuerpo: 8, color: C.suave });
+    const fuera = a.sanciones?.seguros.some(s => s.id === j.id);
+    txt(fuera ? 'Sancionado' : j.portero ? 'Portero' : [j.goles && plural(j.goles, 'gol', 'goles'), j.amarillas && plural(j.amarillas, 'amarilla'), j.rojas && plural(j.rojas, 'roja')].filter(Boolean).join(' · ') || plural(j.partidos, 'partido'), x + 27, v + 18.5, { cuerpo: 8, color: fuera ? ROSA : C.suave });
     for (let n = 0; n < a.recientes; n++) caja(fin - (a.recientes - n) * 9, v + 6, 6.5, 6.5, 3.25, n < j.ultimos ? C.azul : C.linea);
   });
-  yy += filas * 27 + 8;
-  if (bajas.length) { rotulo('No estarán por tarjetas', M + 14, yy + 4, ROSA); yy += 6; for (const s of bajas) { yy += 14; txt(`${s.jugador.nombre}: ${s.texto.charAt(0).toLowerCase()}${s.texto.slice(1)}`, M + 14, yy, { cuerpo: 9.5, max: UTIL - 28 }); } }
+  return y + h + HUECO;
+}
+/** Con quién no cuenta: cada grupo, con sus nombres y el motivo, y debajo de dónde sale y qué falta. */
+function sanciones(s, y) {
+  const T = P.sanciones, contra = x => ({ dia: dia(x.fecha), rival: nombreEquipo(x.rival) }), previo = s.previos.at(-1), l = [];
+  const grupo = (k, texto, color) => s[k].forEach((x, i) => l.push({ grupo: i ? '' : T.grupos[k], color, j: x.jugador, lineas: lineas(texto(x), UTIL - 290, 8.5) }));
+  grupo('seguros', x => x.texto, ROSA); grupo('posibles', x => x.texto, C.texto);
+  grupo('antes', x => rellenar(T.cumple, { motivo: x.texto, ...contra(x.partido) }), C.azul); grupo('alLimite', x => `Lleva las de la ${x.texto}`, C.azul);
+  const pie = [s.alLimite.length && (previo ? rellenar(T.limiteAntes, contra(previo)) : T.limite), s.faltan.length && rellenar(T.faltan[s.faltan.length > 1 ? 1 : 0], { actas: enumerar(s.faltan.map(x => `J${x.jornada}`)) }),
+    s.previos.length && rellenar(T.previos, { lista: enumerar(s.previos.map(x => `${nombreEquipo(x.rival)} (${dia(x.fecha)})`)) }), s.actas ? rellenar(T.fuente, { n: s.actas }) : T.sinActas].filter(Boolean).flatMap(t => lineas(t, UTIL - 28, 8));
+  const nadie = s.actas && !s.seguros.length, alto = x => Math.max(18, x.lineas.length * 11 + 7), h = 42 + (nadie ? 17 : 0) + l.reduce((n, x) => n + alto(x), 0) + pie.length * 10.5;
+  let yy = bloque(T.titulo, M, y, UTIL, h, ROSA) + 4;
+  if (nadie) { txt(sinNadie(s), M + 14, yy + 6, { cuerpo: 10, peso: 600 }); yy += 17; }
+  for (const x of l) {
+    if (x.grupo) txt(x.grupo, M + 14, yy + 6, { cuerpo: 8.5, peso: 600, color: x.color, max: 112 });
+    ficha(x.j.dorsal ?? '–', M + 130, yy - 5, x.color === ROSA ? ROSA : PASTEL, x.color === ROSA ? '#fff' : C.texto, 15);
+    txt(x.j.nombre, M + 151, yy + 6, { cuerpo: 10, peso: 600, max: 118 });
+    x.lineas.forEach((t, n) => txt(t, M + 276, yy + 6 + n * 11, { cuerpo: 8.5, color: C.suave }));
+    yy += alto(x);
+  }
+  pie.forEach((t, n) => txt(t, M + 14, yy + 6 + n * 10.5, { cuerpo: 8, color: C.suave }));
   return y + h + HUECO;
 }
 /** El planteamiento: hasta cuatro ideas en dos columnas, cada una con su dato. */
-function plan(a, y) {
+function medirPlan(a) {
   const w = MEDIO - 48, altos = a.plan.map(x => 15 + lineas(x.detalle, w, 8.5).length * 11), filas = Math.ceil(a.plan.length / 2), alto = f => Math.max(altos[f * 2], altos[f * 2 + 1] ?? 0) + 9;
-  const h = 38 + Array.from({ length: filas }, (_, f) => alto(f)).reduce((s, n) => s + n, 0);
+  return { w, filas, alto, h: 38 + Array.from({ length: filas }, (_, f) => alto(f)).reduce((s, n) => s + n, 0) };
+}
+function plan(a, y) {
+  const { w, filas, alto, h } = medirPlan(a);
   let yy = bloque(P.titulos.plan, M, y, UTIL, h);
   for (let f = 0; f < filas; f++) {
     for (const i of [f * 2, f * 2 + 1]) {
@@ -242,15 +267,26 @@ function notas(y, fin) {
 async function dibujar(p, a, escudo) {
   const suyo = await imagen(CARTEL.rivales[p.rffm_rival]), FIN = 796;
   nuevaPagina();
-  let y = claves(a, portada(p, a, suyo, cabecera(p, escudo)));
-  if (a.cs.length) y = minutos(a, y);
-  if (a.plan.length) y = plan(a, y);
-  if (a.compara.length && y + 46 + a.compara.length * 24 <= FIN) { comparacion(a, y); a = { ...a, compara: [] }; }
+  // Lo que no cabe en una página pasa a la siguiente.
+  const sitio = (y, h) => { if (y + h <= FIN) return y; nuevaPagina(); return cabecera(p, escudo); };
+  let y = portada(p, a, suyo, cabecera(p, escudo));
+  if (a.sanciones) y = sanciones(a.sanciones, y);
+  y = claves(a, y);
+  let conPlan = a.plan.length > 0;
+  if (conPlan && y + medirPlan(a).h <= FIN) { y = plan(a, y); conPlan = false; } // antes que los minutos: es lo que se lleva al partido
+  let conMinutos = a.cs.length > 0;
+  if (conMinutos && y + ALTO_MINUTOS <= FIN) { y = minutos(a, y); conMinutos = false; }
+  let conCompara = a.compara.length > 0;
+  const comparar = (y, tope) => { if (!conCompara || y + 46 + a.compara.length * 24 > tope) return y; conCompara = false; return comparacion(a, y); };
+  comparar(y, FIN);
   nuevaPagina();
   y = cabecera(p, escudo);
-  if (a.compara.length) y = comparacion(a, y);
+  if (conPlan) y = plan(a, y);
+  if (conMinutos) y = minutos(a, y);
   const h = 40 + Math.max(1, a.ultimos.length, a.goleadores.length) * 39;
-  if (a.conActa.length) { goleadores(a, M, y, h); ultimos(a, M + MEDIO + HUECO, y, h); y = equipo(a, y + h + HUECO); } else { ultimos(a, M, y, h); y += h + HUECO; }
+  y = sitio(y, h);
+  if (a.conActa.length) { goleadores(a, M, y, h); ultimos(a, M + MEDIO + HUECO, y, h); y = equipo(a, sitio(y + h + HUECO, altoEquipo(a))); } else { ultimos(a, M, y, h); y += h + HUECO; }
+  y = comparar(y, FIN);
   if (!a.mas.plantilla) y = inusuales(a.mas, y, FIN);
   else {
     nuevaPagina();
@@ -266,6 +302,7 @@ async function dibujar(p, a, escudo) {
     nuevaPagina();
     y = todos(m, cabecera(p, escudo));
   }
+  if (conCompara) y = comparar(sitio(y, 46 + a.compara.length * 24), FIN);
   notas(y, FIN - 6);
   pies(`${CLUB.siglas} · Previa de ${nombreEquipo(p.rival)} · ${plural(a.ps.length, 'partido')} de liga, datos de la RFFM · ${dia(diaISO())}`);
 }

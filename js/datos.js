@@ -103,6 +103,9 @@ const deCuenta = d => ({ usuario: estado.usuario.id, persona: dueno(d), superusu
 const oyentes = new Set();
 export const alCambiar = f => oyentes.add(f);
 export const avisar = () => oyentes.forEach(f => f());
+/** Como alCambiar, pero tras cada lectura buena, aunque no traiga nada nuevo: entonces ya se sabe qué dice hoy la base de datos. */
+const lectores = new Set();
+export const alLeer = f => lectores.add(f);
 
 // Entrenamientos (js/entrenos/datos.js): solo para editores. Se recuerda si este móvil los tiene
 // guardados para poder abrirlos sin conexión, y se borran al salir o al dejar de ser editor.
@@ -321,7 +324,7 @@ export const movil = id => estado.jugador_moviles.find(m => dueno(m) === id);
 export const movilesConAvisos = async () => new Map((await rpc('moviles_con_avisos')).map(f => [dueno(f), f.personales]));
 /**
  * Une este móvil a un jugador o a alguien del cuerpo técnico, para siempre salvo que un gestor lo desbloquee, y guarda su PIN.
- * Sin PIN solo se usa con quien ya estaba elegido aquí antes de que existiera. Devuelve desde cuándo.
+ * Sin PIN no une a nadie: solo confirma que ese nombre ya era de este móvil. Devuelve desde cuándo.
  */
 export async function reclamarJugador(id, pin) {
   const r = pin ? await rpc('reclamar_jugador', { ...quienEs(id), p_llave: llave(), p_pin: pin })
@@ -342,6 +345,17 @@ export async function ponerPin(id, pin, actual) {
   if (r?.error) throw new Error(r.error); // PIN incorrecto o en espera: el intento ya ha contado
   ponerMovil(id, { ...movil(id), pin_at: r?.pin_at ?? r });
 }
+/** Quien usa este móvil dice que no es esa persona: su nombre queda libre. Solo si aún no tiene PIN; con él, lo desbloquea un gestor. */
+export async function soltarNombre(id) {
+  if (!await rpc('soltar_nombre', { p_jugador: null, p_tecnico: null, ...quienEs(id), p_llave: llave() })) {
+    throw new Error('No se ha podido dejar libre ese nombre. Pide a un gestor que lo desbloquee.');
+  }
+  ponerMovil(id, null);
+}
+/** Apunta que quien usa este móvil, o esta cuenta, acaba de abrir la app (js/visita.js). */
+export const apuntarVisita = () => rpc('apuntar_visita', { p_llave: llaveSiHay() });
+/** Gestores: la última vez que entró cada uno. Map de id a { cuando, exacta }. */
+export const ultimasVisitas = async () => new Map((await rpc('ultimas_visitas')).map(f => [dueno(f), { cuando: f.visto_at, exacta: f.exacta }]));
 /** Un gestor deja libre a alguien para que se elija en otro móvil. */
 export async function desbloquearJugador(id) {
   await rpc('desbloquear_movil', { p_jugador: null, p_tecnico: null, ...quienEs(id) }); // si ya estaba libre, también vale
@@ -402,6 +416,7 @@ async function leerTodo() {
     Object.assign(estado, { cargado: true, sinConexion: false, actualizado: ultima });
     guardarCache();
     if (!estabaBien || previa !== huella()) avisar();
+    lectores.forEach(f => f());
   } catch (e) {
     console.warn('No se han podido cargar los datos', e);
     estado.sinConexion = true;

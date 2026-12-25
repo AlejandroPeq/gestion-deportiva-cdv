@@ -67,7 +67,7 @@ js/
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
   inteligencia/         Inteligencia deportiva (pestaña de Datos, solo gestores). Cuentas sin pantalla: calculos.js (equipo y ADN), simular.js (tabla y finales) y plantel.js (vestuario). Pantallas: equipo, simulador, vestuario y adn. Todo se ajusta en `INTELIGENCIA` (config.js)
-  previa/               Previa del rival: boton.js (dónde y a quién le sale), datos.js (pide sus actas), calculos.js y detalle.js (cuentas sin pantalla; reutilizan las de inteligencia/), masdatos.js (lo que se despliega en «Al detalle») y hoja.js (el PDF). Pantalla: js/vistas/previa.js. Todo se ajusta en `PREVIA` (config.js)
+  previa/               Previa del rival: boton.js (dónde y a quién le sale), datos.js (pide sus actas), calculos.js y detalle.js (cuentas sin pantalla; reutilizan las de inteligencia/), sanciones.js (quién no puede jugar por tarjetas), masdatos.js (lo que se despliega en «Al detalle») y hoja.js (el PDF). Pantalla: js/vistas/previa.js. Todo se ajusta en `PREVIA` (config.js)
   juegos/               Desafíos. Apuestas de la jornada: liga.js (lo que dice la base de datos y guardar), apuesta.js (la pantalla común) y campo.js. Reglas sin pantalla: base.js (azar del día, partidas y marcas), quien.js, cara.js, entrenador.js y reto.js. Piezas y tarjeta de Inicio: piezas.js e inicio.js. Imagen para compartir: compartir.js e imagen.js. Las pantallas, en js/vistas/juegos*.js y juego-*.js
   camisetas.js          Las camisetas con dorsal del once, en azul o blanco según la convocatoria (`CAMISETAS_ONCE`)
   menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
@@ -77,9 +77,11 @@ js/
   marca.js              Cambia los azules de la app por el color de la marca
   graficos.js           Gráficos en SVG
   fluido.js, particulas.js      Fondo animado y partículas de la portada (WebGL)
+  retratos.js, retratos-tarea.js   Los futbolistas de la portada: quién pide sus puntos y quién los calcula desde su foto
   tiras.js              Selectores de opciones: centra la elegida y desliza su marca
   formularios.js, fecha.js      Altas, ediciones y selector de fecha y hora
   avisos.js, identidad.js       Notificaciones y «¿Quién eres?»
+  visita.js                     Apunta la última conexión de quien usa la app (`ULTIMA_CONEXION`)
   personas.js                   La lista para elegir a una persona («¿Quién eres?», multas, bajas, «Viene con»): pestañas, líneas y buscador (`LISTA_PERSONAS`)
   disponibilidad.js     Quién puede ir a partidos y entrenos: tarjetas y respuestas
   lista.js              Pasar lista en un entreno y en un partido, con sus multas (css/lista.css)
@@ -88,6 +90,7 @@ js/
   recortes.js, recortes-tarea.js   Fotos de los jugadores sin su fondo: quién las pide y quién las recorta
   fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor, subida, recorte y reducción (preparar.js). Gestión de las de un partido: vistas/fotos-partido.js
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
+  carga.js              Pantalla de carga al actualizar. No es un módulo: va en la cabecera de index.html
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
   cartel.js, cartel/    Imágenes para redes: diseñador (disenador.js; lo abren vistas/imagenes.js y, desde Alineación, cartel.js), datos (datos.js), qué diseños hay (indice.js, con las reglas de indice-reglas.js, que también usa herramientas/indice-carteles.mjs al publicar), lectura de plantillas (disenos.js), las imágenes sueltas (suelta.js), la ventana para elegir a la persona y corregir el recorte (recorte.js), piezas (piezas.js), lápiz (lienzo.js) y fotos (figuras.js: pide a figuras-tarea.js, en otro hilo, que quite el fondo y aplique el efecto; figuras-tarea.js abre a su vez varios hilos con los modelos, `CARTEL.hilos`; tinta.js, los cálculos por píxel) y por dónde va cada foto, con su porcentaje y los segundos que quedan (avance.js, con los pasos de `CARTEL.avance`). Los modelos del recorte están en resources/recorte, no entran en `ARCHIVOS` de sw.js y se guardan aparte. Todo se ajusta en `CARTEL` (config.js); los diseños son los ficheros de resources/carteles, con su LEEME.md
@@ -208,14 +211,15 @@ Las ventanas con campos se abren con `hoja()` de `js/ui.js`, que ya sube la vent
 
 **Inteligencia deportiva** (`js/vistas/inteligencia.js`) no pide datos propios: usa `estado`, `sesiones()` y `goles_partido`, la tabla con el minuto de cada gol, que rellena `sync-rffm` con `cargar_goles_rffm()`. Sin esa tabla, el ADN esconde lo que depende de los minutos. El simulador vive en memoria: ni la base de datos ni `localStorage`.
 
-**Previa del rival** (`#/partido/<id>/rival`; la ve todo el equipo, o solo los gestores con `PREVIA.jugadores: false`; `/previa` es la pestaña Partido de uno ya jugado). La tabla y los resultados del grupo ya están en `estado`. Las actas del rival (`liga_jugadores`, `liga_goles` y el dibujo, en `partidos_liga`, que es el campo `esquema` del acta tal cual y solo orientativo) se piden al abrirla. Las guarda `sync-rffm` con `cargar_rivales_rffm()`: las de los `RIVALES` próximos rivales que falten y, durante `REPASO_DIAS`, las recién leídas otra vez, por si las corrigen. Presenta los partidos del rival con la forma de los nuestros para usar las mismas cuentas que Inteligencia deportiva. Las sanciones por tarjetas solo salen si están todas sus actas. El planteamiento sale de lo mismo que «Dónde hacerle daño» y «Con qué tener cuidado», con las frases de `PREVIA.plan`. El minuto de un cambio se deduce de los minutos del suplente. Los resultados inusuales comparan con la clasificación de antes de cada partido, rehecha con los resultados del grupo. La edad media es la de toda la plantilla que publica la RFFM (`equipos.edad_media`, con `edad_jugadores`): la calcula `sync-rffm` con la ficha de cada jugador, la renueva cada seis días (`EDAD_DIAS`) y la guarda `cargar_edades_rffm()`; la de cada jugador rival no se guarda. `edad_local` y `edad_visitante`, en `partidos_liga`, ya no se usan. Sin actas, enseña lo que sale de los resultados y lo dice.
+**Previa del rival** (`#/partido/<id>/rival`; la ve todo el equipo, o solo los gestores con `PREVIA.jugadores: false`; `/previa` es la pestaña Partido de uno ya jugado). La tabla y los resultados del grupo ya están en `estado`. Las actas del rival (`liga_jugadores`, `liga_goles` y el dibujo, en `partidos_liga`, que es el campo `esquema` del acta tal cual y solo orientativo) se piden al abrirla. Las guarda `sync-rffm` con `cargar_rivales_rffm()`: las de los `RIVALES` próximos rivales que falten y, durante `REPASO_DIAS`, las recién leídas otra vez, por si las corrigen. Presenta los partidos del rival con la forma de los nuestros para usar las mismas cuentas que Inteligencia deportiva. La RFFM no publica las sanciones: `js/previa/sanciones.js` las calcula con las tarjetas de las actas y el Reglamento Disciplinario (cinco amarillas o doble amarilla, un partido; se cumplen por el orden en que se juegan). Donde hay duda, porque falta un acta o el reglamento no lo aclara, prueba todas las posibilidades, descarta las que contradice quién jugó después y solo dice «No pueden jugar» si todas coinciden. Una roja directa va siempre en «Sin confirmar», porque los partidos los decide el Comité. Las actas que faltan se nombran. El planteamiento sale de lo mismo que «Dónde hacerle daño» y «Con qué tener cuidado», con las frases de `PREVIA.plan`. El minuto de un cambio se deduce de los minutos del suplente. Los resultados inusuales comparan con la clasificación de antes de cada partido, rehecha con los resultados del grupo. La edad media es la de toda la plantilla que publica la RFFM (`equipos.edad_media`, con `edad_jugadores`): la calcula `sync-rffm` con la ficha de cada jugador, la renueva cada seis días (`EDAD_DIAS`) y la guarda `cargar_edades_rffm()`; la de cada jugador rival no se guarda. `edad_local` y `edad_visitante`, en `partidos_liga`, ya no se usan. Sin actas, enseña lo que sale de los resultados y lo dice.
 
 **Los permisos están en la base de datos**, no en la app:
 
 - **Leer:** cualquiera puede leer lo público. Las bajas, los entrenos y la disponibilidad, solo los gestores. Los borradores (convocatorias y eventos sin publicar), también.
 - **Fotos de los partidos:** la lista la da `fotos_partidos()` a los gestores y a quien demuestra con su llave que es un jugador. Los ficheros están en un almacén público con nombres que no se pueden adivinar: quien reciba la dirección de una foto puede abrirla.
 - **Escribir:** solo los usuarios de la tabla `editores`.
-- **Los jugadores no tienen cuenta.** Su móvil guarda una llave y la base de datos, su huella. Todo lo que hacen pasa por funciones que la comprueban (`comprobar_llave()`), y solo pueden cambiar lo suyo. Un PIN sirve para pasar el jugador a otro móvil. Para cambiarlo hay que saber el actual (`cambiar_pin()`): la llave sola no basta.
+- **Los jugadores no tienen cuenta.** Su móvil guarda una llave y la base de datos, su huella. Todo lo que hacen pasa por funciones que la comprueban (`comprobar_llave()`), y solo pueden cambiar lo suyo. Un PIN sirve para pasar el jugador a otro móvil. Para cambiarlo hay que saber el actual (`cambiar_pin()`): la llave sola no basta. Es obligatorio (`PIN` en `js/config.js`): a quien se unió antes de que existiera se le abre al entrar una ventana que no se cierra sin crearlo (`pinObligatorio()`, en `js/identidad.js`), salvo que falle el guardado. Con «No soy yo», `soltar_nombre()` deja libre el nombre, solo desde ese móvil y mientras no tenga PIN. Sin PIN, `reclamar_jugador()` no une a nadie.
+- **La última conexión** de cada uno (`ULTIMA_CONEXION` en `js/config.js`, `js/visita.js`): `apuntar_visita()` pisa `visto_at` en `jugador_moviles` o, con cuenta de gestor, en `editores`. No hay historial. Esa columna no se puede leer desde la app: solo la da `ultimas_visitas()`, a los gestores. De antes de que se apuntara usa cuándo se eligió, puso su PIN o confirmó sus avisos, con `exacta` a false.
 - **El cuerpo técnico se identifica igual**, con la misma llave y el mismo PIN, y no da permisos de gestor: se puede ser las dos cosas en un móvil. No son jugadores: cada fila lleva `jugador_id` o `tecnico_id` (`de_jugador` o `de_tecnico` en felicitaciones y regalos). Las funciones que pueden usar tienen una segunda versión con `p_tecnico` en lugar de `p_jugador`; las que no la tienen son solo de jugadores (convocatoria, disponibilidad, votos de eventos, ropa, foto y nacimiento). En la app su id es `t` y su número: `miJugador()` da solo jugadores, `miTecnico()` solo técnicos y `miPersona()` el que sea; `persona()`, `dueno()` y `quienEs()` están en `js/datos.js`.
 - **El superusuario** (`editores.superusuario`, uno como mucho) es el único que da y quita gestores y dice quién es cada cuenta: `dar_gestor()`, `quitar_gestor()` y `corregir_cuenta()`, que miran `es_superusuario()`. En lo demás puede lo mismo que los otros. Se nombra en `supabase/2_tu_equipo.sql`; desde la app nadie puede nombrar a otro ni tocar su cuenta, y lo asegura el disparador `editores_superusuario`. Su pantalla es `js/gestores.js`. Crear un usuario o cambiar la contraseña de otro necesita la clave secreta: lo hace la Edge Function `gestores`, que antes comprueba con la sesión de quien llama que es él.
 - **Los gestores se identifican con su cuenta**, sin llave ni PIN y en todos sus dispositivos. `editores.jugador_id` o `editores.tecnico_id` dice quién es cada uno. Lo elige una vez (`vincular_cuenta()`); después solo lo cambia el superusuario (`corregir_cuenta()`). `comprobar_llave()` acepta la llave del móvil o la sesión de esa cuenta: es el único sitio donde se mira, así que una función nueva que la llame ya sirve para los dos. En la app, `estado.cuenta` manda sobre la llave del móvil (`porCuenta()`, en `js/identidad.js`). Al unir la cuenta, un disparador (`soltar_movil_cuenta()`) borra el móvil con PIN de esa persona. Los móviles se sueltan con `desbloquear_movil()` y no borrando la fila: PostgREST pide siempre la clave de lo que borra, y la de `jugador_moviles` es la huella, que no se puede leer.
@@ -246,15 +250,23 @@ Qué guarda cada tabla y cómo se relacionan está en el [manual](MANUAL.html#da
 
 Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe en la copia publicada y crea una etiqueta. Los móviles detectan la versión nueva y enseñan las novedades. En local la versión siempre es «desarrollo».
 
+Al tocar «Actualizar» sale la pantalla de carga (`js/carga.js`, ajustes en `ACTUALIZACION`). Pasa por dos páginas: la abre la versión antigua y, tras recargar, la nueva la vuelve a poner antes del primer fotograma con lo guardado en `sessionStorage` (`cdv:actualizando`: hora del toque, versión, avance, escudo y ajustes).
+
+- **Avance:** son pasos reales: el service worker activándose, activado, los ficheros del arranque según llegan y la app pintada (`yaSeVe()`, en `js/actualizar.js`).
+- **Al tocar no se pide nada a la red ni al service worker:** el escudo se trae antes (`preparar()`). Una petición justo entonces puede retrasar varios segundos el cambio. Por si acaso, se repite `activar` hasta que empieza.
+- **La espera:** Chrome tarda alrededor de un segundo en activar la versión nueva, y eso no depende de la app. Si el aviso del cambio no llega, se recarga a los 3 segundos.
+- **Salida:** con `tarda` se ofrece reintentar o entrar, y con `tope` se quita sola, aunque `js/app.js` no arranque.
+
 ## 3. Qué se configura y dónde
 
 ### Aplicación
 
 | Fichero | Qué se cambia |
 | --- | --- |
-| `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, la portada (`PORTADA`: texto del botón y partículas: cuántas, desenfoque, polvo, humo, latido, borde del balón y tiempos), mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
+| `js/config.js` | Nombre del club y del equipo, siglas, colores, escudo, la portada (`PORTADA`: texto del botón y partículas: cuántas, desenfoque, polvo, humo, latido, borde del balón y tiempos; y `futbolistas`: quién los ve, cuántos, juntos o seguidos), mes de inicio de temporada, formación inicial, texto del horario de la RFFM y conexión con Supabase |
 | `js/config.js`, `ORDEN_POSICIONES` | En qué orden salen los jugadores en las listas. Una lista nueva se ordena con `porPlantilla` o, si sus filas llevan el jugador dentro, con `suPlantilla` (`js/calculos.js`), salvo que tenga un motivo para ir de otra forma |
 | `js/config.js`, `RECORTE` | Fotos de los jugadores sin su fondo. Ver «Las fotos de los jugadores, sin fondo» |
+| `js/config.js`, `ACTUALIZACION` | La pantalla de carga al actualizar: escudo, color, tamaño, movimiento, textos y tiempos. Ver «Versiones» |
 | `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
 | `js/config.js`, `WRAPPED` | «Tu temporada»: cuántos días sale, cuánto dura cada escena, cada edición (apagarla, fijar su día o su duración), las multas, las partículas de fondo, desde qué media es cada carta y los apodos. No necesita SQL |
 | `js/config.js`, `DIRECTO` | El partido en directo: apagarlo, cuándo se puede dar el comienzo, minutos de cada parte, cada cuánto se lee, color, celebración, quién lo está viendo (`viendo`), textos, sucesos y frases de la crónica |
@@ -348,9 +360,20 @@ Los cromos enseñan al jugador recortado y los avatares, sobre blanco. El fondo 
 - **Ajustes:** `RECORTE`, en `js/config.js`. Al cambiarlos, cada móvil rehace los suyos. Si cambias el código del recorte, sube `FORMATO` en `js/recortes-tarea.js`.
 - **Límite:** la ropa o el pelo del mismo color exacto que el fondo y pegados a él se pueden perder, como una manga negra sobre negro.
 
+### Los futbolistas de la portada
+
+Entre el escudo, el balón y el campo, las partículas forman a cinco compañeros al azar. No se repite nadie hasta que han salido todos.
+
+- **Quién sale y quién lo ve:** lo decide `futbolistas()` de `js/vistas/portada.js`. Solo jugadores en activo con foto; nunca juveniles ni quien conste como menor. Con `ven: 'identificados'`, un visitante sigue viendo las figuras de siempre y no se descarga ninguna foto.
+- **De la foto a los puntos:** `js/retratos.js` pide la foto ya sin fondo (`fotoLista()`) y `js/retratos-tarea.js`, un *worker*, encuentra la cabeza, equilibra la luz y reparte los puntos. Nada sale del móvil ni se guarda.
+- **Cuándo se salta una foto:** si el fondo no es liso, la cara es pequeña o no hay luz. Entra otro en su lugar.
+- **Fluidez:** se preparan mientras se ve la figura anterior; si no llegan, se pasa a la siguiente. Si el móvil dibuja menos de `minimo` partículas, no salen. Con «reducir movimiento» se queda el escudo.
+- **Dónde va cada cara:** `SITIOS`, en `js/retratos-tarea.js`.
+- **Ajustes:** `PORTADA.futbolistas`, en `js/config.js`.
+
 ### Quién está viendo el partido
 
-Mientras se juega, debajo del marcador salen las fotos de quienes tienen abierta la pantalla del partido en directo y cuántos son. Al tocarlas, sus nombres. Fuera de esa pantalla, la app no dice quién está conectado.
+Mientras se juega, debajo del marcador salen las fotos de quienes tienen abierta la pantalla del partido en directo y cuántos son. Al tocarlas, sus nombres. Fuera de esa pantalla, la app no dice quién está conectado; los gestores ven la última conexión de cada uno en «Móviles del equipo».
 
 - **Cómo:** `js/directo/viendo.js` usa Presence, de Supabase Realtime, con un canal por partido (`viendo:<id>`). No hay tablas ni SQL: no se guarda nada.
 - **Quién sale:** quien ha dicho quién es y el servidor lo ha confirmado en esa visita (`confirmado()`, en `js/identidad.js`). Uno mismo no se ve en su móvil. Un gestor sin nombre lo ve, pero no sale.

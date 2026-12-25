@@ -9,8 +9,26 @@ import { html, plantilla, dia, hora, aliasCorto } from '../ui.js';
 import { equipos, cuentaAtras, nombreEquipo } from './comunes.js';
 import { partidoVivo, conMarcador, textoReloj } from '../directo.js';
 import { miPersona } from '../identidad.js';
+import { F, caras, cerrar } from '../retratos.js';
 
 let motor = null;
+/** Quién sale: la plantilla, al azar y sin repetir hasta que hayan salido todos. Ni juveniles ni menores. */
+let vistos = new Set();
+async function futbolistas(n) {
+  if (!estado.cargado || (F.ven !== 'todos' && !miPersona() && !estado.esEditor)) return null;
+  const hace18 = new Date(); hace18.setFullYear(hace18.getFullYear() - 18);
+  const valen = estado.jugadores.filter(j => j.activo && !j.juvenil && j.foto_url && !(j.fecha_nacimiento && new Date(j.fecha_nacimiento) > hace18)).map(j => j.foto_url);
+  const cuantos = F.forma === 'seguidos' ? 1 : Math.min(5, F.cuantos);
+  const azar = l => l.map(u => [Math.random(), u]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+  // Primero los que aún no han salido; detrás, el resto, por si faltan o alguna foto no sirve.
+  const orden = [...azar(valen.filter(u => !vistos.has(u))), ...azar(valen.filter(u => vistos.has(u)))].slice(0, cuantos + 2);
+  const l = orden.length ? await caras(orden, cuantos, n) : null;
+  l?.urls.forEach(u => vistos.add(u));
+  if (valen.every(u => vistos.has(u))) vistos = new Set(l?.urls);
+  // En un móvil bajo, el grupo encoge un poco para no tocar el saludo.
+  if (l && cuantos > 1 && innerWidth < 700 && innerHeight < 720) for (let i = 0; i < l.puntos.length; i += 4) { l.puntos[i] *= .88; l.puntos[i + 1] = l.puntos[i + 1] * .88 + .1; l.puntos[i + 2] *= .88; }
+  return l?.puntos;
+}
 let turno = 0;
 
 /** Saludo a quien usa este móvil. Lo que tiene pendiente lo cuenta su avatar, arriba a la derecha (js/app.js). */
@@ -72,6 +90,8 @@ export default {
     if (mio !== turno) return;
     motor = enjambre(el.querySelector('.cubierta-particulas'), {
       imagen,
+      alCambiar: retrato => el.querySelector('.cubierta')?.classList.toggle('con-retrato', retrato),
+      pedirRetrato: F.activos ? futbolistas : null,
       encuadre: (w, h) => (w < 900 ? { x: w / 2, y: h * (h < 600 ? .41 : .445), radio: Math.min(w * .47, h * (h < 600 ? .19 : .22)) } : { x: w * .7, y: h * .45, radio: Math.min(w * .29, h * .42) }),
     });
   },
@@ -79,6 +99,7 @@ export default {
   desmontar() {
     turno++;
     motor?.parar();
+    cerrar();
     motor = null;
   },
 };

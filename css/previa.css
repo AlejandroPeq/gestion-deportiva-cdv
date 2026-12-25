@@ -13,10 +13,10 @@
 .pv-minutos .in-tramos i:not(:empty) { min-height: 22px; }
 
 .pv-dorsal { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--sup-3); font-size: .95rem; }
-.pv-goles li, .pv-gente li, .pv-bajas li, .pv-ultimos li, .pv-antes { display: flex; align-items: center; gap: 12px; min-height: 56px; } .pv-goles li + li, .pv-ultimos li + li { border-top: 1px solid var(--linea); }
-:is(.pv-goles, .pv-gente, .pv-bajas, .pv-ultimos) li > span, .pv-antes > span { flex: 1; min-width: 0; } :is(.pv-goles, .pv-gente, .pv-bajas, .pv-ultimos, .pv-antes) :is(strong, small) { display: block; } .pv-gente strong, .pv-ultimos strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-goles li, .pv-gente li, .pv-ultimos li, .pv-antes { display: flex; align-items: center; gap: 12px; min-height: 56px; } .pv-goles li + li, .pv-ultimos li + li { border-top: 1px solid var(--linea); }
+:is(.pv-goles, .pv-gente, .pv-ultimos) li > span, .pv-antes > span { flex: 1; min-width: 0; } :is(.pv-goles, .pv-gente, .pv-ultimos, .pv-antes) :is(strong, small) { display: block; } .pv-gente strong, .pv-ultimos strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-goles li { padding: 12px 0; } .pv-goles li:first-child { padding-top: 0; } .pv-goles li > b:last-child { font-size: 1.6rem; letter-spacing: -.04em; } .pv-goles .in-barra { margin-top: 8px; }
-.pv-gente .in-puntos { flex: none; } .pv-bajas { padding: 4px 14px; border-radius: 20px; background: rgb(255 127 152 / .13); } .pv-bajas .icono { color: var(--pierde); }
+.pv-gente .in-puntos { flex: none; }
 .pv-ultimos li > b:last-child { font-size: 1.15rem; }
 
 .pv-compara ul { display: grid; gap: 16px; } .pv-compara li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 4px; position: relative; } .pv-compara li > b { font-size: 1.15rem; line-height: 1.2; color: var(--suave); } .pv-compara li > b.manda { color: var(--texto); } .pv-compara li > b:nth-of-type(2) { grid-column: 2; grid-row: 1; text-align: right; }
@@ -38,7 +38,7 @@
 
 /* En el móvil, todo seguido y en este orden. En pantalla grande, en columnas: cada una lo suyo, sin huecos entre paneles. */
 .pv-col { display: contents; } .pv .in-panel > * { min-width: 0; }
-.pv-heroe, .pv .informe-boton { order: 1; } .pv-dano { order: 2; } .pv-cuidado { order: 3; } .pv-plan { order: 4; } .pv-minutos { order: 5; } .pv-goles { order: 6; } .pv-once { order: 7; } .pv-compara { order: 8; } .pv .in-panel.pv-ultimos { order: 9; }
+.pv-heroe, .pv .informe-boton { order: 1; } .pv-sanciones { order: 1; } .pv-dano { order: 2; } .pv-cuidado { order: 3; } .pv-plan { order: 4; } .pv-minutos { order: 5; } .pv-goles { order: 6; } .pv-once { order: 7; } .pv-compara { order: 8; } .pv .in-panel.pv-ultimos { order: 9; }
 
 @media (min-width: 744px) and (min-height: 500px) {
   .pv .in-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .pv .in-rejilla > .pv-col { display: flex; flex-direction: column; gap: var(--hueco, 16px); grid-column: auto; } .pv-col > .in-panel:last-child { flex: 1; grid-template-rows: auto 1fr; } .pv-col > .in-panel:last-child > ul:last-of-type { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; }
@@ -60,11 +60,21 @@
 }
 .pv .in-panel.pv-sin-actas { grid-template-rows: none; align-content: start; }
 .pv-nota { margin: 0; color: var(--suave); font-size: .84rem; line-height: 1.35; }
-/* Entra de una vez: aquí no se usa la entrada por piezas de las demás pantallas, que se cortaría al llegar las actas. */
-body[data-vista='partido-rival'] main.entra > * { animation: none; }
-.pv.in-entra { animation: pv-llega .35s ease-out backwards; }
+/* Sancionados: lo seguro, en rojo y relleno; lo dudoso, con borde; lo demás, sin caja. */
+.pv-sanciones section { display: grid; gap: 4px; } .pv-sanciones section + section { padding-top: 14px; border-top: 1px solid var(--linea); }
+.pv-sanciones h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .92rem; font-weight: 600; } .pv-sanciones h3 .icono { width: 18px; height: 18px; } .pv-sanciones h3 b { margin-left: auto; color: var(--suave); font-weight: 600; }
+.pv-sanciones li { display: flex; align-items: center; gap: 12px; padding: 7px 0; } .pv-sanciones li > span { flex: 1; min-width: 0; } .pv-sanciones :is(strong, small) { display: block; } .pv-sanciones section > p { margin: 0; color: var(--suave); font-size: .84rem; line-height: 1.35; }
+.pv-sanciones .pv-s-seguros, .pv-sanciones .pv-s-posibles { padding: 14px 16px 8px; border-radius: 20px; border: 1px solid rgb(255 127 152 / .35); } .pv-sanciones .pv-s-seguros { background: rgb(255 127 152 / .15); border-color: transparent; } .pv-sanciones .pv-s-seguros h3 .icono { color: var(--pierde); }
+.pv-sanciones :is(.pv-s-seguros, .pv-s-posibles) + :is(.pv-s-antes, .pv-s-alLimite) { padding-top: 0; border-top: 0; }
+.pv-nadie, .pv-aviso { display: flex; gap: 10px; margin: 0; line-height: 1.35; } .pv-aviso { color: var(--suave); font-size: .84rem; } :is(.pv-nadie, .pv-aviso) .icono { flex: none; width: 18px; height: 18px; }
+.pv-gente .fuera strong { color: var(--suave); text-decoration: line-through; } .pv-gente .fuera small { color: var(--pierde); }
+/* Entra de una vez: el cambio de pantalla ya la funde con la anterior. Nada de esto puede depender de main.entra, que se quita al
+   segundo y pico: la animación empezaría entonces y la pantalla parpadearía. */
+body[data-vista='partido-rival'] main > * { animation: none; }
+body[data-vista='partido-rival'] main > .pv-espera { animation: pv-llega .4s .3s ease-out backwards; }
+.pv-llega .pv-col > * > * { animation: pv-llega .3s ease-out backwards; } /* los paneles ocupan el sitio de los huecos y aparece lo de dentro */
 .pv-espera i { display: block; height: 220px; border-radius: 28px; background: var(--sup); } .pv-espera i:first-child { height: 300px; }
-.pv-espera { animation: pv-llega .4s .3s ease-out backwards; } .pv-espera .pv-col { animation: late 1s .7s ease-in-out infinite alternate; }
+.pv-espera .pv-col > i { animation: late 1s .7s ease-in-out infinite alternate; }
 @media (max-width: 743px) { .pv-espera .pv-col { display: grid; gap: 14px; } }
 @keyframes pv-llega { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .pv-espera, .pv.in-entra { animation: none; } }
+@media (prefers-reduced-motion: reduce) { body[data-vista='partido-rival'] main > .pv-espera, .pv-llega .pv-col > * > * { animation: none; } }

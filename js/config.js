@@ -31,6 +31,25 @@ export const MARCA = {
   logo: 'resources/iconos/icono.svg',  // escudo: cabecera, portada, cromos, PDF e icono de la pestaña
 };
 
+// ---- Pantalla de carga al actualizar ------------------------------------------------------
+// Sale al tocar «Actualizar», con el escudo que se llena según avanza, y se quita cuando la versión nueva ya se ve.
+// Los segundos se cuentan desde el toque. La pone js/carga.js y la abre js/actualizar.js.
+export const ACTUALIZACION = {
+  activo: true,        // false: solo el aviso en el botón, como antes
+  logo: MARCA.logo,    // el escudo de MARCA. Para poner otro, su ruta: SVG, PNG o WebP sin fondo
+  color: MARCA.color,  // la luz de detrás
+  alto: 168,           // alto del escudo, en píxeles
+  anima: true,         // el latido y el brillo que lo cruza. Con «reducir movimiento» en el móvil, quieto
+  latido: 2.4,         // segundos entre un latido de la luz y el siguiente
+  titulo: 'Actualizando la app',
+  fases: { activar: 'Preparando la versión nueva', abrir: 'Abriendo la app', lista: 'Todo listo' },
+  minimo: .9,          // lo menos que se ve, para que en un móvil rápido no sea un destello
+  tarda: 8,            // si pasa de aquí, se ofrece una salida
+  tope: 20,            // y al llegar aquí se quita sola, pase lo que pase
+  salida: { texto: 'Está tardando más de lo normal.', otra: 'Volver a intentarlo', entrar: 'Entrar en la app' },
+  fallo: 'No se ha podido actualizar. Puedes seguir usando la app y probar más tarde.', // si al volver sigue la versión de antes
+};
+
 // ---- Compartir enlaces ----------------------------------------------------------------
 // La imagen, el título y el texto de la vista previa están en index.html (etiquetas og:), porque WhatsApp y los demás no ejecutan la app.
 export const COMPARTIR = {
@@ -57,6 +76,23 @@ export const PORTADA = {
     borde: .8,         // brillo del borde del balón (0, sin borde luminoso)
     reposo: 4.6,       // segundos que se queda cada figura
     cambio: 1.9,       // segundos que tarda en pasar a la siguiente
+  },
+  // Entre figura y figura, compañeros al azar hechos con las mismas partículas, con la última foto de cada uno.
+  // No salen los juveniles, quien conste como menor ni quien no tenga foto o la tenga con un fondo que no sea liso.
+  futbolistas: {
+    activos: true,
+    ven: 'identificados', // quién los ve: 'identificados' (jugadores, técnicos y gestores) o 'todos'
+    forma: 'juntos',   // 'juntos' (en la misma figura; cinco, en pentágono) o 'seguidos' (uno detrás de otro)
+    cuantos: 5,        // cuántos salen entre figura y figura; juntos, hasta 5
+    estilo: 'luz',     // 'luz' (el color de la marca y blanco) o 'color' (los de la foto)
+    movil: 14000,      // partículas para las caras en el móvil: más que en el escudo, y más finas
+    ordenador: 26000,  // y en pantallas grandes
+    punto: .74,        // tamaño de cada una frente a las del escudo, en el móvil
+    puntoGrande: 1.05, // y en pantallas grandes, donde las caras ocupan más
+    reposo: 1.1,       // seguidos: segundos que se queda cada uno
+    cambio: .9,        // seguidos: segundos que tarda en llegar el siguiente
+    minimo: 8000,      // si el móvil no puede con tantas, no salen: no se les reconocería
+    relieve: .34,      // volumen al mecerse
   },
 };
 
@@ -323,6 +359,39 @@ export const LISTA_PERSONAS = {
   dorsal: true,            // el número, a la derecha de cada jugador
   enOtroMovil: 'En otro móvil',   // bajo el nombre, con el candado: lo recupera su dueño con su PIN
   conUsuario: 'Usuario editor',   // lo mismo, si esa persona entra con su correo: ni móvil ni PIN
+};
+
+// ---- El PIN de quien se identifica en un móvil (js/identidad.js) ----------------------------
+// No va con los gestores que entran con su correo: ellos no tienen PIN. En los textos, {nombre} lo rellena la app.
+export const PIN = {
+  obligatorio: true,       // quien ya había dicho quién es y no tiene PIN lo crea al abrir la app, sin poder saltárselo. Con false se puede dejar para luego
+  cadaDias: 3,             // con obligatorio: false, días hasta volver a pedirlo
+  espera: 10,              // segundos guardando sin respuesta: se ofrece entrar sin PIN
+  reintento: 30,           // si no se pudo guardar, minutos hasta volver a pedirlo con la app abierta. Al abrirla de nuevo se pide siempre
+  textos: {
+    titulo: 'Crea tu PIN',
+    para: 'Para seguir usando la app con tu nombre hace falta un PIN. Con él, nadie más puede ser {nombre}, y si cambias de móvil o se borran los datos vuelves a entrar sin ayuda de nadie.',
+    ayuda: 'De 4 a 6 cifras. Se crea una sola vez y la app no te lo pide cada día. No se lo digas a nadie.',
+    guardar: 'Guardar PIN',
+    noSoyYo: 'No soy yo',
+    suelto: 'Hecho. {nombre} queda libre: ahora elige tu nombre.',
+    luego: 'Seguir sin PIN por ahora',
+    otraVez: 'La app te lo volverá a pedir más tarde.',
+  },
+};
+
+// ---- La última conexión de cada uno, en «Móviles del equipo» (js/visita.js) ------------------
+// Solo la última fecha y hora, sin historial, y solo la ven los gestores. {cuando} lo rellena la app.
+export const ULTIMA_CONEXION = {
+  activo: true,            // con false no se apunta ni se enseña
+  cada: 15,                // minutos: como mucho se apunta una vez en ese tiempo, aunque se abra más
+  textos: {
+    exacta: 'Entró {cuando}',
+    antes: 'Entró {cuando} o después', // de antes de que se apuntara: ese día seguro que entró
+    nada: 'Última conexión: sin datos todavía',
+    // Lo que lee cada jugador en su cuenta, en «Datos».
+    datos: ['Tu última conexión', 'La ven los gestores', 'Se guarda solo la última fecha y hora en que abres la app con tu nombre'],
+  },
 };
 
 // ---- «Gestores», en la cuenta del superusuario (js/gestores.js) ----------------------------
@@ -938,17 +1007,16 @@ export const PORTEROS = {
 // Nada que ver con las multas del equipo, que están en js/normativa.js.
 // OJO: `amarillas` lo usa también el aviso al móvil: cámbialo igual en supabase/1_base_de_datos.sql (busca «Cada 5 amarillas»).
 export const SANCION_TARJETAS = {
-  amarillas: 5,            // cuántas, en partidos de liga distintos, suponen sanción. Luego se empieza de cero
+  amarillas: 5,            // cuántas, en partidos de liga distintos, suponen sanción. Luego se cuentan otras tantas; el total de la temporada sigue sumando
   partidosAmarillas: 1,    // partidos sin jugar al llegar a ellas
-  partidosDoble: 1,        // partidos sin jugar por doble amarilla. Esas dos no suman para las cinco
-  dobleReinicia: true,     // la doble amarilla pone a cero las que llevaba hacia las cinco. Está también en el SQL del aviso
+  partidosDoble: 1,        // partidos sin jugar por doble amarilla. Esas dos no suman para las cinco (artículo 40.1) ni cambian las que llevaba
   reincidencia: { dobles: 3, partidos: 2 }, // desde la tercera doble amarilla de la temporada
   textos: {
     AMARILLAS: 'Sancionado por {n} amarillas',
     DOBLE: 'Sancionado por doble amarilla',
     ROJA: 'Roja directa: sanción por confirmar', // los partidos los decide el Comité: se apuntan como baja por sanción
     ciclo: '{van} de {n} para un partido de sanción',
-    nota: 'Cada {n} en partidos de liga distintos, un partido sin jugar y vuelta a empezar. La doble amarilla es roja y pone el contador a cero.',
+    nota: 'Cada {n} en partidos de liga distintos, un partido sin jugar, y se cuentan otras {n}. El total de la temporada sigue sumando. La doble amarilla es otro partido, y sus dos no cuentan para las {n}.',
   },
 };
 
@@ -1116,6 +1184,23 @@ export const PREVIA = {
     calma: 'Jugad con calma', banquillo: 'Cuidado con sus cambios', penaltis: 'Cuidado dentro del área', bajas: 'Aprovechad sus bajas',
   },
   espera: 8,                  // segundos que se esperan las actas del rival antes de abrir la previa solo con los resultados
+  // Los sancionados del rival (js/previa/sanciones.js). La RFFM no publica las resoluciones del Comité: salen de las tarjetas de sus actas.
+  sanciones: {
+    rojaPartidos: 4,          // tras una roja directa, en cuántos partidos se le da por dudoso si no ha vuelto a jugar
+    titulo: 'Sancionados', nadie: 'Nadie, con las tarjetas de sus {n} actas.', nadieFaltan: 'Nadie en las {n} actas leídas, de {total}.', sinActas: 'No se puede saber: aún no se han leído sus actas.',
+    grupos: { seguros: 'No pueden jugar', posibles: 'Sin confirmar', antes: 'Cumplen antes y llegan', alLimite: 'A una amarilla' },
+    textos: {
+      amarillas: '{n} amarillas: {jornadas}', doble: 'Doble amarilla en la {jornada}', reincide: '{n}.ª doble amarilla, en la {jornada}: {partidos} partidos',
+      roja: 'Roja directa en la {jornada}. Los partidos los decide el Comité', rojaSigue: 'Roja directa en la {jornada} y no ha vuelto a jugar. No se sabe cuántos partidos le han puesto',
+      quizaActa: 'Lleva {n} amarillas y hay actas sin leer ({actas}). Si vio otra ahí, no puede jugar', quizaCumplida: '{motivo}. Hay actas sin leer ({actas}): puede que ya lo haya cumplido',
+      quizaCuenta: '{motivo}. La cuenta no está clara: tiene una expulsión de por medio',
+    },
+    cumple: '{motivo}. Cumple el {dia} contra {rival}',
+    limite: 'Con otra amarilla contra nosotros se pierden el siguiente.', limiteAntes: 'Si ven otra el {dia} contra {rival}, no juegan con nosotros.',
+    previos: 'Antes de nuestro partido juega contra {lista}: puede haber más sancionados.', faltan: ['Falta el acta de la {actas}: sus tarjetas no están contadas.', 'Faltan las actas de la {actas}: sus tarjetas no están contadas.'],
+    fuente: 'Calculado con las tarjetas de {n} de sus actas y el reglamento de la RFFM, que no publica las decisiones del Comité.',
+    nota: 'Cinco amarillas en partidos distintos son un partido sin jugar, y una doble amarilla, otro. Las dos de la doble no suman para las cinco. Los partidos de una roja directa los decide el Comité, y su decisión puede cambiar cualquiera de estos datos.',
+  },
   // El sistema sale del acta tal cual, y casi siempre es el mismo: se enseña aparte y nunca como un hecho. {dibujo}, {n} y {de}: cuál y en cuántas de las últimas actas.
   dibujo: { texto: 'Dibujo que figura en el acta: {dibujo}, en {n} de las últimas {de}.', nota: 'Es orientativo: la RFFM no dice en qué posición juega cada uno.', corto: 'Dibujo que figura en el acta: {dibujo} (orientativo)' },
   tarda: 'Sus actas están tardando en llegar. Lo demás ya se puede ver.',

@@ -23,9 +23,10 @@ import { aSuMedida, precargar } from './escritorio.js'; // y avisa con cdv:panta
 import { pendientes } from './pendientes.js';
 import { cargarMia } from './disponibilidad.js';
 import { verTiempo } from './tiempo.js';
-import { vigilarVersion } from './actualizar.js';
+import { vigilarVersion, yaSeVe } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
 import { vigilarWrapped } from './wrapped.js';
+import { vigilarVisitas } from './visita.js';
 import './directo/gol.js'; // el partido en directo: se pone al día solo y avisa de los goles
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, plantilla, icono, imgFoto, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
@@ -415,8 +416,12 @@ for (const [k, t] of [['.marca-larga', CLUB.nombre], ['.marca-corta', CLUB.corto
 leerCache();
 pintarMenu();
 pintarMarco();
-navegar();
-refrescar().then(() => {
+window.cdvCarga?.avanzar(.9);
+const abierta = navegar();
+const puesta = refrescar();
+// La pantalla de carga de una actualización se quita con la app ya pintada: con lo guardado o, si no hay nada, cuando lleguen los datos.
+abierta.then(() => (estado.cargado || vista?.completa ? null : puesta)).catch(() => {}).then(yaSeVe);
+puesta.then(() => {
   // Con la app ya en pantalla se precargan las demás vistas para que abran al instante.
   (window.requestIdleCallback ?? setTimeout)(() => RUTAS.forEach(([, cargar, privada, alEntrar]) => !alEntrar && (!privada || gestor()) && cargar().catch(() => {})));
   precargar();
@@ -426,3 +431,4 @@ window.cdvLista = true; // la app ha arrancado: lo mira index.html
 vigilarVersion(() => !!vista?.sucio?.());
 vigilarCumples(); // la ventana del cumpleaños de un compañero, una vez al día
 vigilarWrapped(); // «Tu temporada», cuando toca
+vigilarVisitas(); // la última conexión de cada uno, para los gestores

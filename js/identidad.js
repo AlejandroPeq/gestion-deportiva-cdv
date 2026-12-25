@@ -17,10 +17,11 @@
 // ningún otro puede elegirlo. Al elegirse, se crea un PIN: si el
 // móvil pierde sus datos o cambia de móvil, elige su nombre, mete el PIN y lo recupera él solo.
 // Si olvida el PIN, un gestor lo desbloquea, desde la ficha o desde su cuenta, y pone otro.
-import { LISTA_PERSONAS } from './config.js';
-import { estado, persona, esTecnico, hayTecnicos, movil as cogido, tablaLeida, alCambiar, reclamarJugador, recuperarJugador, ponerPin, desbloquearJugador, movilesConAvisos, vincularCuenta, cuentasGestores, conUsuario, esSuperusuario, mirarCuenta } from './datos.js';
+// Nadie se queda sin PIN: a quien se eligió antes de que existiera se le abre una ventana que no se cierra sin crearlo.
+import { LISTA_PERSONAS, PIN, ULTIMA_CONEXION } from './config.js';
+import { estado, persona, esTecnico, hayTecnicos, movil as cogido, tablaLeida, alCambiar, alLeer, reclamarJugador, recuperarJugador, ponerPin, soltarNombre, desbloquearJugador, movilesConAvisos, ultimasVisitas, vincularCuenta, cuentasGestores, conUsuario, esSuperusuario, mirarCuenta } from './datos.js';
 import { porPlantilla, cuerpoActivo } from './calculos.js';
-import { html, icono, hoja, avatar, alias, dia, mensaje, confirmar } from './ui.js';
+import { html, icono, hoja, avatar, alias, dia, hora, diaISO, aFecha, mensaje, confirmar } from './ui.js';
 import { montarPersonas, detallePersona } from './personas.js';
 
 const GUARDADO = 'cdv:jugador', DESDE = 'cdv:jugador:desde', LUEGO = 'cdv:pin:luego';
@@ -156,6 +157,13 @@ export async function ponerJugador(id, { pin, repetido } = {}) {
   persistir();
 }
 
+/** Guarda el primer PIN de quien usa este móvil. Si aún no estaba unido a él, lo une. */
+async function estrenarPin(pin) {
+  if (desde) return ponerPin(actual, pin);
+  mirando = true; // que revisar() no se cruce
+  try { poner(actual, await reclamarJugador(actual, pin)); } finally { mirando = false; }
+}
+
 /** Crear o cambiar el PIN de quien usa este móvil. */
 function ventanaPin({ cambiar = false } = {}) {
   let hecho = false;
@@ -170,7 +178,7 @@ function ventanaPin({ cambiar = false } = {}) {
       const { pin, repetido } = pinesDe(d), antes = d.get('pin0') ?? undefined;
       if (cambiar && !/^\d{4,6}$/.test(antes)) throw new Error('Escribe tu PIN actual.');
       validarPin(pin, repetido);
-      await ponerPin(actual, pin, antes);
+      await (cambiar ? ponerPin(actual, pin, antes) : estrenarPin(pin));
       hecho = true;
       anotar(LUEGO, null);
       mensaje(cambiar ? 'PIN cambiado' : 'PIN guardado');
@@ -178,16 +186,100 @@ function ventanaPin({ cambiar = false } = {}) {
   }).addEventListener('close', () => { if (!hecho && !cambiar) anotar(LUEGO, String(Date.now())); });
 }
 
-// Quien se unió antes de que existiera el PIN: se le pide una vez y, si lo deja, otra a los tres días.
+// ---- Quien está identificado y no tiene PIN -----------------------------------------
+// Se unió antes de que existiera (PIN en js/config.js). Tiene que crearlo para seguir. Solo se le deja pasar si no se puede guardar.
+let aplazado = 0; // hasta cuándo no se le pide; al abrir la app otra vez, desde cero
+const conNombre = (t, p) => t.replaceAll('{nombre}', () => alias(p));
+/** true si a quien usa este móvil le falta el PIN, o aún no está unido a él porque se eligió antes de que se guardara en la base de datos. */
+function faltaPin() {
+  if (porCuenta() || !persona(actual) || !tablaLeida('jugador_moviles')) return false;
+  const fila = cogido(actual);
+  return desde ? !!fila && !fila.pin_at : !fila && !conUsuario(actual);
+}
+const sinSalida = () => PIN.obligatorio || !desde; // sin unir a este móvil no hay nada que dejar para luego
+const tocaPin = () => faltaPin() && (sinSalida() ? navigator.onLine && !estado.sinConexion && Date.now() >= aplazado
+  : Date.now() - (Number(leer(LUEGO)) || 0) >= PIN.cadaDias * 864e5);
+
+/** La ventana que no se cierra sin PIN. Salidas: crearlo, decir «No soy yo» o, si el guardado falla, seguir sin él por ahora. */
+function pinObligatorio() {
+  const T = PIN.textos, quien = actual, yo = persona(quien);
+  let libre = false, reloj = 0;
+  const d = hoja({
+    titulo: T.titulo, boton: T.guardar,
+    extra: html`<button type="button" class="boton" data-no-soy>${T.noSoyYo}</button>`,
+    cuerpo: html`<div class="soy-fijo">${avatar(yo)}<span><strong>${alias(yo)}</strong><small>${detallePersona(yo)}</small></span></div>
+      <p>${conNombre(T.para, yo)}</p>
+      <div class="pin-par">${cajasPin('pin', 'Tu PIN')}${cajasPin('pin2', 'Repítelo')}</div>
+      <p class="pin-ayuda">${T.ayuda}</p>`,
+    alMontar(form, { cerrar, fallo }) {
+      montarPin(form);
+      form.querySelector('[data-cerrar]').remove();
+      form.querySelector('.error-formulario').insertAdjacentHTML('afterend', html`<button type="button" class="boton" data-luego hidden>${T.luego}</button>`.toString());
+      const luego = form.querySelector('[data-luego]'), noSoy = form.querySelector('[data-no-soy]');
+      luego.addEventListener('click', () => {
+        libre = true;
+        aplazado = Date.now() + PIN.reintento * 60_000;
+        cerrar();
+        mensaje(T.otraVez);
+      });
+      noSoy.addEventListener('click', async () => {
+        noSoy.disabled = true;
+        try {
+          await conSalida(async () => {
+            if (!desde) return;
+            mirando = true;
+            try { await soltarNombre(quien); } finally { mirando = false; }
+          });
+        } catch (e) { noSoy.disabled = false; return fallo(e.message); }
+        if (actual !== quien) return;
+        poner(null); // y con esto se cierra la ventana
+        mensaje(conNombre(T.suelto, yo));
+        elegirJugador();
+      });
+    },
+    async alEnviar(datos) {
+      const { pin, repetido } = pinesDe(datos);
+      validarPin(pin, repetido);
+      try { await conSalida(() => estrenarPin(pin)); } catch (e) {
+        if (desde || !/^CDV/.test(e.codigo)) throw e;
+        poner(null); // ese nombre ya no puede ser de este móvil
+        return mensaje(e.message, { error: true });
+      }
+      mensaje('PIN guardado');
+    },
+  });
+  /** Habla con el servidor. Si falla o tarda, sale el botón de seguir sin PIN: que nadie se quede fuera de la app. */
+  async function conSalida(f) {
+    const ofrecer = () => { const b = d.querySelector('[data-luego]'); b.hidden = false; b.scrollIntoView({ block: 'nearest' }); };
+    clearTimeout(reloj);
+    reloj = setTimeout(ofrecer, PIN.espera * 1000);
+    try { await f(); } catch (e) { setTimeout(ofrecer); throw e; } finally { clearTimeout(reloj); }
+  }
+  // Ha dejado de hacer falta: ya tiene PIN, un gestor lo ha desbloqueado o ha entrado con su cuenta.
+  mirarPin = () => { if (actual !== quien || !faltaPin()) { libre = true; d.close(); } };
+  d.addEventListener('cancel', e => e.preventDefault());
+  d.addEventListener('close', () => {
+    clearTimeout(reloj);
+    mirarPin = null;
+    if (!libre) pedirPin(0); // el gesto de volver, repetido, cierra cualquier ventana
+  });
+}
+
+let mirarPin = null; // con la ventana abierta, comprueba si aún hace falta
+alCambiar(() => mirarPin?.());
+addEventListener('cdv:jugador', () => mirarPin?.());
+
 let pedido = false;
-const faltaPin = () => !porCuenta() && !!desde && cogido(actual) && !cogido(actual).pin_at;
-function pedirPin() {
-  if (pedido || !faltaPin() || Date.now() - (Number(leer(LUEGO)) || 0) < 3 * 864e5) return;
+function pedirPin(en = 1500) {
+  if (pedido || !tocaPin()) return;
   pedido = true;
   setTimeout(() => {
-    if (!faltaPin() || document.querySelector('dialog[open]')) { pedido = false; return; } // otra ventana abierta: a la siguiente lectura
-    ventanaPin();
-  }, 1500);
+    pedido = false;
+    if (!tocaPin()) return;
+    // Con otra ventana abierta, en cuanto se cierre. Y a un gestor, antes se le pregunta quién es: con su cuenta no hace falta PIN.
+    if (document.hidden || document.querySelector('dialog[open]') || tocaPreguntar()) return pedirPin();
+    if (sinSalida()) pinObligatorio(); else ventanaPin();
+  }, en);
 }
 
 // ---- Comprobar que sigue siendo suyo ------------------------------------------------
@@ -204,13 +296,18 @@ async function revisar() {
     if (editor) return mensaje('Tu nombre entra ahora con tu usuario editor. Inicia sesión con tu correo.');
     return mensaje(fila ? 'Tu nombre se ha pasado a otro móvil. Si no has sido tú, habla con un gestor.' : 'Un gestor ha desbloqueado tu nombre. Vuelve a elegir quién eres.');
   }
-  // Lo eligió antes de que existiera el bloqueo: se une ahora. Sin red, se prueba en la siguiente lectura.
+  // Lo eligió antes de que existiera el bloqueo y sigue sin unir. Si ese nombre está libre, se une al crear su PIN.
+  if (porCuenta()) return;
+  if (conUsuario(actual)) { const texto = porQueCerrado(actual); poner(null); return mensaje(texto); }
+  if (!cogido(actual)) return pedirPin();
+  // Si no, el servidor dice si es de este móvil. Sin red, se prueba en la siguiente lectura.
   mirando = true;
   try { poner(actual, await reclamarJugador(actual)); } catch (e) {
     if (/^CDV/.test(e.codigo)) { poner(null); mensaje(e.message, { error: true }); }
   } finally { mirando = false; }
 }
 alCambiar(revisar);
+alLeer(revisar);
 
 // ---- La cuenta de un gestor ------------------------------------------------------------
 let deCuenta = estado.cuenta?.persona ?? null;
@@ -344,9 +441,16 @@ export async function desbloquear(id) {
 }
 /** «Su móvil» en la ficha del jugador o del técnico. */
 export const filaMovil = id => estado.esEditor && cogido(id) && html`<section><header class="titulo-seccion"><h2>Su móvil</h2><button type="button" class="boton mini" data-accion="desbloquear-jugador" data-id="${id}">Desbloquear</button></header>
-  <p class="nota">Elegido en un móvil desde el ${dia(cogido(id).reclamado_at)}.${(cogido(id).pin_at ? ' Tiene PIN: si cambia de móvil, lo recupera con él.' : ' Aún no tiene PIN.')} Si olvida su PIN o lo eligió otro por error, desbloquéalo.</p></section>`;
+  <p class="nota">Elegido en un móvil desde el ${dia(cogido(id).reclamado_at)}.${(cogido(id).pin_at ? ' Tiene PIN: si cambia de móvil, lo recupera con él.' : ` Aún no tiene PIN${PIN.obligatorio ? ': la app le hará crearlo la próxima vez que la abra' : ''}.`)} Si olvida su PIN o lo eligió otro por error, desbloquéalo.</p></section>`;
 
-/** Todos los jugadores y el cuerpo técnico, y si ya están en un móvil. */
+/** «hoy, 21:14», «ayer, 9:05» o «el 21 dic, 9:05». Sin la hora, solo el día. */
+function cuandoFue(iso, conHora) {
+  const d = diaISO(aFecha(iso)), ayer = new Date();
+  ayer.setDate(ayer.getDate() - 1);
+  return `${d === diaISO() ? 'hoy' : d === diaISO(ayer) ? 'ayer' : `el ${dia(iso)}`}${conHora ? `, ${hora(iso)}` : ''}`;
+}
+
+/** Todos los jugadores y el cuerpo técnico, si ya están en un móvil y cuándo entraron por última vez. */
 export function verMoviles() {
   const jugadores = estado.jugadores.filter(j => j.activo || cogido(j.id)).sort(porPlantilla).map(j => j.id);
   const cuerpoTecnico = hayTecnicos() ? cuerpoActivo(estado).map(m => `t${m.id}`) : [], todos = [...jugadores, ...cuerpoTecnico];
@@ -355,7 +459,13 @@ export function verMoviles() {
   const conCuenta = id => cuentas.some(c => c.persona === id);
   const avisos = id => (!conAvisos ? '' : !conAvisos.has(id) ? ' · Sin avisos' : conAvisos.get(id) ? ' · Con avisos' : ' · Con avisos, sin los suyos');
   const detalle = id => (conCuenta(id) ? `${LISTA_PERSONAS.conUsuario}${avisos(id)}` : !cogido(id) ? 'Sin elegir' : `Desde el ${dia(cogido(id).reclamado_at)}${cogido(id).pin_at ? ' · Con PIN' : ' · Sin PIN'}${avisos(id)}`);
-  const fila = id => html`<li class="fila">${avatar(persona(id))}<span class="cuerpo"><strong>${alias(persona(id))}</strong><small>${detalle(id)}</small></span>
+  let visitas = null; // la última conexión de cada uno, cuando se lea
+  const visita = id => {
+    if (!visitas || !(cogido(id) || conCuenta(id))) return '';
+    const v = visitas.get(id), T = ULTIMA_CONEXION.textos;
+    return html`<small>${v ? (v.exacta ? T.exacta : T.antes).replace('{cuando}', () => cuandoFue(v.cuando, v.exacta)) : T.nada}</small>`;
+  };
+  const fila = id => html`<li class="fila">${avatar(persona(id))}<span class="cuerpo"><strong>${alias(persona(id))}</strong><small>${detalle(id)}</small>${visita(id)}</span>
     ${cogido(id) && !conCuenta(id) && html`<button type="button" class="boton mini" data-soltar="${id}" aria-label="Desbloquear a ${alias(persona(id))}">Desbloquear</button>`}</li>`;
   const filaCuenta = c => { const p = persona(c.persona); return html`<li class="fila">${p ? avatar(p) : html`<span class="avatar">${icono('usuario')}</span>`}<span class="cuerpo"><strong>${p ? alias(p) : c.nombre}</strong><small>${p ? c.nombre : 'Aún no ha dicho quién es'}${c.mia && ' · Tu cuenta'}</small></span></li>`; };
   const cuerpo = () => html`<p>${todos.filter(id => cogido(id) || conCuenta(id)).length} de ${todos.length} ya han elegido quién son. Quien cambia de móvil lo recupera con su PIN. Desbloquea a quien lo haya olvidado o se haya equivocado: su móvil y su PIN se borran y su nombre queda libre.${conAvisos && ' «Sin avisos»: ha dicho quién es, pero le falta activarlos en su móvil.'}</p><ul class="lista compacta">${jugadores.map(fila)}</ul>
@@ -367,6 +477,7 @@ export function verMoviles() {
       const pintar = () => { form.querySelector('[data-moviles]').innerHTML = cuerpo().toString(); };
       const leerCuentas = () => estado.cuenta && cuentasGestores().then(c => { cuentas = c; pintar(); }).catch(() => {});
       movilesConAvisos().then(m => { conAvisos = m; pintar(); }).catch(() => {});
+      if (ULTIMA_CONEXION.activo) ultimasVisitas().then(v => { visitas = v; pintar(); }).catch(() => {});
       leerCuentas();
       form.addEventListener('click', async e => {
         const b = e.target.closest('[data-soltar]');
