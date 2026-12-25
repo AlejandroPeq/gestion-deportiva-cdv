@@ -93,20 +93,36 @@ export const ROPA = {
     CAMISETA: { texto: 'Camiseta Entrenamiento', parte: 'superior', imagen: 'resources/ropa/camiseta.svg', espalda: 'resources/ropa/camiseta-espalda.svg' },
     MEDIAS_AZUL: { texto: 'Medias Azul', parte: 'inferior', imagen: 'resources/ropa/medias-azul.svg', puesta: 'resources/maniqui/medias-azul.webp' },
     MEDIAS_ROJAS: { texto: 'Medias Rojas', parte: 'inferior', imagen: 'resources/ropa/medias-rojas.svg', puesta: 'resources/maniqui/medias-rojas.webp' },
-    CHANDAL: { texto: 'Chándal', parte: 'superior', imagen: 'resources/ropa/chandal.svg', sinPedir: true }, // ya no se pide: la sustituye el pantalón
     PANTALON_CHANDAL: { texto: 'Pantalón Chándal', parte: 'inferior', imagen: 'resources/ropa/pantalon-chandal.svg' },
     SUDADERA: { texto: 'Sudadera Chándal', parte: 'superior', imagen: 'resources/ropa/sudadera.svg', espalda: 'resources/ropa/sudadera-espalda.svg' },
     SUDADERA_ENTRENO: { texto: 'Sudadera Entrenamiento', parte: 'superior', imagen: 'resources/ropa/sudadera-entrenamiento.svg',
       espalda: 'resources/ropa/sudadera-entrenamiento-espalda.svg' },
-    CHAQUETA: { texto: 'Chaqueta', parte: 'superior', imagen: 'resources/ropa/chaqueta.svg' },
     ABRIGO: { texto: 'Abrigo', parte: 'superior', imagen: 'resources/ropa/abrigo.svg', espalda: 'resources/ropa/abrigo-espalda.svg' },
     MOCHILA: { texto: 'Mochila', parte: 'unica', imagen: 'resources/ropa/mochila.svg' },
-    BOLSA: { texto: 'Bolsa', parte: 'unica', imagen: 'resources/ropa/bolsa.svg' },
     // Solo para «Lleva también» de la convocatoria: no se piden ni se añaden a un pedido.
     ESPINILLERAS: { texto: 'Espinilleras', parte: 'unica', imagen: 'resources/ropa/espinilleras.svg', sinPedir: true, soloConvocatoria: true },
     DNI: { texto: 'DNI', parte: 'unica', imagen: 'resources/ropa/dni.svg', sinPedir: true, soloConvocatoria: true },
     OTRA: { texto: 'Otra', parte: 'unica', imagen: 'resources/ropa/otra.svg' },
   },
+  // Para quién es cada prenda: los porteros llevan una ropa y los jugadores de campo, otra. Lo elige el gestor en cada una. Las claves van
+  // en la base de datos. Un jugador es portero si su posición es «Portero» (POR).
+  //   texto  en el selector      para  si se le da a cada uno      solo  detrás de «Opcional», si es de un grupo
+  grupos: {
+    TODOS: { texto: 'Todos', para: 'Para toda la plantilla' },
+    CAMPO: { texto: 'De campo', para: 'Para los jugadores de campo', solo: 'solo jugadores de campo' },
+    PORTEROS: { texto: 'Porteros', para: 'Para los porteros', solo: 'solo porteros' },
+  },
+  // Apuntar ropa que ya tienen, sin pasar por las fases ni avisar a nadie (gestores, en Pedidos).
+  entregada: {
+    titulo: 'Ropa ya entregada',
+    boton: 'Ropa ya entregada', nota: 'Apunta de una vez lo que ya tienen, sin avisar a nadie',
+    enPedido: 'Añadir ropa ya entregada', notaPedido: 'Apunta en este pedido lo que ya tienen, sin avisar a nadie',
+    intro: 'Queda como entregada al momento y a nadie le llega ningún aviso.',
+    grupo: 'Para quién es', notaGrupo: 'Si los porteros recibieron otra ropa, apunta primero la de unos y luego la de otros.',
+    nombre: (temporada, grupo) => `Equipación ${temporada}${{ CAMPO: ' · Campo', PORTEROS: ' · Porteros' }[grupo] ?? ''}`, // el que se propone
+  },
+  // La taquilla de un jugador que aún no tiene ropa apuntada.
+  sinRopa: { titulo: 'Sin ropa apuntada', texto: 'Cuando los gestores apunten la que tienes, la verás aquí. La camiseta es solo una muestra.' },
 };
 
 // ---- Indumentaria de la convocatoria ------------------------------------------------
@@ -307,6 +323,21 @@ export const LISTA_PERSONAS = {
   dorsal: true,            // el número, a la derecha de cada jugador
   enOtroMovil: 'En otro móvil',   // bajo el nombre, con el candado: lo recupera su dueño con su PIN
   conUsuario: 'Usuario editor',   // lo mismo, si esa persona entra con su correo: ni móvil ni PIN
+};
+
+// ---- «Gestores», en la cuenta del superusuario (js/gestores.js) ----------------------------
+// Solo él da y quita gestores y dice quién es cada cuenta. Quién es se dice en supabase/2_tu_equipo.sql, no aquí. En los textos, {web},
+// {correo} y {clave} los rellena la app.
+export const GESTORES = {
+  nombre: 'Superusuario',
+  textos: {
+    lista: 'Quién puede editar en la app. Toca a uno para decir quién es, darle otra contraseña o quitarlo.',
+    super: 'Superusuario. Nadie te puede quitar ni cambiar desde la app.',
+    alta: 'Podrá hacer lo mismo que los demás gestores, menos dar o quitar permisos. La app te dará una contraseña provisional para que se la pases.',
+    clave: 'Pásasela ahora: al cerrar no se vuelve a ver. Después la cambia en su cuenta, en «Cambiar contraseña».',
+    quitar: 'Deja de poder editar y de ver lo que solo ven los gestores. Todo lo que ha hecho se conserva y puedes volver a añadirlo.',
+    mensaje: 'Ya eres gestor del equipo. Entra en {web}, toca tu foto y después «Gestión administrativa».\nCorreo: {correo}\nContraseña provisional: {clave}\nCámbiala al entrar, en tu cuenta.',
+  },
 };
 
 // ---- Mensajes entre quienes están en la app ------------------------------------------------
@@ -552,11 +583,16 @@ export const CARTEL = {
   fotoFigura: 1500,        // de lado, las que se recortan. Más alto: más detalle y más espera
   hilos: 4,                // cuántas partes del recorte se hacen a la vez, como mucho. Más: acaba antes y gasta más memoria
   detalleGrupo: { ordenador: 896, movil: 896 }, // de lado, la foto de un grupo cuando se busca su contorno. Más alto: más detalle, y bastante más espera y memoria
+  detalleUno: { ordenador: 768, movil: 768 },   // lo mismo, con una sola persona
+  recorteDudoso: .17,      // cuando el contorno duda más que esto, se propone usar la foto entera. De 0 a 1; más alto: se avisa menos
   fotoEntera: 2400,        // de lado, una foto que va entera, sin recortar
   // Cómo se funde con el diseño una foto entera. `efecto`: el suyo, si el diseño no pide uno propio; `alto`: lo que ocupa la gente como mucho,
   // sobre el del cartel; `arriba`, `abajo` y
   // `lados`: en cuánto se deshace el borde, sobre el alto de la gente que sale.
   funde: { efecto: 'color', alto: .62, arriba: .38, abajo: .22, lados: .16 },
+  // Cómo se integra en el cartel una persona recortada, para que no parezca pegada: coge la luz y el color de lo que tiene detrás. De 0 a 1:
+  // `luz`: cuánto se aclara u oscurece con el fondo; `tinte`: cuánto coge su color; `borde`: cuánto asoma el fondo por el filo. `ancho`: el de ese filo, sobre 1080.
+  integra: { luz: .32, tinte: .12, borde: .6, ancho: 9 },
   fotoTrozo: 1900,         // de lado, el trozo donde está la persona elegida, con el detalle de la foto original
   // Los pasos por los que pasa una foto, según se ven en pantalla, y lo que suele tardar cada uno, en segundos. Solo reparte el
   // porcentaje y calcula cuánto falta: cada móvil aprende su ritmo.
@@ -564,7 +600,7 @@ export const CARTEL = {
     abrir: ['Abriendo la foto', .4],
     modelos: ['Preparando el recorte', 1.2],
     buscar: ['Buscando a las personas', 1.8],
-    separar: ['Separando a cada persona', 3],
+    separar: ['Separando a cada persona', 4],
     contorno: ['Perfilando el contorno', .8],
     montar: ['Montando el cartel', .5],
   },
@@ -641,6 +677,7 @@ export const CARTEL = {
       entera: ['Foto entera', 'Sin recortar. El fondo coge el color del cartel y se funde con él.'],
       fondo: ['De fondo', 'La foto llena el fondo del diseño, detrás de todo.'],
     },
+    dudoso: 'El recorte de esta foto no sale limpio. Prueba con «Foto entera» o corrígelo a mano.',
     avance: { nombre: 'Preparando la foto', descarga: 'Descargando el recorte, solo la primera vez', foto: 'foto', de: 'de', quedan: 'Quedan unos {s} segundos', casi: 'Ya casi está' },
     subir: { titulo: 'Subir fotos', mas: 'Otra foto', raton: 'Pulsa aquí o arrástralas, una o varias. Solo se usan para esta imagen: no se guardan.', dedo: 'Una o varias. Solo se usan para esta imagen: no se guardan.' },
     recorte: {

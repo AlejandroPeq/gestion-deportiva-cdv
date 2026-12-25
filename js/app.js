@@ -106,6 +106,27 @@ function conservarFotos(antes) {
   el.querySelectorAll('img').forEach(i => { const vieja = libres.get(i.outerHTML)?.shift(); if (vieja) i.replaceWith(vieja); });
 }
 
+/** Las piezas de la pantalla entran animadas, y solo al llegar. */
+function animarEntrada() {
+  el.classList.add('entra');
+  clearTimeout(finEntrada);
+  finEntrada = setTimeout(() => el.classList.remove('entra'), 1200); // al repintar ya no se anima
+}
+/** Las del CSS que van con el reloj; las que van con el desplazamiento no se tocan. */
+const animaciones = () => el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation && a.timeline === document.timeline);
+/**
+ * Si llega un dato (el tiempo, los entrenos…) mientras las piezas aún están entrando, las nuevas siguen por donde iban las que
+ * sustituyen: si empezaran otra vez desde el principio, la pantalla parpadearía. Devuelve lo que hay que llamar tras repintar.
+ */
+function seguirEntrada() {
+  if (!el.classList.contains('entra')) return () => {};
+  if (el.querySelector(':scope > .cargando')) { animarEntrada(); return () => {}; } // eran los puntos de carga: lo de ahora sí acaba de llegar
+  const van = animaciones().map(a => a.currentTime ?? 0);
+  if (!van.length) { el.classList.remove('entra'); return () => {}; } // ya habían entrado
+  const por = Math.max(...van);
+  return () => animaciones().forEach(a => { a.currentTime = por; });
+}
+
 /** `nueva`: se acaba de llegar a la vista, no es un repintado. */
 function pintar(nueva = false) {
   pintarMarco();
@@ -125,11 +146,13 @@ function pintar(nueva = false) {
   const tiras = nueva ? undefined : medirTiras(el);
   const fotos = portada ? [] : [...el.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth);
   portadaLista = !!vista.completa;
+  const seguir = nueva ? null : seguirEntrada();
   const contenido = portada || vista.pintar(params); // la portada de index.html se aprovecha tal cual
   if (contenido instanceof Node) { if (!portada) el.replaceChildren(contenido); } else el.innerHTML = contenido;
   conservarFotos(fotos);
   fluir(el.querySelector('[data-fluido]'));
   vista.montar?.(el, params);
+  seguir?.();
   colocarTiras(el, tiras); // la opción pulsada sigue a la vista y su marca se desliza
   if (selector) el.querySelector(selector)?.focus({ preventScroll: true });
 }
@@ -276,9 +299,8 @@ async function navegar() {
     rutaActual = ruta;
     comoGestor = deGestor;
     vista.alEntrar?.(params);
-    el.classList.toggle('entra', !primera && !vista.completa);
-    clearTimeout(finEntrada);
-    finEntrada = setTimeout(() => el.classList.remove('entra'), 1200); // al repintar ya no se anima
+    el.classList.remove('entra');
+    if (!primera && !vista.completa) animarEntrada();
     pintar(true);
     pintarMenu();
     if (gestor() !== comoGestor) revisarEntrenos();

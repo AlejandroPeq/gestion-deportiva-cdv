@@ -99,6 +99,7 @@ js/
   directo/              Sus piezas: momentos.js (minuto a minuto y crónica, sin pantalla), piezas.js, mando.js (el del gestor, en Datos) y gol.js (la celebración)
   valorar/              Valorar a los jugadores: datos.js (lo que se pide y las medias), inicio.js (los accesos), piezas.js y resultados.js (lo que ven los gestores)
   presencia.js          Quién tiene la app abierta: el halo verde de los avatares (Supabase Realtime)
+  gestores.js                   Superusuario: añadir y quitar gestores, y quién es cada uno
   activos.js, charla.js, charla-gestores.js   Mensajes entre activos: tira de Inicio y envío, ventana de la conversación y ajustes de los gestores
   indumentaria.js       La ropa de la convocatoria: el maniquí, la elección del gestor y lo que hay que llevar
   pendientes.js, cumples.js     Lo que le queda por hacer al jugador, y cumpleaños (su campo de regalos: vistas/regalos.js)
@@ -121,7 +122,7 @@ supabase/               Solo en local: no se sube a GitHub
   1_base_de_datos.sql   TODA la base de datos. Se puede repetir sin perder datos
   2_tu_equipo.sql       Lo que cambia de un equipo a otro
   3_comprobar.sql       ¿Está todo bien? Solo lee
-  functions/            sync-rffm, enviar-push y enviar-mensaje
+  functions/            sync-rffm, enviar-push, enviar-mensaje y gestores
   historico/            Los SQL por partes de antes. No se vuelven a ejecutar
 docs/
   MANUAL.html           Manual visual
@@ -218,7 +219,8 @@ Las ventanas con campos se abren con `hoja()` de `js/ui.js`, que ya sube la vent
 - **Escribir:** solo los usuarios de la tabla `editores`.
 - **Los jugadores no tienen cuenta.** Su móvil guarda una llave y la base de datos, su huella. Todo lo que hacen pasa por funciones que la comprueban (`comprobar_llave()`), y solo pueden cambiar lo suyo. Un PIN sirve para pasar el jugador a otro móvil. Para cambiarlo hay que saber el actual (`cambiar_pin()`): la llave sola no basta.
 - **El cuerpo técnico se identifica igual**, con la misma llave y el mismo PIN, y no da permisos de gestor: se puede ser las dos cosas en un móvil. No son jugadores: cada fila lleva `jugador_id` o `tecnico_id` (`de_jugador` o `de_tecnico` en felicitaciones y regalos). Las funciones que pueden usar tienen una segunda versión con `p_tecnico` en lugar de `p_jugador`; las que no la tienen son solo de jugadores (convocatoria, disponibilidad, votos de eventos, ropa, foto y nacimiento). En la app su id es `t` y su número: `miJugador()` da solo jugadores, `miTecnico()` solo técnicos y `miPersona()` el que sea; `persona()`, `dueno()` y `quienEs()` están en `js/datos.js`.
-- **Los gestores se identifican con su cuenta**, sin llave ni PIN y en todos sus dispositivos. `editores.jugador_id` o `editores.tecnico_id` dice quién es cada uno. Lo elige una vez (`vincular_cuenta()`); después solo lo cambia otro gestor (`corregir_cuenta()`). `comprobar_llave()` acepta la llave del móvil o la sesión de esa cuenta: es el único sitio donde se mira, así que una función nueva que la llame ya sirve para los dos. `enviar-mensaje` llama con la clave del servidor y le pasa la cuenta ya comprobada (`p_cuenta`). En la app, `estado.cuenta` manda sobre la llave del móvil (`porCuenta()`, en `js/identidad.js`). Al unir la cuenta, un disparador (`soltar_movil_cuenta()`) borra el móvil con PIN de esa persona. Los móviles se sueltan con `desbloquear_movil()` y no borrando la fila: PostgREST pide siempre la clave de lo que borra, y la de `jugador_moviles` es la huella, que no se puede leer.
+- **El superusuario** (`editores.superusuario`, uno como mucho) es el único que da y quita gestores y dice quién es cada cuenta: `dar_gestor()`, `quitar_gestor()` y `corregir_cuenta()`, que miran `es_superusuario()`. En lo demás puede lo mismo que los otros. Se nombra en `supabase/2_tu_equipo.sql`; desde la app nadie puede nombrar a otro ni tocar su cuenta, y lo asegura el disparador `editores_superusuario`. Su pantalla es `js/gestores.js`. Crear un usuario o cambiar la contraseña de otro necesita la clave secreta: lo hace la Edge Function `gestores`, que antes comprueba con la sesión de quien llama que es él.
+- **Los gestores se identifican con su cuenta**, sin llave ni PIN y en todos sus dispositivos. `editores.jugador_id` o `editores.tecnico_id` dice quién es cada uno. Lo elige una vez (`vincular_cuenta()`); después solo lo cambia el superusuario (`corregir_cuenta()`). `comprobar_llave()` acepta la llave del móvil o la sesión de esa cuenta: es el único sitio donde se mira, así que una función nueva que la llame ya sirve para los dos. `enviar-mensaje` llama con la clave del servidor y le pasa la cuenta ya comprobada (`p_cuenta`). En la app, `estado.cuenta` manda sobre la llave del móvil (`porCuenta()`, en `js/identidad.js`). Al unir la cuenta, un disparador (`soltar_movil_cuenta()`) borra el móvil con PIN de esa persona. Los móviles se sueltan con `desbloquear_movil()` y no borrando la fila: PostgREST pide siempre la clave de lo que borra, y la de `jugador_moviles` es la huella, que no se puede leer.
 - **En `1_base_de_datos.sql`** los permisos se dan por listas, al final: lo que no está en una lista queda cerrado. Al crear una tabla o una función hay que añadirla a la suya.
 
 `leerTodo()`, en `js/datos.js`, lee solo las columnas de `COLUMNAS`. Si falta una tabla o una columna que no sea básica, la app sigue y esa parte queda vacía.
@@ -291,7 +293,7 @@ Dos avisos:
 | Dónde | Qué se cambia |
 | --- | --- |
 | Tabla `configuracion`, con `supabase/2_tu_equipo.sql` | Temporada, competición, grupo y equipo de la RFFM. El nombre del grupo, que sale en la cabecera, lo pone la sincronización. `web_url`: dirección de la web publicada, de donde `enviar-push` lee `avisos.json` |
-| Tabla `editores`, con `supabase/2_tu_equipo.sql` | Quién puede editar. Quién es cada uno en el equipo se elige en la app |
+| Tabla `editores`, con `supabase/2_tu_equipo.sql` | El superusuario y los primeros gestores. Los demás los añade él en la app, en «Gestores», y quién es cada uno se elige también en la app |
 | **Edge Functions > Secrets** | Claves de los avisos: `VAPID_PUBLICA`, `VAPID_PRIVADA` y, opcional, `VAPID_CONTACTO` |
 
 ### Textos de los avisos
@@ -303,6 +305,8 @@ Los títulos y textos de las notificaciones están en **`avisos.json`**, en la r
 - `variantes` son casos del mismo aviso (convocatoria cambiada, multa fuera de plazo...). Lo que no lleve la variante se toma del aviso.
 - El aviso `cumple` sale a las 9:00 del día del cumple: el general va a quien tenga activado «Cumpleaños» (menos al propio jugador) y la variante `tuyo`, solo al que cumple. Lo pone en cola `programar_cumples_push()`, que llama el programador de avisos cada pocos minutos.
 - Regalos de cumpleaños: tabla `regalos`, cerrada a la app. Se escribe con `dejar_regalo()`, `quitar_regalo()` y `abrir_regalo()` (llave del móvil) y se lee solo con `campo_regalos()`, que esconde quién lo dejó y qué hay dentro hasta que se abre, y el mensaje a todos menos a quien cumple y a quien lo dejó. La imagen del recuerdo se dibuja en el móvil (canvas) y no se sube. Plazos, largo del mensaje, envoltorios y contenidos: `REGALOS` en `js/config.js`; la base de datos comprueba lo mismo en `regalos_reglas()`.
+- La excepción es la ropa ya entregada: `registrar_ropa_entregada()` crea el pedido cerrado y sus entregas directamente en `ENTREGADA`, y ninguna de las dos cosas dispara avisos. Una entrega en ese estado puede no tener talla; se completa al poner el jugador las suyas (disparador `ropa_tallas_completar`) o con `poner_talla_ropa()`.
+- Para quién es cada prenda: `ropa_prendas.para` (`TODOS`, `CAMPO` o `PORTEROS`; textos en `ROPA.grupos`). Es portero quien tiene la posición `POR`. La regla está en `leToca()` (`js/ropa/calculos.js`) y, en la base de datos, en `repartir_ropa()`, `pedir_ropa()`, `registrar_ropa_entregada()` y los destinos del aviso de pedido. El catálogo no decide el grupo: lo elige el gestor.
 - Todo lo que se crea avisa solo: entreno, jugada compartida, idea, pedido de ropa, pedido personal (a los gestores), amistoso o copa y cuota. Lo hacen disparadores de la base de datos con `novedad_push()`; `resumen_novedad()` saca los datos del momento. El primero sale al instante, los siguientes en 10 minutos van juntos, y de 22:00 a 9:00 esperan. Los entrenos y las jugadas solo llegan a móviles identificados y a gestores.
 - Decir quién eres no activa los avisos: hay que dar permiso en el móvil. `js/avisos.js` lo ofrece a quien le falta (como mucho tres veces) y los gestores ven quién los tiene en «Móviles del equipo» (`moviles_con_avisos()`).
 - `motivos` son los textos de los motivos de multa («llegar tarde»...) y `siglas`, las del equipo en el aviso de resultado.

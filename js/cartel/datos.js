@@ -102,7 +102,7 @@ async function retocar([f, sitio], a, pl, lado) {
   if (!pl.grupos && efecto === 'natural' && recorta !== true) return { ...base, recortada: !!suya.recortada };
   try {
     const r = await figura({ img: suya.img, clave: f.clave, recorta, uno: recorta === true && f.de !== 'jugador' && !f.todos ? { punto: f.punto, trazos: f.trazos } : null, efecto, deshace: sitio && !sitio.tira && !sitio.escena && !sitio.sobre ? sitio.deshace ?? pl.deshace ?? .1 : 0, entera: !pl.grupos && f.de === 'jugador', lado }, color);
-    return { ...base, ...r, suelta: f.de !== 'jugador', falla: recorta === true && !r.recortada };
+    return { ...base, ...r, suelta: f.de !== 'jugador', sinColor: !!CARTEL.efectos[efecto]?.tonos, falla: recorta === true && !r.recortada };
   } catch (e) { console.error(e); return { ...base, recortada: !!suya.recortada, falla: recorta === true }; } // un móvil que no puede: sale como está
 }
 /** Una foto que va entera: con su efecto y sabiendo dónde está la gente, para dejarla en su sitio y deshacer lo de alrededor (js/cartel/piezas.js). */

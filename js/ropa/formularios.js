@@ -1,10 +1,11 @@
 // Ventanas de la ropa y de las ideas. Las del jugador piden la llave de su móvil (js/datos.js);
 // las de los gestores escriben directamente, con su sesión.
-import { estado, jugador, guardar, guardarMisTallas, guardarTallas, pedirRopa, cambiarEstadoRopa, repartirRopa, eliminar,
+import { estado, jugador, guardar, guardarMisTallas, guardarTallas, pedirRopa, cambiarEstadoRopa, repartirRopa, registrarRopaEntregada, ponerTallaRopa, eliminar,
   eliminarPedido, eliminarPrenda, proponerIdea, eliminarIdea, pedirRopaPersonal, estadoRopaPersonal, guardarPrecio } from '../datos.js';
-import { html, hoja, confirmar, mensaje, alias, aliasCorto, avatar, euros, dia, icono, plural } from '../ui.js';
+import { html, hoja, confirmar, mensaje, alias, aliasCorto, avatar, euros, dia, diaISO, icono, plural } from '../ui.js';
 import { campoFecha, montarFechas } from '../fecha.js';
-import { temporadas } from '../calculos.js';
+import { temporadas, porPlantilla } from '../calculos.js';
+import { ROPA } from '../config.js';
 import * as R from './calculos.js';
 import { dibujo, probador, tieneEspalda, llevaDorsal } from './dibujos.js';
 
@@ -34,8 +35,8 @@ const leerTallas = d => ({
 });
 function cuerpoTallas(j) {
   const t = R.tallasDe(j.id);
-  return html`<div class="ro-hoja-cabeza">${dibujo(R.TIPO_CAMISETA, { dorsal: j.dorsal ?? '', clase: 'ro-hoja-dibujo' })}</div>
-    <fieldset class="campo"><legend>Arriba · camisetas, sudaderas y chaquetas</legend>${elegirTalla('superior', 'superior', t?.superior, { vacia: true })}</fieldset>
+  return html`<div class="ro-hoja-cabeza">${dibujo(R.muestraDe(j), { dorsal: j.dorsal ?? '', clase: 'ro-hoja-dibujo' })}</div>
+    <fieldset class="campo"><legend>Arriba · camisetas, sudaderas y abrigos</legend>${elegirTalla('superior', 'superior', t?.superior, { vacia: true })}</fieldset>
     <fieldset class="campo"><legend>Abajo · pantalón y medias</legend>${elegirTalla('inferior', 'inferior', t?.inferior, { vacia: true })}</fieldset>`;
 }
 /** Al abrir, la talla elegida queda a la vista. */
@@ -55,6 +56,24 @@ export function formTallas(jugadorId) {
     async alEnviar(d) { await guardarTallas(jugadorId, leerTallas(d)); mensaje('Tallas guardadas'); } });
 }
 
+/** La talla de una prenda que ya tiene. Si aún no había puesto la suya, se queda también en sus tallas. */
+export function formTallaMia(e, jugadorId) {
+  const pr = R.prenda(e.prenda_id), parte = R.parteDe(pr), propia = R.tallaPara(jugadorId, parte);
+  hoja({
+    titulo: pr.nombre, boton: 'Guardar',
+    cuerpo: html`<div class="ro-hoja-cabeza">${dibujo(pr.tipo, { clase: 'ro-hoja-dibujo' })}</div>
+      <fieldset class="campo"><legend>Qué talla es la tuya</legend>${elegirTalla('talla', parte, R.tallaDe(e))}</fieldset>
+      <p class="ro-intro">${propia ? 'Solo cambia en esta prenda.' : 'Se queda en tus tallas y en el resto de tu ropa que no la tenga.'}</p>`,
+    async alEnviar(d) {
+      const talla = d.get('talla');
+      if (!talla) throw new Error('Elige tu talla.');
+      if (propia) await ponerTallaRopa(jugadorId, e.id, talla);
+      else { const t = R.tallasDe(jugadorId) ?? {}; await guardarMisTallas(jugadorId, { superior: t.superior, inferior: t.inferior, calzado: t.calzado, nombre_espalda: t.nombre_espalda, [parte]: talla }); }
+      mensaje(`${pr.nombre}: talla ${talla}`);
+    },
+  });
+}
+
 // ---- El jugador elige talla en una prenda --------------------------------------------------
 const cantidadCampo = n => html`<div class="campo ro-cantidad"><span>Unidades</span><div class="ro-paso-a-paso"><button type="button" data-menos aria-label="Una menos">−</button>
   <input name="cantidad" inputmode="numeric" readonly value="${n}" aria-label="Unidades"><button type="button" data-mas aria-label="Una más">${icono('mas')}</button></div></div>`;
@@ -67,7 +86,7 @@ function montarCantidad(form, max = 5) {
 export function formElegir(pr, jugadorId) {
   const p = R.pedido(pr.pedido_id), e = estado.ropa_entregas.find(x => x.prenda_id === pr.id && x.jugador_id === jugadorId);
   const vista = tieneEspalda(pr.tipo) ? probador(pr.tipo, { dorsal: pr.dorsal ? jugador(jugadorId)?.dorsal ?? '' : '', clase: 'ro-hoja-dibujo', probar: !!pr.dorsal && llevaDorsal(pr.tipo) }) : dibujo(pr.tipo, { clase: 'ro-hoja-dibujo' });
-  const cabeza = html`<div class="ro-hoja-cabeza">${vista}<p>${pr.incluida ? 'Para toda la plantilla' : 'Opcional'}${pr.precio ? ` · ${euros(pr.precio)}` : pr.incluida ? '' : ' · gratis'}${pr.dorsal ? ' · con tu dorsal' : ''}</p></div>`;
+  const cabeza = html`<div class="ro-hoja-cabeza">${vista}<p>${R.paraQuien(pr)}${pr.precio ? ` · ${euros(pr.precio)}` : pr.incluida ? '' : ' · gratis'}${pr.dorsal ? ' · con tu dorsal' : ''}</p></div>`;
   if ((e && e.estado !== 'PEDIDA') || !R.abierto(p)) {
     const t = e && R.tallaDe(e);
     return hoja({ titulo: pr.nombre, boton: 'Entendido', cuerpo: html`${cabeza}<p>${e ? `Va en talla ${t ?? 'por elegir'}: ${R.ESTADOS[e.estado].toLowerCase()}.` : 'No la has pedido.'} El pedido ya está cerrado: si necesitas cambiar algo, díselo a un gestor.</p>`, alEnviar() {} });
@@ -125,7 +144,7 @@ export function formPedido(p) {
       const fila = await guardar('ropa_pedidos', { id: p?.id, nombre: d.get('nombre').trim(), temporada: d.get('temporada'), abierto: d.has('abierto'), cierra: d.get('cierra') || null });
       const origen = d.get('copiar');
       if (origen) {
-        for (const pr of R.prendasDe(origen)) await guardar('ropa_prendas', { pedido_id: fila.id, nombre: pr.nombre, tipo: pr.tipo, parte: R.parteDe(pr), incluida: pr.incluida, precio: pr.precio, dorsal: pr.dorsal, orden: pr.orden });
+        for (const pr of R.prendasDe(origen)) await guardar('ropa_prendas', { pedido_id: fila.id, nombre: pr.nombre, tipo: pr.tipo, parte: R.parteDe(pr), para: pr.para, incluida: pr.incluida, precio: pr.precio, dorsal: pr.dorsal, orden: pr.orden });
         await repartirRopa(fila.id);
       }
       mensaje(p ? 'Pedido actualizado' : origen ? 'Pedido creado con sus prendas' : 'Pedido creado. Añade sus prendas.');
@@ -141,7 +160,8 @@ export function formPrenda(pr, pedidoId = pr?.pedido_id) {
     cuerpo: html`<fieldset class="campo"><legend>Qué es</legend><div class="ro-tipos">${Object.entries(R.TIPOS).filter(([k, t]) => !t.soloConvocatoria || k === pr?.tipo).map(([k, t]) =>
         html`<label><input type="radio" name="tipo" value="${k}" ${k === (pr?.tipo ?? Object.keys(R.TIPOS)[0]) && 'checked'}>${dibujo(k)}<span>${t.texto}</span></label>`)}</div></fieldset>
       ${campo('Nombre', html`<input name="nombre" required maxlength="40" autocomplete="off" placeholder="Camiseta de juego" value="${pr?.nombre}">`)}
-      ${interruptor('incluida', 'Para toda la plantilla', pr?.incluida ?? true, 'Si no, la pide quien la quiera')}
+      ${radios('para', 'Para quién es', Object.entries(R.GRUPOS).map(([k, g]) => [k, g.texto]), pr?.para ?? 'TODOS')}
+      ${interruptor('incluida', 'Le toca a cada uno', pr?.incluida ?? true, 'Si no, la pide quien la quiera')}
       ${campo('Precio para el jugador (opcional, €)', html`<input name="precio" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="Gratis" value="${pr?.precio == null ? '' : String(Number(pr.precio)).replace('.', ',')}">`)}
       ${interruptor('dorsal', 'Lleva dorsal', pr?.dorsal ?? false)}`,
     alMontar(form, ctx) {
@@ -154,9 +174,92 @@ export function formPrenda(pr, pedidoId = pr?.pedido_id) {
     async alEnviar(d) {
       const texto = d.get('precio').trim().replace(/\s|€/g, '').replace(',', '.'), precio = texto ? Number(texto) : null;
       if (precio !== null && !(precio > 0 && precio < 10000)) throw new Error('Pon un precio mayor que cero o déjalo vacío si es gratis.');
-      const fila = await guardar('ropa_prendas', { id: pr?.id, pedido_id: pedidoId, tipo: d.get('tipo'), parte: R.TIPOS[d.get('tipo')]?.parte ?? 'unica', nombre: d.get('nombre').trim(), incluida: d.has('incluida'), precio, dorsal: d.has('dorsal'), orden: pr?.orden ?? orden });
+      // Al cambiar para quién es, quien ya la tenía apuntada y no es de ese grupo deja de tenerla.
+      const para = d.get('para'), sobran = pr ? estado.ropa_entregas.filter(e => e.prenda_id === pr.id && !R.deGrupo(jugador(e.jugador_id), para)) : [];
+      if (sobran.length && !await confirmar({ titulo: 'Cambiar para quién es', boton: 'Cambiar', texto: `${plural(sobran.length, 'jugador la tiene apuntada', 'jugadores la tienen apuntada')} y no ${sobran.length === 1 ? 'es' : 'son'} de ese grupo: dejará${sobran.length === 1 ? '' : 'n'} de verla en su ropa. No se puede deshacer.` })) throw new Error('No se ha cambiado nada.');
+      const fila = await guardar('ropa_prendas', { id: pr?.id, pedido_id: pedidoId, tipo: d.get('tipo') ?? pr.tipo, parte: R.TIPOS[d.get('tipo')]?.parte ?? pr?.parte ?? 'unica', nombre: d.get('nombre').trim(), para, incluida: d.has('incluida'), precio, dorsal: d.has('dorsal'), orden: pr?.orden ?? orden });
+      for (const e of sobran) await eliminar('ropa_entregas', e.id);
       const n = fila.incluida ? await repartirRopa(pedidoId) : 0;
       mensaje(n ? `${fila.nombre}: apuntada a ${n} jugadores` : pr ? 'Prenda actualizada' : 'Prenda añadida');
+    },
+  });
+}
+
+/** Ropa que ya tienen: para quién es, qué prendas, desde cuándo y quiénes. Con `pedidoId`, se añade a ese pedido; si no, crea uno cerrado. */
+export function formYaEntregada(pedidoId = null) {
+  const T = ROPA.entregada, p = pedidoId && R.pedido(pedidoId), temporada = p?.temporada ?? estado.temporada;
+  const gente = estado.jugadores.filter(j => j.activo).sort(porPlantilla), usados = estado.ropa_pedidos.map(x => x.nombre);
+  // Sin porteros en la plantilla (o sin nadie más) no hay nada que distinguir.
+  const grupos = ['CAMPO', 'PORTEROS'].every(g => gente.some(j => R.deGrupo(j, g))) ? ['CAMPO', 'PORTEROS', 'TODOS'] : ['TODOS'];
+  const nombrePara = grupo => {
+    const propuesto = T.nombre(temporada, grupo);
+    let nombre = propuesto;
+    for (let n = 2; usados.includes(nombre); n++) nombre = `${propuesto} (${n})`; // que no haya dos iguales
+    return nombre;
+  };
+  let form, opciones = [];
+  const grupo = () => (grupos.length === 1 ? grupos[0] : form.elements.grupo.value);
+  const marcadas = () => [...form.querySelectorAll('[name=prendas]:checked')].map(x => x.value);
+  const leer = () => { const si = marcadas(); return opciones.filter(x => si.includes(x.valor)).map(x => (x.valor === 'OTRA' ? { ...x, nombre: form.elements.otra.value.trim() } : x)); };
+  hoja({
+    titulo: p ? T.enPedido : T.titulo, boton: 'Apuntar como entregada',
+    cuerpo: html`<p class="ro-intro">${p && html`En «${p.nombre}». `}${T.intro}</p>
+      ${grupos.length > 1 && html`${radios('grupo', T.grupo, grupos.map(g => [g, R.GRUPOS[g].texto]), null)}<p class="ro-intro">${T.notaGrupo}</p>`}
+      <div class="ro-lote" data-lote hidden>
+      <fieldset class="campo"><legend>Qué prendas</legend><div class="ro-tipos" data-prendas></div></fieldset>
+      <div data-otra hidden>${campo('Qué prenda es', html`<input name="otra" maxlength="40" autocomplete="off" placeholder="Gorra">`)}</div>
+      ${campoFecha({ nombre: 'fecha', etiqueta: 'Cuándo se entregó', valor: diaISO(), max: diaISO() })}
+      <fieldset class="campo"><legend>Quién la tiene</legend>
+        <div class="ro-elegir-todos"><span data-cuantos></span><button type="button" class="boton mini" data-todos></button></div>
+        <div class="ro-elegir">${gente.map(j => html`<label data-jugador="${j.id}"><input type="checkbox" name="jugadores" value="${j.id}">${avatar(j, 'mini')}<span>${aliasCorto(j)}</span><small></small></label>`)}</div></fieldset>
+      <div class="ro-repetir" data-repetir hidden><p data-ya></p>${interruptor('repetir', 'Apuntarles otra', false, 'Por ejemplo, una segunda camiseta')}</div>
+      ${!p && campo('Nombre de la entrega', html`<input name="nombre" required maxlength="60" autocomplete="off" value="${nombrePara('TODOS')}">`)}
+      <p class="ro-intro">La talla sale de la ficha de cada uno. Si no la ha puesto, queda por completar: puede ponerla desde su móvil, o tú en «Entregas».</p></div>`,
+    alMontar(f) {
+      form = f;
+      montarFechas(form);
+      const todas = [...form.querySelectorAll('[name=jugadores]')], todos = form.querySelector('[data-todos]'), nombre = form.elements.nombre;
+      let casillas = []; // las del grupo elegido
+      const ver = () => {
+        const elegidas = leer(), otra = elegidas.some(x => x.valor === 'OTRA'), quienes = casillas.filter(x => x.checked).map(x => x.value);
+        form.querySelector('[data-otra]').hidden = !otra;
+        form.elements.otra.required = otra;
+        form.querySelector('[data-cuantos]').textContent = plural(quienes.length, 'jugador', 'jugadores');
+        todos.textContent = quienes.length === casillas.length ? 'Ninguno' : 'Todos';
+        // Quién tiene ya alguna de las elegidas. Lo pendiente no cuenta: al guardar pasa a entregado donde esté.
+        const suyas = j => elegidas.filter(x => R.yaApuntada(j, x, temporada)?.estado === 'ENTREGADA');
+        for (const x of casillas) { const n = suyas(x.value).length; x.closest('label').querySelector('small').textContent = !n ? '' : n === elegidas.length ? 'Ya la tiene' : `Ya tiene ${n}`; }
+        // Otra igual solo cabe si la que tiene es de otro pedido: en el mismo hay una entrega por jugador, con sus unidades.
+        const ya = quienes.filter(j => suyas(j).some(x => R.yaApuntada(j, x, temporada).prenda_id !== x.id)).length, caja = form.querySelector('[data-repetir]');
+        caja.hidden = !ya;
+        if (!ya) form.elements.repetir.checked = false;
+        form.querySelector('[data-ya]').textContent = form.elements.repetir.checked ? `A ${plural(ya, 'jugador', 'jugadores')} se le${ya === 1 ? '' : 's'} apunta otra vez lo que ya ${ya === 1 ? 'tiene' : 'tienen'}.`
+          : `${plural(ya, 'jugador ya tiene', 'jugadores ya tienen')} alguna de estas prendas: no se ${ya === 1 ? 'le' : 'les'} repite.`;
+      };
+      // Al elegir para quién es, sus prendas y su gente. Lo marcado del otro grupo se quita: no es la misma ropa.
+      const cambiarGrupo = () => {
+        const g = grupo();
+        opciones = R.paraEntregar(pedidoId, g);
+        form.querySelector('[data-prendas]').innerHTML = html`${opciones.map(x => html`<label><input type="checkbox" name="prendas" value="${x.valor}">${dibujo(x.tipo)}<span>${x.nombre}</span></label>`)}`;
+        casillas = todas.filter(x => R.deGrupo(jugador(x.value), g));
+        for (const x of todas) { x.checked = casillas.includes(x); x.closest('label').hidden = !x.checked; }
+        if (nombre && !nombre.dataset.escrito) nombre.value = nombrePara(g);
+        form.querySelector('[data-lote]').hidden = false;
+      };
+      nombre?.addEventListener('input', () => { nombre.dataset.escrito = '1'; });
+      todos.addEventListener('click', () => { const poner = !casillas.every(x => x.checked); casillas.forEach(x => { x.checked = poner; }); ver(); });
+      form.addEventListener('input', e => { if (e.target.name === 'grupo') cambiarGrupo(); ver(); });
+      if (grupos.length === 1) { cambiarGrupo(); ver(); }
+    },
+    async alEnviar(d) {
+      const para = grupo(), prendas = leer(), jugadores = d.getAll('jugadores');
+      if (!para) throw new Error('Elige para quién es la ropa.');
+      if (!prendas.length) throw new Error('Elige al menos una prenda.');
+      if (!jugadores.length) throw new Error('Elige al menos a un jugador.');
+      const r = await registrarRopaEntregada({ pedido: pedidoId, nombre: d.get('nombre')?.trim(), temporada, jugadores, fecha: d.get('fecha'), repetir: d.has('repetir'),
+        prendas: prendas.map(({ id, tipo, nombre, parte, dorsal }) => (id ? { id } : { tipo, nombre, parte, dorsal, para })) });
+      const n = r.apuntadas + r.pendientes;
+      mensaje(n ? `${plural(n, 'prenda entregada', 'prendas entregadas')}, sin avisos` : 'Ya la tenían todos: no ha cambiado nada');
     },
   });
 }
@@ -172,18 +275,23 @@ export function formEntrega(e) {
       ${parte !== 'unica' && html`<fieldset class="campo"><legend>Talla</legend>${elegirTalla('talla', parte, e.talla ?? R.tallaPara(j.id, parte))}</fieldset>`}
       ${cantidadCampo(e.cantidad)}
       ${radios('estado', 'Cómo va', Object.entries(R.ESTADOS), e.estado, 'ro-estados')}
-      ${fases([['Encargado', e.encargada_el], ['Recibido', e.recibida_el], ['Entregado', e.entregada_el]])}`,
+      ${e.estado === 'ENTREGADA' ? campoFecha({ nombre: 'entregada', etiqueta: 'Cuándo se entregó', valor: e.entregada_el, max: diaISO() })
+        : fases([['Encargado', e.encargada_el], ['Recibido', e.recibida_el]])}`,
     alMontar(form, ctx) {
+      montarFechas(form);
       montarCantidad(form);
       form.querySelectorAll('.ro-elegir-talla.calzado :checked').forEach(x => x.closest('label').scrollIntoView({ inline: 'center', block: 'nearest' }));
       montarEliminar(form, ctx, `${alias(j)} deja de tener ${pr.nombre.toLowerCase()} en este pedido.`, () => eliminar('ropa_entregas', e.id));
     },
     async alEnviar(d) {
-      const talla = parte === 'unica' ? 'Única' : d.get('talla') || null, cantidad = Number(d.get('cantidad')), nuevo = d.get('estado');
+      const talla = parte === 'unica' ? 'Única' : d.get('talla') || null, cantidad = Number(d.get('cantidad')), nuevo = d.get('estado'), entregada = d.get('entregada');
       if (talla !== e.talla || cantidad !== e.cantidad) await guardar('ropa_entregas', { id: e.id, talla, cantidad });
       if (nuevo !== e.estado) {
         const r = await cambiarEstadoRopa([e.id], nuevo);
         if (nuevo === 'LISTA' && r.avisados) return mensaje(`Aviso enviado a ${aliasCorto(j)}`);
+      } else if (entregada && entregada !== e.entregada_el) {
+        const antes = f => (f && f > entregada ? entregada : f); // ninguna fase puede quedar después de la entrega
+        await guardar('ropa_entregas', { id: e.id, entregada_el: entregada, encargada_el: antes(e.encargada_el), recibida_el: antes(e.recibida_el) });
       }
       mensaje('Guardado');
     },

@@ -1,10 +1,10 @@
 // Formularios de alta y edición. Se cargan solo cuando se usan.
 import { abrirAvisos, avisosActivos } from './avisos.js';
-import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, sePuedeCorregir, refrescar } from './datos.js';
+import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, sePuedeCorregir, esSuperusuario, refrescar } from './datos.js';
 import { POSICION, DEMARCACION, dorsalesActas, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, pesoTecnico, esPropio, sinHora } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
 import { html, plantilla, icono, imgFoto, avatar, marcaDe, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
-import { CLUB, CAMPO_PARTIDO, CORREGIR_PARTIDO, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
+import { CLUB, CAMPO_PARTIDO, CORREGIR_PARTIDO, GESTORES, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
 import { prepararFoto } from './recortes.js';
 import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
@@ -591,10 +591,11 @@ export async function formCuenta() {
     hoja({
       titulo: 'Tu cuenta', boton: 'Cerrar sesión',
       // Mismo orden que la del jugador: quién eres, notificaciones, guía, avisos y datos; lo del gestor, al final.
-      cuerpo: html`${perfil(fotoPerfil(), estado.usuario.email, estado.esEditor ? 'Gestor del equipo' : 'Sin permiso de edición', estado.esEditor)}
-        ${!estado.esEditor && html`<p class="cuenta-nota">Tu usuario aún no puede editar. Pide a otro gestor que te dé permiso.</p>`}
+      cuerpo: html`${perfil(fotoPerfil(), estado.usuario.email, esSuperusuario() ? GESTORES.nombre : estado.esEditor ? 'Gestor del equipo' : 'Sin permiso de edición', estado.esEditor)}
+        ${!estado.esEditor && html`<p class="cuenta-nota">Tu usuario aún no puede editar. Pide al superusuario que te dé permiso.</p>`}
         ${atajos(true)}
         <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
+          ${esSuperusuario() && html`<button type="button" class="entera" data-gestores>${icono('usuario')}<span><b>Gestores</b><small>Añadir, quitar y quién es cada uno</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles del equipo</b><small>Quién es cada uno y desbloquear</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-chat>${icono('charla')}<span><b>Mensajes</b><small>Quién escribe y mayores de edad</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && WRAPPED.activo && html`<button type="button" class="entera" data-wrapped>${icono('trofeo')}<span><b>Tu temporada: vista previa</b><small>El resumen de cada jugador y cuándo sale</small></span>${icono('siguiente')}</button>`}
@@ -607,6 +608,12 @@ export async function formCuenta() {
         form.querySelector('[data-clave]').addEventListener('click', () => { cerrar(); volverCuenta(); formClave(); });
         form.querySelector('[data-wrapped]')?.addEventListener('click', () => { cerrar(); volverCuenta(); vistaPrevia(); });
         form.querySelector('[data-moviles]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verMoviles(); });
+        form.querySelector('[data-gestores]')?.addEventListener('click', async e => {
+          const b = e.currentTarget;
+          b.disabled = true;
+          try { const m = await traer(() => import('./gestores.js')); await m.verGestores(formCuenta); cerrar(); } catch (err) { fallo(err.message); }
+          b.disabled = false;
+        });
         form.querySelector('[data-chat]')?.addEventListener('click', async () => {
           try { const m = await traer(() => import('./charla-gestores.js')); cerrar(); volverCuenta(); m.ajustesChat(); } catch (e) { fallo(e.message); }
         });

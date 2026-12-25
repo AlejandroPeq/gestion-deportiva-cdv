@@ -466,3 +466,33 @@ button.id-voto:active { scale: .9; }
 .ro-fases-pista .icono { width: 16px; height: 16px; flex: none; } .ro-fases-pista b { color: var(--texto); }
 .ro-equipo .ro-fases-pista, .ro-personal .ro-fases-pista { margin: 0 0 12px; }
 .ro-vs-carta.gestor .ro-vs-dibujo { height: 120px; }
+
+/* ---- Ropa ya entregada: el acceso de los gestores y su ventana ---- */
+.ro-ya-entregada { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 24px; background: var(--sup); text-align: left; transition: background .2s, scale .35s var(--muelle); }
+.ro-ya-entregada.dentro { margin-top: 10px; padding: 12px 14px; border-radius: 22px; background: var(--sup-2); }
+.ro-ya-entregada:active { scale: .98; }
+.ro-ya-entregada > i { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgb(61 107 255 / .2); color: var(--cielo); }
+.ro-ya-entregada > span { flex: 1; min-width: 0; }
+.ro-ya-entregada strong { display: block; font-weight: 500; }
+.ro-ya-entregada small { display: block; color: var(--suave); font-size: .85rem; line-height: 1.3; }
+.ro-ya-entregada .icono { width: 18px; height: 18px; }
+.ro-ya-entregada > .icono { flex: none; color: var(--suave); }
+.ro-lote { display: contents; } /* sus campos se separan como los demás de la ventana */
+.ro-elegir-todos { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--suave); }
+.ro-elegir { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.ro-elegir label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 10px 2px; border-radius: 18px; cursor: pointer; opacity: .5; transition: background .2s, opacity .2s; }
+.ro-elegir label:has(:checked) { background: rgb(61 107 255 / .22); opacity: 1; }
+.ro-elegir label:has(:focus-visible) { outline: 2px solid var(--cielo); }
+.ro-elegir input { position: absolute; opacity: 0; min-height: 0 !important; width: 1px !important; }
+.ro-elegir .avatar { width: 38px; height: 38px; }
+.ro-elegir span:not(.avatar) { max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto); font-size: .85rem; }
+.ro-elegir small { color: var(--cielo); font-size: .72rem; }
+.ro-repetir { margin: 4px 0 14px; padding: 12px 16px; border-radius: 22px; background: var(--sup-2); }
+.ro-repetir p { color: var(--suave); font-size: .9rem; }
+.ro-repetir .interruptor input { background: var(--sup-3); } .ro-repetir .interruptor input:checked { background: var(--azul); }
+button.ro-vs-talla { border: 0; font: inherit; font-weight: 700; cursor: pointer; transition: scale .35s var(--muelle); }
+button.ro-vs-talla:active { scale: .9; }
+
+/* Taquilla sin ropa apuntada: la camiseta es una muestra, no algo suyo */
+.ro-taquilla.vacia { background: linear-gradient(160deg, #1b2a6b, #111a40 55%, #0b1133); }
+.ro-taquilla.vacia .ro-heroe { width: min(40vw, 150px); opacity: .45; filter: grayscale(.7); animation: none; }

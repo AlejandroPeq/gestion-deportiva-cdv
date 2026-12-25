@@ -32,20 +32,17 @@ const CUELLO = { CAMISETA: 'M80 25C92 33 108 33 120 25L116 22C106 28 94 28 84 22
 // el tono claro; `detalle`: costuras en trazo fino.
 const FORMAS = {
   SUDADERA: { cuerpo: 'M34 15l8-3c0 9 16 9 16 0l8 3 18 25-3 45H72l-1-40v43H29V45l-1 40H19l-3-45z', ribete: 'M19 81h9v4h-9zM72 81h9v4h-9zM29 84h42v4H29z', detalle: 'M42 12c-4 6-3 14 8 15 11-1 12-9 8-15M37 64h26v14H37z' },
-  CHAQUETA: { cuerpo: 'M34 13l8-2 8 6 8-6 8 2 18 27-3 45H72l-1-40v43H29V45l-1 40H19l-3-45z', ribete: 'M49 17h2v71h-2zM19 81h9v4h-9zM72 81h9v4h-9zM42 11l8 6 8-6 1.5 2.5L50 21l-9.5-7.5z', detalle: 'M36 60h9M55 60h9' },
-  CHANDAL: { cuerpo: 'M34 13l8-2 8 6 8-6 8 2 18 27-3 45H72l-1-40v43H29V45l-1 40H19l-3-45z', ribete: 'M49 17h2v71h-2zM42 11l8 6 8-6 1.5 2.5L50 21l-9.5-7.5zM21 31l3 .5-5 52-3-.5zM79 31l-3 .5 5 52 3-.5z', detalle: 'M36 60h9M55 60h9' },
   ABRIGO: { cuerpo: 'M33 12l9-3 8 5 8-5 9 3 18 28-3 48H72l-1-42v46H29V46l-1 42H19l-3-48z', ribete: 'M49 14h2v78h-2zM19 84h9v4h-9zM72 84h9v4h-9z', detalle: 'M29 34h42M29 50h42M29 66h42M29 82h42' },
   PANTALON: { cuerpo: 'M22 16h56l7 62-30 5-5-36-5 36-30-5z', ribete: 'M22 16h56v5H22zM17.6 72l29.4 5-.5 3.5-29.4-5zM82.4 72L53 77l.5 3.5 29.4-5z', detalle: 'M50 21v26' },
   MEDIAS: { cuerpo: 'M36 8h24v54c0 8 6 11 14 14l10 4c8 4 6 13-2 13H48c-12 0-14-8-14-16z', ribete: 'M36 8h24v6H36zM36 20h24v4H36zM36 28h24v2H36z', detalle: 'M60 83c4 0 8-2 10-6' },
   MOCHILA: { cuerpo: 'M30 26c0-9 6-15 14-15h12c8 0 14 6 14 15v57c0 5-4 8-9 8H39c-5 0-9-3-9-8z', ribete: 'M25 36h5v42h-5zM70 36h5v42h-5zM34 60h32v4H34z', detalle: 'M44 11c0-7 12-7 12 0M36 64h28v18c0 3-2 5-5 5H41c-3 0-5-2-5-5zM42 22h16' },
-  BOLSA: { cuerpo: 'M12 42c0-7 5-11 12-11h52c7 0 12 4 12 11v35c0 5-4 9-9 9H21c-5 0-9-4-9-9z', ribete: 'M12 50h76v4H12z', detalle: 'M36 31c0-14 28-14 28 0M44 54v8h12v-8' },
   OTRA: { cuerpo: 'M18 30l32-16 32 16v40L50 86 18 70z', ribete: '', detalle: 'M18 30l32 16 32-16M50 46v40' },
 };
 // Tono de cada prenda: [claro, oscuro, banda]. Las prendas claras llevan la banda en azul.
 const TONO = { CAMISETA: ['#3d6bff', '#111a40', 'claro'], POLO: ['#8fb4ff', '#3d6bff', 'blanco'], SUDADERA: ['#2a3c8c', '#0b1133', 'claro'],
-  CHAQUETA: ['#3d6bff', '#111a40', 'claro'], CHANDAL: ['#3d6bff', '#111a40', 'claro'], ABRIGO: ['#343949', '#0a0b0e', 'claro'],
+  ABRIGO: ['#343949', '#0a0b0e', 'claro'],
   PANTALON: ['#1b2a6b', '#0b1133', 'claro'], MEDIAS: ['#c7cef5', '#8fb4ff', 'azul'], MOCHILA: ['#2a3c8c', '#0b1133', 'claro'],
-  BOLSA: ['#343949', '#13151a', 'claro'], OTRA: ['#8fb4ff', '#3d6bff', 'blanco'] };
+  OTRA: ['#8fb4ff', '#3d6bff', 'blanco'] };
 const BANDA = { claro: ['#8fb4ff', '#c9d4ff'], blanco: ['#e8edff', '#ffffff'], azul: ['#3d6bff', '#8fb4ff'] };
 // La banda, en el lienzo de 200: ancha y otra fina en paralelo. Medias y calzado, más baja.
 const FRANJA = { normal: ['M-10 150L210 40V64L-10 174Z', 'M-10 182L210 72V78L-10 188Z'], bajo: ['M-10 190L210 100V122L-10 212Z', 'M-10 220L210 130V136L-10 226Z'] };
@@ -643,10 +640,10 @@ const FICHEROS = [
   ['pantalon-azul-partido', 'PANTALON_AZUL'], ['pantalon-blanco-partido', 'PANTALON_BLANCO'],
   ['camiseta', 'CAMISETA'], ['camiseta-espalda', 'CAMISETA', true],
   ['medias-azul', 'MEDIAS_AZUL'], ['medias-rojas', 'MEDIAS_ROJAS'],
-  ['chandal', 'CHANDAL'], ['sudadera', 'SUDADERA'], ['sudadera-espalda', 'SUDADERA', true],
-  ['chaqueta', 'CHAQUETA'], ['abrigo', 'ABRIGO'], ['abrigo-espalda', 'ABRIGO', true],
+  ['sudadera', 'SUDADERA'], ['sudadera-espalda', 'SUDADERA', true],
+  ['abrigo', 'ABRIGO'], ['abrigo-espalda', 'ABRIGO', true],
   ['sudadera-entrenamiento', 'SUDADERA_ENTRENO'], ['sudadera-entrenamiento-espalda', 'SUDADERA_ENTRENO', true], ['pantalon-chandal', 'PANTALON_CHANDAL'],
-  ['mochila', 'MOCHILA'], ['espinilleras', 'ESPINILLERAS'], ['dni', 'DNI'], ['bolsa', 'BOLSA'], ['otra', 'OTRA'],
+  ['mochila', 'MOCHILA'], ['espinilleras', 'ESPINILLERAS'], ['dni', 'DNI'], ['otra', 'OTRA'],
   ['camiseta-partido-blanca', 'PARTIDO_BLANCA'], ['camiseta-partido-blanca-espalda', 'PARTIDO_BLANCA', true], ['pantalon-rojo-partido', 'PANTALON_ROJO'],
   ['camiseta-portero-rosa', 'PORTERO_ROSA'], ['camiseta-portero-rosa-espalda', 'PORTERO_ROSA', true], ['pantalon-portero-rosa', 'PANTALON_PORTERO_ROSA'], ['medias-portero-rosas', 'MEDIAS_PORTERO_ROSAS'],
   ['camiseta-portero-verde', 'PORTERO_VERDE'], ['camiseta-portero-verde-espalda', 'PORTERO_VERDE', true], ['pantalon-portero-verde', 'PANTALON_PORTERO_VERDE'], ['medias-portero-verdes', 'MEDIAS_PORTERO_VERDES'],

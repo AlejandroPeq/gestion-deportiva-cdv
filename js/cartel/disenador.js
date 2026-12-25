@@ -112,6 +112,7 @@ export function crearDisenador(fijo) {
         <div class="ct-ajuste"><div class="ct-cual"><strong>${quien(f)}</strong>
             ${sel > 0 && html`<button type="button" data-hacer="protagonista">Protagonista</button>`}<button type="button" data-hacer="quitar">Quitar</button></div>
           ${f.de !== 'jugador' && html`${segmentos('modo', Object.entries(T.modos).filter(([k]) => k !== 'fondo' || (escenaDe(pl) && !pl.profundo)).map(([k, [t]]) => [k, t]), modo, 'Cómo sale la foto')}<p class="ct-ayuda">${T.modos[modo][1]}</p>`}
+          ${f.de !== 'jugador' && modo === 'recorta' && f.duda > CARTEL.recorteDudoso && !f.trazos?.length && html`<p class="ct-nota">${icono('alerta')}<span>${T.dudoso}</span></p>`}
           ${f.de !== 'jugador' && modo === 'recorta' && html`<button type="button" class="ct-elegir" data-hacer="recortar">${icono('recortar')}<span><strong>${f.punto ? T.recorte.corregir : T.recorte.elegir}</strong><small>${f.varias && !f.punto && !f.grupo ? T.recorte.varias : T.recorte.ayuda}</small></span></button>`}
           <label class="campo"><span>Tamaño</span><input type="range" name="zoom" min=".5" max="2.4" step="0.01" value="${f.zoom}"></label>
           <div class="ct-dos">${[['x', 'A los lados'], ['y', 'Arriba y abajo']].map(([k, t]) => html`<label class="campo"><span>${t}</span><input type="range" name="${k}" min="-600" max="600" step="1" value="${f[k]}"></label>`)}</div>
@@ -306,7 +307,7 @@ export function crearDisenador(fijo) {
       if (!a.fotos.includes(f)) return { nadie: true };
       try { return await (conSuFondo(f) ? localizar : buscar)(f.img ?? await cargar(f.url), f.clave); } catch (e) { console.error(e); return { nadie: true }; }
     }));
-    nuevas.forEach((f, i) => { const s = vistos[i]; if (!s.nadie && !f.punto) Object.assign(f, { varias: s.cuantos > 1, grupo: !!s.grupo }); });
+    nuevas.forEach((f, i) => { const s = vistos[i]; if (!s.nadie && !f.punto) Object.assign(f, { varias: s.cuantos > 1, grupo: !!s.grupo, duda: s.duda }); });
     return vistos;
   }
   function hacer(que) {

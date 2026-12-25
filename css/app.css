@@ -1670,6 +1670,12 @@ button.soy-fijo { width: 100%; min-height: 54px; text-align: left; font-size: 16
 .soy-fijo > .avatar { width: 40px; height: 40px; } .soy-fijo small { color: var(--suave); font-size: .84rem; }
 .per-actual { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--azul); color: #fff; } .per-actual .icono { width: 15px; height: 15px; }
 button.con-cuenta { height: auto; margin-bottom: 16px; line-height: 1.3; } .cuentas .cuerpo { overflow-wrap: anywhere; }
+/* «Gestores», del superusuario (js/gestores.js) */
+.gestores .fila { width: 100%; text-align: left; } .gestores .fila > .icono { flex: none; width: 20px; height: 20px; color: var(--suave); }
+.gestor-ficha { display: flex; align-items: center; gap: 14px; } .gestor-ficha > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
+.gestor-ficha strong { font-weight: 500; overflow-wrap: anywhere; } .gestor-ficha small { color: var(--suave); }
+.gestor-clave { display: grid; gap: 14px; margin: 0; padding: 16px; border-radius: 22px; background: var(--sup-2); } .gestor-clave dt { font-size: .84rem; color: var(--suave); }
+.gestor-clave dd { margin: 2px 0 0; overflow-wrap: anywhere; user-select: all; } .gestor-clave div:last-child dd { font-size: 1.5rem; font-weight: 500; letter-spacing: .02em; }
 .con-cuenta .icono:last-child { width: 18px; height: 18px; color: var(--suave); } .con-cuenta strong { font-weight: 500; }
 .hoja-cuerpo:has([data-lista][hidden]) .con-cuenta { display: none; } .zona-pin .boton { width: 100%; margin-top: 12px; }
 /* La lista para elegir a una persona (js/personas.js). La ventana no cambia de alto al buscar ni al pasar de pestaña. */

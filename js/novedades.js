@@ -24,6 +24,11 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-25', puntos: [
+    { seccion: 'cuotas', titulo: 'Recortes que no se notan', texto: 'En Studio, los jugadores salen enteros, con su pelo, sus manos y el balón, sin el verde del césped. Y cogen la luz y el color del cartel. Si una foto no se recorta bien, la app te avisa.', gestores: true },
+    { seccion: 'app', titulo: 'El superusuario gestiona a los gestores', texto: 'Da y quita permisos y dice quién es cada cuenta, desde la suya. Los demás gestores siguen haciendo todo lo demás.', gestores: true },
+    { seccion: 'cuotas', titulo: 'La talla de la ropa que ya tienes', texto: 'En Club > Ropa, toca la talla de una prenda para ponerla o cambiarla, aunque el pedido esté cerrado.' },
+    { seccion: 'cuotas', titulo: 'Ropa de portero y de campo', texto: 'Cada prenda dice para quién es, y cada jugador ve solo la de su grupo. Se elige al añadir la prenda o al apuntar la ropa ya entregada.', gestores: true },
+    { seccion: 'cuotas', titulo: 'Ropa ya entregada', texto: 'Apunta de una vez lo que la plantilla ya tiene: eliges las prendas, el día y a quién, y nadie recibe avisos. Está en Club > Ropa, arriba en «Pedidos», y dentro de cada pedido.', gestores: true },
     { seccion: 'partidos', titulo: 'Valora a tus compañeros', texto: 'Después de cada partido te tocan unos pocos. Solo los gestores del equipo ven los resultados, en Datos, «Rendimiento», y nunca qué has puesto tú.' },
     { seccion: 'partidos', titulo: 'Sigue el partido en directo', texto: 'Cuando empiece, toca «Seguir en directo»: el marcador, los goles, los cambios y quién está en el campo, al momento.' },
     { seccion: 'partidos', titulo: 'Avisos del partido', texto: 'Al móvil, cuando empieza, con cada gol y al final. Se quitan en los avisos de tu cuenta.' },
@@ -83,7 +88,7 @@ export const NOVEDADES = [
     { seccion: 'partidos', titulo: 'Cómo llegar, también en los amistosos', texto: 'Al crear el partido, escribe la dirección del campo o pega su enlace de Google Maps, y saldrá el botón de la ruta.', gestores: true },
     { seccion: 'app', titulo: 'Nueva en ordenador y tablet', texto: 'Menú a la izquierda, tablas que se ordenan tocando la cabecera, y los partidos y los eventos con la lista y el detalle a la vez. En el móvil no cambia nada.' },
     { seccion: 'app', titulo: 'Tu mesa de trabajo', texto: 'En el ordenador, Inicio reúne el próximo partido, lo que falta por preparar, la clasificación y lo que queda por cobrar. Multas y cuotas se cobran desde su tabla, la convocatoria sale entera y la alineación tiene el banquillo bajo el campo.', gestores: true },
-    { seccion: 'app', titulo: 'Con tu cuenta ya eres tú', texto: 'Di quién eres una sola vez al entrar con tu correo. Desde entonces la app te reconoce en todos tus dispositivos, sin PIN: felicitas, votas, escribes y recibes tus avisos. En «Móviles del equipo» puedes corregir quién es otro gestor.', gestores: true },
+    { seccion: 'app', titulo: 'Con tu cuenta ya eres tú', texto: 'Di quién eres una sola vez al entrar con tu correo. Desde entonces la app te reconoce en todos tus dispositivos, sin PIN: felicitas, votas, escribes y recibes tus avisos.', gestores: true },
     { seccion: 'app', titulo: 'Tu PIN, más protegido', texto: 'Para cambiarlo hay que escribir antes el actual. Así nadie puede poner otro aunque coja tu móvil. Si lo has olvidado, un gestor te desbloquea.' },
     { seccion: 'app', titulo: 'Un check te dice si eres tú', texto: 'En la portada, tu foto lleva un check verde si la app sabe quién eres. Si ves un círculo vacío, toca la foto y elige tu nombre.' },
   ] },

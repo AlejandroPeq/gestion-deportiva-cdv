@@ -2,8 +2,8 @@
 // cada prenda, lo mejor valorado y las ideas que vota la plantilla. Sin pintar nada.
 import { estado, jugador, dueno, hayTabla } from '../datos.js';
 import { diaISO } from '../ui.js';
-import { ROPA, CARTEL } from '../config.js';
-import { suPlantilla } from '../calculos.js';
+import { ROPA, CARTEL, INDUMENTARIA, CAMISETAS_ONCE } from '../config.js';
+import { suPlantilla, esPortero } from '../calculos.js';
 
 /** Pestañas de la sección Club, unidas al menú de abajo. Studio, solo para gestores. */
 export const pestanasClub = () => [['cuotas', 'Cuotas'], ['ropa', 'Ropa'], ['ideas', 'Ideas'], ...(CARTEL.activo && estado.esEditor ? [['imagenes', CARTEL.textos.pestana]] : [])];
@@ -15,6 +15,17 @@ export const CALZADO = Array.from({ length: 27 }, (_, i) => 35 + i / 2).filter(n
 export const TIPOS = ROPA.prendas;
 /** La camiseta del club, la de la taquilla: la primera que lleva dorsal. */
 export const TIPO_CAMISETA = Object.keys(TIPOS).find(k => TIPOS[k].dorsal) ?? 'CAMISETA';
+// Para quién es cada prenda: TODOS, CAMPO o PORTEROS (ROPA.grupos, en js/config.js). La base de datos aplica la misma regla.
+export const GRUPOS = ROPA.grupos;
+export const grupoDe = j => (esPortero(j) ? 'PORTEROS' : 'CAMPO');
+export const deGrupo = (j, grupo) => !grupo || grupo === 'TODOS' || grupo === grupoDe(j);
+/** Si esa prenda le puede tocar a ese jugador. */
+export const leToca = (pr, j) => deGrupo(j, pr.para);
+/** «Para los porteros», «Opcional · solo porteros»... */
+export const paraQuien = pr => { const g = GRUPOS[pr.para] ?? GRUPOS.TODOS; return pr.incluida ? g.para : ['Opcional', g.solo].filter(Boolean).join(' · '); };
+/** La camiseta de muestra de un jugador: al portero, la suya, que no lleva dorsal en las imágenes. */
+export const muestraDe = j => (esPortero(j) && TIPOS[CAMISETAS_ONCE.portero] ? CAMISETAS_ONCE.portero : TIPO_CAMISETA);
+
 /** Qué talla lleva una prenda: la que se guardó con ella; si no, la de su tipo. */
 export const parteDe = pr => pr?.parte ?? TIPOS[pr?.tipo]?.parte ?? 'unica';
 export const PARTES = { superior: 'Arriba', inferior: 'Abajo', calzado: 'Pie' };
@@ -53,9 +64,9 @@ export function tallaPara(jugadorId, parte) {
 }
 /** La de la prenda si se eligió; si no, la de su ficha. */
 export const tallaDe = e => (e.talla ? (parteDe(prenda(e.prenda_id)) === 'calzado' ? verCalzado(e.talla) : e.talla) : tallaPara(e.jugador_id, parteDe(prenda(e.prenda_id))));
-/** Las partes que le faltan por rellenar, de las que piden las prendas de los pedidos abiertos. */
+/** Las partes que le faltan por rellenar: las de lo que está por encargar y las de lo que ya tiene sin talla. */
 export function tallasQueFaltan(jugadorId) {
-  const t = tallasDe(jugadorId), partes = new Set(estado.ropa_entregas.filter(e => e.jugador_id === jugadorId && e.estado === 'PEDIDA' && !e.talla)
+  const t = tallasDe(jugadorId), partes = new Set(estado.ropa_entregas.filter(e => e.jugador_id === jugadorId && ['PEDIDA', 'ENTREGADA'].includes(e.estado) && !e.talla)
     .map(e => parteDe(prenda(e.prenda_id))).filter(p => p && p !== 'unica'));
   return [...partes].filter(p => t?.[p] == null);
 }
@@ -89,6 +100,28 @@ export function equipado(jugadorId = null) {
   return { tiene: es.filter(e => e.estado === 'ENTREGADA').length, total: es.length };
 }
 
+// ---- Ropa ya entregada ---------------------------------------------------------------
+const DE_PORTERO = new Set(Object.values(INDUMENTARIA.portero?.zonas ?? {}).flat());
+/** Lo que se puede apuntar como ya entregado a un grupo: las prendas del pedido que le valen, si se añade a uno, y las del catálogo que
+ *  no están entre ellas. Salen todas, para que elija el gestor; las de portero, delante para los porteros y al final para los demás.
+ *  Cada una: { valor, id, tipo, nombre, parte, dorsal }. Las del catálogo aún no tienen id. */
+export function paraEntregar(pedidoId = null, grupo = 'TODOS') {
+  const suyas = pedidoId ? prendasDe(pedidoId).filter(p => ['TODOS', grupo].includes(p.para)) : [];
+  const puesto = k => (k === 'OTRA' ? 2 : DE_PORTERO.has(k) === (grupo === 'PORTEROS') ? 0 : 1);
+  return [...suyas.map(p => ({ valor: p.id, id: p.id, tipo: p.tipo, nombre: p.nombre })),
+    ...Object.entries(TIPOS).filter(([k, t]) => !t.soloConvocatoria && (k === 'OTRA' || !suyas.some(p => p.tipo === k)))
+      .sort(([a], [b]) => puesto(a) - puesto(b))
+      .map(([k, t]) => ({ valor: k, tipo: k, nombre: t.texto, parte: t.parte ?? 'unica', dorsal: !!t.dorsal }))];
+}
+/** La entrega de esa prenda que el jugador ya tiene apuntada: en el pedido o, si no, la misma en otro de la temporada.
+ *  Es la misma regla de registrar_ropa_entregada(), para contarlo antes de guardar. */
+export function yaApuntada(jugadorId, x, temporada) {
+  const suyas = estado.ropa_entregas.filter(e => e.jugador_id === jugadorId);
+  const igual = p => p && p.tipo === x.tipo && pedido(p.pedido_id)?.temporada === temporada && (p.tipo !== 'OTRA' || p.nombre.trim().toLowerCase() === x.nombre.trim().toLowerCase());
+  const otras = suyas.filter(e => igual(prenda(e.prenda_id)));
+  return suyas.find(e => x.id && e.prenda_id === x.id) ?? otras.find(e => e.estado === 'ENTREGADA') ?? otras[0];
+}
+
 // ---- Valoraciones -------------------------------------------------------------------
 export function valoracion(prendaId) {
   const notas = estado.ropa_entregas.filter(e => e.prenda_id === prendaId && e.nota).map(e => e.nota);
@@ -115,8 +148,8 @@ export const ideasEn = situacion => estado.club_ideas.filter(i => i.estado === s
 export function pendientesRopa(jugadorId) {
   if (!hayRopa()) return [];
   const lista = [];
-  const abiertos = vigentes().filter(abierto);
-  if (abiertos.length && tallasQueFaltan(jugadorId).length) lista.push({ seccion: 'cuotas', atajo: 'ropa', texto: 'Elige tus tallas', ruta: 'ropa' });
+  const suya = estado.ropa_entregas.some(e => e.jugador_id === jugadorId && e.estado === 'ENTREGADA' && !e.talla);
+  if ((suya || vigentes().some(abierto)) && tallasQueFaltan(jugadorId).length) lista.push({ seccion: 'cuotas', atajo: 'ropa', texto: 'Elige tus tallas', ruta: 'ropa' });
   const listas = estado.ropa_entregas.filter(e => e.jugador_id === jugadorId && e.estado === 'LISTA').length;
   if (listas) lista.push({ seccion: 'cuotas', atajo: 'ropa', texto: listas === 1 ? 'Tienes ropa para recoger' : `Tienes ${listas} prendas para recoger`, ruta: 'ropa' });
   return lista;

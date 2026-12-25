@@ -66,7 +66,7 @@ Arriba salen los compañeros que tienen la app abierta. Los mayores de edad conf
 La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las puede leer cualquiera que abra la app.
 
 ### Club: ropa e ideas
-- **Ropa:** cada jugador pone sus tallas, ve por dónde va su ropa, dice cuándo la tiene y puede pedir prendas por su cuenta. Los gestores abren los pedidos y los llevan por fases: encargar, recibir y entregar.
+- **Ropa:** cada jugador pone sus tallas, ve por dónde va su ropa, dice cuándo la tiene y puede pedir prendas por su cuenta. Los gestores abren los pedidos y los llevan por fases: encargar, recibir y entregar. Lo que ya se repartió se apunta de una vez con «Ropa ya entregada», sin avisar a nadie. Cada prenda es para todos, para los porteros o para los jugadores de campo, y cada uno ve solo la suya.
 - **Ideas:** cualquiera del equipo propone mejoras y las vota. Los gestores deciden cuáles salen adelante.
 
 ### Club: Studio (solo gestores)

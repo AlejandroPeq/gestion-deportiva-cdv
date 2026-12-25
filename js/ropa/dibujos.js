@@ -5,7 +5,7 @@ import { html } from '../ui.js';
 import { MARCA, ROPA } from '../config.js';
 
 /** La prenda de config.js. Las que ya no se ofrecen usan la más parecida; si no hay, la de «Otra». */
-const PARECIDA = { PANTALON: 'PANTALON_AZUL', MEDIAS: 'MEDIAS_AZUL', POLO: 'CAMISETA', CALZADO: 'BOLSA' };
+const PARECIDA = { PANTALON: 'PANTALON_AZUL', MEDIAS: 'MEDIAS_AZUL', POLO: 'CAMISETA', CHANDAL: 'SUDADERA', CHAQUETA: 'SUDADERA', BOLSA: 'MOCHILA' };
 const prenda = codigo => ROPA.prendas[codigo] ?? ROPA.prendas[PARECIDA[codigo]] ?? ROPA.prendas.OTRA ?? {};
 
 // Las cifras del dorsal, calcadas de la camiseta: palo grueso y uniforme (1/6 del alto), esquinas apenas

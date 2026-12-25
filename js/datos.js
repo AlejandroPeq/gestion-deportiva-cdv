@@ -53,7 +53,7 @@ const COLUMNAS = {
   felicitaciones: 'id,jugador_id,de_jugador,de_tecnico,anio,created_at',
   // Ropa del club e ideas de la plantilla
   ropa_pedidos: 'id,nombre,temporada,abierto,cierra,created_at',
-  ropa_prendas: 'id,pedido_id,nombre,tipo,parte,incluida,precio,dorsal,orden',
+  ropa_prendas: 'id,pedido_id,nombre,tipo,parte,para,incluida,precio,dorsal,orden',
   ropa_tallas: 'jugador_id,superior,inferior,calzado,nombre_espalda,updated_at',
   ropa_entregas: 'id,prenda_id,jugador_id,talla,cantidad,estado,encargada_el,recibida_el,entregada_el,nota',
   club_ideas: 'id,titulo,detalle,tema,jugador_id,tecnico_id,estado,created_at',
@@ -98,7 +98,7 @@ function ponerCuenta(c) {
   try { c ? localStorage.setItem(CUENTA, JSON.stringify(c)) : localStorage.removeItem(CUENTA); } catch { /* solo dura esta visita */ }
   avisar();
 }
-const deCuenta = d => ({ usuario: estado.usuario.id, persona: dueno(d), buzon: d.buzon });
+const deCuenta = d => ({ usuario: estado.usuario.id, persona: dueno(d), buzon: d.buzon, superusuario: d.superusuario === true });
 
 const oyentes = new Set();
 export const alCambiar = f => oyentes.add(f);
@@ -273,14 +273,45 @@ export async function vincularCuenta(id, pin) {
   ponerCuenta(deCuenta(r));
   refrescar();
 }
-/** Vuelve a mirar quién es esta sesión: puede haberla unido otro gestor. */
+/** Vuelve a mirar quién es esta sesión: puede haberla cambiado el superusuario. */
 export const mirarCuenta = () => (estado.usuario ? comprobarEditor() : null);
 /** Gestores: todas las cuentas. [{ cuenta, nombre, persona, mia }] */
 export const cuentasGestores = async () => (await rpc('cuentas_gestores')).map(c => ({ ...c, persona: dueno(c) }));
-/** Gestores: dice quién es la cuenta de otro, o la deja sin nadie (`id` vacío). */
+/** Si esta sesión es la del superusuario: el único que da y quita gestores (js/gestores.js). */
+export const esSuperusuario = () => estado.esEditor && !!estado.cuenta?.superusuario;
+/** Superusuario: dice quién es una cuenta, o la deja sin nadie (`id` vacío). */
 export async function corregirCuenta(cuenta, id) {
   await rpc('corregir_cuenta', { p_cuenta: cuenta, p_jugador: null, p_tecnico: null, ...(id && quienEs(id)) });
+  if (cuenta === estado.usuario?.id) await comprobarEditor(); // la suya: que la app le reconozca ya
   refrescar();
+}
+/** Superusuario: da permiso a ese correo. Si no tenía usuario, lo crea y devuelve su contraseña provisional; si lo tenía, null. */
+export async function darGestor(correo, nombre) {
+  if (await rpc('dar_gestor', { p_correo: correo, p_nombre: nombre })) return null;
+  return (await funcionGestores({ accion: 'alta', correo, nombre })).clave;
+}
+/** Superusuario: pone a un gestor otra contraseña provisional, y la devuelve. */
+export const claveGestor = async cuenta => (await funcionGestores({ accion: 'clave', cuenta })).clave;
+/** Superusuario: le quita el permiso. Su usuario y lo que hizo se conservan. */
+export async function quitarGestor(cuenta) {
+  await rpc('quitar_gestor', { p_cuenta: cuenta });
+  refrescar();
+}
+/** Crear usuarios y cambiar la contraseña de otro solo se puede en el servidor: lo hace la función gestores. */
+async function funcionGestores(cuerpo) {
+  const token = (await (await supabase()).auth.getSession()).data.session?.access_token;
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/functions/v1/gestores`, {
+      method: 'POST', headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(cuerpo),
+    });
+  } catch { // sin desplegar, Supabase contesta sin permiso para leerlo y el navegador da el mismo error que sin red
+    throw new Error(navigator.onLine ? 'No se ha podido llegar a la función «gestores». Comprueba que está desplegada en Supabase.' : 'No hay conexión.');
+  }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 404) throw new Error('Falta desplegar la función «gestores» en Supabase.');
+  if (!r.ok || !d) throw new Error(d?.error ?? 'No se ha podido hacer. Prueba otra vez.');
+  return d;
 }
 /** Entra con su usuario de gestor, y no es quien tiene abierta esta sesión. */
 export const conUsuario = id => estado.cuenta?.persona !== id && estado.editores.some(e => dueno(e) === id);
@@ -802,15 +833,29 @@ function ponerFilas(tabla, mia, filas) {
   guardarCache();
   avisar();
 }
-/** El jugador de este móvil pone sus tallas. */
+/** El jugador de este móvil pone sus tallas. Las que no tenga van vacías: si faltara alguna, la base de datos no encontraría la función. */
 export async function guardarMisTallas(jugadorId, t) {
-  const filas = await rpcLlave('guardar_mis_tallas', { p_jugador: jugadorId, p_superior: t.superior, p_inferior: t.inferior, p_calzado: t.calzado, p_nombre: t.nombre_espalda });
+  const filas = await rpcLlave('guardar_mis_tallas', { p_jugador: jugadorId, p_superior: t.superior ?? null, p_inferior: t.inferior ?? null, p_calzado: t.calzado ?? null, p_nombre: t.nombre_espalda ?? null });
   ponerFilas('ropa_tallas', f => f.jugador_id === jugadorId, filasDe('ropa_tallas', filas));
+  completarTallas(jugadorId);
 }
 /** Un gestor pone las tallas de cualquiera. */
 export async function guardarTallas(jugadorId, t) {
   const fila = await pedir('ropa_tallas', x => x.upsert({ jugador_id: jugadorId, ...t }).select(COLUMNAS.ropa_tallas).single());
   ponerFilas('ropa_tallas', f => f.jugador_id === jugadorId, [fila]);
+  completarTallas(jugadorId);
+}
+/** Refleja lo que hace la base de datos al poner sus tallas: la ropa que ya tenía sin talla se queda con ella. */
+function completarTallas(jugadorId) {
+  const t = estado.ropa_tallas.find(f => f.jugador_id === jugadorId), suya = f => t?.[estado.ropa_prendas.find(p => p.id === f.prenda_id)?.parte];
+  const mia = f => f.jugador_id === jugadorId && f.estado === 'ENTREGADA' && !f.talla && !!suya(f), filas = estado.ropa_entregas.filter(mia);
+  if (filas.length) ponerFilas('ropa_entregas', mia, filas.map(f => ({ ...f, talla: suya(f) })));
+}
+/** El jugador dice qué talla es una prenda que ya tiene. */
+export function ponerTallaRopa(jugadorId, entregaId, talla) {
+  const mia = f => f.id === entregaId;
+  return alMomento([['ropa_entregas', mia, estado.ropa_entregas.filter(mia).map(f => ({ ...f, talla }))]],
+    async () => filasDe('ropa_entregas', await rpcLlave('poner_talla_ropa', { p_jugador: jugadorId, p_entrega: entregaId, p_talla: talla })));
 }
 /** El jugador pide una prenda, o cambia su talla o cuántas. Cantidad 0: la quita (solo las opcionales). */
 export function pedirRopa(prendaId, jugadorId, talla, cantidad) {
@@ -841,6 +886,19 @@ export async function cambiarEstadoRopa(ids, situacion) {
   const r = await rpc('cambiar_estado_ropa', { p_entregas: ids, p_estado: situacion });
   const filas = await pedir('ropa_entregas', x => x.select(COLUMNAS.ropa_entregas).in('id', ids));
   ponerFilas('ropa_entregas', f => ids.includes(f.id), filas);
+  return r;
+}
+/** Gestores: apunta ropa que ya tienen, sin fases ni avisos. Sin `pedido`, crea uno cerrado con `nombre`. No duplica lo que
+ *  ya tengan, salvo con `repetir`. Devuelve { pedido, apuntadas, pendientes, ya }. */
+export async function registrarRopaEntregada({ pedido = null, nombre = null, temporada, prendas, jugadores, fecha, repetir = false }) {
+  const r = await rpc('registrar_ropa_entregada', { p_pedido: pedido, p_nombre: nombre, p_temporada: temporada, p_prendas: prendas, p_jugadores: jugadores, p_fecha: fecha, p_repetir: repetir });
+  if (r.pedido) {
+    ponerFilas('ropa_pedidos', f => f.id === r.pedido, await pedir('ropa_pedidos', x => x.select(COLUMNAS.ropa_pedidos).eq('id', r.pedido)));
+    ponerFilas('ropa_prendas', f => f.pedido_id === r.pedido, await pedir('ropa_prendas', x => x.select(COLUMNAS.ropa_prendas).eq('pedido_id', r.pedido)));
+  }
+  // Las del pedido y las del mismo tipo en otros, que han podido pasar de pendientes a entregadas.
+  const tipos = new Set(prendas.map(x => x.tipo ?? estado.ropa_prendas.find(p => p.id === x.id)?.tipo));
+  await leerEntregas(estado.ropa_prendas.filter(p => p.pedido_id === r.pedido || tipos.has(p.tipo)).map(p => p.id));
   return r;
 }
 /** Gestores: aviso a quien le falta elegir talla en un pedido abierto. Devuelve { faltan, con_avisos }. */

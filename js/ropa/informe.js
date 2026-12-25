@@ -44,7 +44,7 @@ function dibujar(p, escudo) {
     const tipo = R.TIPOS[pr.tipo]?.texto ?? 'Prenda';
     if (tipo.toLowerCase() !== pr.nombre.toLowerCase()) rotulo(tipo, y + 24);
     txt(pr.nombre, IZQ, y + 41, { cuerpo: 13, peso: 600, max: UTIL - 170 });
-    txt([pr.dorsal && 'Con dorsal', pr.precio && `${euros(pr.precio)} la unidad`, !pr.incluida && 'Opcional'].filter(Boolean).join(' · '), DER - 70, y + 24, { cuerpo: 8.5, color: C.suave, a: 'right' });
+    txt([pr.dorsal && 'Con dorsal', pr.precio && `${euros(pr.precio)} la unidad`, (!pr.incluida || R.GRUPOS[pr.para]?.solo) && R.paraQuien(pr)].filter(Boolean).join(' · '), DER - 70, y + 24, { cuerpo: 8.5, color: C.suave, a: 'right' });
     txt(r.total, DER, y + 41, { cuerpo: 22, peso: 600, a: 'right' });
     txt('uds.', DER, y + 52, { cuerpo: 7.5, color: C.suave, a: 'right' });
     chips.forEach(([t, k], i) => {

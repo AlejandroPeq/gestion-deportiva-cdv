@@ -12,7 +12,7 @@ import { lecturas } from './vistas/lecturas.js';
 import { CARGOS, tipoDe } from './eventos.js';
 import * as ev from './eventos/calculos.js';
 import { pagosDe, suma } from './cuotas/calculos.js';
-import { TIPOS, ESTADOS as ESTADOS_ROPA, ESTADOS_IDEA, TEMAS, ESTADOS_PERSONAL, prenda as prendaRopa, pedido as pedidoRopa, tallaDe, recuento, votosDe } from './ropa/calculos.js';
+import { TIPOS, GRUPOS, ESTADOS as ESTADOS_ROPA, ESTADOS_IDEA, TEMAS, ESTADOS_PERSONAL, prenda as prendaRopa, pedido as pedidoRopa, tallaDe, recuento, votosDe } from './ropa/calculos.js';
 import { datos as entrenos, bloquesDe, sumaMinutos, finDe, asistentes as enEntreno, excusado } from './entrenos/datos.js';
 import { CATEGORIAS, INTENSIDAD } from './ejercicios.js';
 
@@ -91,7 +91,7 @@ export function hojas() {
   const prendas = [...e.ropa_prendas].map(p => ({ ...p, pedido: pedidoRopa(p.pedido_id), cuenta: recuento(p.id) })).filter(p => p.pedido)
     .sort((a, b) => b.pedido.temporada.localeCompare(a.pedido.temporada) || a.pedido.nombre.localeCompare(b.pedido.nombre, 'es') || a.orden - b.orden);
   hoja('Pedido de ropa', 'Cuántas de cada talla hay que pedir de cada prenda', prendas, [['Temporada', p => p.pedido.temporada], ['Pedido', p => p.pedido.nombre], ['Prenda', p => p.nombre], ['Tipo', p => TIPOS[p.tipo]?.texto],
-    ['Para toda la plantilla', p => si(p.incluida)], ['Precio', p => (p.precio == null ? null : Number(p.precio)), 'euros'], ['Unidades', p => p.cuenta.total],
+    ['Para quién es', p => GRUPOS[p.para]?.texto], ['Le toca a cada uno', p => si(p.incluida)], ['Precio', p => (p.precio == null ? null : Number(p.precio)), 'euros'], ['Unidades', p => p.cuenta.total],
     ['Por tallas', p => p.cuenta.tallas.map(([t, n]) => `${n} ${t}`).join(' · ')], ['Sin talla', p => p.cuenta.sinTalla]], { tabla: 'ropa_prendas' });
   hoja('Ropa por jugador', 'Qué le toca a cada uno, su talla y cómo va', e.ropa_entregas.map(x => ({ ...x, jugador: jugadores.get(x.jugador_id), prenda: prendaRopa(x.prenda_id) })).filter(x => x.prenda)
     .map(x => ({ ...x, pedido: pedidoRopa(x.prenda.pedido_id) })).sort((a, b) => suPlantilla(a, b) || a.prenda.orden - b.prenda.orden), [...elJugador, ['Pedido', x => x.pedido?.nombre], ['Prenda', x => x.prenda.nombre],

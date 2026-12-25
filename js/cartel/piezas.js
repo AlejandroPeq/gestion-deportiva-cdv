@@ -114,6 +114,35 @@ function fundir(l, f, s, cual) {
   if (cual !== 'fondo') pase(.03, abajo * .7, .035, F.lados * 1.6);
 }
 
+/**
+ * Una figura recortada, con la luz del sitio donde se va a poner: el color de lo que tiene detrás la tiñe un poco y asoma por su borde, como
+ * en una foto hecha allí. Se mira lo ya pintado en ese hueco; lo que mide todo, en CARTEL.integra. Devuelve un lienzo, que se vacía al acabar.
+ */
+function integrar(l, f, x, y, w, h) {
+  const I = CARTEL.integra, { g } = l, T = g.getTransform(), R = Math.min(3, Math.hypot(T.a, T.b)), W = Math.max(2, Math.round(Math.min(w * R, f.img.width))), H = Math.max(2, Math.round(W * h / w));
+  const nuevo = (a, b) => { const c = Object.assign(document.createElement('canvas'), { width: Math.max(2, Math.round(a)), height: Math.max(2, Math.round(b)) }), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; return [c, k]; };
+  // Lo de detrás, borroso: en muy pequeño, que al ampliarlo ya queda liso.
+  const e = 28 / Math.max(w, h), [detras, d] = nuevo(w * e, h * e);
+  d.setTransform(new DOMMatrix([e, 0, 0, e, -x * e, -y * e]).multiply(T.inverse()));
+  d.drawImage(g.canvas, 0, 0);
+  const media = [0, 0, 0, 0], p = d.getImageData(0, 0, detras.width, detras.height).data;
+  for (let i = 0; i < p.length; i += 4) { for (let c = 0; c < 3; c++) media[c] += p[i + c] * p[i + 3] / 255; media[3] += p[i + 3] / 255; }
+  if (media[3] < p.length / 4 * .3) { detras.width = 0; return null; } // aún no hay nada detrás
+  const tono = `rgb(${media.slice(0, 3).map(c => Math.round(c / media[3])).join(' ')})`, [lienzo, k] = nuevo(W, H);
+  k.drawImage(f.img, 0, 0, W, H);
+  k.globalCompositeOperation = 'soft-light'; k.globalAlpha = I.luz; k.fillStyle = tono; k.fillRect(0, 0, W, H);
+  if (!f.sinColor) { k.globalCompositeOperation = 'color'; k.globalAlpha = I.tinte; k.fillRect(0, 0, W, H); }
+  // El borde: lo de detrás, solo donde la figura borrosa deja ver.
+  const b = 1 / Math.max(1, I.ancho * R * W / (w * R)), [orla, o] = nuevo(W * b * 2, H * b * 2), [forma, m] = nuevo(W * b, H * b);
+  m.drawImage(f.img, 0, 0, forma.width, forma.height);
+  o.drawImage(detras, 0, 0, orla.width, orla.height);
+  o.globalCompositeOperation = 'destination-out'; o.drawImage(forma, 0, 0, orla.width, orla.height);
+  k.globalCompositeOperation = 'source-over'; k.globalAlpha = I.borde; k.drawImage(orla, 0, 0, W, H);
+  k.globalCompositeOperation = 'destination-in'; k.globalAlpha = 1; k.drawImage(f.img, 0, 0, W, H);
+  detras.width = orla.width = forma.width = 0;
+  return lienzo;
+}
+
 export const PIEZAS = {
   /** Sus `capas`, vistas a través de unos huecos: `trozos`, [[x, y, w, h]…]. */
   ventanas(l, d, c, h, cx) {
@@ -170,21 +199,23 @@ export const PIEZAS = {
       if (c.pase === 'fondo') return;
       // Entera dentro de su sitio, sea un busto o alguien de cuerpo entero. El alto, sobre el de una publicación.
       const e = Math.min(s.h * 1350 / f.img.height, (s.w ?? (f.entero ? 1.6 : 1)) * A / f.img.width) * f.zoom, w = f.img.width * e, alto = f.img.height * e, x = s.x * A - w / 2 + f.x, y = s.y * H - alto + f.y;
+      const puesta = f.suelta && f.recortada ? integrar(l, f, x, y, w, alto) : null, img = puesta ?? f.img;
       l.g.save();
       if (s.caja) { l.g.beginPath(); l.g.rect(...s.caja); l.g.clip(); } // solo se ve dentro de ese hueco
       if (s.halo) l.luz(x + w / 2, y + alto * .4, Math.max(w, alto) * .7, cx.color(s.halo), .6);
       if (s.giro) { l.g.translate(x + w / 2, y + alto); l.g.rotate(s.giro * Math.PI / 180); l.g.translate(-x - w / 2, -y - alto); }
       l.g.globalAlpha = s.opacidad ?? 1;
       if (s.sombra !== false && c.sombra) Object.assign(l.g, { shadowColor: cx.color(c.sombra), shadowBlur: 46 * l.g.getTransform().a, shadowOffsetY: 8 * l.g.getTransform().a });
-      if (pie) { l.g.save(); l.g.shadowColor = 'transparent'; l.g.translate(x + w / 2, y + alto * .985); l.g.scale(1, .13); l.luz(0, 0, w * .62, cx.color('noche'), .85); l.g.restore(); } // su sombra en el suelo
+      if (pie) { l.g.save(); l.g.shadowColor = 'transparent'; l.g.translate(x + w / 2, y + alto * .985); l.g.scale(1, .13); l.luz(0, 0, w * .62, cx.color('noche'), f.pisa ? .5 : .85); if (f.pisa) l.luz((f.pisa[0] - .5) * w, alto * .05, Math.max(w * .16, f.pisa[1] * w * .75), cx.color('noche'), .95); l.g.restore(); } // su sombra en el suelo, y la de la bota que pisa
       if (borde && x < borde) l.aparte(x, y, w, Math.min(alto, (corte || H) + 40 - y), (k, g, W, h) => {
-        g.drawImage(f.img, 0, 0, w, alto); g.globalCompositeOperation = 'destination-in';
+        g.drawImage(img, 0, 0, w, alto); g.globalCompositeOperation = 'destination-in';
         k.caja(0, 0, W, h, k.lineal(borde - x, 0, borde - x + 130, 0, [[0, 'rgba(0,0,0,0)'], [1, '#000']]));
         if (corte) k.caja(0, 0, W, h, k.lineal(0, h - alto * .16, 0, h, [[0, '#000'], [1, 'rgba(0,0,0,0)']]));
       }, c.sombra && s.sombra !== false ? { sombra: cx.color(c.sombra), desenfoque: 46 } : {});
-      else if (corte) l.aparte(x, y, w, corte + 40 - y, (k, g, W, h) => { g.drawImage(f.img, 0, 0, w, alto); g.globalCompositeOperation = 'destination-in'; k.caja(0, 0, W, h, k.lineal(0, h - alto * .16, 0, h, [[0, '#000'], [1, 'rgba(0,0,0,0)']])); }, c.sombra && s.sombra !== false ? { sombra: cx.color(c.sombra), desenfoque: 46 } : {});
-      else l.g.drawImage(f.img, x, y, w, alto);
+      else if (corte) l.aparte(x, y, w, corte + 40 - y, (k, g, W, h) => { g.drawImage(img, 0, 0, w, alto); g.globalCompositeOperation = 'destination-in'; k.caja(0, 0, W, h, k.lineal(0, h - alto * .16, 0, h, [[0, '#000'], [1, 'rgba(0,0,0,0)']])); }, c.sombra && s.sombra !== false ? { sombra: cx.color(c.sombra), desenfoque: 46 } : {});
+      else l.g.drawImage(img, x, y, w, alto);
       l.g.restore();
+      if (puesta) puesta.width = 0;
     });
     return 0;
   },

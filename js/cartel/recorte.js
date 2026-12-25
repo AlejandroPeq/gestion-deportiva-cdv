@@ -8,10 +8,10 @@ import { color } from './disenos.js';
 
 const T = CARTEL.textos.recorte, GROSOR = [.004, .05]; // del pincel, sobre el ancho de la foto
 
-/** `f`: la foto elegida ({ img, clave, punto, trazos }). Al terminar llama a `alListo` con { punto, trazos }. */
+/** `f`: la foto elegida ({ img, clave, punto, trazos }). Al terminar llama a `alListo` con { punto, trazos, duda }. */
 export function abrirRecorte(f, alListo) {
   const { img } = f, W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, el = document.createElement('div');
-  let modo = f.punto ? 'quita' : 'elige', punto = f.punto, trazos = [...(f.trazos ?? [])], recorte = null, turno = 0, vista = null, trazo = null, vivo = true, tocado = !!f.punto;
+  let modo = f.punto ? 'quita' : 'elige', duda = f.duda, punto = f.punto, trazos = [...(f.trazos ?? [])], recorte = null, turno = 0, vista = null, trazo = null, vivo = true, tocado = !!f.punto;
   el.className = 'ct-recorte';
   el.innerHTML = html`<div class="ct-lienzo"><canvas role="img" aria-label="${T.foto}"></canvas><p class="ct-trabajo" role="status" hidden></p>
       <div class="ct-lupa"><button type="button" data-lupa="1.6" aria-label="Acercar">+</button><button type="button" data-lupa=".625" aria-label="Alejar">−</button></div></div>
@@ -72,6 +72,7 @@ export function abrirRecorte(f, alListo) {
       const s = await buscar(img, f.clave, punto);
       if (mio !== turno || !vivo) return;
       if (s.nadie) { recorte = null; mandos(); pintar(); clearTimeout(tarda); return decir(T.nadie); }
+      duda = s.duda;
       if (!punto || punto === 'todos') punto = s.punto; // si no hay grupo, quien más destaca
       const r = await figura({ img, clave: f.clave, recorta: true, uno: { punto, trazos }, efecto: 'natural', lado: 1200 }, color);
       if (mio !== turno || !vivo) return;
@@ -132,7 +133,7 @@ export function abrirRecorte(f, alListo) {
     else if ('atrasTrazo' in b.dataset) { trazos = trazos.slice(0, -1); recortar(); }
   });
 
-  hoja({ titulo: T.titulo, cuerpo: el, boton: T.listo, alEnviar: () => { alListo({ punto: recorte ? punto : f.punto, trazos: recorte ? trazos : f.trazos }); } }).addEventListener('close', () => { vivo = false; barra.cerrar(); medida.disconnect(); });
+  hoja({ titulo: T.titulo, cuerpo: el, boton: T.listo, alEnviar: () => { alListo({ punto: recorte ? punto : f.punto, trazos: recorte ? trazos : f.trazos, duda }); } }).addEventListener('close', () => { vivo = false; barra.cerrar(); medida.disconnect(); });
   const medida = new ResizeObserver(() => {
     const k = Math.min(2, devicePixelRatio), w = Math.round(lienzo.clientWidth * k), h = Math.round(lienzo.clientHeight * k);
     if (!w || (w === lienzo.width && h === lienzo.height)) return;

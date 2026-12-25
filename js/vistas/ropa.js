@@ -8,7 +8,8 @@ import { listaPlegable, avisados, bloque, verBloque } from './comunes.js';
 import { miJugador, elegirJugador } from '../identidad.js';
 import { porPlantilla } from '../calculos.js';
 import * as R from '../ropa/calculos.js';
-import { dibujo, probador } from '../ropa/dibujos.js';
+import { ROPA } from '../config.js';
+import { dibujo, probador, llevaDorsal } from '../ropa/dibujos.js';
 import { estrellas, anillo } from '../ropa/piezas.js';
 
 await listos;
@@ -27,12 +28,12 @@ function taquilla(yo) {
       <button type="button" class="boton principal" data-accion="soy">${icono('usuario')}Soy yo</button></div></section>`;
   }
   const t = R.tallasDe(yo.id), cuenta = R.equipado(yo.id), faltan = R.tallasQueFaltan(yo.id);
-  const titulo = !cuenta.total ? 'Aún sin ropa' : cuenta.tiene === cuenta.total ? '¡Equipado al completo!' : `${cuenta.tiene} de ${cuenta.total} prendas`;
+  const titulo = !cuenta.total ? ROPA.sinRopa.titulo : cuenta.tiene === cuenta.total ? '¡Equipado al completo!' : `${cuenta.tiene} de ${cuenta.total} prendas`;
   const valor = p => (p === 'calzado' ? R.verCalzado(t?.calzado) : t?.[p]) ?? '—';
-  return html`<section class="ro-taquilla ${cuenta.total && cuenta.tiene === cuenta.total && 'completa'}">
-    <div class="ro-escena">${probador(R.TIPO_CAMISETA, { dorsal: yo.dorsal ?? '', clase: 'ro-heroe', probar: true })}</div>
+  return html`<section class="ro-taquilla ${!cuenta.total ? 'vacia' : cuenta.tiene === cuenta.total && 'completa'}">
+    <div class="ro-escena">${probador(R.muestraDe(yo), { dorsal: yo.dorsal ?? '', clase: 'ro-heroe', probar: llevaDorsal(R.muestraDe(yo)) })}</div>
     <div class="ro-taquilla-texto"><small>Tu taquilla</small><strong>${titulo}</strong>
-      ${cuenta.total > 0 && html`<p>${cuenta.tiene === cuenta.total ? 'Tienes todo lo de esta temporada.' : 'Lo que ya tienes, de todo lo que te toca.'}</p>`}</div>
+      <p>${!cuenta.total ? ROPA.sinRopa.texto : cuenta.tiene === cuenta.total ? 'Tienes todo lo de esta temporada.' : 'Lo que ya tienes, de todo lo que te toca.'}</p></div>
     ${cuenta.total > 0 && anillo(porcentaje(cuenta), 'ro-anillo')}
     <div class="ro-tallas">${['superior', 'inferior'].map(p => html`<span class="${faltan.includes(p) && 'falta'}"><small>${R.PARTES[p]}</small><b>${valor(p)}</b></span>`)}</div>
     <button type="button" class="boton ${faltan.length ? 'principal ro-latido' : 'ro-cristal'} ro-mis-tallas" data-accion="mis-tallas">${icono('editar')}${faltan.length ? 'Elige tus tallas' : 'Cambiar mis tallas'}</button>
@@ -52,7 +53,7 @@ function tarjeta(pr, yo) {
   if (estado.esEditor) {
     const r = R.recuento(pr.id);
     return html`<li><button type="button" class="ro-prenda" data-accion="editar-prenda" data-id="${pr.id}">${dibujo(pr.tipo)}
-      <span class="ro-prenda-nombre">${pr.nombre}</span><span class="ro-prenda-pie"><b class="ro-talla">${r.total}</b><small>${r.sinTalla ? `${r.sinTalla} sin talla` : pr.incluida ? 'Para todos' : 'Opcional'}</small></span>
+      <span class="ro-prenda-nombre">${pr.nombre}</span><span class="ro-prenda-pie"><b class="ro-talla">${r.total}</b><small>${r.sinTalla ? `${r.sinTalla} sin talla` : R.paraQuien(pr)}</small></span>
       ${pr.precio && html`<i class="ro-precio">${euros(pr.precio)}</i>`}</button></li>`;
   }
   const e = yo && estado.ropa_entregas.find(x => x.prenda_id === pr.id && x.jugador_id === yo.id), talla = e && R.tallaDe(e);
@@ -64,24 +65,30 @@ function tarjeta(pr, yo) {
 }
 
 function pedidoCaja(p, yo) {
-  const prendas = R.prendasDe(p.id), vivo = R.abierto(p);
+  const prendas = R.prendasDe(p.id).filter(pr => estado.esEditor || !yo || R.leToca(pr, yo)), vivo = R.abierto(p);
+  const todo = !vivo && prendas.length > 0 && prendas.every(pr => R.entregasDe(pr.id).every(e => e.estado === 'ENTREGADA'));
   if (!estado.esEditor && !vivo) return '';
   const quedan = p.cierra && Math.round((new Date(`${p.cierra}T00:00`) - new Date(new Date().toDateString())) / 864e5);
   return html`<section class="ro-pedido ${vivo && 'vivo'}">
-    <header><span class="ro-estado-pedido">${vivo ? 'Abierto' : p.abierto ? 'Plazo acabado' : 'Cerrado'}</span><h2>${p.nombre}</h2>
-      <p>${vivo ? (p.cierra ? html`Se puede elegir hasta el ${dia(p.cierra)}${quedan <= 7 && html` · <b>${quedan === 0 ? 'último día' : `quedan ${plural(quedan, 'día')}`}</b>`}` : 'Elige tu talla en cada prenda.') : 'Ya no se puede elegir talla.'}</p>
+    <header><span class="ro-estado-pedido">${vivo ? 'Abierto' : todo ? 'Entregado' : p.abierto ? 'Plazo acabado' : 'Cerrado'}</span><h2>${p.nombre}</h2>
+      <p>${vivo ? (p.cierra ? html`Se puede elegir hasta el ${dia(p.cierra)}${quedan <= 7 && html` · <b>${quedan === 0 ? 'último día' : `quedan ${plural(quedan, 'día')}`}</b>`}` : 'Elige tu talla en cada prenda.') : todo ? 'Todos tienen ya lo suyo.' : 'Ya no se puede elegir talla.'}</p>
       ${estado.esEditor && html`<div class="ro-herramientas">
         <button type="button" class="boton-icono" data-accion="editar-pedido" data-id="${p.id}" aria-label="Editar el pedido" title="Editar el pedido">${icono('editar')}</button>
         <button type="button" class="boton-icono" data-accion="nueva-prenda" data-id="${p.id}" aria-label="Añadir una prenda" title="Añadir una prenda">${icono('mas')}</button>
         ${vivo && html`<button type="button" class="boton-icono" data-accion="avisar-tallas" data-id="${p.id}" aria-label="Avisar a quien no ha elegido talla" title="Avisar a quien no ha elegido talla">${icono('campana')}</button>`}
         ${faltanDeRepartir(p) > 0 && html`<button type="button" class="boton-icono" data-accion="repartir" data-id="${p.id}" aria-label="Apuntar a los que faltan" title="Apuntar a los que faltan">${icono('plantilla')}</button>`}
         ${prendas.length > 0 && html`<button type="button" class="boton ro-principal" data-accion="pdf-pedido" data-id="${p.id}">${icono('informe')}PDF</button>`}</div>`}</header>
-    ${estado.esEditor && prendas.length > 0 && fasesPedido(p, prendas)}
+    ${estado.esEditor && prendas.length > 0 && !todo && fasesPedido(p, prendas)}
+    ${estado.esEditor && filaEntregada(p.id)}
     ${!prendas.length ? html`<p class="nota">Añade las prendas que entran en este pedido.</p>`
       : estado.esEditor ? vestidorGestor(prendas) : html`<ul class="ro-prendas">${prendas.map(pr => tarjeta(pr, yo))}</ul>`}
     ${!estado.esEditor && vivo && html`<p class="ro-pista">${icono('plantilla')}<span>Toca una prenda para elegir la talla. Las que tienen el <b>+</b> son opcionales: pídelas si las quieres.</span></p>`}
   </section>`;
 }
+/** Gestores: apuntar lo que ya tienen, sin fases ni avisos. En un pedido o, sin `id`, aparte. */
+const filaEntregada = (id = '') => { const T = ROPA.entregada;
+  return html`<button type="button" class="ro-ya-entregada ${id && 'dentro'}" data-accion="ya-entregada" data-id="${id}"><i>${icono('hecho')}</i>
+    <span><strong>${id ? T.enPedido : T.boton}</strong><small>${id ? T.notaPedido : T.nota}</small></span>${icono('siguiente')}</button>`; };
 /** Gestores: las tres fases de todo el pedido, a la vista y con un toque cada una. Cada botón dice cuántas
  *  prendas esperan ese paso; prenda a prenda, en su carta, y jugador a jugador, en «Entregas». */
 const POR = { PEDIDA: 'sin encargar', ENCARGADA: 'por recibir', LISTA: 'por entregar' };
@@ -96,7 +103,7 @@ function fasesPedido(p, prendas) {
 /** Jugadores activos a los que aún no se les han apuntado las prendas para todos (altas a mitad de temporada). */
 function faltanDeRepartir(p) {
   const incluidas = R.prendasDe(p.id).filter(pr => pr.incluida);
-  return estado.jugadores.filter(j => j.activo && incluidas.some(pr => !estado.ropa_entregas.some(e => e.prenda_id === pr.id && e.jugador_id === j.id))).length;
+  return estado.jugadores.filter(j => j.activo && incluidas.some(pr => R.leToca(pr, j) && !estado.ropa_entregas.some(e => e.prenda_id === pr.id && e.jugador_id === j.id))).length;
 }
 
 /** «Mi ropa», como un vestidor: una tarjeta grande por prenda que se pasa con el dedo, con su talla, por dónde
@@ -107,7 +114,7 @@ function cartaVestidor(e, i) {
   const k = R.FASES.indexOf(e.estado), talla = R.tallaDe(e), vivo = e.estado === 'PEDIDA' && R.abierto(R.pedido(e.prenda.pedido_id));
   const pie = {
     LISTA: html`<button type="button" class="boton principal ro-vs-accion" data-accion="recoger" data-ids="${e.id}">${icono('hecho')}Ya la tengo</button>`,
-    ENTREGADA: html`<div class="ro-vs-valora">${estrellas(e.nota, { accion: 'valorar', id: e.id })}<small>${e.nota ? 'Tu valoración' : 'Valórala'}</small></div>`,
+    ENTREGADA: !talla ? html`<button type="button" class="boton principal ro-vs-accion" data-accion="talla-mia" data-id="${e.id}">${icono('editar')}¿Qué talla es?</button>` : html`<div class="ro-vs-valora">${estrellas(e.nota, { accion: 'valorar', id: e.id })}<small>${e.nota ? 'Tu valoración' : 'Valórala'}</small></div>`,
     // Si ya la tiene aunque nadie lo haya marcado, lo confirma él y quedan hechas todas las fases.
     ENCARGADA: html`<button type="button" class="boton ro-vs-accion" data-accion="recoger" data-ids="${e.id}">${icono('hecho')}Ya la tengo</button>`,
     PEDIDA: vivo ? html`<button type="button" class="boton ro-vs-accion" data-accion="elegir-prenda" data-id="${e.prenda_id}">${icono('editar')}${talla ? 'Cambiar talla' : 'Elige tu talla'}</button>`
@@ -115,7 +122,8 @@ function cartaVestidor(e, i) {
   }[e.estado];
   return html`<li class="ro-vs-carta ${e.estado.toLowerCase()}" data-vs="${i}" aria-label="${e.prenda.nombre}: ${R.ESTADOS[e.estado]}">
     <div class="ro-vs-dibujo">${dibujo(e.prenda.tipo)}</div>
-    <div class="ro-vs-fila"><strong>${e.prenda.nombre}</strong><b class="ro-vs-talla ${!talla && 'falta'}">${talla ?? '¿?'}</b></div>
+    <div class="ro-vs-fila"><strong>${e.prenda.nombre}</strong>${e.estado === 'ENTREGADA' && talla && R.parteDe(e.prenda) !== 'unica'
+      ? html`<button type="button" class="ro-vs-talla" data-accion="talla-mia" data-id="${e.id}" aria-label="Talla ${talla}. Cambiarla">${talla}</button>` : html`<b class="ro-vs-talla ${!talla && 'falta'}">${talla ?? '¿?'}</b>`}</div>
     ${e.cantidad > 1 && html`<small class="ro-vs-uds">${e.cantidad} unidades</small>`}
     <div class="ro-vs-pasos" role="img" aria-label="${R.ESTADOS[e.estado]}">${R.FASES.map((p, n) => html`<span class="${n <= k && 'hecho'} ${n === k && 'ahora'}"><i></i><small>${PASO_CORTO[p]}</small>${e[R.FECHAS[p]] && html`<em>${dia(e[R.FECHAS[p]])}</em>`}</span>`)}</div>
     ${pie}</li>`;
@@ -142,7 +150,7 @@ function cartaGestor(pr, i) {
     <button type="button" class="ro-vs-icono" data-accion="editar-prenda" data-id="${pr.id}" aria-label="Editar ${pr.nombre}" title="Editar">${icono('editar')}</button>
     <div class="ro-vs-dibujo">${dibujo(pr.tipo)}</div>
     <div class="ro-vs-fila"><strong>${pr.nombre}</strong><b class="ro-vs-talla">${r.total}</b></div>
-    <small class="ro-vs-uds">${[pr.incluida ? 'Para todos' : 'Opcional', pr.precio && euros(pr.precio), r.sinTalla > 0 && `${r.sinTalla} sin talla`].filter(Boolean).join(' · ')}</small>
+    <small class="ro-vs-uds">${[R.paraQuien(pr), pr.precio && euros(pr.precio), r.sinTalla > 0 && `${r.sinTalla} sin talla`].filter(Boolean).join(' · ')}</small>
     ${r.tallas.length > 0 && html`<p class="ro-vs-tallas" aria-label="Unidades por talla">${r.tallas.map(([t, n]) => html`<span><b>${n}</b>${t}</span>`)}</p>`}
     <div class="ro-vs-pasos cuenta" role="img" aria-label="${R.FASES.map(s => `${R.ESTADOS[s]}: ${cuantas(s)}`).join(', ')}">${R.FASES.map(s => html`<span class="${cuantas(s) > 0 && 'hecho'} ${siguiente && s === R.siguiente(siguiente) && 'ahora'}"><i></i><small><b>${cuantas(s)}</b>${PASO_CORTO[s]}</small></span>`)}</div>
     ${pie}<small class="ro-vs-uds ro-vs-hechas">${hechas} de ${r.total} entregadas</small></li>`;
@@ -282,6 +290,11 @@ export default {
       await recogerRopaPersonal(id, b.dataset.id);
       mensaje('Pedido entregado. ¡A estrenarlo!');
     },
+    async 'talla-mia'(b) {
+      const id = await soy(); if (!id) return;
+      (await formularios()).formTallaMia(R.entrega(b.dataset.id), id);
+    },
+    'ya-entregada': async b => (await formularios()).formYaEntregada(b.dataset.id || null),
     async valorar(b) {
       const id = await soy(); if (!id) return;
       const e = R.entrega(b.dataset.id), nota = Number(b.dataset.nota);
@@ -339,8 +352,10 @@ export default {
     const cabeza = html`<header class="titulo-vista"><h1>Ropa</h1></header>`;
     if (!R.hayRopa()) return html`${cabeza}${vacio('Todavía no', estado.esEditor ? 'Falta activar la ropa en la base de datos.' : 'Los gestores aún no la han activado.')}`;
     const yo = jugador(miJugador()) ?? null, ps = R.vigentes();
-    const abiertos = ps.filter(p => estado.esEditor || R.abierto(p));
-    const pedidos = html`${abiertos.map(p => pedidoCaja(p, yo))}
+    // Un jugador no ve los pedidos que solo llevan ropa del otro grupo (porteros o jugadores de campo).
+    const suyo = p => { const prendas = R.prendasDe(p.id); return !yo || !prendas.length || prendas.some(pr => R.leToca(pr, yo)); };
+    const abiertos = ps.filter(p => estado.esEditor || (R.abierto(p) && suyo(p)));
+    const pedidos = html`${estado.esEditor && filaEntregada()}${abiertos.map(p => pedidoCaja(p, yo))}
       ${!abiertos.length && vacio(ps.length ? 'Nada que pedir ahora' : 'Sin pedidos', estado.esEditor ? 'Crea el pedido de la temporada: eliges las prendas y cada uno pone su talla desde el móvil.' : 'Cuando los gestores abran un pedido, aquí eliges tus tallas.')}`;
     // Tres pestañas cortas en lugar de una página larga. Jugador: lo suyo, lo que puede pedir y el equipo.
     // Gestor: los pedidos, las entregas de la plantilla y los pedidos personales (y su ropa, si juega).

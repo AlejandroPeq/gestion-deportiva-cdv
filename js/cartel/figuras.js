@@ -43,13 +43,15 @@ function puntos(img, tope = CARTEL.fotoFigura, [cx, cy, cw, ch] = [0, 0, 1, 1]) 
   return d;
 }
 const buscadas = new Map();
-/** Dónde está la persona elegida en una foto: { caja, punto, cuantos, grupo } o { nadie }. Sin `punto`, la que más destaca, o el grupo si están todos juntos; 'todos', el grupo. */
+/** Con qué detalle se busca el contorno en este aparato. Con muy poca memoria, sin la silueta. */
+const detalle = d => ((navigator.deviceMemory ?? 4) >= 2 ? d[justo() ? 'movil' : 'ordenador'] : 0);
+/** Dónde está la persona elegida en una foto: { caja, punto, cuantos, grupo, duda } o { nadie }. `duda`: cuánto duda el contorno (CARTEL.recorteDudoso). Sin `punto`, la que más destaca, o el grupo si están todos juntos; 'todos', el grupo. */
 export function buscar(img, clave, punto) {
   const k = `${clave}|${punto ?? ''}`;
   if (!buscadas.has(k)) {
     if (buscadas.size > 20) buscadas.delete(buscadas.keys().next().value);
     buscadas.set(k, (async () => {
-      const d = puntos(img, 1400), r = await mandar({ que: 'buscar', clave: k, datos: d.data, w: d.width, h: d.height, punto, detalle: (navigator.deviceMemory ?? 4) >= 2 ? CARTEL.detalleGrupo[justo() ? 'movil' : 'ordenador'] : 0 }, [d.data.buffer]);
+      const d = puntos(img, CARTEL.fotoTrozo), r = await mandar({ que: 'buscar', clave: k, datos: d.data, w: d.width, h: d.height, punto, detalle: detalle(CARTEL.detalleGrupo), detalleUno: detalle(CARTEL.detalleUno) }, [d.data.buffer]);
       if (r.error) throw new Error(r.error);
       // Lo que ha salido vale también cuando se pide por su punto, o por el grupo: no se busca dos veces.
       const s = { ...r, clave: k };
@@ -96,7 +98,7 @@ export function figura({ img, clave, recorta, uno, efecto, deshace = 0, entera =
       const l = document.createElement('canvas');
       l.width = r.w; l.height = r.h;
       l.getContext('2d').putImageData(new ImageData(r.datos, r.w, r.h), 0, 0);
-      return { img: l, recortada: !!r.recortada, entero: !!r.entero, lugar: r.lugar, mide: r.mide };
+      return { img: l, recortada: !!r.recortada, entero: !!r.entero, lugar: r.lugar, mide: r.mide, pisa: r.pisa };
     })().catch(e => { hechas.delete(todo); throw e; }));
   }
   return hechas.get(todo);
