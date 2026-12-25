@@ -59,7 +59,7 @@ function quien(m, p, escudo) {
   const y = 840 + s * 1.7;
   rotulo(p.puntos, 66, y, 300, BLANCO, { max: 560 }); frase('puntos', 74, y + 62, 46);
   p.pistas.forEach((_, i) => pastilla(74 + i * 46, y + 104, 36, 20, i < p.vistas ? BLANCO : con(BLANCO, .3)));
-  frase(bien ? Q.si.replace('{n}', plural(p.vistas, 'pista')) : Q.no, 74, y + 186, 42, BLANCO, { max: 430 });
+  frase(bien ? Q.si.replace('{n}', plural(p.vistas, 'pista')) : Q.no, 74, y + 186, 42, BLANCO, { max: 385 });
   pie(m, escudo, BLANCO, Q.reto);
 }
 
@@ -67,14 +67,14 @@ function quien(m, p, escudo) {
 function cara(m, p, escudo) {
   const { g, H, rotulo, frase, pastilla, signo } = m, I = JUEGOS.cara.textos.imagen, alta = H > 1600, s = alta ? 200 : 0, n = K.aciertos(p);
   g.fillStyle = m.lineal(0, 0, X * .6, H, [[0, mezcla(AZUL, BLANCO, .22)], [.5, AZUL], [1, mezcla(AZUL, NOCHE, .55)]]); g.fillRect(0, 0, X, H);
-  const cae = 460;
+  const cae = 460, sitio = (base, x = 72) => 900 - cae * base / H - x - 36; // lo que cabe desde `x` hasta la franja, a la altura de esa línea
   banda(m, 900, cae, [[34, BLANCO], [1200, ROJO]]);
   g.save(); g.beginPath(); g.moveTo(934, 0); g.lineTo(X + 900, 0); g.lineTo(X + 900, H); g.lineTo(934 - cae, H); g.clip(); g.fillStyle = m.lineal(0, 0, 0, H, [[0, con(NOCHE, 0)], [1, con(NOCHE, .55)]]); g.fillRect(0, 0, X, H); g.restore();
-  rotulo(JUEGOS.lista.cara.nombre, 72, 190 + s, 104, BLANCO, { max: 720 });
-  frase(p.libre ? JUEGOS.titulo : `${JUEGOS.textos.reto} · ${dia(p.dia)}`, 74, 256 + s, 36, BLANCO, { peso: 500 });
+  rotulo(JUEGOS.lista.cara.nombre, 72, 190 + s, 104, BLANCO, { max: sitio(190 + s) });
+  frase(p.libre ? JUEGOS.titulo : `${JUEGOS.textos.reto} · ${dia(p.dia)}`, 74, 256 + s, 36, BLANCO, { peso: 500, max: sitio(256 + s) });
   const y = 720 + s * 1.5, w = rotulo(n, 62, y, 380, BLANCO, { max: 560 });
-  rotulo(`/${p.duelos.length}`, 62 + w + 18, y, 190, BLANCO, { opacidad: .75 });
-  frase(I.aciertos, 74, y + 70, 46); rotulo(K.notaDe(p), 72, y + 172, 62, BLANCO, { max: 560 });
+  rotulo(`/${p.duelos.length}`, 62 + w + 18, y, 190, BLANCO, { opacidad: .75, max: sitio(y, 62 + w + 18) });
+  frase(I.aciertos, 74, y + 70, 46, BLANCO, { max: sitio(y + 70) }); rotulo(K.notaDe(p), 72, y + 172, 62, BLANCO, { max: sitio(y + 172) });
   // Una casilla por duelo: acierto o fallo
   const por = Math.ceil(p.duelos.length / 2), hueco = 14, lado = Math.min(96, (426 - hueco * (por - 1)) / por), y2 = y + 222;
   p.duelos.forEach((d, i) => { const bien = p.dichos[i] === K.ganador(d), x = 72 + i % por * (lado + hueco), yy = y2 + Math.floor(i / por) * (lado + hueco);
@@ -122,7 +122,7 @@ async function entrenador(m, o, escudo) {
     if (o.capitan === x.id) { g.fillStyle = ROJO; g.beginPath(); g.arc(cx - T * .38, c - T * .34, 25, 0, 6.3); g.fill(); frase('C', cx - T * .38, c - T * .34 + 11, 31, BLANCO, { a: 'center', peso: 700 }); }
   });
   if (alta) { frase(I.coincide.replace('{n}', r.coinciden.size), X / 2, H - 232, 48, BLANCO, { a: 'center' }); pie(m, escudo, BLANCO, I.reto); }
-  else { const y = H - 66; if (escudo) g.drawImage(escudo, 72, y - 58, 72 * escudo.width / escudo.height, 72); frase(I.coincide.replace('{n}', r.coinciden.size), 156, y - 22, 36, BLANCO, { max: 620 }); frase(`${JUEGOS.imagen.pie} · ${JUEGOS.titulo}`, 156, y + 12, 26, BLANCO, { peso: 500 }); rotulo(I.reto, X - 72, y + 4, 38, BLANCO, { a: 'right', max: 260 }); }
+  else { const y = H - 66; if (escudo) g.drawImage(escudo, 72, y - 58, 72 * escudo.width / escudo.height, 72); frase(I.coincide.replace('{n}', r.coinciden.size), 156, y - 22, 36, BLANCO, { max: 570 }); frase(`${JUEGOS.imagen.pie} · ${JUEGOS.titulo}`, 156, y + 12, 26, BLANCO, { peso: 500 }); rotulo(I.reto, X - 72, y + 4, 38, BLANCO, { a: 'right', max: 260 }); }
 }
 
 const DIBUJOS = { quien, cara, entrenador };
