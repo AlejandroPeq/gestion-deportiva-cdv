@@ -2,11 +2,11 @@
 // cada prenda, lo mejor valorado y las ideas que vota la plantilla. Sin pintar nada.
 import { estado, jugador, dueno, hayTabla } from '../datos.js';
 import { diaISO } from '../ui.js';
-import { ROPA, CARTEL } from '../config.js';
+import { ROPA, CARTEL, JUEGOS } from '../config.js';
 import { suPlantilla } from '../calculos.js';
 
 /** Pestañas de la sección Club, unidas al menú de abajo. Studio, solo para gestores. */
-export const pestanasClub = () => [['cuotas', 'Cuotas'], ['ropa', 'Ropa'], ['ideas', 'Ideas'], ...(CARTEL.activo && estado.esEditor ? [['imagenes', CARTEL.textos.pestana]] : [])];
+export const pestanasClub = () => [['cuotas', 'Cuotas'], ['ropa', 'Ropa'], ['ideas', 'Ideas'], ...(JUEGOS.activo ? [['juegos', JUEGOS.pestana]] : []), ...(CARTEL.activo && estado.esEditor ? [['imagenes', CARTEL.textos.pestana]] : [])];
 
 export const TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 export const CALZADO = Array.from({ length: 27 }, (_, i) => 35 + i / 2).filter(n => n >= 36 && n <= 48);

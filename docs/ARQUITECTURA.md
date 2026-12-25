@@ -51,6 +51,7 @@ css/
   eventos.css           Solo se descarga al entrar en Eventos
   lista.css, fotos.css, cumples.css, regalos.css, charla.css, wrapped.css, cartel.css   Cada una, al abrir lo suyo: pasar lista, fotos de los partidos, cumpleaños, regalos, mensajes, «Tu temporada» y Studio
   cuotas.css            Solo se descarga al entrar en Cuotas
+  juegos.css            Solo se descarga al entrar en el Game Center (Club > Juegos)
   ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
   menu-fila.css         Menú del móvil: una fila, con el botón de secciones
@@ -63,6 +64,7 @@ js/
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
   inteligencia/         Inteligencia deportiva (pestaña de Datos, solo gestores). Cuentas sin pantalla: calculos.js (equipo y ADN), simular.js (tabla y finales) y plantel.js (vestuario). Pantallas: equipo, simulador, vestuario y adn. Todo se ajusta en `INTELIGENCIA` (config.js)
+  juegos/               Game Center. Reglas sin pantalla: base.js (azar del día, partidas y marcas), quien.js, cara.js y entrenador.js. Piezas y tarjeta de Inicio: piezas.js e inicio.js. Imagen para compartir: compartir.js e imagen.js. Las pantallas, en js/vistas/juegos.js y juego-*.js
   menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
   escritorio/           Pantallas hechas aparte para ordenador y tablet, y sus piezas (cabecera, cifras, tabla, lista con detalle)
   escritorio.js         Si la pantalla es de ordenador o tablet, para lo que cambia de contenido
@@ -125,13 +127,20 @@ docs/
 
 Para cambiar el orden del menú basta con editar `index.html`.
 
-**Club** es una sección con las pestañas Cuotas, Ropa, Ideas y, para gestores, Studio (la dirección sigue siendo `#/imagenes`). En el menú es el enlace `#/cuotas` con el escudo, y las cuatro vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
+**Club** es una sección con las pestañas Cuotas, Ropa, Ideas, Juegos y, para gestores, Studio (la dirección sigue siendo `#/imagenes`). En el menú es el enlace `#/cuotas` con el escudo, y las vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
 
 En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
 
 En ordenador y tablet (desde 744 px de ancho y 500 de alto) el aspecto es otro y está todo en `css/escritorio.css`, que el móvil no aplica: menú lateral, pestañas arriba y pantallas de trabajo en columnas. Los cortes son 744 (tablet de pie), 1000 (tablet tumbada), 1160 (tres columnas en Inicio y ficha al lado de Plantilla) y 1340 (menú con nombres). Las pantallas principales tienen su propia versión en `js/escritorio/`: `js/escritorio.js` dice cuál toca a cada ruta (`GRANDES`) y solo se descarga si la pantalla es grande; cada una devuelve lo que cambia respecto a la vista del móvil (pintar, montar, acciones) y hereda el resto. Sus estilos, con prefijo `m-`, y las medidas comunes (letra, alto de fila, hueco) están en `css/mesa.css`. Lo que además cambia de contenido pregunta a `js/escritorio.js`: `escritorio()` y `amplia()`. Al girar la tablet, `js/app.js` repinta. Para retocar solo el ordenador, basta con esos dos ficheros.
 
 Los números azules del menú, del avatar y de las cajitas de la cuenta son lo que le queda por hacer al jugador de ese móvil. Salen todos de `js/pendientes.js`: para avisar de algo nuevo, se añade ahí con su sección.
+
+### El Game Center
+
+- **El reto del día no se guarda en ningún sitio:** sale de la fecha (`azarDe()` en `js/juegos/base.js`), así que todos los móviles tienen el mismo sin preguntar a la base de datos. Lo que lleva cada uno jugado está en el `localStorage` (`cdv:juegos`). No hay tablas de los juegos.
+- **Solo usa datos que ya ve todo el equipo.** Las preguntas y pistas para las que faltan datos no salen.
+- **Para añadir un juego:** su entrada en `JUEGOS.lista` (`js/config.js`) con su bloque, sus reglas en `js/juegos/`, su pantalla en `js/vistas/`, su ruta en `RUTAS` y su dibujo en `imagen.js`. La sala, las marcas y la tarjeta de Inicio lo recogen solas. El bloque «Competiciones» ya está previsto y no se ve mientras no tenga juegos.
+- **Una clasificación entre jugadores** sí necesita una tabla: hoy los puntos no salen del móvil.
 
 ### La guía de la app
 

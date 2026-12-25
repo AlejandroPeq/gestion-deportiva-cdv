@@ -2,7 +2,7 @@
 // No dibuja nada (js/cartel/disenos.js) ni guarda nada en la base de datos.
 import { estado } from '../datos.js';
 import { CARTEL, CLUB } from '../config.js';
-import { edad, esPortero, porFecha, porPuesto, sinHora, partidosTemporada, participacionesDe, proximo, dorsales, resultado } from '../calculos.js';
+import { esMenor, esPortero, porFecha, porPuesto, sinHora, partidosTemporada, participacionesDe, proximo, dorsales, resultado } from '../calculos.js';
 import { alias, aliasCorto, aFecha, dia, hora, diaISO } from '../ui.js';
 import { nombreEquipo, etiquetaPartido, destino, lugar, capitalizar } from '../vistas/comunes.js';
 import { fotoLimpia } from '../recortes.js';
@@ -38,7 +38,7 @@ const marcadorDe = p => (p.local_visitante === 'LOCAL' ? [p.goles_favor, p.goles
 export const porEmpezar = p => !empezado(p);
 
 // ---- Gente --------------------------------------------------------------------------------
-export const esMenor = j => !!j.juvenil || (!!j.fecha_nacimiento && edad(j.fecha_nacimiento) < 18);
+export { esMenor };
 /** Los convocados de un partido, por puestos: [{ jugador, dorsal, titular, x, y, minutos, goles, asistencias }]. */
 export function genteDe(p) {
   const dorsal = dorsales(estado);

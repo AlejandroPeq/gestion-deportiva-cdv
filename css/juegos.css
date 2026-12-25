@@ -1,0 +1,173 @@
+/* Game Center (Club > Juegos): se descarga al abrirlo. Los colores y la letra vienen de JUEGOS (js/config.js), por js/juegos/estilos.js.
+   Tiene estética propia: bloques de color entero, letra de marcador y nada de cajas grises. Todas las clases empiezan por ju-. */
+
+/* ---- La sala ---- */
+.ju-sala h1, .ju-cabeza h1, .ju-escena h2, .ju-total h2, .ju-duelo h2, .ju-elegir h2, .ju-texto strong { font-family: var(--ju-letra); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.08; text-wrap: balance; }
+.ju-sala.titulo-vista { padding-top: 6px; }
+.ju-sala h1 { width: 100%; font-size: min(17.9vw, 5.6rem); line-height: 1.12; white-space: nowrap; }
+.ju-marcas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.ju-marcas > div { padding-left: 12px; border-left: 3px solid var(--ju-azul); }
+.ju-marcas > :last-child { border-color: var(--ju-rojo); } .ju-marcas > :nth-child(2) { border-color: var(--ju-claro); }
+.ju-marcas dd { font: 400 2.3rem/1.1 var(--ju-letra); } .ju-marcas dt { color: var(--suave); font-size: .875rem; line-height: 1.25; }
+.ju-bloques { display: grid; gap: 30px; }
+.ju-bloque > ul { display: grid; gap: 10px; }
+
+.ju-tarjeta { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 236px; padding: 20px; border-radius: 30px; background: var(--ju-azul); color: #fff; transition: scale .45s var(--muelle); }
+.ju-tarjeta:active { scale: .975; }
+.ju-texto { max-width: 62%; } .ju-texto strong { display: block; font-size: 2.35rem; } .ju-texto small { display: block; margin-top: 8px; color: inherit; font-size: .95rem; line-height: 1.3; }
+.ju-pie { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 14px; font-size: .92rem; font-weight: 500; }
+.ju-pie > b { padding: 11px 20px; border-radius: 99px; background: #fff; color: var(--tinta); }
+.ju-pie > span { display: inline-flex; align-items: center; gap: 6px; } .ju-pie .icono { width: 17px; height: 17px; }
+.ju-hecho i { font: 400 1.5rem/1 var(--ju-letra); }
+.hecha .ju-pie > b { background: rgb(255 255 255 / .2); color: #fff; }
+.ju-dibujo { position: absolute; inset: 0; z-index: -1; } .ju-dibujo > .icono { position: absolute; right: 20px; top: 50%; translate: 0 -50%; width: 110px; height: 110px; stroke-width: 1.2; }
+.ju-silueta { fill: currentColor; }
+
+.ju-quien { background: radial-gradient(90% 120% at 88% 40%, #6f95ff, var(--ju-azul) 45%, #1d3fd0); }
+.ju-interroga { position: absolute; right: 74px; top: -30px; color: rgb(255 255 255 / .16); font: 400 21rem/1 var(--ju-letra); }
+.ju-quien .ju-silueta { position: absolute; right: -14px; bottom: -8px; width: 194px; color: var(--ju-noche); }
+
+.ju-cara { background: var(--ju-noche); }
+.ju-cara .ju-mitad { position: absolute; inset: 0; background: linear-gradient(200deg, var(--ju-azul), #142a9c); clip-path: polygon(50% 0, 80% 0, 70% 100%, 40% 100%); }
+.ju-cara .ju-mitad + .ju-mitad { background: linear-gradient(200deg, var(--ju-rojo), #a8121f); clip-path: polygon(80.6% 0, 100% 0, 100% 100%, 70.6% 100%); }
+.ju-mitad > * { position: absolute; bottom: 0; right: 23%; height: 74%; width: 42%; object-fit: cover; object-position: top; color: rgb(6 10 38 / .55); } .ju-mitad + .ju-mitad > * { right: -10%; }
+.ju-mitad img:not(.recortada, .en-espera) { mix-blend-mode: luminosity; opacity: .85; }
+.ju-cara .ju-vs { position: absolute; right: calc(25% - 26px); top: 50%; translate: 0 -50%; }
+.ju-cara .ju-texto { max-width: 38%; } .ju-cara .ju-texto small { font-size: .9rem; }
+.ju-cara .ju-dibujo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ju-noche) 40%, transparent 62%); }
+.ju-vs { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--tinta); font: 400 1.35rem/1 var(--ju-letra); }
+
+.ju-entrenador { background: #f5f6f8; color: var(--tinta); }
+.ju-campito { position: absolute; right: -44px; top: 50%; width: 178px; translate: 0 -50%; rotate: 14deg; fill: none; stroke: #b9c7f5; stroke-width: .8; overflow: visible; }
+.ju-campito circle { fill: var(--ju-azul); stroke: none; } .ju-campito circle:first-of-type { fill: var(--ju-rojo); }
+.ju-entrenador .ju-pie > b, .ju-entrenador.hecha .ju-pie > b { background: var(--tinta); color: #fff; }
+.ju-entrenador .ju-texto { max-width: 60%; }
+
+/* ---- Una partida ---- */
+.ju-cabeza { display: grid; justify-items: start; } .ju-cabeza .volver + * { margin-top: 14px; }
+.ju-cabeza h1 { font-size: min(9.4vw, 2.6rem); } .ju-cabeza small { display: block; margin-top: 2px; }
+.ju-cabeza + * { margin-top: 14px; }
+.ju-partida { display: grid; gap: 18px; } .ju-partida > * { min-width: 0; margin: 0; }
+.ju-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ju-botones .boton { padding-inline: 12px; }
+.ju-fiesta { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
+.ju-elegir h2 { font-size: 1.5rem; } .ju-elegir header { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+
+.ju-caras { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 14px 4px; margin-top: 12px; }
+.ju-caras button { display: grid; justify-items: center; gap: 5px; width: 100%; line-height: 1.15; }
+.ju-caras .avatar { width: 54px; height: 54px; transition: scale .3s var(--muelle), box-shadow .2s; }
+.ju-caras span:not(.avatar) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; font-weight: 500; } .ju-caras small { font-size: .75rem; }
+.ju-caras [aria-pressed=true] .avatar { scale: 1.08; box-shadow: 0 0 0 3px var(--fondo), 0 0 0 6px var(--ju-azul); }
+.ju-caras button:disabled { opacity: .22; filter: grayscale(1); }
+
+.ju-sello { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ju-azul); color: #fff; } .ju-sello.mal { background: var(--ju-rojo); } .ju-sello .icono { width: 17px; height: 17px; stroke-width: 2.8; }
+
+/* ¿Quién es el jugador? */
+.ju-escena { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 20px; padding: 18px 20px; border-radius: 30px; background: radial-gradient(100% 130% at 12% 30%, #6f95ff, var(--ju-azul) 48%, #1a37bd); color: #fff; }
+.ju-oculta { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 22px; background: var(--ju-noche); color: #24409c; }
+.ju-oculta .ju-silueta { position: absolute; left: 50%; bottom: -4%; width: 104%; translate: -50%; }
+.ju-oculta b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 400 5.6rem/1 var(--ju-letra); }
+.ju-marcador > strong { display: block; font: 400 5.8rem/1.02 var(--ju-letra); } .ju-marcador > span { display: block; font-weight: 500; } .ju-marcador > small { color: #dfe6ff; font-size: .95rem; }
+.ju-tramos { display: flex; gap: 3px; margin-top: 14px; } .ju-tramos i { flex: 1; height: 6px; border-radius: 9px; background: rgb(255 255 255 / .28); transition: background .3s; } .ju-tramos .si { background: #fff; }
+.ju-escena.fin { grid-template-columns: 150px 1fr; } .ju-escena.fin h2 { margin-bottom: 4px; font-size: 1.55rem; } .ju-escena.fin .ju-marcador > strong { font-size: 4.6rem; } .ju-escena.no { background: radial-gradient(100% 130% at 12% 30%, #46527f, #1b2340 60%); }
+.ju-escena .cromo { display: block; width: 150px; } .ju-escena.fin .ju-tramos + small { display: block; margin-top: 8px; }
+.ju-lado { display: grid; gap: 18px; align-content: start; }
+.ju-pistas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ju-pistas li { display: flex; flex-direction: column; justify-content: space-between; min-height: 74px; padding: 9px 12px; border-radius: 18px; background: #16245e; }
+.ju-pistas small { color: #c9d4ff; font-size: .82rem; line-height: 1.15; } .ju-pistas strong { font: 400 2rem/1.05 var(--ju-letra); } .ju-pistas .largo { font-size: 1.12rem; line-height: 1.12; overflow-wrap: anywhere; }
+.ju-pistas .tapada { align-items: center; justify-content: center; background: none; box-shadow: inset 0 0 0 1.5px #1c2443; color: #39446e; } .ju-pistas .tapada .icono { width: 18px; height: 18px; }
+.ju-pistas .tarde { opacity: .5; }
+.ju-pistas .sigue { padding: 0; background: #fff; color: var(--tinta); } .sigue button { flex: 1; display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: 18px; font-size: .88rem; font-weight: 500; }
+.ju-fallos ul { display: grid; gap: 10px; } .ju-fallos li { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 6px 10px; } .ju-fallos strong { font-size: .95rem; }
+.ju-fallos li > span:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ju-fallos i { display: flex; align-items: center; justify-content: center; gap: 4px; height: 34px; border-radius: 10px; background: var(--sup-2); font-size: .82rem; font-weight: 500; } .ju-fallos i .icono { width: 15px; height: 15px; stroke-width: 2.6; }
+.ju-fallos .igual { background: var(--ju-azul); } .ju-fallos .otra { color: var(--suave); } .ju-fallos .menos .icono { rotate: 180deg; }
+.ju-fallos p { margin-top: 10px; color: var(--suave); font-size: .875rem; }
+.ju-decir { position: fixed; z-index: 9; right: var(--margen); bottom: calc(14px + var(--abajo)); display: flex; align-items: center; gap: 10px; height: 58px; max-width: calc(100% - 140px); padding: 0 18px 0 12px; border-radius: 99px; background: var(--ju-azul); color: #fff; font-weight: 500; box-shadow: 0 8px 28px rgb(0 0 0 / .55); animation: ju-sube .4s var(--muelle); } .ju-tras .ju-decir { padding-left: 24px; }
+.ju-decir > span:not(.avatar) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body:has(.ju-decir) .subir { display: none; }
+
+/* Cara a cara */
+.ju-duelos { display: flex; gap: 5px; margin: 0; } .ju-duelos li { flex: 1; height: 8px; border-radius: 9px; background: var(--sup-3); }
+.ju-duelos .va { background: #fff; } .ju-duelos .bien { background: var(--ju-azul); } .ju-duelos .mal { background: var(--ju-rojo); }
+.ju-duelo { display: grid; gap: 14px; } .ju-duelo > h2 { min-height: 2.16em; display: grid; align-items: center; font-size: min(8.4vw, 2.3rem); }
+.ju-frente { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ju-frente > .ju-vs { position: absolute; left: 50%; top: 44%; translate: -50% -50%; box-shadow: 0 0 0 6px var(--fondo); transition: scale .3s; } .dicho .ju-vs { scale: 0; }
+.ju-rival { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; height: clamp(250px, 41svh, 380px); border-radius: 30px 10px 10px 30px; background: linear-gradient(200deg, #6f95ff, var(--ju-azul) 45%, #142a9c); color: #fff; text-align: left; transition: scale .4s var(--muelle), filter .4s; }
+.ju-rival:nth-child(2) { border-radius: 10px 30px 30px 10px; background: linear-gradient(200deg, #ff7a80, var(--ju-rojo) 45%, #9c0f1b); }
+button.ju-rival:active { scale: .96; }
+.ju-dorsal { position: absolute; z-index: -2; top: -6px; left: 12px; color: rgb(255 255 255 / .22); font: 400 8.6rem/1 var(--ju-letra); }
+.ju-foto { position: absolute; inset: 14% 0 0; z-index: -1; } .ju-foto > * { width: 100%; height: 100%; object-fit: cover; object-position: top; color: rgb(6 10 38 / .5); } .ju-foto img:not(.recortada, .en-espera) { mix-blend-mode: luminosity; }
+.ju-rival::after { content: ''; position: absolute; inset: 50% 0 0; z-index: -1; background: linear-gradient(transparent, rgb(6 8 26 / .86)); }
+.ju-nombre { width: 100%; min-width: 0; padding: 14px 16px; } .ju-nombre strong { display: block; overflow-wrap: anywhere; font-size: 1.35rem; line-height: 1.1; letter-spacing: -.02em; }
+.ju-valor { display: block; margin-top: 2px; font-size: .92rem; line-height: 1.2; } .ju-valor b { font: 400 3rem/1.1 var(--ju-letra); }
+.ju-rival.pierde { scale: .955; filter: saturate(.35) brightness(.62); } .ju-rival > .ju-sello { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; background: #fff; color: var(--ju-azul); } .ju-rival > .mal { color: var(--ju-rojo); } .ju-rival > .ju-sello .icono { width: 22px; height: 22px; }
+.ju-tras { display: grid; gap: 16px; }
+.ju-compara { display: grid; gap: 9px; } .ju-compara > div { display: grid; grid-template-columns: 44px 1fr 72px 1fr 44px; align-items: center; gap: 8px; }
+.ju-compara dt { color: var(--suave); font-size: .875rem; text-align: center; } .ju-compara dd { color: var(--suave); font-weight: 500; } .ju-compara dd.mas { color: #fff; } .ju-compara dd:last-child { text-align: right; }
+.ju-compara i { height: 7px; overflow: hidden; border-radius: 9px; background: var(--sup-2); } .ju-compara i::before { content: ''; display: block; width: calc(var(--v) * 100%); height: 100%; margin-left: auto; border-radius: 9px; background: var(--ju-azul); } .ju-compara dt + i::before { margin-left: 0; background: var(--ju-rojo); }
+.ju-final { display: grid; gap: 18px; }
+.ju-total { padding: 22px; border-radius: 30px; background: linear-gradient(118deg, var(--ju-azul) 0 72%, #fff 72.2% 74.4%, var(--ju-rojo) 74.6%); color: #fff; }
+.ju-total h2 { font-size: 1.7rem; } .ju-total > strong { display: block; font: 400 8.6rem/1.04 var(--ju-letra); } .ju-total > strong i { opacity: .55; } .ju-total > span { font-weight: 500; }
+.ju-total .ju-duelos { margin-top: 14px; padding: 7px; border-radius: 99px; background: rgb(6 8 26 / .6); } .ju-total .ju-duelos .bien { background: #fff; } .ju-total .ju-duelos .mal { background: rgb(255 255 255 / .26); }
+.ju-repaso li { display: flex; align-items: center; gap: 14px; padding: 12px 0; } .ju-repaso li + li { border-top: 1px solid var(--linea); } .ju-repaso strong b { margin-left: 4px; font: 400 1.2em/1 var(--ju-letra); }
+
+/* El entrenador eres tú */
+.ju-dos { display: grid; gap: 12px; } .ju-dos > * { min-width: 0; }
+.ju-campo { position: relative; isolation: isolate; width: 100%; max-width: 520px; margin-inline: auto; aspect-ratio: 68 / 77; border-radius: 30px; background: repeating-linear-gradient(#1a37bd 0 12.5%, #1f3fd0 12.5% 25%); }
+.ju-lineas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / .34); stroke-width: .35; } .ju-lineas path { vector-effect: non-scaling-stroke; stroke-width: 1.5; }
+.ju-puesto { position: absolute; display: grid; justify-items: center; width: 74px; translate: -50% -50%; color: #fff; line-height: 1.1; transition: left .5s var(--muelle), top .5s var(--muelle); }
+.ju-camiseta { width: 56px; height: 56px; filter: drop-shadow(0 4px 6px rgb(4 8 40 / .5)); }
+.ju-puesto > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; font-weight: 600; text-shadow: 0 1px 5px #0a1440, 0 0 3px #0a1440; }
+.ju-puesto > b { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 50%; background: rgb(6 10 38 / .4); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); } .ju-puesto > b .icono { width: 18px; height: 18px; }
+.ju-puesto[aria-pressed=true] > b { background: #fff; color: var(--ju-azul); scale: 1.12; } .ju-elegir header:has(> .ancho) { padding-block: 4px; } .ju-puesto[aria-pressed=true]:not(.libre) > span { padding: 2px 8px; border-radius: 99px; background: #fff; color: var(--tinta); text-shadow: none; }
+.ju-capitan, .ju-si { position: absolute; top: -3px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; } .ju-capitan { left: 8px; background: var(--ju-rojo); font-size: .8rem; font-weight: 700; } .ju-si { right: 8px; background: #fff; color: var(--ju-azul); } .ju-si .icono { width: 14px; height: 14px; stroke-width: 3; }
+.comparado .no { opacity: .5; }
+.ju-blanco { background: linear-gradient(118deg, #fff 0 70%, var(--ju-azul) 70.200% 84%, var(--ju-rojo) 84.200%); color: var(--tinta); }
+.ju-mister h2 { font-size: 1.35rem; } .ju-mister h3 { margin: 18px 0 2px; font-size: 1rem; font-weight: 500; } .ju-nota { margin: 4px 0 6px; color: var(--suave); font-size: .875rem; }
+.ju-filas li { display: flex; align-items: center; gap: 14px; min-height: 62px; } .ju-filas li + li { border-top: 1px solid var(--linea); } .ju-filas b { font: 400 1.6rem/1 var(--ju-letra); } .ju-filas b small { font-size: .95rem; }
+
+/* La ventana de compartir */
+.ju-previa { display: grid; justify-items: center; gap: 14px; } .ju-previa img, .ju-previa .ju-hueco { height: min(52dvh, 480px); border-radius: 22px; background: var(--sup-2); } .ju-previa .ju-hueco { aspect-ratio: 4 / 5; }
+.ju-previa .segmentos { width: 100%; background: var(--sup-2); } .ju-previa p { color: var(--suave); font-size: .875rem; }
+
+/* Móvil: los elegibles, en una tira pegada abajo, para no perder de vista el campo */
+@media (max-width: 743px) {
+  .ju-pistas .lejos { display: none; }
+  .ju-p-once .ju-elegir { position: sticky; bottom: 0; z-index: 8; margin-inline: calc(var(--margen) * -1); padding: 8px var(--margen) calc(10px + var(--abajo)); border-radius: 26px 26px 0 0; background: var(--fondo); }
+  .ju-p-once .ju-elegir h2 { font-size: 1.3rem; }
+  .ju-p-once .ju-caras { display: flex; gap: 6px; overflow-x: auto; margin: 4px calc(var(--margen) * -1) 0; padding: 8px var(--margen) 6px; scrollbar-width: none; } .ju-p-once .ju-caras li { flex: 0 0 66px; }
+  /* Mientras se hace el once no hay menú, como en la pizarra: así caben el campo entero y los elegibles. */
+  body:has(.ju-p-once:not(.acabada)) :is(.subir, .muelle) { display: none; } body:has(.ju-p-once:not(.acabada)) { padding-bottom: 0; }
+  .ju-p-once:not(.acabada) .ju-campo { aspect-ratio: auto; height: clamp(320px, 100svh - 424px, 470px); }
+}
+@media (max-width: 743px) and (max-height: 720px) { /* móvil pequeño: el título, al lado de «volver» */
+  .ju-p-once:not(.acabada) .ju-campo { height: clamp(286px, 100svh - 382px, 330px); } .ju-cabeza:has(+ .ju-p-once:not(.acabada)) { grid-template-columns: auto 1fr; align-items: center; gap: 12px; } .ju-cabeza:has(+ .ju-p-once:not(.acabada)) .volver + * { margin-top: 0; } .ju-cabeza:has(+ .ju-p-once:not(.acabada)) h1 { font-size: 1.35rem; } }
+@media (max-width: 359px) { .ju-escena { grid-template-columns: 104px 1fr; gap: 14px; } .ju-marcador > strong { font-size: 4.6rem; } .ju-texto strong { font-size: 1.9rem; } }
+
+/* Ordenador y tablet */
+@media (min-width: 744px) and (min-height: 500px) {
+  .ju-sala h1 { font-size: 3.4rem; } .ju-marcas { max-width: 640px; } .ju-cabeza { grid-template-columns: auto 1fr; align-items: center; gap: 18px; } .ju-cabeza .volver + * { margin-top: 0; } .ju-cabeza h1 { font-size: 2.2rem; }
+  .ju-de-diario > ul { grid-template-columns: 1fr 1fr; } .ju-tarjeta { min-height: 270px; } .ju-decir { position: sticky; bottom: 24px; width: fit-content; max-width: 360px; margin: 18px 0 0 auto; padding-left: 14px; } .ju-tras .ju-decir { margin-inline: auto; padding-left: 26px; }
+  .ju-duelo > h2 { min-height: 0; font-size: 2.4rem; text-align: center; } .ju-p-cara { max-width: 900px; margin-inline: auto; } .ju-rival { height: clamp(260px, 46vh, 460px); } .ju-duelo.dicho .ju-tras { max-width: 640px; width: 100%; margin-inline: auto; }
+  .ju-p-quien { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 22px 28px; } .ju-p-quien > .ju-lado { grid-column: 1; } .ju-p-quien > .ju-elegir { grid-area: 1 / 2 / span 3; } .ju-elegir > .ju-caras { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .ju-p-quien .ju-caras .avatar { width: 62px; height: 62px; } .ju-p-quien.acabada > .ju-lado { grid-area: 1 / 2 / span 2; } .ju-p-quien.acabada > .ju-botones { grid-column: 1; }
+  .ju-final { grid-template-columns: 1fr 1fr; align-items: start; } .ju-final > .ju-repaso { grid-area: 1 / 2 / span 2; } .ju-final > .ju-botones { grid-column: 1; }
+  .ju-p-once { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); align-items: start; gap: 28px; }
+}
+@media (min-width: 744px) and (max-width: 1099px) and (min-height: 500px) { .ju-p-quien .ju-escena { grid-template-columns: 96px 1fr; gap: 14px; padding: 16px; } .ju-p-quien .ju-marcador > strong, .ju-escena.fin .ju-marcador > strong { font-size: 3.8rem; } .ju-escena.fin { grid-template-columns: 118px 1fr; } .ju-escena.fin h2 { font-size: 1.2rem; } }
+@media (min-width: 1200px) and (min-height: 500px) { .ju-p-quien .ju-caras .avatar { width: 84px; height: 84px; } .ju-p-quien .ju-caras { gap: 20px 8px; } .ju-p-quien .ju-caras span:not(.avatar) { font-size: .9rem; } .ju-p-quien .ju-pistas li { min-height: 96px; } .ju-bloques { grid-template-columns: 2fr 1fr; gap: 24px; } .ju-bloque > ul { grid-auto-rows: 1fr; } .ju-tarjeta { min-height: clamp(340px, 100svh - 250px, 560px); } .ju-tarjeta .ju-texto strong { font-size: 3rem; } .ju-quien .ju-silueta { width: 78%; right: -8%; } .ju-campito { width: 220px; top: 64%; } }
+
+/* ---- Lo que se mueve ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .ju-pistas .estrena { animation: ju-gira .5s var(--muelle); } .ju-fallos .estrena { animation: ju-tiembla .4s; }
+  .estrena .ju-carta { animation: ju-carta .8s var(--muelle); }
+  .ju-duelo.estrena:not(.dicho) .ju-rival { animation: ju-izq .55s var(--muelle); } .ju-duelo.estrena:not(.dicho) .ju-rival:nth-child(2) { animation-name: ju-der; } .ju-duelo.estrena:not(.dicho) .ju-vs { animation: ju-nace .4s var(--muelle) .3s backwards; }
+  .ju-duelo.estrena .ju-sello { animation: ju-nace .45s var(--muelle) .35s backwards; } .ju-duelo.estrena .ju-tras { animation: ju-sube .5s ease-out .55s backwards; } .ju-duelo.estrena .ju-compara i::before { animation: ju-crece .7s ease-out .6s backwards; }
+  .ju-puesto.estrena .ju-camiseta { animation: ju-cae .5s var(--muelle); } .ju-total.estrena { animation: ju-carta .7s var(--muelle); } .ju-total.estrena + .comparado .ju-si { animation: ju-nace .4s var(--muelle) calc(.5s + var(--i) * 90ms) backwards; }
+}
+@keyframes ju-gira { from { transform: perspective(500px) rotateX(-90deg); } }
+@keyframes ju-tiembla { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+@keyframes ju-carta { from { transform: perspective(700px) rotateY(-100deg) scale(.8); } }
+@keyframes ju-izq { from { transform: translateX(-40%); opacity: 0; } } @keyframes ju-der { from { transform: translateX(40%); opacity: 0; } }
+@keyframes ju-nace { from { scale: 0; } } @keyframes ju-sube { from { transform: translateY(24px); opacity: 0; } } @keyframes ju-crece { from { width: 0; } }
+@keyframes ju-cae { from { transform: translateY(-34px) scale(1.3); opacity: 0; } }

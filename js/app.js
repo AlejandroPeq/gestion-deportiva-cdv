@@ -53,6 +53,11 @@ const RUTAS = [
   // Club: cuotas, ropa e ideas, con las pestañas unidas (js/ropa/calculos.js, pestanasClub).
   [/^ropa$/, () => import('./vistas/ropa.js')],
   [/^ideas(?:\/([\w-]+))?$/, () => import('./vistas/ideas.js')],
+  // Game Center: la sala y cada juego (JUEGOS en js/config.js).
+  [/^juegos$/, () => import('./vistas/juegos.js')],
+  [/^juegos\/(quien)$/, () => import('./vistas/juego-quien.js')],
+  [/^juegos\/(cara)$/, () => import('./vistas/juego-cara.js')],
+  [/^juegos\/(entrenador)$/, () => import('./vistas/juego-entrenador.js')],
   [/^imagenes$/, () => import('./vistas/imagenes.js'), true, true],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
   [/^estadisticas\/inteligencia(?:\/(simulador|vestuario|adn))?$/, () => import('./vistas/inteligencia.js'), true, true],

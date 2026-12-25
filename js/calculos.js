@@ -33,6 +33,9 @@ export const edad = nacimiento => {
   return h.getFullYear() - a - (cumplidos ? 0 : 1);
 };
 
+/** Menor de edad: por su fecha de nacimiento o, si no la hay, por ser juvenil. */
+export const esMenor = j => !!j.juvenil || (!!j.fecha_nacimiento && edad(j.fecha_nacimiento) < 18);
+
 // ---- Orden de las listas ----------------------------------------------------------
 // De portero a delantero, según ORDEN_POSICIONES (js/config.js), y en el mismo puesto por dorsal. Hay tres maneras de pedirlo:
 // porPlantilla y suPlantilla (listas de la plantilla), porPosicion (con el dorsal de las actas) y porPuesto (por donde juega ese partido).
@@ -44,7 +47,7 @@ const puesto = (detalle, posicion) => {
   return ultimo >= 0 ? ultimo + .5 : ORDEN_POSICIONES.length;
 };
 /** La demarcación que corresponde a un sitio del campo: la más cercana. Los de arriba pegados a la banda son extremos. */
-function sitioDe(x, y) {
+export function sitioDe(x, y) {
   if (y < 40 && Math.abs(x - 50) > 20) return x > 50 ? 'ED' : 'EI';
   const lejos = d => Math.hypot(DEMARCACION[d][2] - x, DEMARCACION[d][3] - y);
   // En la línea de atrás solo hay defensas y portero: el central de una defensa de tres o de cinco no es un pivote.

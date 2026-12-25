@@ -68,6 +68,14 @@ La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las
 - **Ropa:** cada jugador pone sus tallas, ve por dónde va su ropa, dice cuándo la tiene y puede pedir prendas por su cuenta. Los gestores abren los pedidos y los llevan por fases: encargar, recibir y entregar.
 - **Ideas:** cualquiera del equipo propone mejoras y las vota. Los gestores deciden cuáles salen adelante.
 
+### Club: Game Center
+Juegos cortos con los datos del equipo, en la pestaña Juegos. Cada uno acaba con una imagen para compartir, en publicación y en historia.
+- **¿Quién es el jugador?:** una pista tras otra; cuantas menos uses, más puntos. Uno nuevo cada día, igual para todos.
+- **Cara a cara:** dos jugadores y una pregunta. Al contestar salen los números de los dos.
+- **El entrenador eres tú:** formación, once y capitán, comparados con los que más ha puesto el míster.
+
+El reto del día sale también en Inicio. Los juegos, las preguntas, los puntos y los textos se configuran en `JUEGOS`, en `js/config.js`. Lo jugado se guarda en cada móvil.
+
 ### Club: Studio (solo gestores)
 Carteles para redes: el once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. La app recorta a la persona de la foto en el propio móvil, y las fotos que se suben no se guardan. Los diseños son los ficheros de `resources/carteles`, y su [LEEME](resources/carteles/LEEME.md) explica cómo añadir otros.
 

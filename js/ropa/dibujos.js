@@ -26,13 +26,18 @@ const CIFRA = {
   '?': [46, 23, 'M0 20Q0 0 23 0Q46 0 46 22V36Q46 46 31 56V70H15V48Q15 43 22 41Q30 39 30 34V20Q30 16.7 27 16.7H19Q16 16.7 16 20V28H0ZM15 80H31V100H15Z'],
 };
 
-/** El dorsal en el lienzo de 200 × 200 de la espalda: centrado en x, desde y hacia abajo, `alto` en %. */
-function numero(dorsal, { x = 50, y = 38.5, alto = 40.5, color = MARCA.acento, borde = '', escudo = false } = {}) {
-  const cifras = [...String(dorsal)].filter(c => CIFRA[c]).slice(0, 2), k = alto * 2 / 100, hueco = 5.6;
-  if (!cifras.length) return '';
+/** Las cifras del dorsal en el lienzo de 200 × 200: `k`, su escala, y cada una con su trazado, su x y dónde cae su escudo. */
+export function trazosDorsal(dorsal, { x = 50, alto = 40.5 } = {}) {
+  const cifras = [...String(dorsal ?? '')].filter(c => CIFRA[c]).slice(0, 2), k = alto * 2 / 100, hueco = 5.6;
   const ancho = cifras.reduce((s, c) => s + CIFRA[c][0], 0) + hueco * (cifras.length - 1);
   let i = x * 2 / k - ancho / 2;
-  const piezas = cifras.map(c => { const [a, pie, d] = CIFRA[c], x0 = i; i += a + hueco;
+  return { k, cifras: cifras.map(c => { const [a, pie, d] = CIFRA[c], x0 = i; i += a + hueco; return { d, x0, pie }; }) };
+}
+/** El dorsal en el lienzo de 200 × 200 de la espalda: centrado en x, desde y hacia abajo, `alto` en %. */
+export function numero(dorsal, { x = 50, y = 38.5, alto = 40.5, color = MARCA.acento, borde = '', escudo = false } = {}) {
+  const { k, cifras } = trazosDorsal(dorsal, { x, alto });
+  if (!cifras.length) return '';
+  const piezas = cifras.map(({ d, x0, pie }) => {
     return html`<path d="${d}" transform="translate(${x0} 0)" fill="${color}" fill-rule="evenodd" ${borde && html`stroke="${borde}" stroke-width="6" paint-order="stroke"`}/>
       ${escudo && html`<image href="${MARCA.logo}" x="${x0 + pie - 4}" y="${92 - 5.5}" width="8" height="11"/>`}`; });
   return html`<g transform="translate(0 ${y * 2}) scale(${k})">${piezas}</g>`;

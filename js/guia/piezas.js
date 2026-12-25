@@ -6,7 +6,7 @@
 //   aparece / entre    enseñan algo a partir de un segundo, con fundido o de golpe
 import { dedo, escena } from '../escenas.js';
 import { trazo } from '../ui.js';
-import { CARTEL, MARCA } from '../config.js';
+import { CARTEL, JUEGOS, MARCA } from '../config.js';
 import { tono } from '../marca.js';
 
 export const BLANCO = '#f5f6f8', TINTA = '#0a0b0e', SUAVE = '#a3a9bf', SUP = '#1f222a', SUP2 = '#2a2e39', SUP3 = '#343949';
@@ -83,10 +83,10 @@ export const panelMenu = (t, s, hasta, actual) => `<g opacity="0">${t.ver(s, has
 export function pestanas(t, nombres, pasos) {
   const w = 141 / nombres.length, x = i => 48 + w * i;
   return `<g>${t.mover(pasos.flatMap(([s, i], k) => (k ? [[s, [x(pasos[k - 1][1]), 0]], [s + .35, [x(i), 0]]] : [[0, [x(i), 0]]])))}${caja(0, Y_MENU - 14, w, 28, { r: 14, f: AZUL })}</g>
-    ${nombres.map((n, i) => texto(x(i) + w / 2, Y_MENU + 2.8, n, { t: nombres.length > 2 ? 7.4 : 8.5, ancla: 'middle', color: pasos[0][1] === i ? '#fff' : '#c3c9de', extra: t.anim('fill', pasos.map(([s, k], j) => [j ? s + .15 : 0, k === i ? '#fff' : '#c3c9de']), { saltos: true }) })).join('')}`;
+    ${nombres.map((n, i) => texto(x(i) + w / 2, Y_MENU + 2.8, n, { t: nombres.length > 4 ? 6.3 : nombres.length > 2 ? 7.4 : 8.5, ancla: 'middle', color: pasos[0][1] === i ? '#fff' : '#c3c9de', extra: t.anim('fill', pasos.map(([s, k], j) => [j ? s + .15 : 0, k === i ? '#fff' : '#c3c9de']), { saltos: true }) })).join('')}`;
 }
-/** El menú de Club con sus pestañas y la `i` abierta. `gestor`: con la de Studio. */
-export const club = (t, i, gestor = false) => `${menu(t, [[0, 'cuotas']])}${pestanas(t, ['Cuotas', 'Ropa', 'Ideas', ...(gestor ? [CARTEL.textos.pestana] : [])], [[0, i]])}`;
+/** El menú de Club con sus pestañas y la `i` abierta (-1, la última). `gestor`: con la de Studio. */
+export const club = (t, i, gestor = false) => `${menu(t, [[0, 'cuotas']])}${pestanas(t, ['Cuotas', 'Ropa', 'Ideas', ...(JUEGOS.activo ? [JUEGOS.pestana] : []), ...(gestor ? [CARTEL.textos.pestana] : [])], [[0, i < 0 ? 2 + JUEGOS.activo + gestor : i]])}`;
 /** Centro de una pestaña, para tocarla: `n`, cuántas hay. */
 export const enPestana = (i, n) => [48 + 141 / n * (i + .5), Y_MENU];
 /** Selector de dentro de una pantalla, como las pestañas de un evento: `pasos`, [[segundo, número de opción], …]. `suelto`: el de los filtros, sin caja y en azul. */

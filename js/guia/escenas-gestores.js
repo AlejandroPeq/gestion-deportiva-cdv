@@ -101,7 +101,7 @@ export function escenaStudio() {
   const despues = `${entre(t, 0, 11.4, cartel(48, 42, 1.18, estilos[0]))}${entre(t, 11.4, null, cartel(48, 42, 1.18, estilos[2]))}
     ${muestras}<g>${t.mover([[11.2, [0, 0]], [11.6, [108, 0]]])}<rect x="22" y="174" width="48" height="59" rx="5" fill="none" stroke="${CIELO}" stroke-width="2"/></g>`;
   const final = `${cartel(41, 44, 1.34, estilos[2])}${compartir(212, 14.4)}`;
-  return movil(t, `${pantalla(t, 0, 3.7, antes)}${pantalla(t, 9.2, 13.2, despues)}${pantalla(t, 13.4, null, final)}${tapa}${cabecera()}${entre(t, 0, 9, club(t, 3, true))}${hojita(t, 4, 9, 32, T.recorte.titulo, quien)}
+  return movil(t, `${pantalla(t, 0, 3.7, antes)}${pantalla(t, 9.2, 13.2, despues)}${pantalla(t, 13.4, null, final)}${tapa}${cabecera()}${entre(t, 0, 9, club(t, -1, true))}${hojita(t, 4, 9, 32, T.recorte.titulo, quien)}
     ${aviso(t, 15, null, 'Imagen lista', 'Para tus historias o para el grupo')}`, {
     texto: 'Sube una foto, toca a quien quieras recortar, elige un diseño y comparte la imagen', foto: 12.4,
     mano: [[[0, FUERA], [1.3, [150, 170]], [2.4, [150, 88]], [2.9, [110, 175]], [3.5, [110, 175]], [5.4, [100, 124]], [6, [100, 124]], [6.8, [100, 188]], [7.4, [100, 188]], [8.2, [110, 217]], [8.8, [110, 217]], [10.8, [154, 206]], [11.6, [154, 206]], [13.8, [110, 214]], [14.6, [110, 214]], [15.6, FUERA]], [3.2, 5.8, 7.1, 8.6, 11.3, 14.4], [[1.4, 2.4]]],

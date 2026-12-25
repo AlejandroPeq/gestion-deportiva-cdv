@@ -11,6 +11,7 @@ import { lineaTiempo, dePartido } from '../tiempo.js';
 import { tarjetaCumple, accionesCumple } from '../cumples.js';
 import { tarjetaWrapped, accionesWrapped } from '../wrapped.js';
 import { tiraActivos } from '../activos.js';
+import { tarjetaReto } from '../juegos/inicio.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
 const mismoSitio = (a, b) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
@@ -138,6 +139,7 @@ export default {
       ${tarjetaEntreno()}
       ${tarjetaSemana()}
       ${planEquipo()}
+      ${tarjetaReto()}
       ${faltaCita && html`<div class="pieza ancha aviso-cita"><span class="pieza-fila"><span><span class="pieza-titulo">Falta la hora de convocatoria</span>
         <span class="pieza-pie">${nombreEquipo(sig.rival)} · ${diaLargo(sig.fecha)}</span></span>
         <a class="boton mini" href="#/partido/${sig.id}/convocatoria">Ponerla</a></span></div>`}

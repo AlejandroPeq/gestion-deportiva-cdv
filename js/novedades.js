@@ -22,6 +22,10 @@ export const SECCIONES = {
 };
 
 export const NOVEDADES = [
+  { fecha: '2026-12-25', puntos: [
+    { seccion: 'cuotas', titulo: 'Llega el Game Center', texto: 'En Club > Juegos. Cada día, dos retos nuevos con el equipo: adivina al jugador con las menos pistas posibles y elige quién gana en Cara a cara.' },
+    { seccion: 'cuotas', titulo: 'El entrenador eres tú', texto: 'Haz tu once, elige capitán y mira cuánto te pareces al míster. Cada juego acaba con una imagen para compartir.' },
+  ] },
   { fecha: '2026-12-24', puntos: [
     { seccion: 'plantilla', titulo: 'Los cromos, con los colores del club', texto: 'En el móvil, detrás de los cromos de Plantilla van ahora las franjas en azul, rojo y blanco.' },
     { seccion: 'app', titulo: 'Enlaces con imagen', texto: 'Al compartir un evento, una convocatoria, una idea o tu cumple, el enlace sale con el escudo y el nombre del equipo.' },

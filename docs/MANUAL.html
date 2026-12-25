@@ -556,51 +556,55 @@ const ACCIONES = [
     GESTOR, ['bd', 'Cambia o borra la fila de sanciones', 'Si había un aviso en la cola, ya no sale o sale con el importe nuevo.'], PINTA,
   ]],
   // ---------- Club ----------
-  ['Club: cuotas, ropa e ideas', 'Crear una cuota', 'gestor', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Crear una cuota', 'gestor', '', [
     ['cfg', 'Concepto e importe que se proponen', 'js/cuotas.js.'],
     ['bd', 'guardar_cuota()', 'Crea la cuota y una fila por jugador en cuota_pagos. A quien ya ha pagado no le toca nada.'],
     ['bd', 'Un disparador avisa a quien le toca', 'cuota_pagos_novedad.'], ...ENVIA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Marcar una cuota como pagada', 'gestor', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Marcar una cuota como pagada', 'gestor', '', [
     GESTOR, ['bd', 'Actualiza cuota_pagos', 'Un disparador quita de la cola los avisos de esa cuota.'], PINTA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Elegir mis tallas', 'jugador', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Elegir mis tallas', 'jugador', '', [
     LLAVE, ['bd', 'guardar_mis_tallas()', 'En ropa_tallas. Valen para todos los pedidos.'], PINTA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Pedir ropa por mi cuenta', 'jugador', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Pedir ropa por mi cuenta', 'jugador', '', [
     ['cfg', 'Prendas que se pueden pedir', 'ROPA, en js/config.js.'], LLAVE,
     ['bd', 'pedir_ropa_personal()', 'Guarda el pedido en ropa_personales y sus prendas en ropa_personal_lineas. Los precios los pone la base de datos (ropa_precios).'],
     ['bd', 'Si hay precio, crea el cargo', 'Una cuota a tu nombre con el pago pendiente.'],
     ['bd', 'Avisa a los gestores', 'El disparador ropa_personales_novedad.'], ...ENVIA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Encargar, recibir y entregar la ropa', 'gestor', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Encargar, recibir y entregar la ropa', 'gestor', '', [
     ['bd', 'cambiar_estado_ropa()', 'Cambia varias entregas a la vez y no deja seguir si falta una talla. Un disparador pone la fecha de cada fase.'],
     ['bd', 'Al recibirla, avisa a su dueño', '«Tu ropa ya ha llegado».'], ...ENVIA,
   ]],
-  ['Club: cuotas, ropa e ideas', '«Ya la tengo»', 'jugador', '', [
+  ['Club: cuotas, ropa, ideas y juegos', '«Ya la tengo»', 'jugador', '', [
     ['app', 'Cambia al momento', 'Si el servidor no lo acepta, vuelve atrás.'], LLAVE, ['bd', 'recoger_ropa()', 'La deja entregada con la fecha de hoy.'],
   ]],
-  ['Club: cuotas, ropa e ideas', 'Proponer una idea', 'jugador', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Proponer una idea', 'jugador', '', [
     LLAVE, ['bd', 'proponer_idea()', 'En club_ideas. Como mucho tres abiertas por jugador. Le pone tu voto si te queda alguno.'],
     ['bd', 'Un disparador lo apunta en la cola', 'club_ideas_novedad.'], ...ENVIA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Votar una idea', 'jugador', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Votar una idea', 'jugador', '', [
     ['app', 'El voto se ve al momento', ''], LLAVE, ['bd', 'votar_idea()', 'En club_votos. Tres votos vivos por jugador: se recuperan al decidirse la idea.'],
   ]],
-    ['Club: cuotas, ropa e ideas', 'Avisar de una cuota o de las tallas', 'gestor', '', [
+    ['Club: cuotas, ropa, ideas y juegos', 'Avisar de una cuota o de las tallas', 'gestor', '', [
     ['bd', 'avisar_cuota() o avisar_tallas_ropa()', 'Buscan a los que faltan. Una vez por hora como mucho.'], ...ENVIA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Abrir un pedido de ropa', 'gestor', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Abrir un pedido de ropa', 'gestor', '', [
     ['cfg', 'Prendas para elegir', 'ROPA, en js/config.js.'], GESTOR,
     ['bd', 'Guarda el pedido y sus prendas', 'ropa_pedidos y ropa_prendas.'],
     ['bd', 'repartir_ropa()', 'Crea una entrega por jugador para cada prenda que les toca a todos.'],
     ['bd', 'Avisa cuando ya tiene prendas', 'El disparador ropa_prendas_novedad.'], ...ENVIA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Anular mi pedido personal', 'jugador', 'Solo si nadie lo ha encargado ni está pagado.', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Anular mi pedido personal', 'jugador', 'Solo si nadie lo ha encargado ni está pagado.', [
     LLAVE, ['bd', 'anular_ropa_personal()', 'Lo marca anulado y quita su cargo de Cuotas.'], PINTA,
   ]],
-  ['Club: cuotas, ropa e ideas', 'Decidir una idea', 'gestor', '', [
+  ['Club: cuotas, ropa, ideas y juegos', 'Decidir una idea', 'gestor', '', [
     GESTOR, ['bd', 'Cambia su estado en club_ideas', 'Al dejar de estar abierta, cada uno recupera su voto.'], PINTA,
+  ]],
+  ['Club: cuotas, ropa, ideas y juegos', 'Jugar en el Game Center', 'todos', 'En Club > Juegos, y el reto del día en Inicio.', [
+    ['cfg', 'Qué juegos hay, sus preguntas, puntos y textos', 'JUEGOS, en js/config.js.'], ['app', 'Prepara el reto con la fecha y los datos ya leídos', 'js/juegos/. Es el mismo para todos y cambia a medianoche.'],
+    ['app', 'Guarda la partida en ese móvil', 'No se escribe nada en la base de datos: los puntos de cada uno solo los ve él.'], ['app', 'Dibuja la imagen del resultado', 'js/juegos/imagen.js. Solo sale del móvil si se comparte.'],
   ]],
   // ---------- Eventos ----------
   ['Eventos', 'Publicar un evento', 'gestor', '', [
@@ -763,6 +767,7 @@ const CAMBIOS = [
   ['El texto de una notificación', 'avisos.json', ['Busca el aviso por su nombre, por ejemplo «convocatoria».', 'Cambia titulo o texto. Lo que va entre llaves, como {rival}, lo rellena la app: no lo renombres.', 'Lo que va entre corchetes solo sale si hay dato.'], 'subir', 'En unos 5 minutos sale con el texto nuevo.'],
   ['Los regalos de cumpleaños', 'js/config.js', ['En REGALOS: los días antes y después del cumple, el largo del mensaje, el campo de fondo, los envoltorios y lo que puede haber dentro.', 'Si cambias los días, el mensaje, cuántos envoltorios hay o las claves de lo que hay dentro, pon lo mismo en regalos_reglas(), en supabase/1_base_de_datos.sql, y ejecútalo.'], 'subir', ''],
   ['Tu temporada: el resumen de cada jugador', 'js/config.js', ['En WRAPPED: dias es cuánto tiempo sale en Inicio (7). En ediciones, desde fija el día de cada una; con null sale sola al acabar la primera vuelta y al acabar la liga.', 'Para verlo antes: en tu cuenta de gestor, «Tu temporada: vista previa».'], 'subir', ''],
+  ['Los juegos del Game Center', 'js/config.js', ['En JUEGOS: qué juegos salen y en qué orden, las pistas y las preguntas, cuántos puntos dan, los colores, la letra y los textos.', 'Con inicio: false, el reto del día no sale en Inicio. Con activo: false, no hay Game Center.'], 'subir', ''],
   ['Studio: las imágenes para redes', 'js/config.js', ['En CARTEL: los colores, la letra, el escudo, los textos, los formatos y las clases de imagen (tipos).', 'Para un diseño nuevo, guarda una imagen JPG o PNG en resources/carteles/: sale sola en la app, con los textos, los escudos y las fotos encima. Para quitarlo, borra el fichero. Su LEEME.md explica el tamaño, los nombres y cómo afinarlo.', 'Los efectos de las fotos están en efectos. Cómo se funde una foto entera, en funde. El detalle del recorte de un grupo, en detalleGrupo: con menos, va más rápido y gasta menos memoria. Cómo sale de entrada el escudo del rival, en escudoRival: gris, plano, color o sin.', 'Para que salga el escudo de un rival, guarda su imagen en resources/rivales/ y ponla en rivales con su código de la RFFM.'], 'subir', ''],
   ['Inteligencia deportiva y el simulador', 'js/config.js', ['En INTELIGENCIA: el nombre de la pestaña, los pesos de los determinantes y del índice del vestuario, cuántos partidos hacen falta para opinar, los tramos del partido y las identidades del ADN.', 'En simulador: las metas que salen al final, cuántos finales se juegan y el marcador que se pone al tocar un escudo.', 'Con activa: false, la pestaña no sale.'], 'subir', ''],
   ['Dejar de mandar un aviso', 'avisos.json', ['Pon "activo": false en ese aviso.'], 'subir', ''],

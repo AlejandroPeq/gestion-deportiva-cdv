@@ -1,5 +1,6 @@
 // Escenas de la guía sobre la sección Club: la ropa (para todos y para los gestores) y las ideas.
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
+import { JUEGOS } from '../config.js';
 import { linea } from '../escenas.js';
 import {
   movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, club, hojita, tapa, aviso,
@@ -54,6 +55,27 @@ export function escenaIdeas() {
   return movil(t, `${pantalla(t, 0, 7.6, lista)}${pantalla(t, 7.9, null, logro)}${tapa}${cabecera()}${club(t, 2)}${hojita(t, 4.6, 7.2, 50, 'Nueva idea', nueva)}`, {
     texto: 'Apoya las ideas que más te gustan con tus 3 votos y propón las tuyas', foto: 3.6,
     mano: [[[0, FUERA], [2.2, [167, 118]], [3.4, [167, 118]], [4.2, FUERA], [6.2, [110, 162]], [7, [110, 162]], [7.6, FUERA]], [3.2, 6.8]],
+  });
+}
+
+// ---- El Game Center ----------------------------------------------------------------------------
+export function escenaJuegos() {
+  const t = linea(13), ROJO = JUEGOS.colores.acento;
+  const persona = (x, y, k, f) => `<g fill="${f}" transform="translate(${x} ${y}) scale(${k})"><circle cy="-9" r="8"/><path d="M-17 19c0-13 7-18 17-18s17 5 17 18z"/></g>`;
+  const pista = (x, nombre, v) => `${caja(x, 118, 54, 30, { r: 9, f: '#16245e' })}${texto(x + 8, 129, nombre, { t: 6.5, color: CLARO })}${texto(x + 8, 142, v, { t: 11, peso: 700 })}`;
+  const quien = `${titulo('¿Quién es?')}${caja(12, 62, 176, 50, { r: 16, f: AZUL })}${caja(20, 68, 38, 38, { r: 10, f: NOCHE })}${persona(39, 90, .8, AZUL)}${texto(39, 93, '?', { t: 20, peso: 700, ancla: 'middle' })}
+    ${entre(t, 0, 1.9, texto(72, 92, '100', { t: 26, peso: 700 }))}${entre(t, 1.9, null, texto(72, 92, '89', { t: 26, peso: 700 }))}${texto(72, 104, 'puntos en juego', { t: 7.5 })}
+    ${pista(12, 'Partidos', '11')}${pulsa(t, 100, 133, 1.8, `${caja(73, 118, 54, 30, { r: 9, f: BLANCO })}${texto(100, 136, 'Otra pista', { t: 7.5, peso: 600, ancla: 'middle', color: TINTA })}`)}${aparece(t, 1.9, pista(73, 'Goles', '3'), { dy: 0 })}
+    ${[0, 1, 2, 3, 4].map(i => `${i === 2 ? aparece(t, 3.3, `<circle cx="100" cy="168" r="15" fill="none" stroke="${CIELO}" stroke-width="2.5"/>`, { dy: 0 }) : ''}${cara(28 + i * 36, 168, 12, i)}`).join('')}${nace(t, 4.1, 111, 158, hecho(0, 0, 6))}`;
+  const lado = (x, f, i, n, gana) => `${caja(x, 86, 86, 74, { r: 14, f })}${cara(x + 43, 112, 17, i)}${aparece(t, 6.6, texto(x + 43, 152, n, { t: 17, peso: 700, ancla: 'middle' }), { dy: 6 })}${gana ? nace(t, 6.8, x + 76, 94, hecho(0, 0, 7)) : ''}`;
+  const duelo = `${titulo('Cara a cara')}${texto(12, 77, '¿Quién lleva más goles?', { t: 10.5, peso: 600 })}${lado(12, AZUL, 1, '2', false)}${lado(102, ROJO, 3, '4', true)}<circle cx="100" cy="123" r="12" fill="${BLANCO}"/>${texto(100, 126.5, 'VS', { t: 9, peso: 700, ancla: 'middle', color: TINTA })}
+    ${aparece(t, 7, `${caja(12, 170, 74, 5, { r: 2.5, f: SUP3 })}${caja(49, 170, 37, 5, { r: 2.5, f: AZUL })}${caja(114, 170, 74, 5, { r: 2.5, f: ROJO })}`, { dy: 0 })}`;
+  const puestos = [[100, 80], [54, 94], [100, 96], [146, 94], [78, 113], [122, 113], [36, 130], [78, 133], [122, 133], [164, 130], [100, 150]];
+  const once = `${titulo('Tu once')}${caja(12, 62, 176, 98, { r: 14, f: '#1a37bd' })}<path d="M20 111h160M66 160v-14h68v14M66 62v12h68V62" fill="none" stroke="#fff" stroke-opacity=".35"/>
+    ${puestos.map(([x, y], i) => nace(t, 8.9 + i * .12, x, y, prenda(CAMISETA, 0, 0, 18, i === 10 ? ROJO : BLANCO))).join('')}${pulsa(t, 100, 176, 11.4, boton(100, 176, 172, JUEGOS.textos.compartir, { h: 22, t: 10 }))}`;
+  return movil(t, `${pantalla(t, 0, 4.6, quien)}${pantalla(t, 4.8, 8.4, duelo)}${pantalla(t, 8.6, null, once)}${tapa}${cabecera()}${club(t, 3)}`, {
+    texto: 'Adivina al jugador con pistas, elige quién gana en Cara a cara y haz tu once para compartirlo', foto: 4.3,
+    mano: [[[0, FUERA], [1.2, [102, 138]], [1.9, [102, 138]], [2.8, [102, 172]], [3.6, [102, 172]], [4.4, FUERA], [5.8, [147, 126]], [6.6, [147, 126]], [7.6, FUERA], [10.6, [110, 179]], [11.6, [110, 179]], [12.4, FUERA]], [1.8, 3.3, 6.5, 11.4]],
   });
 }
 

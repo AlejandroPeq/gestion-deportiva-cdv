@@ -12,6 +12,7 @@ import { tarjetaCumple } from '../cumples.js';
 import { tarjetaWrapped } from '../wrapped.js';
 import { planEquipo } from '../vistas/inicio.js';
 import { tiraActivos } from '../activos.js';
+import { tarjetaReto } from '../juegos/inicio.js';
 import { panel, cifras, chip, persona } from './piezas.js';
 
 function siguiente(p) {
@@ -71,8 +72,8 @@ export default base => ({
       <div class="m-inicio ${!gestor && 'equipo'}">
         ${siguiente(sig)}
         ${gestor && panel({ titulo: 'Para preparar', clase: 'preparar' }, preparar(sig))}
-        ${agenda.length > 0 ? panel({ titulo: 'Lo que viene', clase: 'agenda' }, html`<div class="m-agenda">${agenda}</div>${agenda.length < 3 && html`<ul class="m-filas">${despues.slice(0, 3 - agenda.length).map(jugado)}</ul>`}`)
-          : panel({ titulo: 'Casa y fuera', ruta: 'estadisticas', enlace: 'Datos', clase: 'agenda' }, html`<ul class="m-filas"><li><div class="m-fila"><span><strong>En casa</strong><small>${plural(local.length, 'partido')}</small></span>${chip(enCorto(local))}</div></li><li><div class="m-fila"><span><strong>Fuera</strong><small>${plural(visita.length, 'partido')}</small></span>${chip(enCorto(visita))}</div></li></ul>`)}
+        ${agenda.length > 0 ? panel({ titulo: 'Lo que viene', clase: 'agenda' }, html`<div class="m-agenda">${agenda}${tarjetaReto()}</div>${agenda.length < 3 && html`<ul class="m-filas">${despues.slice(0, 3 - agenda.length).map(jugado)}</ul>`}`)
+          : panel({ titulo: 'Casa y fuera', ruta: 'estadisticas', enlace: 'Datos', clase: 'agenda' }, html`<ul class="m-filas"><li><div class="m-fila"><span><strong>En casa</strong><small>${plural(local.length, 'partido')}</small></span>${chip(enCorto(local))}</div></li><li><div class="m-fila"><span><strong>Fuera</strong><small>${plural(visita.length, 'partido')}</small></span>${chip(enCorto(visita))}</div></li></ul><div class="m-agenda">${tarjetaReto()}</div>`)}
         ${cifras([
           puesto && { t: 'Clasificación', v: `${puesto.posicion}º`, d: plural(puesto.puntos, 'punto'), ruta: 'clasificacion' },
           b.pj > 0 && { t: 'En casa', v: `${local.reduce((s, p) => s + { V: 3, E: 1, D: 0 }[resultado(p)], 0)}`, d: `puntos · ${enCorto(local)}`, ruta: 'estadisticas' },

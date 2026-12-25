@@ -597,6 +597,111 @@ export const CARTEL = {
   },
 };
 
+// ---- Game Center (Club > Juegos) -------------------------------------------------------
+// Juegos con los datos reales del equipo. No usan la base de datos: se calculan en el móvil, y las partidas y las marcas se quedan en él.
+// Los desafíos son iguales para todo el equipo cada día y cambian a medianoche; después se puede seguir jugando sin que cuente.
+//   activo       false: no sale en ningún sitio
+//   inicio       false: sin el aviso del reto del día en Inicio (cuando ya se ha jugado todo, no sale)
+//   partidos     cuántos tiene que haber jugado el equipo esta temporada para poder jugar
+//   minutos      los que tiene que llevar un jugador para salir en las preguntas
+//   letra        la de los títulos y los números: una de CARTEL.letras
+//   colores      los del Game Center, en pantalla y en las imágenes
+//   bloques      los apartados, en orden: [nombre, explicación]. Uno sin juegos no sale
+//   lista        cada juego: su bloque, nombre, qué se hace, cuánto dura y su icono (de js/ui.js). La clave es su dirección: no se cambia.
+//                Quitar uno de la lista lo quita de la app
+//   imagen       las imágenes para compartir: sus formatos, de CARTEL.formatos (el primero es el de entrada), y el pie
+export const JUEGOS = {
+  activo: true,
+  inicio: true,
+  pestana: 'Juegos',
+  titulo: 'Game Center',
+  partidos: 3,
+  minutos: 90,
+  letra: 'impacto',
+  colores: { principal: MARCA.color, acento: MARCA.acento, claro: '#ffffff', noche: '#060a26' },
+  bloques: {
+    diario: ['Desafíos diarios', 'Nuevos en {t}'], // {t}: lo que falta para medianoche
+    competicion: ['Competiciones', ''],
+    crea: ['Crea y comparte', ''],
+  },
+  lista: {
+    quien: { bloque: 'diario', nombre: '¿Quién es el jugador?', gancho: 'Adivínalo con las menos pistas posibles', dura: '1 min', icono: 'duda' },
+    cara: { bloque: 'diario', nombre: 'Cara a cara', gancho: 'Dos jugadores y una pregunta', dura: '45 s', icono: 'cambiar' },
+    entrenador: { bloque: 'crea', nombre: 'El entrenador eres tú', gancho: 'Haz tu once y compáralo con el del míster', dura: '2 min', icono: 'pizarra' },
+  },
+
+  // ¿Quién es el jugador? Se empieza con la primera pista. Pedir otra o fallar descubre la siguiente, y cada una baja los puntos.
+  //   puntos   con una sola pista y con todas; entre medias se reparten
+  //   pistas   en el orden en que salen, de la más difícil a la que casi lo dice. La que no se sabe de ese jugador, o no dice nada, no sale
+  //   compara  en qué se compara cada fallo con el jugador que se busca
+  quien: {
+    puntos: [100, 10],
+    pistas: {
+      partidos: 'Partidos jugados', titular: 'De titular', tarjetas: 'Amarillas', minutos: 'Minutos', goles: 'Goles', asistencias: 'Asistencias',
+      edad: 'Edad', linea: 'Línea', dorsal: 'Dorsal', puesto: 'Puesto', inicial: 'Empieza por',
+    },
+    compara: { linea: 'Línea', minutos: 'Minutos', titular: 'Titular', goles: 'Goles' },
+    textos: {
+      busca: '¿Quién es?', nota: 'La flecha dice si el que buscas tiene más o menos.', pista: 'Otra pista', decir: 'Es {n}',
+      bien: ['A la primera', '¡Lo tienes!', 'Por los pelos'], // con una pista, con la mitad o menos y con más
+      mal: 'Se te ha escapado',
+      imagen: { si: 'Lo adiviné con {n}', no: 'Hoy se me ha escapado', reto: '¿Y tú, con cuántas?' },
+    },
+  },
+
+  // Cara a cara. Las primeras son fáciles y las últimas, muy igualadas. Nunca hay empate, y una pregunta que no da juego (pocos goles…) no sale.
+  //   duelos      preguntas de cada partida
+  //   puntos      por acierto
+  //   preguntas   cada una: la pregunta, la unidad [uno, varios] y, si hace falta, sinPorteros. Las claves son las de estadisticas(), en js/calculos.js,
+  //               y además participa (goles más asistencias) y edad
+  //   compara     lo que se enseña de los dos después de contestar
+  cara: {
+    duelos: 8,
+    puntos: 10,
+    preguntas: {
+      goles: { texto: '¿Quién ha marcado más goles?', unidad: ['gol', 'goles'], sinPorteros: true },
+      minutos: { texto: '¿Quién tiene más minutos?', unidad: ['minuto', 'minutos'] },
+      participa: { texto: '¿Quién ha participado en más goles?', unidad: ['gol', 'goles'], sinPorteros: true },
+      titular: { texto: '¿Quién ha sido más veces titular?', unidad: ['vez', 'veces'] },
+      amarillas: { texto: '¿Quién ha visto más amarillas?', unidad: ['amarilla', 'amarillas'] },
+      partidos: { texto: '¿Quién ha jugado más partidos?', unidad: ['partido', 'partidos'] },
+      asistencias: { texto: '¿Quién ha dado más asistencias?', unidad: ['asistencia', 'asistencias'], sinPorteros: true },
+      cero: { texto: '¿Quién tiene más porterías a cero?', unidad: ['portería a cero', 'porterías a cero'] },
+      convocatorias: { texto: '¿Quién ha ido más convocado?', unidad: ['convocatoria', 'convocatorias'] },
+      edad: { texto: '¿Quién es mayor?', unidad: ['año', 'años'] },
+    },
+    compara: { partidos: 'Partidos', minutos: 'Minutos', goles: 'Goles' },
+    textos: {
+      siguiente: 'Siguiente', final: 'Ver resultado',
+      notas: [[1, 'Pleno'], [.75, 'Ojo clínico'], [.5, 'Vas por buen camino'], [0, 'Hoy no era el día']], // desde esa parte de aciertos
+      imagen: { aciertos: 'aciertos', reto: '¿Me ganas?' },
+    },
+  },
+
+  // El entrenador eres tú. El once del míster son los que más veces han sido titulares esta temporada: el portero y los diez que más.
+  //   puntos      por cada jugador que coincide y por acertar el capitán (con 8 y 12, el máximo es 100)
+  //   camisetas   prendas de ROPA; dorsalPortero, dónde va su número, si la suya no lo dice
+  entrenador: {
+    puntos: { jugador: 8, capitan: 12 },
+    camisetas: { jugador: 'PARTIDO_BLANCA', portero: 'PORTERO_ROSA', dorsalPortero: { x: 50, y: 40, alto: 38, color: '#ffffff' } },
+    textos: {
+      elige: 'Elige {p}', capitan: 'Elige a tu capitán', comparar: 'Comparar con el míster', mister: 'El once del míster', faltan: 'Los suyos que no has puesto', apuesta: 'Tu apuesta más personal', suCapitan: 'Su capitán más habitual',
+      nota: 'Los que más veces han sido titulares esta temporada. A igualdad de titularidades, valen todos.',
+      notas: [[90, 'Míster, le quitas el puesto'], [70, 'Tienes ojo de entrenador'], [45, 'Tenéis ideas parecidas'], [0, 'Tú lo ves de otra manera']], // desde esa cantidad de puntos
+      imagen: { titulo: ['Mi once', 'ideal'], coincide: 'Coincido con el míster en {n} de 11', reto: '¿Cuál es el tuyo?' },
+    },
+  },
+
+  imagen: { formatos: ['PUBLICACION', 'HISTORIA'], pie: CLUB.corto },
+  textos: {
+    jugar: 'Jugar', seguir: 'Seguir', ver: 'Ver resultado', otra: 'Jugar otra', compartir: 'Compartir', cambiar: 'Cambiar mi once',
+    libre: 'Partida libre: no suma puntos.', reto: 'Reto del día',
+    marcas: { racha: ['día seguido', 'días seguidos'], semana: 'puntos esta semana', mejor: 'tu mejor día' },
+    pronto: ['Aún es pronto', 'Los juegos salen de los datos del equipo. Podrás jugar cuando se hayan jugado {n} partidos esta temporada.'],
+    menor: CARTEL.textos.menor,
+  },
+};
+
 /** Formación con la que se abre el campo en Alineación: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-2-3-1';
 

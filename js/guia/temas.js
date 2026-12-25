@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, PRESENCIA, TIEMPO, WRAPPED, MINUTOS_A_CERO } from '../config.js';
+import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, JUEGOS, PRESENCIA, TIEMPO, WRAPPED, MINUTOS_A_CERO } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -162,6 +162,14 @@ export const GRUPOS = [
         [7.9, 'Conseguido', 'Cuando los gestores la hacen realidad, pasa a lo conseguido y recuperas tu voto.'],
       ],
       notas: [['¿Sin votos?', 'Quita uno de otra idea: puedes cambiarlos cuando quieras mientras se vote.']] },
+    ...(JUEGOS.activo ? [{ id: 'juegos', icono: 'juegos', titulo: JUEGOS.titulo, resumen: 'Retos cortos con el equipo', escena: ropa('escenaJuegos'),
+      pasos: [
+        [0, 'Adivina al jugador', `En Club > ${JUEGOS.pestana}. Cada pista que pides resta puntos, y cada fallo descubre otra.`],
+        [4.8, 'Cara a cara', 'Una pregunta y dos jugadores. Toca al que creas y salen los números de los dos.'],
+        [8.6, 'Haz tu once y compártelo', 'Elige formación, jugadores y capitán, y compáralo con el del míster. Todos los juegos acaban con una imagen para publicar.'],
+      ],
+      notas: [['Un reto nuevo cada día', 'Es el mismo para todos y cambia a medianoche. Lo tienes también en Inicio. Después puedes seguir en partida libre, que no suma puntos.'],
+        ['La imagen no cuenta la respuesta', 'Quien la reciba puede jugar el mismo reto.'], ['El once del míster', 'Los que más veces han sido titulares esta temporada.'], ['Tus puntos', 'Se guardan en tu móvil y solo los ves tú.']] }] : []),
     { id: 'asistir', icono: 'eventos', titulo: 'Eventos: di si vas', resumen: 'Comidas, cenas y otros planes', escena: equipo('escenaAsistir'),
       pasos: [
         [0, 'Responde', 'Voy, quizá o no voy. Puedes cambiarlo hasta que acabe el plazo.'],
