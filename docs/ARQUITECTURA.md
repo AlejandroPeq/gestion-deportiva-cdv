@@ -220,6 +220,7 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js`, `CHAT` | Los mensajes entre activos: dónde se ve quién está (`entrada`: `INICIO`, `CABECERA` o nada), si la ve también un gestor sin nombre (`gestorSinNombre`, solo para mirar), si llevan el nombre debajo (`nombres`), letras por mensaje y texto del aviso. Lo que manda (encendido, quién escribe, límites y mayores de edad) se cambia en la app. Ver «Mensajes entre activos» |
 | `js/config.js`, `PARTIDOS_DE` | Convocado, jugados, titular y porterías a cero, iguales para todos: nombres e iconos en el cromo, en «Participación» y en «Frente al equipo». Una portería a cero es un partido en el que jugó al menos `MINUTOS_A_CERO` y el equipo no encajó (`aCero()`, en `js/calculos.js`; la usan también «Tu temporada» e Inteligencia deportiva). El aviso al móvil del portero lleva sus minutos en `supabase/1_base_de_datos.sql` |
 | `js/config.js`, `CROMO` | Los datos del cromo y su orden, para jugadores y para porteros. Van de dos en dos y el cromo crece con las filas (`--filas`, en `css/app.css`) |
+| `js/config.js`, `FONDO_CROMOS` | Las franjas de detrás del carrusel de cromos en el móvil: apagarlas, inclinación, colores, anchos y cuánto se oscurecen. `js/vistas/plantilla.js` las convierte en un solo degradado y `.mazo-fondo` (`css/app.css`) lo pinta |
 | `js/config.js`, `PORTEROS` | Textos del cromo y la ficha de los porteros. Los goles encajados los calcula `encajadosDe()`, en `js/calculos.js`. Aún no usa el minuto de los goles del rival (está en `goles_partido`): si juegan dos porteros, o el único se va antes del final, y el equipo encajó, ese partido no se suma y la ficha lo dice |
 | `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
 | `js/config.js`, `PIZARRA` | Tamaño de las fichas en cada campo, del material y del nombre, y radio que responde al dedo. Lo aplica `js/entrenos/campo.js` al dibujar: no se guarda con el ejercicio |
@@ -233,9 +234,9 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/novedades.js` | Lo que cuenta la app al actualizarse, por secciones |
 | `js/guia/temas.js` | Textos de la guía de la app |
 | `avisos.json` | Títulos y textos de las notificaciones, y qué avisos se mandan. Ver «Textos de los avisos» |
-| `index.html` | Título, descripción, textos de portada y cabecera, y menú |
+| `index.html` | Título, descripción, vista previa de los enlaces (etiquetas `og:`), textos de portada y cabecera, y menú |
 | `manifest.webmanifest` | Nombre de la app instalada |
-| `resources/iconos/` | Escudo (`icono.svg`) e iconos (`icono-*.png`) |
+| `resources/iconos/` | Escudo (`icono.svg`), iconos (`icono-*.png`) y la imagen de los enlaces compartidos (`compartir.jpg`) |
 
 Dos avisos:
 

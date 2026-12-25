@@ -23,6 +23,8 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-24', puntos: [
+    { seccion: 'plantilla', titulo: 'Los cromos, con los colores del club', texto: 'En el móvil, detrás de los cromos de Plantilla van ahora las franjas en azul, rojo y blanco.' },
+    { seccion: 'app', titulo: 'Enlaces con imagen', texto: 'Al compartir un evento, una convocatoria, una idea o tu cumple, el enlace sale con el escudo y el nombre del equipo.' },
     { seccion: 'cuotas', titulo: 'Studio, por pasos', texto: 'Cartel, Fotos, Diseño y Textos. Encima de la imagen ves siempre qué cartel estás haciendo y de qué partido.', gestores: true },
     { seccion: 'cuotas', titulo: 'Fotos de equipo, mejor recortadas o enteras', texto: 'El recorte de un grupo respeta el pelo, las botas y el balón. Y si prefieres no recortar, elige «Foto entera»: el fondo coge el color del cartel y se funde con él.', gestores: true },
     { seccion: 'cuotas', titulo: 'Nueve diseños nuevos en Studio', texto: 'Pancarta, Franjas, Estadio, Brocha, Vertical, Rostro, Suelo, Mitades y Recuadro, con el escudo del club y el logo de la RFFM. Cada logo se quita en «Qué sale».', gestores: true },

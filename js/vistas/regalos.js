@@ -456,7 +456,7 @@ export default {
   acciones: {
     async invitar() {
       const enlace = new URL(`#/regalos/${id}`, location.href.split('#')[0]).href;
-      try { await compartirTexto(REGALOS.invitar.replace('{enlace}', enlace)); } catch (e) { mensaje(e.message, { error: true }); }
+      try { await compartirTexto(REGALOS.invitar.replace('{enlace}', enlace), REGALOS.invitarTitulo); } catch (e) { mensaje(e.message, { error: true }); }
     },
     async colocar() {
       const j = jugador(id);

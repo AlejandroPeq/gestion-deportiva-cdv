@@ -194,7 +194,7 @@ export default {
       return 'repintar';
     },
     'marcar-libres'() { libres(partido(id)).forEach(j => seleccion.add(j)); return 'repintar'; },
-    'compartir-convocatoria': () => compartirTexto(textoConvocatoria(partido(id))),
+    'compartir-convocatoria': () => compartirTexto(textoConvocatoria(partido(id)), `Convocatoria: ${nombreEquipo(partido(id).rival)}`),
     async 'avisar-convocatoria'() {
       const p = partido(id), faltan = sinLeer(p);
       if (!faltan.length) return mensaje('No falta nadie: toda la plantilla la ha leído.');

@@ -345,5 +345,5 @@ export function compartir(e) {
   const s = ev.sitio(e), vota = ['FECHA', 'PLAN'].some(c => ev.enVotacion(e.id, c));
   return compartirTexto([e.titulo, e.fecha ? `${diaLargo(e.fecha)}, ${hora(e.fecha)}` : 'Estamos votando el día', s.lugar,
     ev.abierto(e) && `${vota ? 'Di si vas y vota' : 'Di si vas'}${e.limite ? ` antes del ${diaLargo(e.limite).toLowerCase()}` : ''}:`,
-    `${location.origin}${location.pathname}#/evento/${e.id}`].filter(Boolean).join('\n'));
+    `${location.origin}${location.pathname}#/evento/${e.id}`].filter(Boolean).join('\n'), e.titulo);
 }

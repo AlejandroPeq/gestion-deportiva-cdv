@@ -4,10 +4,23 @@ import { oficiales, deLiga, POSICIONES, demarcacion, porPlantilla, bloquea, esta
 import { html, icono, alias, vacio, fichas, avatar } from '../ui.js';
 import { flotante, buscador, montarBuscador, borrarBusqueda, coincide } from './comunes.js';
 import { cromo, cromoTecnico } from './cromo.js';
+import { tono } from '../marca.js';
+import { FONDO_CROMOS } from '../config.js';
 
 let filtro = 'TODOS';
 let grupo = 'CUERPO'; // del cuerpo técnico: CUERPO u OTROS
 let busqueda = '';
+
+// Las franjas de detrás del carrusel (FONDO_CROMOS en js/config.js), como un solo degradado. El resto está en .mazo-fondo, en css/app.css.
+const franjas = !FONDO_CROMOS.activo ? '' : (() => {
+  const { giro, base, apagado, franjas: lista } = FONDO_CROMOS;
+  const color = (c, fuerza) => `color-mix(in srgb, ${tono(c)} ${fuerza * 100}%, transparent)`;
+  const cortes = lista.flatMap(([x, ancho, c, fuerza]) => // medio píxel de paso en cada borde, para que no salga dentado
+    [`transparent calc(50% + ${x - .5}px)`, `${color(c, fuerza)} calc(50% + ${x}px)`, `${color(c, fuerza)} calc(50% + ${x + ancho}px)`, `transparent calc(50% + ${x + ancho + .5}px)`]);
+  return `--franjas:linear-gradient(${90 + giro}deg, ${cortes.join(', ')}), linear-gradient(${base.map(tono).join(', ')});--apagado:${apagado * 100}%`;
+})();
+/** El carrusel con su fondo. Buscando no se ve en el móvil, y el fondo tampoco. */
+const conFondo = (mazo, buscando) => (franjas && !buscando ? html`<div class="mazo-fondo" style="${franjas}">${mazo}</div>` : mazo);
 
 const carta = (j, s, dorsal) => html`<li><a data-cromo href="#/jugador/${j.id}">${cromo(j, s, dorsal)}</a></li>`;
 
@@ -38,7 +51,7 @@ function resultados() {
     return vacio('La plantilla está vacía', estado.esEditor ? 'Añade al primer jugador con el botón de abajo.' : 'Los gestores aún no han añadido jugadores.');
   }
   return html`
-    ${activos.length > 0 && html`<ul class="mazo ${buscando && 'solo-ancho'}" aria-label="Cromos de los jugadores">${activos.map(j => carta(j, datos.get(j.id), dorsal(j)))}</ul>
+    ${activos.length > 0 && html`${conFondo(html`<ul class="mazo ${buscando && 'solo-ancho'}" aria-label="Cromos de los jugadores">${activos.map(j => carta(j, datos.get(j.id), dorsal(j)))}</ul>`, buscando)}
       <ul class="lista solo-movil">${activos.map(j => fila(j, bloqueados.has(j.id), dorsal(j)))}</ul>`}
     ${plegable('Juveniles sin ficha', juveniles.map(j => fila(j, false, dorsal(j))), buscando)}
     ${yaNoEstan(bajas.map(j => fila(j, false, j.dorsal)), buscando)}`;
@@ -70,7 +83,7 @@ function resultadosTecnicos() {
   if (!hay.length) return vacio('Sin resultados', `No hay nadie del cuerpo técnico que coincida con «${busqueda.trim()}».`);
   const siguen = hay.filter(m => m.activo !== false);
   return html`
-    ${siguen.length > 0 && html`<ul class="mazo ${buscando && 'solo-ancho'}" aria-label="Cromos del cuerpo técnico">${siguen.map(m => cartaTecnico(m, ps))}</ul>
+    ${siguen.length > 0 && html`${conFondo(html`<ul class="mazo ${buscando && 'solo-ancho'}" aria-label="Cromos del cuerpo técnico">${siguen.map(m => cartaTecnico(m, ps))}</ul>`, buscando)}
       <ul class="lista solo-movil">${siguen.map(filaTecnico)}</ul>`}
     ${yaNoEstan(hay.filter(m => m.activo === false).map(filaTecnico), buscando)}`;
 }

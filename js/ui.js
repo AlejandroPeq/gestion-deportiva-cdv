@@ -1,5 +1,6 @@
 // Utilidades de interfaz: plantillas seguras, iconos, formatos, hojas y avisos.
 import { comoVa } from './recortes.js';
+import { COMPARTIR } from './config.js';
 
 class Html { constructor(s) { this.s = s; } toString() { return this.s; } }
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -224,10 +225,12 @@ export async function entregar(fichero) {
   return true;
 }
 
-/** En el móvil abre el menú de compartir (WhatsApp…); en el ordenador, copia el texto. */
-export async function compartirTexto(texto) {
+/** En el móvil abre el menú de compartir (WhatsApp…); en el ordenador, copia el texto. Si acaba en un enlace, va aparte para que
+ *  el menú enseñe su vista previa (COMPARTIR en js/config.js). `titulo`: qué se comparte, en pocas palabras. */
+export async function compartirTexto(texto, titulo) {
   if (matchMedia('(pointer: coarse)').matches && navigator.share) {
-    try { return await navigator.share({ text: texto }); } catch (e) { if (e.name === 'AbortError') return; }
+    const [, antes, enlace] = (COMPARTIR.aparte && texto.match(/^([\s\S]*?)\s*(https?:\/\/\S+)$/)) || [null, texto];
+    try { return await navigator.share({ ...(titulo && { title: titulo }), text: antes, ...(enlace && { url: enlace }) }); } catch (e) { if (e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(texto); } catch { throw new Error('No se ha podido copiar en este navegador.'); }
   mensaje('Texto copiado: pégalo en el grupo');

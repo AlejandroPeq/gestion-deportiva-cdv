@@ -31,6 +31,12 @@ export const MARCA = {
   logo: 'resources/iconos/icono.svg',  // escudo: cabecera, portada, cromos, PDF e icono de la pestaña
 };
 
+// ---- Compartir enlaces ----------------------------------------------------------------
+// La imagen, el título y el texto de la vista previa están en index.html (etiquetas og:), porque WhatsApp y los demás no ejecutan la app.
+export const COMPARTIR = {
+  aparte: true, // el enlace va aparte del texto, y el menú de compartir enseña su imagen. false: dentro del texto, como antes
+};
+
 // ---- Portada --------------------------------------------------------------------------
 // La pantalla de bienvenida: el texto del botón y cómo se mueven las partículas.
 // Los colores salen de MARCA (color y acento). Las proporciones van de 0 (nada) a 1 (todas).
@@ -171,8 +177,9 @@ export const REGALOS = {
   diasDespues: 2,
   mensaje: 280,
   escudo: { imagen: 'resources/iconos/escudo-blanco.svg', opacidad: .55 },
-  // Lo que comparte quien cumple con «Invitar al equipo» ({enlace} = la dirección de su campo).
+  // Lo que comparte quien cumple con «Invitar al equipo» ({enlace} = la dirección de su campo, al final), y su título.
   invitar: '¡Es mi cumple! 🎁 Déjame un regalo con un mensaje en mi campo: {enlace}',
+  invitarTitulo: '¡Es mi cumple!',
   envoltorios: [
     ['Azul', '#3d6bff', '#ffffff', '#8fb4ff'],
     ['Blanco', '#ffffff', '#3d6bff', '#dfe6ff'],
@@ -624,6 +631,30 @@ export const PARTIDOS_NOTA = `Porterías a cero: partidos en los que ha jugado a
 export const CROMO = {
   jugador: ['convocatorias', 'goles', 'partidos', 'asistencias', 'titular', 'cero', 'minutos', 'tarjetas'],
   portero: ['convocatorias', 'encajados', 'partidos', 'asistencias', 'titular', 'cero', 'minutos', 'tarjetas'],
+};
+
+// ---- El fondo de los cromos en Plantilla (móvil) ---------------------------------------
+// Franjas en diagonal detrás del carrusel, en jugadores y cuerpo técnico. Es un degradado fijo: no descarga nada ni se mueve.
+// Los azules siguen a MARCA.color.
+export const FONDO_CROMOS = {
+  activo: true,                   // con false, el fondo liso de la app
+  giro: 24,                       // inclinación de las franjas, en grados
+  base: ['#0d1a58', '#0a1236'],   // color entre franjas, arriba y abajo
+  apagado: .12,                   // cuánto se oscurecen, de 0 (vivas) a 1 (negro)
+  franjas: [                      // [dónde empieza, desde el centro de la pantalla; ancho; color; fuerza de 0 a 1]. De izquierda a derecha, sin pisarse
+    [-437, 90, '#2246d8', .55],
+    [-327, 34, '#3d6bff', .6],
+    [-267, 120, '#1a35a3', .8],
+    [-129, 30, MARCA.acento, .92],
+    [-91, 16, '#ffffff', .92],
+    [-67, 30, '#3d6bff', 1],
+    [-19, 120, '#2246d8', .8],
+    [123, 18, '#8fb4ff', .55],
+    [155, 56, '#1a35a3', .9],
+    [229, 26, MARCA.acento, .8],
+    [263, 12, '#ffffff', .8],
+    [283, 120, '#2246d8', .75],
+  ],
 };
 
 // ---- Porteros ------------------------------------------------------------------------

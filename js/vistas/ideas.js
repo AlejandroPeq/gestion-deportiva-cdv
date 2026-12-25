@@ -69,7 +69,7 @@ export default {
   // Con enlace directo, la pestaña Ideas sigue marcada.
   pestanas: () => R.pestanasClub().map(([r, t]) => [r === 'ideas' && destino() ? `ideas/${destino()}` : r, t]),
   acciones: {
-    'compartir-idea': b => compartirTexto(textoIdea(R.idea(b.dataset.id))),
+    'compartir-idea': b => compartirTexto(textoIdea(R.idea(b.dataset.id)), R.idea(b.dataset.id).titulo),
     async votar(b) {
       const id = await soy(); if (!id) return;
       const si = !R.heVotado(b.dataset.id, id);

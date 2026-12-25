@@ -97,7 +97,7 @@ export default {
     'decir-quien': async () => { await elegirJugador({ texto: 'Para decir si puedes ir a los partidos y a los entrenos.', soloJugadores: true }); },
     'partido-elegido'(b) { elegido = b.dataset.valor; return 'repintar'; },
     apuntar: b => formRespuesta(miPartido(), jugador(b.dataset.id)),
-    'compartir-disponibles': () => compartirTexto(textoGrupo(miPartido())),
+    'compartir-disponibles': () => compartirTexto(textoGrupo(miPartido()), `¿Puedes ir? ${nombreEquipo(miPartido().rival)}`),
     async 'avisar-disponibles'() {
       const p = miPartido(), faltan = repaso(p).FALTA.map(x => alias(x.jugador));
       if (!await confirmar({ titulo: 'Avisar a los que faltan', boton: 'Enviar aviso', peligro: false,

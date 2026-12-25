@@ -60,6 +60,11 @@ for (const nombre of ['nombre', 'corto', 'equipo']) {
 
 for (const [, f] of index.matchAll(/rel="modulepreload" href="([^"]+)"/g)) if (!hay(f)) avisos.push(`index.html adelanta ${f}, que no existe.`);
 
+// La vista previa de los enlaces: sin su imagen, saldrían sin nada.
+const previa = index.match(/property="og:image" content="([^"]*)"/)?.[1] ?? '', imagenPrevia = previa.match(/^https:\/\/.+?\/(resources\/.+)$/)?.[1];
+if (!imagenPrevia) avisos.push('index.html no lleva og:image con su dirección completa: los enlaces compartidos saldrían sin imagen.');
+else if (!hay(imagenPrevia)) avisos.push(`Falta ${imagenPrevia}: los enlaces compartidos saldrían sin imagen.`);
+
 // ---- Ficheros JSON --------------------------------------------------------------------------
 for (const f of ['manifest.webmanifest', 'avisos.json']) {
   try { JSON.parse(leer(f)); } catch (e) { fallos.push(`${f} tiene un error: ${e.message}`); }
