@@ -123,7 +123,7 @@ export function analizar(e, p, actas) {
   const filas = (actas?.jugadores ?? []).filter(x => leidas.has(x.partido_liga_id)), gente = plantilla(filas, conActa, recientes);
   const goleadores = gente.filter(x => x.goles > 0).sort((a, b) => b.goles - a.goles || a.minutos - b.minutos), goles = sumar(conActa, x => x.goles_favor);
   const expulsiones = new Set(filas.filter(expulsado).map(x => x.partido_liga_id)).size, puesto = tabla.indexOf(mio);
-  // El dibujo con el que más sale, según el acta: '1-4-3-3' -> '4-3-3'.
+  // El dibujo que más se repite en sus últimas actas. Es solo lo que alguien anotó, no un cálculo: '1-4-3-3' -> '4-3-3'.
   const dibujos = new Map();
   for (const x of actas?.dibujos ?? []) { const d = (conActa.find(y => y.id === x.id)?.local_visitante === 'LOCAL' ? x.esquema_local : x.esquema_visitante)?.replace(/^1-/, ''); if (d && recientes.has(x.id)) dibujos.set(d, (dibujos.get(d) ?? 0) + 1); }
   const [dibujo] = [...dibujos].sort((a, b) => b[1] - a[1]);
@@ -133,8 +133,8 @@ export function analizar(e, p, actas) {
   });
   const sancionada = conActa.length === ps.length ? sancionados(gente, filas, todos, todos.find(x => x.rffm_rival === config()?.rffm_equipo && x.jornada === p.jornada)) : [], bastantes = ps.length >= I.muestra;
   const lista = claves({ fs, juegaEnCasa: p.local_visitante === 'VISITANTE', arriba: puesto >= 0 && puesto < I.zonaAlta, cs, tramos, m, goleadores, goles, expulsiones, nuestrosTramos: mias.length >= I.muestra ? porTramos(mias) : null });
-  const mas = detalle({ p, ps, conActa, cs, tramos, filas, gente, goles: actas?.goles ?? [], dibujos: actas?.dibujos ?? [], tabla, recientes: recientes.size, nuestro: config()?.rffm_equipo,
-    grupo: partidosGrupo(e).filter(x => x.hecho), nuestras: actas?.nuestras ?? [],
+  const mas = detalle({ p, ps, conActa, cs, tramos, filas, gente, goles: actas?.goles ?? [], tabla, recientes: recientes.size, nuestro: config()?.rffm_equipo,
+    grupo: partidosGrupo(e).filter(x => x.hecho), edades: actas?.edades,
     mios: nuestros(e).filter(x => x.id !== p.id && aFecha(x.fecha) < aFecha(p.fecha)) });
   return {
     ficha, mio, tabla, ps, ultimos, conActa, cs, tramos, m, fs, gente, goles, goleadores: goleadores.slice(0, P.goleadores), compara, recientes: recientes.size,

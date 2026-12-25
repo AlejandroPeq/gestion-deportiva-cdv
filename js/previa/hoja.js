@@ -35,7 +35,7 @@ function portada(p, a, suyo, y) {
   else txt(nombreEquipo(p.rival).charAt(0), M + 52, y + 70, { cuerpo: 34, peso: 600, color: C.azul, a: 'center' });
   txt(nombreEquipo(p.rival), x, y + 36, { cuerpo: 23, peso: 600, color: '#fff', max: UTIL - 120 });
   txt([a.identidad && P.identidades[a.identidad], p.local_visitante === 'LOCAL' ? 'Jugamos en casa' : 'Jugamos fuera'].filter(Boolean).join(' · '), x, y + 52, { cuerpo: 10, color: '#dbe4ff', max: UTIL - 120 });
-  const datos = [f && [`${f.posicion}.º`, plural(f.puntos, 'punto')], f?.pj && [cifra(f.gf / f.pj, 1), 'goles marca'], f?.pj && [cifra(f.gc / f.pj, 1), 'goles encaja'], a.dibujo && [a.dibujo.nombre, 'su dibujo']].filter(Boolean);
+  const datos = [f && [`${f.posicion}.º`, plural(f.puntos, 'punto')], f?.pj && [cifra(f.gf / f.pj, 1), 'goles marca'], f?.pj && [cifra(f.gc / f.pj, 1), 'goles encaja']].filter(Boolean);
   datos.forEach(([v, t], i) => { const dx = x + i * 72; txt(v, dx, y + 84, { cuerpo: 18, peso: 600, color: '#fff' }); txt(t, dx, y + 97, { cuerpo: 8, color: '#dbe4ff' }); });
   const u = [...a.ultimos].reverse(), ux = M + UTIL - 16 - u.length * 21 + 4;
   u.forEach((q, i) => ficha(resultado(q), ux + i * 21, y + 69, '#fff', resultado(q) === 'E' ? '#5d6680' : RES[resultado(q)]));
@@ -82,7 +82,7 @@ function minutos(a, y) {
   return y + h + HUECO;
 }
 
-const COMPARA = { ataque: 'Goles a favor', defensa: 'Goles en contra', cero: 'Porterías a cero', casa: 'Puntos, ellos en casa', fuera: 'Puntos, ellos fuera', edad: 'Edad media del once' };
+const COMPARA = { ataque: 'Goles a favor', defensa: 'Goles en contra', cero: 'Porterías a cero', casa: 'Puntos, ellos en casa', fuera: 'Puntos, ellos fuera', edad: 'Edad media del equipo' };
 function comparacion(a, y) {
   const h = 46 + a.compara.length * 24, mitad = M + UTIL / 2, largo = 150;
   bloque('Ellos y nosotros, por partido', M, y, UTIL, h);
@@ -121,7 +121,7 @@ function ultimos(a, x, y, h) {
 }
 function equipo(a, y) {
   const filas = Math.ceil(a.habituales.length / 2), bajas = a.sancionados.slice(0, 4), h = 46 + filas * 27 + (bajas.length ? 14 + bajas.length * 14 : 0);
-  let yy = bloque('Con quién suele salir', M, y, UTIL, h, C.azul, a.dibujo ? `${a.dibujo.nombre} en ${a.dibujo.n} de los últimos ${a.dibujo.de}` : '');
+  let yy = bloque('Con quién suele salir', M, y, UTIL, h, C.azul, a.dibujo ? P.dibujo.corto.replace('{dibujo}', a.dibujo.nombre) : '');
   a.habituales.forEach((j, i) => {
     const x = M + 14 + Math.floor(i / filas) * (UTIL / 2), v = yy + (i % filas) * 27, fin = x + UTIL / 2 - 28;
     ficha(j.dorsal ?? '–', x, v, j.portero ? C.texto : PASTEL, j.portero ? '#fff' : C.texto, 19);

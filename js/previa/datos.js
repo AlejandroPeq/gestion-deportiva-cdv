@@ -23,17 +23,17 @@ export function leerActas(rival, otraVez = false) {
   return lectura;
 }
 
-/** { jugadores, goles, dibujos, nuestras }. `nuestras`: la edad media de nuestros onces. `dibujos`: los partidos con el acta leída, con el dibujo y la edad media de cada equipo. */
+/** { jugadores, goles, dibujos, edades }. `dibujos`: los partidos con el acta leída, con el dibujo de cada equipo. `edades`: la edad media de su plantilla y de la nuestra. */
 async function pedirActas(rival) {
-  const yo = config()?.rffm_equipo, edades = pedir('partidos_liga', t => t.select('fecha,rffm_local,edad_local,edad_visitante').eq('temporada', estado.temporada).or(`rffm_local.eq.${yo},rffm_visitante.eq.${yo}`));
-  edades.catch(() => {}); // si falla, lo dice el await de abajo
-  const dibujos = await pedir('partidos_liga', t => t.select('id,rffm_local,esquema_local,esquema_visitante,edad_local,edad_visitante').eq('temporada', estado.temporada)
+  const yo = config()?.rffm_equipo, medias = pedir('equipos', t => t.select('rffm_codigo,edad_media,edad_jugadores').in('rffm_codigo', [rival, yo]).not('edad_media', 'is', null))
+    .catch(() => []); // sin ella, la previa sale igual
+  const dibujos = await pedir('partidos_liga', t => t.select('id,rffm_local,esquema_local,esquema_visitante').eq('temporada', estado.temporada)
     .not('acta_cargada_at', 'is', null).or(`rffm_local.eq.${rival},rffm_visitante.eq.${rival}`));
   const ids = dibujos.map(x => x.id);
-  const [nuestras, jugadores, goles] = !ids.length ? [await edades, [], []] : await Promise.all([
-    edades,
+  const [edades, jugadores, goles] = !ids.length ? [await medias, [], []] : await Promise.all([
+    medias,
     pedir('liga_jugadores', t => t.select('partido_liga_id,rffm_jugador,nombre,dorsal,titular,portero,minutos,goles,goles_penalti,amarillas,roja').eq('rffm_equipo', rival).in('partido_liga_id', ids)),
     pedir('liga_goles', t => t.select('partido_liga_id,rffm_equipo,orden,minuto,tipo,rffm_jugador').in('partido_liga_id', ids)),
   ]);
-  return { jugadores, goles, dibujos, nuestras: nuestras.map(x => ({ fecha: x.fecha, edad: x.rffm_local === yo ? x.edad_local : x.edad_visitante })) };
+  return { jugadores, goles, dibujos, edades: { suya: edades.find(x => x.rffm_codigo === rival), nuestra: edades.find(x => x.rffm_codigo === yo) } };
 }

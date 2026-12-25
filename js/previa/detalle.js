@@ -98,30 +98,26 @@ function raros({ ps, grupo, tabla, k, filas }) {
   }).sort((a, b) => b.peso - a.peso).slice(0, R.salen);
 }
 
-/** La edad media de sus últimos onces y de los nuestros: { suya, nuestra, n }. Cada once ya llega con su media. */
-function edades(dibujos, nuestras, conActa, p) {
-  const deEl = new Map(dibujos.map(x => [x.id, x.rffm_local === p.rffm_rival ? x.edad_local : x.edad_visitante])), v = conActa.map(x => deEl.get(x.id)).filter(x => x != null).slice(-P.ultimos).map(Number);
-  const mias = [...nuestras].filter(x => x.edad != null && x.fecha < p.fecha.slice(0, 10)).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(-P.ultimos).map(x => Number(x.edad));
-  return v.length ? { suya: media(v, x => x), n: v.length, nuestra: mias.length ? media(mias, x => x) : null } : null;
-}
+/** La edad media de su plantilla y de la nuestra: { suya, nuestra, jugadores: { suyos, nuestros } }. */
+const edadMedia = ({ suya, nuestra } = {}) => (suya ? { suya: Number(suya.edad_media), nuestra: nuestra ? Number(nuestra.edad_media) : null, jugadores: { suyos: suya.edad_jugadores, nuestros: nuestra?.edad_jugadores } } : null);
 
 /** Todos sus partidos, del último al primero, con quién marcó y cuándo. */
-function partidos(ps, goles, dibujos, gente, k) {
-  const de = new Map(gente.map(j => [j.id, j.nombre])), dibujo = new Map(dibujos.map(x => [x.id, x]));
+function partidos(ps, goles, gente, k) {
+  const de = new Map(gente.map(j => [j.id, j.nombre]));
   return [...ps].reverse().map(p => {
-    const suyos = goles.filter(g => g.partido_liga_id === p.id && g.rffm_equipo === k).sort((a, b) => a.minuto - b.minuto), d = dibujo.get(p.id);
+    const suyos = goles.filter(g => g.partido_liga_id === p.id && g.rffm_equipo === k).sort((a, b) => a.minuto - b.minuto);
     const marcan = new Map();
     suyos.forEach(g => { const n = g.tipo === 'PROPIA' ? 'En propia puerta' : de.get(g.rffm_jugador); if (n) marcan.set(n, [...(marcan.get(n) ?? []), g.minuto]); });
-    return { ...p, marcan: suyos.length === p.goles_favor ? [...marcan].map(([nombre, minutos]) => ({ nombre, minutos })) : [], dibujo: (p.local_visitante === 'LOCAL' ? d?.esquema_local : d?.esquema_visitante)?.replace(/^1-/, '') ?? null };
+    return { ...p, marcan: suyos.length === p.goles_favor ? [...marcan].map(([nombre, minutos]) => ({ nombre, minutos })) : [] };
   });
 }
 
 /** `mios`: nuestros partidos de liga jugados antes de este. */
-export function detalle({ p, ps, conActa, cs, tramos, filas, gente, goles, dibujos, tabla, recientes, mios, nuestro, grupo, nuestras }) {
+export function detalle({ p, ps, conActa, cs, tramos, filas, gente, goles, tabla, recientes, mios, nuestro, grupo, edades }) {
   return {
-    raros: raros({ ps, grupo, tabla, k: p.rffm_rival, filas }), edad: edades(dibujos, nuestras, conActa, p),
+    raros: raros({ ps, grupo, tabla, k: p.rffm_rival, filas }), edad: edadMedia(edades),
     sitios: sitios(ps, p), zonas: zonas(ps, tabla, p.rffm_rival, nuestro), partes: cs.length ? partes(cs, tramos) : null, cambios: conActa.length ? cambios(filas, conActa, gente) : null,
-    plantilla: conActa.length ? plantilla(gente, filas, conActa, recientes) : null, comunes: comunes(ps, mios), partidos: partidos(ps, goles, dibujos, gente, p.rffm_rival),
+    plantilla: conActa.length ? plantilla(gente, filas, conActa, recientes) : null, comunes: comunes(ps, mios), partidos: partidos(ps, goles, gente, p.rffm_rival),
   };
 }
 

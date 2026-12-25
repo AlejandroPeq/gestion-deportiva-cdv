@@ -59,7 +59,7 @@ function comunes(x) {
 }
 function partidos(l) {
   const conGoles = l.some(x => x.marcan.length);
-  return bloque('partidos', 'Todos sus partidos', conGoles ? 'Con sus goleadores, el minuto y el dibujo' : `Los ${l.length} de esta liga`, html`<ul class="pv-ultimos pv-todos">${l.map(x => html`<li>${marcaResultado(x)}<span><strong>${nombreEquipo(x.rival)}</strong><small>${[x.jornada && `J${x.jornada}`, x.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera', dia(x.fecha), x.dibujo].filter(Boolean).join(' · ')}</small>${x.marcan.length > 0 && html`<small>${x.marcan.map(m => `${m.nombre} ${m.minutos.map(n => `${n}′`).join(', ')}`).join(' · ')}</small>`}</span><b>${x.goles_favor}-${x.goles_contra}</b></li>`)}</ul>`);
+  return bloque('partidos', 'Todos sus partidos', conGoles ? 'Con sus goleadores y el minuto' : `Los ${l.length} de esta liga`, html`<ul class="pv-ultimos pv-todos">${l.map(x => html`<li>${marcaResultado(x)}<span><strong>${nombreEquipo(x.rival)}</strong><small>${[x.jornada && `J${x.jornada}`, x.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera', dia(x.fecha)].filter(Boolean).join(' · ')}</small>${x.marcan.length > 0 && html`<small>${x.marcan.map(m => `${m.nombre} ${m.minutos.map(n => `${n}′`).join(', ')}`).join(' · ')}</small>`}</span><b>${x.goles_favor}-${x.goles_contra}</b></li>`)}</ul>`);
 }
 
 /** El planteamiento: qué hacer, y debajo el dato que lo sostiene. */

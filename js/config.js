@@ -1099,6 +1099,8 @@ export const PREVIA = {
     calma: 'Jugad con calma', banquillo: 'Cuidado con sus cambios', penaltis: 'Cuidado dentro del área', bajas: 'Aprovechad sus bajas',
   },
   espera: 8,                  // segundos que se esperan las actas del rival antes de abrir la previa solo con los resultados
+  // El sistema sale del acta tal cual, y casi siempre es el mismo: se enseña aparte y nunca como un hecho. {dibujo}, {n} y {de}: cuál y en cuántas de las últimas actas.
+  dibujo: { texto: 'Dibujo que figura en el acta: {dibujo}, en {n} de las últimas {de}.', nota: 'Es orientativo: la RFFM no dice en qué posición juega cada uno.', corto: 'Dibujo que figura en el acta: {dibujo} (orientativo)' },
   tarda: 'Sus actas están tardando en llegar. Lo demás ya se puede ver.',
   sin: { dano: 'Con los datos de ahora no se le ve un punto débil claro.', cuidado: 'Con los datos de ahora no destaca en nada sobre el resto del grupo.' },
   // Qué se dice de él según su puesto en el grupo: [si está en el primer tercio, si está en el último].
