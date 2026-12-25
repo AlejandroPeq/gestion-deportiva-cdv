@@ -1,0 +1,69 @@
+/* La previa del rival (js/vistas/previa.js, prefijo pv-). Los paneles y los minutos son los de css/inteligencia.css. */
+.pv .informe-boton { margin: 0; }
+.pv-quien { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; } .pv-quien p { color: #d3deff; font-size: .92rem; line-height: 1.35; }
+.pv-escudo { position: relative; display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; background: rgb(255 255 255 / .14); font-size: 1.5rem; font-weight: 500; overflow: hidden; } .pv-escudo img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8px; object-fit: contain; background: #fff; }
+.pv-heroe > .pv-frase { font-size: 1.05rem; }
+.pv-cifras { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 22px; } .pv-cifras b { display: block; font-size: 1.65rem; line-height: 1.05; letter-spacing: -.045em; white-space: nowrap; } .pv-cifras small, .pv-racha small { color: #cdd9ff; font-size: .82rem; }
+.pv-racha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .16); } .pv-racha > span { display: flex; gap: 5px; }
+
+.pv-claves li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 13px 0; } .pv-claves li:first-child { padding-top: 0; } .pv-claves li:last-child { padding-bottom: 0; } .pv-claves li + li { border-top: 1px solid var(--linea); }
+.pv-claves li > b { font-size: 1.7rem; line-height: 1; letter-spacing: -.05em; white-space: nowrap; } .pv-dano li > b { color: var(--cielo); } .pv-cuidado li > b { color: var(--pierde); }
+.pv-claves strong, .pv-claves small { display: block; } .pv-claves strong { line-height: 1.25; text-wrap: pretty; } .pv-claves small { margin-top: 3px; }
+.pv-ved { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 6px; color: var(--suave); font-size: .8rem; line-height: 1.25; } .pv-ved b { display: block; color: var(--texto); font-size: 1.3rem; line-height: 1.1; }
+.pv-minutos .in-tramos i:not(:empty) { min-height: 22px; }
+
+.pv-dorsal { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--sup-3); font-size: .95rem; }
+.pv-goles li, .pv-gente li, .pv-bajas li, .pv-ultimos li, .pv-antes { display: flex; align-items: center; gap: 12px; min-height: 56px; } .pv-goles li + li, .pv-ultimos li + li { border-top: 1px solid var(--linea); }
+:is(.pv-goles, .pv-gente, .pv-bajas, .pv-ultimos) li > span, .pv-antes > span { flex: 1; min-width: 0; } :is(.pv-goles, .pv-gente, .pv-bajas, .pv-ultimos, .pv-antes) :is(strong, small) { display: block; } .pv-gente strong, .pv-ultimos strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-goles li { padding: 12px 0; } .pv-goles li:first-child { padding-top: 0; } .pv-goles li > b:last-child { font-size: 1.6rem; letter-spacing: -.04em; } .pv-goles .in-barra { margin-top: 8px; }
+.pv-gente .in-puntos { flex: none; } .pv-bajas { padding: 4px 14px; border-radius: 20px; background: rgb(255 127 152 / .13); } .pv-bajas .icono { color: var(--pierde); }
+.pv-ultimos li > b:last-child { font-size: 1.15rem; }
+
+.pv-compara ul { display: grid; gap: 16px; } .pv-compara li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 4px; position: relative; } .pv-compara li > b { font-size: 1.15rem; line-height: 1.2; color: var(--suave); } .pv-compara li > b.manda { color: var(--texto); } .pv-compara li > b:nth-of-type(2) { grid-column: 2; grid-row: 1; text-align: right; }
+.pv-compara li > span { position: absolute; left: 60px; right: 60px; top: 2px; color: var(--suave); font-size: .84rem; line-height: 1.25; text-align: center; } .pv-compara li > i { display: flex; height: 8px; border-radius: 9px; background: rgb(255 255 255 / .08); overflow: hidden; } .pv-compara i i { width: var(--v); border-radius: 9px; } .pv-compara .ellos { justify-content: flex-end; } .pv-compara .ellos i { background: var(--pierde); } .pv-compara .nos i { background: var(--azul); }
+.pv-antes { padding: 6px 14px; border-radius: 20px; background: var(--sup-2); } .pv-antes > .icono { width: 18px; height: 18px; color: var(--suave); }
+.pv-origen { padding: 0 6px; color: var(--suave); font-size: .84rem; }
+
+/* El planteamiento, y los bloques que se despliegan */
+.pv-plan { background: linear-gradient(160deg, #1b2a6b, #121a3d); } .pv-plan ol { display: grid; gap: 14px; counter-reset: plan; } .pv-plan li { position: relative; padding-left: 42px; counter-increment: plan; } .pv-plan li::before { content: counter(plan); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 10px; background: rgb(255 255 255 / .12); font-size: .88rem; font-weight: 500; }
+.pv-plan :is(strong, small) { display: block; } .pv-plan strong { font-size: 1.05rem; line-height: 1.25; } .pv-plan small { margin-top: 3px; color: #cdd9ff; }
+.pv-mas { padding: 10px 6px 0; } .pv-det { padding: 0; } .pv-det > summary { display: flex; align-items: center; gap: 12px; padding: 16px 20px; } .pv-det > summary > span { flex: 1; min-width: 0; } .pv-det > summary :is(strong, small) { display: block; } .pv-det > summary small { margin-top: 2px; } .pv-det > div { display: grid; gap: 16px; padding: 4px 20px 20px; }
+.pv-det .in-vs h3 { margin: 0; } .pv-sub { padding-top: 4px; }
+.pv-cuentas, .pv-barras { display: grid; gap: 8px; } .pv-cuentas li { display: flex; justify-content: space-between; color: var(--suave); font-size: .84rem; } .pv-cuentas b { color: var(--texto); font-size: 1rem; }
+.pv-barras li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px; align-items: center; color: var(--suave); font-size: .84rem; } .pv-barras b { min-width: 1.2em; color: var(--texto); font-size: 1rem; text-align: right; } .pv-barras .pv-mal .in-barra i { background: var(--pierde); } .pv-cuando li { grid-template-columns: 128px minmax(0, 1fr) auto; }
+.pv-zonas { display: grid; gap: 14px; } .pv-zonas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; } .pv-zonas .in-bed { grid-column: 1 / -1; } .pv-zonas em { padding: 3px 10px; border-radius: 99px; background: var(--sup-3); font-size: .78rem; }
+.pv-tabla { width: 100%; border-collapse: collapse; font-size: .92rem; } .pv-tabla th { font-weight: 500; text-align: left; } .pv-tabla thead th { padding: 0 0 8px; color: var(--suave); font-size: .8rem; font-weight: 400; } .pv-tabla td, .pv-tabla thead th:nth-child(n + 3) { text-align: right; } .pv-tabla tbody tr { border-top: 1px solid var(--linea); } .pv-tabla tbody :is(td, th) { padding: 8px 0 8px 12px; } .pv-tabla thead th:nth-child(n + 3) { padding-left: 12px; } .pv-tabla thead th:nth-child(2) { padding-left: 12px; } .pv-comunes thead th:nth-child(2) { padding-left: 0; } .pv-tabla tbody :is(td, th):first-child { padding-left: 0; } .pv-tabla td:first-child { width: 30px; color: var(--suave); text-align: left; } .pv-tabla th small { display: block; font-weight: 400; } .pv-tabla .tarjeta { display: inline-block; margin: 0 3px 0 0; vertical-align: -1px; } .pv-tabla td:last-child { white-space: nowrap; }
+.pv-comunes thead th:nth-child(n + 2) { text-align: right; } .pv-marca { display: flex; align-items: center; justify-content: flex-end; gap: 7px; white-space: nowrap; } .pv-marca + .pv-marca { margin-top: 4px; }
+.pv-todos li { padding: 9px 0; } .pv-todos small + small { margin-top: 2px; }
+
+/* En el móvil, todo seguido y en este orden. En pantalla grande, en columnas: cada una lo suyo, sin huecos entre paneles. */
+.pv-col { display: contents; } .pv .in-panel > * { min-width: 0; }
+.pv-heroe, .pv .informe-boton { order: 1; } .pv-dano { order: 2; } .pv-cuidado { order: 3; } .pv-plan { order: 4; } .pv-minutos { order: 5; } .pv-goles { order: 6; } .pv-once { order: 7; } .pv-compara { order: 8; } .pv .in-panel.pv-ultimos { order: 9; }
+
+@media (min-width: 744px) and (min-height: 500px) {
+  .pv .in-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .pv .in-rejilla > .pv-col { display: flex; flex-direction: column; gap: var(--hueco, 16px); grid-column: auto; } .pv-col > .in-panel:last-child { flex: 1; grid-template-rows: auto 1fr; } .pv-col > .in-panel:last-child > ul:last-of-type { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; }
+  .pv-gente li, .pv-ultimos li { min-height: 48px; } .pv .informe-boton { min-height: 66px; }
+}
+@media (min-width: 1000px) and (min-height: 500px) {
+  .pv .in-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pv-cifras { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; } .pv-minutos .in-tramos > div { grid-template-rows: 74px 24px 74px; }
+}
+@media (min-width: 744px) and (min-height: 500px) {
+  .pv-plan { grid-column: 1 / -1; } .pv-plan ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; }
+  .pv-dos .pv-tabla th small { display: inline; margin-left: 8px; } .pv-dos .pv-det:last-child { display: flex; flex-direction: column; } .pv-dos .pv-det::details-content { flex: 1; display: grid; } .pv-dos .pv-det > div { align-content: stretch; } .pv-dos .pv-todos { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; }
+  .pv .in-rejilla.pv-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pv-mas-rejilla > .pv-col > .pv-det:last-child { flex: 1; } .pv-mas-rejilla > .pv-col:empty { display: none; }
+}
+@media (min-width: 1000px) and (min-height: 500px) { .pv-plan ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Tablet: la tercera columna pasa debajo, a todo el ancho, con sus listas en dos. */
+@media (min-width: 744px) and (max-width: 999px) and (min-height: 500px) {
+  .pv .in-rejilla > .pv-col:nth-child(3) { grid-column: 1 / -1; } .pv-cuidado > ul, .pv .in-rejilla > .pv-col > .pv-once > .pv-gente { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } .pv .pv-cuidado li { padding: 10px 0; border: 0; }
+}
+.pv .in-panel.pv-sin-actas { grid-template-rows: none; align-content: start; }
+/* Entra de una vez: aquí no se usa la entrada por piezas de las demás pantallas, que se cortaría al llegar las actas. */
+body[data-vista='partido-rival'] main.entra > * { animation: none; }
+.pv.in-entra { animation: pv-llega .35s ease-out backwards; }
+.pv-espera i { display: block; height: 220px; border-radius: 28px; background: var(--sup); } .pv-espera i:first-child { height: 300px; }
+.pv-espera { animation: pv-llega .4s .3s ease-out backwards; } .pv-espera .pv-col { animation: late 1s .7s ease-in-out infinite alternate; }
+@media (max-width: 743px) { .pv-espera .pv-col { display: grid; gap: 14px; } }
+@keyframes pv-llega { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pv-espera, .pv.in-entra { animation: none; } }

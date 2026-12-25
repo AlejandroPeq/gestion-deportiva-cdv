@@ -58,12 +58,12 @@ export function escenaConvocar() {
 // ---- Todo lo de un partido, desde su cartel ----------------------------------------------
 export function escenaPartidoGestor() {
   const t = linea(14.5);
-  const acciones = [['plantilla', 'Convocatoria'], ['campo', 'Alineación'], ['estadisticas', 'Datos'], ['multas', 'Multa'], ['camara', 'Fotos'], ['editar', 'Editar']];
+  const acciones = [['ojo', 'Previa'], ['plantilla', 'Convocatoria'], ['campo', 'Alineación'], ['estadisticas', 'Datos'], ['multas', 'Multa'], ['editar', 'Editar']];
   const donde = i => [44 + (i % 3) * 56, 117 + Math.floor(i / 3) * 37];
   const cartel = `${caja(12, 42, 176, 150, { r: 20, f: AZUL })}${texto(24, 58, 'Liga · Jornada 14', { t: 8 })}${centro(100, 78, 'Rival A', { t: 15, peso: 600 })}
     ${entre(t, 0, 8, centro(100, 94, 'Domingo, 12:00 · En casa', { t: 8.5, color: CLARO }))}${entre(t, 8, null, centro(100, 94, 'Domingo, 11:30 · En casa', { t: 8.5, peso: 700 }))}
     ${acciones.map(([i, s], k) => { const [x, y] = donde(k), b = accion(x, y, i, s); return aparece(t, .3 + k * .15, k === 5 ? pulsa(t, x, y, 3.4, b) : b); }).join('')}
-    ${nace(t, 1.8, 54, 107, hecho(0, 0, 5.5, { f: BLANCO, color: TINTA }))}`;
+    ${nace(t, 1.8, 110, 107, hecho(0, 0, 5.5, { f: BLANCO, color: TINTA }))}`;
   const dato = (y, nombre, valor) => `${texto(14, y, nombre, { t: 8, color: SUAVE })}${caja(12, y + 5, 176, 24, { r: 10, f: SUP2 })}${valor(y + 21)}`;
   const hoja = `${dato(90, 'Fecha y hora', y => `${entre(t, 0, 5.2, texto(22, y, 'Domingo 10 · 12:00', { peso: 600 }))}${entre(t, 5.2, null, texto(22, y, 'Domingo 10 · 11:30', { peso: 600 }))}`)}${dato(130, 'Campo', y => texto(22, y, 'Campo municipal', { peso: 600 }))}
     ${texto(14, 176, 'Lo tuyo manda sobre la RFFM', { t: 8, peso: 400, color: SUAVE })}${pulsa(t, 100, 209, 7.2, boton(100, 209, 172, 'Guardar', { h: 28, t: 11 }))}`;

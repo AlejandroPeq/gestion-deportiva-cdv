@@ -1,0 +1,111 @@
+/* El partido en directo: el botón de seguirlo, su pantalla, el mando del gestor en Datos y la crónica. Prefijo dv-.
+   Lo pide js/directo/estilos.js al arrancar. El color del punto es DIRECTO.color (js/config.js), en --pd-vivo. */
+
+.dv-punto { flex: none; display: inline-block; position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--pd-vivo); }
+.dv-punto::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: dv-late 1.8s ease-out infinite; }
+@keyframes dv-late { from { opacity: .7; } to { opacity: 0; scale: 3.2; } }
+.dv-vivo { display: inline-flex; align-items: center; gap: 9px; font-weight: 500; white-space: nowrap; }
+
+/* ---- El marcador ---- */
+.dv-cartel, .dv-tarjeta { position: relative; isolation: isolate; overflow: hidden; }
+.dv-cartel { display: grid; gap: 14px; margin-top: 12px; padding: 20px 20px 22px; border-radius: 36px; text-align: center; }
+.dv-cartel::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(4 6 20 / .22), rgb(4 6 20 / .72)); }
+.dv-arriba { display: flex; justify-content: space-between; gap: 12px; color: #dfe6ff; font-size: .95rem; font-weight: 500; text-align: left; }
+.dv-duelo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 10px; margin: 0; font-size: 1rem; line-height: 1.2; letter-spacing: -.01em; text-shadow: none; text-align: center; }
+.dv-duelo > span { display: grid; justify-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.dv-duelo > span b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dv-escudo { width: 58px; height: 58px; font-size: 1.4rem; }
+.dv-tanteo { display: flex; align-items: center; gap: .1em; font-size: clamp(4.4rem, 23vw, 7rem); font-weight: 500; line-height: .9; letter-spacing: -.06em; }
+.dv-tanteo s { font-size: .5em; text-decoration: none; opacity: .55; }
+.dv-reloj { margin: 0; font-size: 1.35rem; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
+.dv-barra { --avance: 0; position: relative; height: 6px; margin: 4px 4px; border-radius: 6px; background: rgb(255 255 255 / .16); }
+.dv-barra > i { position: absolute; inset: 0; width: calc(var(--avance) * 100%); min-width: 6px; border-radius: 6px; background: #fff; transition: width 1s linear; }
+.dv-barra > s { position: absolute; top: -3px; left: 50%; width: 2px; height: 12px; background: rgb(255 255 255 / .35); }
+.dv-barra > b { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #16245f; translate: -50% -50%; }
+.dv-barra > b.suyo { background: #16245f; box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px #16245f; }
+.dv-barra > :is(.amarilla, .roja) { width: 7px; height: 11px; border-radius: 2px; background: var(--amarilla); box-shadow: 0 0 0 2px #16245f; } .dv-barra > .roja { background: var(--roja); }
+.dv-goles { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; color: #dfe6ff; font-size: .875rem; line-height: 1.35; } .dv-goles ul:first-child { text-align: right; } .dv-goles ul:last-child { text-align: left; }
+.dv-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .dv-cabeza > * { margin: 0 !important; }
+
+/* ---- Seguir en directo ---- */
+.dv-seguir { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 14px; margin: 16px 0 4px; padding: 13px 18px 13px 14px; border-radius: 26px; background: #fff; color: var(--tinta); text-align: left; transition: scale .45s var(--muelle); }
+.dv-seguir:active, .dv-boton:active { scale: .97; }
+.dv-seguir > span:nth-child(2) { flex: 1; min-width: 0; } .dv-seguir strong { display: block; font-size: 1.1rem; line-height: 1.2; letter-spacing: -.015em; } .dv-seguir small { display: block; color: #4d5570; font-size: .82rem; line-height: 1.3; }
+.dv-seguir-punto { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tinta); color: #fff; } .dv-seguir-punto .dv-punto { width: 12px; height: 12px; }
+.dv-seguir.vivo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 30%, rgb(61 107 255 / .22) 50%, transparent 70%); translate: -100%; animation: dv-brillo 4.5s ease-in-out infinite; }
+@keyframes dv-brillo { 0%, 40% { translate: -100%; } 75%, 100% { translate: 100%; } }
+.cartel h1 + p ~ .dv-seguir { margin-bottom: 14px; }
+.tl-dato .dv-chapa { padding: 0; background: none; color: inherit; } .dv-chapa { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 500; } .m-fila.partido > .dv-chapa.dv-chapa { flex: none; justify-self: end; } .dv-chapa .dv-punto { width: 7px; height: 7px; }
+
+/* La tarjeta de Inicio */
+.dv-tarjeta { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.cartel.dv-tarjeta { min-height: 0; } .cartel.dv-tarjeta p { margin: 0; }
+.dv-tarjeta-enlace { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.dv-ultimo { min-height: 1.4em; color: #dfe6ff; text-align: center; } .dv-ultimo b { color: #fff; }
+.dv-boton { display: flex; align-items: center; justify-content: center; gap: 12px; height: 56px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: 1.08rem; font-weight: 500; transition: scale .45s var(--muelle); } .dv-boton .icono { width: 20px; height: 20px; }
+.dv-portada { align-items: center; } .dv-portada small.dv-vivo { display: inline-flex !important; margin-bottom: 4px; } .dv-ir { flex: none; padding: 11px 18px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: .92rem; }
+
+/* ---- Minuto a minuto ---- */
+.dv-bloque { margin-top: 14px; } .dv-bloque .campo-futbol { margin-top: 0; background: #0a0e1f; }
+.dv-lista { position: relative; display: grid; }
+.dv-momento { display: grid; grid-template-columns: 3.1rem 34px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; min-height: 54px; padding: 7px 4px; }
+.dv-momento + .dv-momento { border-top: 1px solid var(--linea); }
+.dv-min { color: var(--cielo); font-size: .95rem; text-align: right; white-space: nowrap; }
+.dv-dibujo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sup-2); } .dv-dibujo .icono { width: 18px; height: 18px; }
+.dv-que strong { display: block; line-height: 1.25; } .dv-que small { display: block; line-height: 1.3; }
+.dv-queda { padding: 4px 12px; border-radius: 99px; background: var(--azul); color: #fff; font-size: 1.05rem; letter-spacing: -.02em; }
+.dv-momento.gol .dv-dibujo { background: #fff; color: var(--tinta); } .dv-momento.gol .dv-que strong { font-size: 1.08rem; }
+.dv-momento.suyo .dv-dibujo { background: var(--sup-3); color: #fff; } .dv-momento.suyo .dv-queda { background: var(--sup-3); }
+.dv-momento.menor { min-height: 40px; } .dv-momento.menor strong { color: var(--suave); font-size: .92rem; font-weight: 400; } .dv-momento.menor .dv-dibujo { background: none; color: var(--suave); }
+.dv-hito { display: flex; align-items: center; gap: 12px; padding: 12px 4px; color: var(--suave); font-size: .875rem; } .dv-hito::before, .dv-hito::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
+.dv-lista .nuevo { animation: dv-llega .7s var(--muelle) backwards; } .dv-momento.nuevo { border-radius: 16px; background: linear-gradient(90deg, rgb(61 107 255 / .3), transparent); }
+@keyframes dv-llega { from { opacity: 0; translate: 0 -18px; scale: .96; } }
+.dv-menores { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 4px; color: var(--suave); font-size: .875rem; text-align: left; }
+.dv-menores i { flex: none; width: 38px; height: 23px; padding: 3px; border-radius: 99px; background: var(--sup-3); transition: background .25s; } .dv-menores i::before { content: ''; display: block; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: translate .35s var(--muelle); }
+.dv-menores[aria-pressed=true] i { background: var(--azul); } .dv-menores[aria-pressed=true] i::before { translate: 15px; }
+.dv-banquillo-titulo { margin: 18px 4px 6px !important; }
+.dv-banquillo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 12px; } .dv-banquillo a { display: flex; align-items: center; gap: 10px; min-height: 48px; } .dv-banquillo a > span:last-child { min-width: 0; } .dv-banquillo strong, .dv-banquillo small { display: block; line-height: 1.25; }
+.dv-numeros li { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 4px; } .dv-numeros li + li { border-top: 1px solid var(--linea); } .dv-numeros li > span { flex: 1; min-width: 0; } .dv-numeros strong, .dv-numeros small { display: block; line-height: 1.3; } .dv-numeros .icono { color: var(--cielo); } .dv-numeros li > b { font-size: 1.9rem; letter-spacing: -.04em; line-height: 1; }
+
+/* ---- Crónica ---- */
+.dv-cronica { margin-bottom: 18px; } .dv-frase { margin-bottom: 8px; font-size: 1.12rem; line-height: 1.4; letter-spacing: -.01em; text-wrap: pretty; }
+.dv-cronica .dv-lista + .mas-resto .dv-lista { border-top: 1px solid var(--linea); }
+
+/* ---- El mando del gestor, en Datos ---- */
+.dv-mando { position: relative; margin: 14px 0 0; padding: 6px; border-radius: 26px; background: linear-gradient(150deg, #17245f, #0e1330 70%); }
+.dv-mando-linea { display: flex; align-items: center; gap: 14px; min-height: 48px; padding-left: 12px; } .dv-mando-linea > p { flex: 1; color: #cfd9ff; font-size: .875rem; line-height: 1.3; } .dv-mando-linea a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.dv-mando summary { cursor: pointer; list-style: none; } .dv-mando summary::-webkit-details-marker { display: none; }
+.dv-mando .dv-vivo { gap: 8px; } .dv-mando .dv-vivo b { font-size: 1.45rem; line-height: 1; letter-spacing: -.03em; } .dv-mando .dv-vivo .icono { width: 16px; height: 16px; color: #cfd9ff; transition: rotate .35s; } .dv-mando [open] .dv-vivo .icono { rotate: 180deg; }
+.dv-mando .dv-tanteo { gap: .18em; font-size: 1.45rem; letter-spacing: -.02em; } .dv-mando .dv-tanteo small { color: #cfd9ff; font-size: .78rem; font-weight: 400; letter-spacing: 0; }
+.dv-paso { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 99px; background: rgb(255 255 255 / .13); font-weight: 500; white-space: nowrap; } .dv-paso.principal { background: #fff; color: var(--tinta); } .dv-paso .icono { width: 20px; height: 20px; }
+.dv-mando > .dv-paso { position: absolute; top: 6px; right: 6px; }
+.dv-ajustes { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 8px; padding: 8px 6px 6px 12px; } .dv-ajustes p { padding-right: 6px; color: #cfd9ff; font-size: .875rem; } .dv-ajustes .boton { height: 44px; padding-inline: 12px; background: rgb(255 255 255 / .13); font-size: .92rem; } .dv-ajustes [data-ancho] { grid-column: 1 / -1; }
+.dv-apunte { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 4px 0 12px; color: #cfd9ff; font-size: .875rem; line-height: 1.25; } .dv-apunte .icono { flex: none; width: 16px; height: 16px; color: var(--cielo); } .dv-apunte b { flex: none; color: #fff; font-weight: 500; } .dv-apunte span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dv-apunte button { flex: none; height: 44px; margin-block: -4px; padding: 0 14px; color: #fff; font-weight: 500; }
+.dv-mando ~ .apuntes-datos { margin-top: 10px; }
+.dv-otros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .dv-otros > div { display: flex; align-items: center; padding-right: 6px; border-radius: 22px; background: var(--sup); } .dv-otros .con { background: linear-gradient(90deg, var(--sup), #17245f); } .dv-otros .apuntes-mas { flex: 1; gap: 6px; min-width: 0; min-height: 52px; padding: 6px 8px 6px 16px; } .dv-otros strong { flex: 1; white-space: nowrap; font-size: .95rem; font-weight: 500; text-align: left; } .dv-otros .apuntes-mas b { min-width: 22px; font-size: 1.4rem; } .dv-otros .con b { color: #fff; } .dv-otros .apuntes-menos { width: 40px; height: 40px; }
+.dv-cambio { display: grid; gap: 18px; } .dv-cambio h2 { margin: 0 4px 8px; font-size: 1.05rem; } .dv-cambio em { padding: 4px 12px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: .85rem; font-style: normal; font-weight: 500; }
+/* Elegido quién sale, basta con verlo a él: el banquillo queda a mano. */
+.dv-cambio.eligiendo section:first-child li:not(.con) { display: none; }
+
+/* ---- La celebración ---- */
+.dv-fiesta { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 45%, rgb(61 107 255 / .92), rgb(6 10 40 / .94) 75%); animation: dv-fiesta var(--dura) both; }
+@keyframes dv-fiesta { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.dv-fiesta > div { display: grid; justify-items: center; gap: 6px; padding: 20px; text-align: center; animation: dv-salta .9s var(--muelle) both; } @keyframes dv-salta { from { scale: .4; rotate: -6deg; } }
+.dv-fiesta strong { font-size: clamp(5rem, 28vw, 13rem); line-height: .85; letter-spacing: -.07em; } .dv-fiesta span { margin-top: 12px; font-size: clamp(1.6rem, 7vw, 3rem); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; } .dv-fiesta b { margin-top: 10px; padding: 6px 22px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: 1.5rem; }
+.dv-fiesta > i { position: absolute; top: -24px; width: 10px; height: 18px; border-radius: 2px; background: #fff; animation: dv-cae 2.4s linear both; } .dv-fiesta > .c1 { background: var(--cielo); } .dv-fiesta > .c2 { background: var(--pd-vivo); }
+@keyframes dv-cae { to { translate: var(--deriva) 110vh; rotate: var(--giro); } }
+
+/* ---- Ordenador y tablet ---- */
+@media (min-width: 744px) and (min-height: 500px) {
+  .dv-cartel { gap: 12px; padding: 18px 28px 20px; border-radius: var(--r); } .dv-duelo { gap: 28px; font-size: 1.35rem; } .dv-escudo { width: 64px; height: 64px; } .dv-duelo .dv-tanteo { font-size: 5.6rem; } .dv-barra { width: min(100%, 760px); margin: 4px auto; }
+  .dv-duelo { align-items: center !important; } .dv-cartel .dv-duelo > span { grid-auto-flow: column; justify-content: end; align-items: center; gap: 16px; text-align: right; } .dv-cartel .dv-duelo > span:last-child { justify-content: start; text-align: left; } .dv-cartel .dv-duelo > span:first-child .dv-escudo { order: 1; }
+  .dv-seguir { width: min(100%, 460px); margin: 4px auto; padding: 9px 16px 9px 10px; } main > .dv-seguir { margin: 14px 0; } .dv-seguir-punto { width: 38px; height: 38px; }
+  .m-proximo.dv-tarjeta { gap: 10px; } .m-proximo .dv-duelo .dv-tanteo { font-size: 3.6rem; } .m-proximo .dv-escudo { width: 44px; height: 44px; } .m-proximo .dv-duelo { font-size: 1.05rem; } .m-proximo .dv-boton { height: 46px; font-size: 1rem; }
+  .dv-mando ~ .apuntes-datos > button > span { white-space: normal; }
+  .dv-mesa { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(0, 1.5fr) minmax(260px, .8fr); align-items: start; gap: 12px; margin-top: 12px; } .dv-mesa .panel { min-width: 0; padding: 16px; } .dv-mesa h2 { margin-bottom: 8px; font-size: 1.05rem; } .dv-mesa .campo-futbol { width: 100%; max-width: none; margin: 0; border-radius: 14px; }
+  .dv-momento { min-height: 46px; padding-block: 5px; } .dv-cronica-cuerpo { padding: 0 10px 8px; } .m-panel.dv-cronica { margin: 0; contain: inline-size; }
+  .dv-cambio { grid-template-columns: 1fr 1fr; } .dv-cambio .apuntes { grid-template-columns: 1fr; } .dv-cambio.eligiendo section:first-child li:not(.con) { display: flex; opacity: .5; }
+  .dv-mando { width: min(100%, 560px); }
+}
+@media (min-width: 1000px) and (max-width: 1300px) { .dv-mesa { grid-template-columns: minmax(300px, 1fr) minmax(0, 1.25fr); } .dv-mesa .dv-datos { grid-column: 1 / -1; } .dv-mesa .dv-numeros { columns: 2; } }
+@media (prefers-reduced-motion: reduce) { .dv-punto::after, .dv-seguir.vivo::before, .dv-lista .nuevo, .dv-fiesta > div { animation: none; } }

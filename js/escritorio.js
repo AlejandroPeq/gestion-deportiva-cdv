@@ -32,6 +32,9 @@ const GRANDES = {
   eventos: () => import('./escritorio/eventos.js'),
   evento: () => import('./escritorio/evento.js'),
   'partido-disponibilidad': () => import('./escritorio/disponibilidad.js'),
+  'estadisticas-valoraciones': () => import('./escritorio/valoraciones.js'),
+  'estadisticas-valoraciones-jugador': () => import('./escritorio/valoraciones.js'),
+  'estadisticas-valoraciones-partido': () => import('./escritorio/valoraciones.js'),
   disponibilidad: () => import('./escritorio/disponibilidad.js'),
 };
 /**
@@ -44,5 +47,5 @@ export async function aSuMedida(clave, base) {
   const v = suya(base);
   return { ...base, ...v, acciones: { ...accionesTabla, ...base.acciones, ...v.acciones } };
 }
-/** Con la app ya abierta, las demás se traen de fondo. */
-export const precargar = () => { if (escritorio()) Object.values(GRANDES).forEach(f => f().catch(() => {})); };
+/** Con la app ya abierta, las demás se traen de fondo. Las valoraciones no: casi nadie las ve. */
+export const precargar = () => { if (escritorio()) Object.entries(GRANDES).forEach(([k, f]) => !k.includes('valoraciones') && f().catch(() => {})); };

@@ -12,6 +12,24 @@ const RIVALES = ['Rayo Sur', 'Villa Norte', 'Atlético Este', 'Unión Oeste'];
 const flecha = (x, y) => ico('siguiente', x, y, 10, SUAVE);
 const derecha = (y, s) => texto(178, y, s, { t: 9, ancla: 'end' });
 
+// ---- Valorar a los compañeros ---------------------------------------------------------
+export function escenaValorar() {
+  const t = linea(12), notas = [[4.2, 4], [5.1, 3], [6, 5]];
+  const inicio = `${titulo('Inicio')}${caja(12, 68, 176, 70, { r: 16, f: NOCHE })}${texto(24, 94, RIVALES[1], { t: 15, peso: 600 })}${texto(24, 112, 'Final · 2-1', { t: 9, color: CLARO })}
+    ${caja(12, 146, 176, 46, { r: 16, f: SUP2 })}${ico('valorar', 28, 169, 14, CIELO)}${texto(42, 166, 'Valora a tus', { t: 9.5, peso: 600 })}${texto(42, 178, 'compañeros', { t: 9.5, peso: 600 })}${pulsa(t, 157, 169, 2, boton(157, 169, 48, 'Valorar', { h: 24, t: 9 }))}`;
+  const criterio = ([s, n], i) => {
+    const y = 88 + i * 38;
+    return `${texto(12, y, ['Defensa', 'Ataque', 'Esfuerzo'][i], { t: 9.5, peso: 600 })}${[1, 2, 3, 4, 5].map(k => { const x = 12 + (k - 1) * 35.6;
+      return `${caja(x, y + 5, 33, 21, { r: 7, f: SUP2 })}${k <= n ? entre(t, s, null, caja(x, y + 5, 33, 21, { r: 7, f: k === n ? AZUL : NOCHE })) : ''}${texto(x + 16.500, y + 19, k, { t: 9, peso: 600, ancla: 'middle' })}`; }).join('')}`;
+  };
+  const ficha = `${cara(24, 60, 12, 2)}${texto(42, 64, GENTE[2], { t: 14, peso: 600 })}${notas.map(criterio).join('')}${pulsa(t, 100, 214, 8.4, boton(100, 214, 176, 'Enviar', { h: 28 }))}`;
+  const fin = `${nace(t, 9.1, 100, 112, `<circle r="24" fill="${AZUL}"/>${ico('hecho', 0, 0, 24, BLANCO, 2.4)}`)}${texto(100, 164, 'Gracias', { t: 20, peso: 600, ancla: 'middle' })}${texto(100, 182, 'Solo lo ven los gestores', { t: 9, color: SUAVE, ancla: 'middle' })}`;
+  return movil(t, `${entre(t, 0, 2.6, inicio)}${pantalla(t, 2.6, 8.8, ficha)}${pantalla(t, 8.8, null, fin)}${tapa}${cabecera()}`, {
+    texto: 'Tras el partido, valora a unos compañeros del 1 al 5 y envía las notas', foto: 7,
+    mano: [[[0, FUERA], [1.7, [157, 171]], [2.1, [157, 171]], [3.9, [136, 104]], [4.4, [136, 104]], [4.9, [100, 142]], [5.3, [100, 142]], [5.8, [171, 180]], [6.2, [171, 180]], [8, [100, 216]], [8.5, [100, 216]], [9.4, FUERA]], [2, 4.2, 5.1, 6, 8.4]],
+  });
+}
+
 // ---- Moverte por la app -------------------------------------------------------------
 export function escenaMoverse() {
   const t = linea(14);

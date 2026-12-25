@@ -9,6 +9,11 @@ import { tarjetaPartido, accesoTodos, accionesDisponibilidad } from '../disponib
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { listos } from '../fotos/estilos.js';
 import { listos as lista, pestanaPartido, accionesPartido, reiniciar } from '../lista.js';
+import { enJuego, recienAcabado, fase } from '../directo.js';
+import { enVivo, resultadoVivo, seguir, verCronica } from '../directo/piezas.js';
+import { DIRECTO, PREVIA } from '../config.js';
+import { conPrevia, opcionPrevia, rutaPrevia } from '../previa/boton.js';
+import { enlacePartido } from '../valorar/inicio.js';
 import { cargarFotos, seccionFotos, accionesFotos } from '../fotos.js';
 
 await Promise.all([listos, lista]);
@@ -87,7 +92,7 @@ export default {
       .sort(porPuesto);
     const jugado = p.estado === 'JUGADO';
     // A las 00:00 figuran los partidos sin hora: hasta que la tengan no se enseña el once.
-    const antes = !jugado && (aFecha(p.fecha) > Date.now() || hora(p.fecha) === '00:00');
+    const antes = !jugado && !fase(id) && (aFecha(p.fecha) > Date.now() || hora(p.fecha) === '00:00');
     const conLecturas = antes && pideLectura(p) && lista.length > 0;
     const once = antes ? [] : lista.filter(x => x.titular);
     const suplentes = antes ? lista : lista.filter(x => !x.titular);
@@ -108,21 +113,24 @@ export default {
     const contenido = html`${paneles.length === 1 && html`<header class="titulo-seccion"><h2>${paneles[0][1]}</h2></header>`}
       ${paneles.length > 0 && html`<div class="partido-bloque">${bloque({ accion: 'partido-panel', actual: pestana.v, etiqueta: 'Contenido del partido', paneles })}</div>`}`;
     const arriba = volverDe(`partido/${id}`, 'partidos', 'Partidos');
+    const vivo = enJuego(p), acabado = recienAcabado(p), relato = !antes && ve !== 'partido' && verCronica(p);
     const cartel = html`<header class="cartel enfrentados">
         <span class="luz" data-fluido></span>
-        <span class="cartel-arriba"><span>${etiquetaPartido(p)}</span><span>${ESTADO[p.estado]}</span></span>
-        <h1><span>${local[0]}</span><b>${jugado ? `${local[1]}-${visitante[1]}` : 'vs'}</b><span>${visitante[0]}</span></h1>
+        <span class="cartel-arriba"><span>${etiquetaPartido(p)}</span>${vivo ? enVivo(p) : html`<span>${acabado ? DIRECTO.textos.fases.FINAL : ESTADO[p.estado]}</span>`}</span>
+        <h1><span>${local[0]}</span><b>${jugado ? `${local[1]}-${visitante[1]}` : vivo || acabado ? resultadoVivo(p) : 'vs'}</b><span>${visitante[0]}</span></h1>
         <p>${diaLargo(p.fecha)}${sinHora(p) ? ' · Hora por confirmar' : `, ${hora(p.fecha)}`}<br>${destino(p).nombre || capitalizar(lugar(p))}</p>
-        ${!jugado && destino(p).ruta && html`<a class="ir" href="${destino(p).ruta}" target="_blank" rel="noopener" aria-label="Cómo llegar con Google Maps">${icono('ruta')}Cómo llegar</a>`}
+        ${seguir(p)}
+        ${!jugado && !acabado && destino(p).ruta && html`<a class="ir" href="${destino(p).ruta}" target="_blank" rel="noopener" aria-label="Cómo llegar con Google Maps">${icono('ruta')}Cómo llegar</a>`}
         ${convocatoria(p)}
-        ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
+        ${antes && p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}
         ${estado.esEditor && opciones([
+          opcionPrevia(p),
           { icono: icono('plantilla'), texto: 'Convocatoria', largo: jugado ? 'Convocatoria' : p.convocatoria_publicada_at ? 'Convocatoria, publicada' : 'Convocatoria, sin publicar', ruta: `partido/${id}/convocatoria`, hecha: !jugado && !!p.convocatoria_publicada_at },
           { icono: icono('campo'), texto: 'Alineación', ruta: `partido/${id}/alineacion` },
           { icono: icono('estadisticas'), texto: 'Datos', largo: 'Datos del partido', ruta: `partido/${id}/datos` },
           { icono: icono('multas'), texto: 'Multa', largo: 'Poner una multa de este partido', accion: 'nueva-multa', datos: html`data-partido="${id}"` },
-          // Las fotos se suben desde que empieza.
-          antes ? { icono: icono('camara'), texto: 'Fotos', accion: 'fotos-luego', apagada: true } : { icono: icono('camara'), texto: 'Fotos', largo: 'Fotos del partido', ruta: `partido/${id}/fotos` },
+          // Las fotos se suben desde que empieza. Hasta entonces, su sitio es de la previa si el partido la tiene.
+          antes ? !conPrevia(p) && { icono: icono('camara'), texto: 'Fotos', accion: 'fotos-luego', apagada: true } : { icono: icono('camara'), texto: 'Fotos', largo: 'Fotos del partido', ruta: `partido/${id}/fotos` },
           { icono: icono('editar'), texto: 'Editar', largo: 'Editar el partido: fecha, campo y dirección', accion: accionEditar(p), datos: html`data-id="${id}"` },
         ])}
       </header>`;
@@ -136,7 +144,9 @@ export default {
       return html`${arriba}${antes ? corta : cartel}
       ${!antes && lista.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="informe" data-id="${id}">${icono('informe')}<span><strong>Informe en PDF</strong><small>Once, números y jugadores</small></span>${icono('descargar')}</button>`}
       ${!antes && propio}
-      ${antes ? vacio('Todavía no se ha jugado', 'Aquí saldrán el once, los suplentes, las fotos y el informe en PDF.') : !lista.length && vacio('Sin jugadores', 'Elígelos en Alineación o espera al acta de la RFFM.')}
+      ${!antes && enlacePartido(id)}
+      ${relato && html`<section class="panel dv-cronica"><h2>${DIRECTO.textos.cronica}</h2>${relato}</section>`}
+      ${antes ? vacio('Todavía no se ha jugado', 'Aquí saldrán la crónica, el once, los suplentes, las fotos y el informe en PDF.') : !lista.length && vacio('Sin jugadores', 'Elígelos en Alineación o espera al acta de la RFFM.')}
       ${!antes && contenido}
       ${seccionFotos(id)}`;
     }
@@ -147,10 +157,13 @@ export default {
       ${lineaTiempo(dePartido(p), 'suelta')}
       ${tarjetaPartido(p)}
       ${accesoTodos(p)}
+      ${!estado.esEditor && conPrevia(p) && html`<a class="conv-once" href="#/${rutaPrevia(p)}">${icono('ojo')}<span><strong>${PREVIA.boton}</strong><small>${PREVIA.entrada}</small></span>${icono('siguiente')}</a>`}
       ${!estado.esEditor && !jugado && !conLecturas && html`<a class="conv-once" href="#/partido/${id}/convocatoria">${icono('plantilla')}<span><strong>Convocatoria</strong><small>Los jugadores citados para este partido</small></span>${icono('siguiente')}</a>`}
       ${propio}
+      ${ve === 'todo' && !antes && enlacePartido(id)}
       ${conLecturas && bloqueLecturas(p)}
       ${!lista.length && (ve === 'todo' || !jugado) && vacio('Sin convocatoria', estado.esEditor ? 'Prepara la convocatoria y publícala; el once se coloca el día del partido en Alineación.' : 'Todavía no se ha publicado la lista.')}
+      ${ve === 'todo' && relato && html`<section class="panel dv-cronica"><h2>${DIRECTO.textos.cronica}</h2>${relato}</section>`}
       ${(ve === 'todo' || antes) && contenido}
       ${ve === 'todo' && seccionFotos(id)}`;
   },

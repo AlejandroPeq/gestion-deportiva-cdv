@@ -248,6 +248,43 @@
         "varios": { "titulo": "{fotos} fotos nuevas", "texto": "De {n} partidos. Entra a verlas." }
       }
     },
+    "once_cierre": {
+      "activo": true,
+      "titulo": "¿Cuál será el once del míster?",
+      "texto": "Te quedan unas horas para hacer el tuyo contra {rival}. Se cierra a medianoche.",
+      "huecos": { "rival": "Rival", "dia": "sábado, 3 de enero" }
+    },
+    "once_resultado": {
+      "activo": true,
+      "titulo": "{puntos:Un punto|# puntos} con tu once",
+      "texto": "Contra {rival} has acertado {aciertos} de 11[{?capitan} y el capitán].[ Vas {puesto}.º de {total} en esta jornada.]",
+      "huecos": { "puntos": "Puntos de su once", "rival": "Rival", "aciertos": "Titulares acertados", "capitan": "Solo para {?capitan}: acertó el capitán", "puesto": "Su puesto en esa jornada", "total": "Cuántos han jugado" },
+      "variantes": {
+        "pleno": { "titulo": "¡Pleno! Has clavado el once", "texto": "Los once y el capitán contra {rival}: {puntos} puntos." }
+      }
+    },
+    "directo_comienzo": {
+      "activo": true,
+      "titulo": "¡Empieza el partido!",
+      "texto": "Contra {rival}. Síguelo en directo.",
+      "huecos": { "rival": "Rival" }
+    },
+    "directo_gol": {
+      "activo": true,
+      "titulo": "¡Gol de {jugador}!",
+      "texto": "{resultado}. Minuto {minuto}.",
+      "huecos": { "jugador": "Quien marca", "resultado": "CDV 2-1 Rival (las siglas salen de «siglas»)", "minuto": "34 o 45+2", "rival": "Rival" },
+      "variantes": {
+        "propia": { "titulo": "¡Gol en propia puerta del rival!" },
+        "rival": { "titulo": "Gol de {rival}" }
+      }
+    },
+    "directo_final": {
+      "activo": true,
+      "titulo": "Final: {resultado}",
+      "texto": "Entra a leer la crónica.",
+      "huecos": { "resultado": "CDV 2-1 Rival", "rival": "Rival" }
+    },
     "prueba": {
       "activo": true,
       "titulo": "Los avisos funcionan",

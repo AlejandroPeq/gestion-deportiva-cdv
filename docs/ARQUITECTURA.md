@@ -45,6 +45,7 @@ sw.js                   Guarda la app en el móvil (arranque sin conexión) y re
 css/
   app.css               Estilos generales
   inteligencia.css      Inteligencia deportiva: se descarga al abrirla
+  previa.css            La previa del rival: se descarga al abrirla
   asistencia.css        Gráficos de asistencia a entrenos: se descarga al abrir la pestaña Entrenos de Datos, una ficha o Entrenos
   entrenos.css          Solo se descarga al entrar en Entrenos (gestores)
   vestuario.css         Solo se descarga al entrar en Entrenos de la plantilla y Estrategia
@@ -52,6 +53,8 @@ css/
   lista.css, fotos.css, cumples.css, regalos.css, charla.css, wrapped.css, cartel.css   Cada una, al abrir lo suyo: pasar lista, fotos de los partidos, cumpleaños, regalos, mensajes, «Tu temporada» y Studio
   cuotas.css            Solo se descarga al entrar en Cuotas
   juegos.css            Solo se descarga al entrar en Desafíos
+  valorar.css           Solo se descarga al valorar a los compañeros o al ver los resultados
+  directo.css           El partido en directo: su tarjeta, su pantalla, el mando de Datos y la crónica
   ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
   menu-fila.css         Menú del móvil: una fila, con el botón de secciones
@@ -64,6 +67,7 @@ js/
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
   inteligencia/         Inteligencia deportiva (pestaña de Datos, solo gestores). Cuentas sin pantalla: calculos.js (equipo y ADN), simular.js (tabla y finales) y plantel.js (vestuario). Pantallas: equipo, simulador, vestuario y adn. Todo se ajusta en `INTELIGENCIA` (config.js)
+  previa/               Previa del rival: boton.js (dónde y a quién le sale), datos.js (pide sus actas), calculos.js y detalle.js (cuentas sin pantalla; reutilizan las de inteligencia/), masdatos.js (lo que se despliega en «Al detalle») y hoja.js (el PDF). Pantalla: js/vistas/previa.js. Todo se ajusta en `PREVIA` (config.js)
   juegos/               Desafíos. Apuestas de la jornada: liga.js (lo que dice la base de datos y guardar), apuesta.js (la pantalla común) y campo.js. Reglas sin pantalla: base.js (azar del día, partidas y marcas), quien.js, cara.js, entrenador.js y reto.js. Piezas y tarjeta de Inicio: piezas.js e inicio.js. Imagen para compartir: compartir.js e imagen.js. Las pantallas, en js/vistas/juegos*.js y juego-*.js
   camisetas.js          Las camisetas con dorsal del once, en azul o blanco según la convocatoria (`CAMISETAS_ONCE`)
   menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
@@ -91,6 +95,9 @@ js/
   excel-propio.js       Formato «Como tus Excel»: multas, recaudación y asistencia como las plantillas del club
   excel-ventana.js      Ventana de la exportación: hojas a llevar y formato (EXCEL en config.js)
   campos.js, normativa.js, ejercicios.js, eventos.js, cuotas.js   CONFIGURACIÓN por temas
+  directo.js            El partido en directo: reloj, marcador, quién está en el campo, cola sin cobertura y canal
+  directo/              Sus piezas: momentos.js (minuto a minuto y crónica, sin pantalla), piezas.js, mando.js (el del gestor, en Datos) y gol.js (la celebración)
+  valorar/              Valorar a los jugadores: datos.js (lo que se pide y las medias), inicio.js (los accesos), piezas.js y resultados.js (lo que ven los gestores)
   presencia.js          Quién tiene la app abierta: el halo verde de los avatares (Supabase Realtime)
   activos.js, charla.js, charla-gestores.js   Mensajes entre activos: tira de Inicio y envío, ventana de la conversación y ajustes de los gestores
   indumentaria.js       La ropa de la convocatoria: el maniquí, la elección del gestor y lo que hay que llevar
@@ -136,6 +143,24 @@ En ordenador y tablet (desde 744 px de ancho y 500 de alto) el aspecto es otro y
 
 Los números azules del menú, del avatar y de las cajitas de la cuenta son lo que le queda por hacer al jugador de ese móvil. Salen todos de `js/pendientes.js`: para avisar de algo nuevo, se añade ahí con su sección.
 
+### Partido en directo
+- **Quién lo lleva:** un gestor, en Datos (`js/vistas/apuntes.js` con `js/directo/mando.js`). Sin dar el comienzo, Datos sigue con su borrador y su botón de guardar.
+- **Qué se guarda:** `partido_directo` es el reloj y `partido_sucesos`, cada cosa que pasa. `aplicar_suceso()` la suma en `participaciones` (y la resta al borrarla), así que el resto de la app lee lo de siempre. `aplicar_reloj()`, al final, pone minutos y, si no es de liga, el resultado. Con el acta cargada, los goles, las tarjetas y los minutos son los suyos.
+- **Sin cobertura:** `encolar()` guarda cada operación en el `localStorage` (`cdv:directo:cola`) con su id ya puesto: mandarla dos veces no suma dos. Lo pendiente se ve ya sumado (`sucesosDe()`, `cuenta()`).
+- **Cómo llega a los demás:** `avisar_directo()` manda un aviso sin datos al canal público `directo`; cada móvil lee entonces las tablas (`leerDirecto()`). Sin conexión en tiempo real, se lee cada `DIRECTO.cada.sinAviso` segundos.
+- **La crónica** (`js/directo/momentos.js`) sale del acta y, de lo que el acta no trae (asistencias y minuto de las tarjetas), de lo apuntado. Si los goles con minuto no suman el resultado, la frase no cuenta remontadas.
+- **Avisos push:** `apuntar_aviso_directo()` pone en cola `directo_comienzo`, `directo_gol` y `directo_final`, y despierta a `enviar-push` con `espera`: sale unos segundos después, por si se deshace. `resumen_directo()` da el marcador de ese momento, o null si ya no hay nada que contar. No se avisa a quien apunta ni de lo que llega tarde. En cada móvil, el último sustituye al anterior.
+- **Un tipo nuevo de suceso:** en la regla de `partido_sucesos` y en `aplicar_suceso()` del SQL, y en `DIRECTO.sucesos`.
+
+### Valorar a los jugadores
+- **Cuándo se abre:** `valorar_abrir()`, la primera vez que alguien entra en la app sabiendo ya quién jugó (acta, o final del directo). El plazo y lo demás están en `valorar_reglas()`.
+- **Quién valora:** los convocados. `valorar()` reparte los compañeros al empezar, primero los que menos opiniones llevan, y `guardar_valoracion()` recibe todas las notas de una vez.
+- **Qué se guarda de un voto:** nada que lo una a su autor. `valoraciones_notas` lleva cuántas notas y cuánto suman, por partido, jugador y criterio; `valoraciones_hechas`, quién ha valorado, sin hora; el reparto se borra al enviar. Por eso un voto no se puede cambiar.
+- **Quién lo ve:** los gestores (`es_editor()`). Las tablas no las lee nadie desde la app: todo llega con `valoraciones()`. Poner notas propias es del cuerpo técnico: `valoraciones_tecnico()` mira si la cuenta del gestor está unida a uno. Cada uno ve las suyas; de las de los demás, la media, con el mismo mínimo.
+- **Las medias salen al cerrarse** y con un mínimo de notas. Antes, solo cuántos han valorado: si se vieran cambiar con cada voto, se sabría qué ha puesto el último.
+- **Límite:** quien administra Supabase puede ver quién ha valorado, las notas del cuerpo técnico con su nombre y, mirando las sumas antes y después de cada voto, deducirlo.
+- **Un criterio nuevo:** en `valorar_reglas()` y en `VALORACIONES.criterios`.
+
 ### Desafíos
 
 - **Las apuestas de la jornada están en la base de datos:** `apuestas_once`, `apuestas_pronostico`, `apuestas_reto` y `retos` (las preguntas). La app no lee esas tablas: todo llega con `desafios()`, que solo da las apuestas de los demás cuando ya hay resultado. Se guarda con `guardar_once()`, `guardar_pronostico()` y `guardar_reto()`, que comprueban la llave y la hora de cierre.
@@ -143,6 +168,7 @@ Los números azules del menú, del avatar y de las cajitas de la cuenta son lo q
 - **Cuándo se cierra y se resuelve cada uno:** el once se cierra el viernes a medianoche y los otros dos, a la hora de la convocatoria (`desafio_cierra()`). El once se resuelve a la hora del partido con los titulares y el capitán que han guardado los gestores en Alineación o, si aún no hay once, en cuanto los haya (`once_resueltos()`). Si nadie ha elegido capitán, vale el del acta. El pronóstico y el reto, con el acta, es decir, con los minutos de los titulares (`desafio_jugados()`).
 - **Las preguntas del reto** las crea `preparar_reto()` la primera vez que alguien abre Desafíos después del último partido con acta, y ya no cambian. Pregunta por asistencias o valoraciones solo si se vienen poniendo. Para añadir una: su clave en `preparar_reto()` y en `reto_resueltos()`, y su texto en `JUEGOS.reto.preguntas`.
 - **Los desafíos diarios salen de la fecha** (`azarDe()` en `js/juegos/base.js`), así que todos los móviles tienen el mismo sin preguntar a nadie. La partida se lleva en el `localStorage` (`cdv:juegos`) y, al acabar, `subirDiarios()` la manda con `guardar_diario()` a `partidas_diarias`; sin red, lo reintenta durante una semana. Vale la primera de cada día, y vuelve al móvil con `desafios()` si se estrena otro. Los puntos los cuenta el móvil y la base de datos no puede comprobar la partida: por eso tienen su propia clasificación (`diario()`) y no suman en la general.
+- **Avisos:** `avisar_desafios_push()` pone en cola `once_cierre` (6 horas antes del cierre, a quien no ha hecho su once) y `once_resultado` (cuando su once ya tiene puntos, nunca antes de la hora del partido). Solo de 9:00 a 22:00 y a los móviles de cada jugador con «Desafíos» activado. Los textos, en `avisos.json`.
 - **Para añadir un juego:** su entrada en `JUEGOS.lista` (`js/config.js`) con su bloque, sus reglas en `js/juegos/`, su pantalla en `js/vistas/`, su ruta en `RUTAS` y su dibujo en `imagen.js`. Si es una apuesta de la jornada, la pantalla usa `vistaApuesta()` y sus puntos entran en `desafio_puntos()`.
 - Las direcciones antiguas (`#/juegos…`) llevan a las nuevas (`#/desafios…`).
 
@@ -183,6 +209,8 @@ Las ventanas con campos se abren con `hoja()` de `js/ui.js`, que ya sube la vent
 
 **Inteligencia deportiva** (`js/vistas/inteligencia.js`) no pide datos propios: usa `estado`, `sesiones()` y `goles_partido`, la tabla con el minuto de cada gol, que rellena `sync-rffm` con `cargar_goles_rffm()`. Sin esa tabla, el ADN esconde lo que depende de los minutos. El simulador vive en memoria: ni la base de datos ni `localStorage`.
 
+**Previa del rival** (`#/partido/<id>/rival`; la ve todo el equipo, o solo los gestores con `PREVIA.jugadores: false`; `/previa` es la pestaña Partido de uno ya jugado). La tabla y los resultados del grupo ya están en `estado`. Las actas del rival (`liga_jugadores`, `liga_goles` y el dibujo, en `partidos_liga`) se piden al abrirla. Las guarda `sync-rffm` con `cargar_rivales_rffm()`: las de los `RIVALES` próximos rivales que falten y, durante `REPASO_DIAS`, las recién leídas otra vez, por si las corrigen. Presenta los partidos del rival con la forma de los nuestros para usar las mismas cuentas que Inteligencia deportiva. Las sanciones por tarjetas solo salen si están todas sus actas. El planteamiento sale de lo mismo que «Dónde hacerle daño» y «Con qué tener cuidado», con las frases de `PREVIA.plan`. El minuto de un cambio se deduce de los minutos del suplente. Los resultados inusuales comparan con la clasificación de antes de cada partido, rehecha con los resultados del grupo. La edad media de cada once (`edad_local`, `edad_visitante`) la calcula `sync-rffm` con las fichas de la RFFM y la guarda `cargar_edades_rffm()`; la de cada jugador rival no se guarda. Sin actas, enseña lo que sale de los resultados y lo dice.
+
 **Los permisos están en la base de datos**, no en la app:
 
 - **Leer:** cualquiera puede leer lo público. Las bajas, los entrenos y la disponibilidad, solo los gestores. Los borradores (convocatorias y eventos sin publicar), también.
@@ -200,7 +228,7 @@ Qué guarda cada tabla y cómo se relacionan está en el [manual](MANUAL.html#da
 ### Rendimiento
 
 - La portada está en el HTML, así que se ve antes de que cargue el JavaScript.
-- Las pantallas y sus estilos se descargan al usarlos, y el resto se precarga con la app ya abierta. Las que llevan `true` en el cuarto valor de `RUTAS` (`js/app.js`) no se precargan: Studio e Inteligencia deportiva, que son grandes y solo de gestores, se cargan al abrirlas.
+- Las pantallas y sus estilos se descargan al usarlos, y el resto se precarga con la app ya abierta. Las que llevan `true` en el cuarto valor de `RUTAS` (`js/app.js`) no se precargan, se cargan al abrirlas: Studio e Inteligencia deportiva, que son grandes y solo de gestores, y la Previa.
 - `index.html` pide por adelantado (`modulepreload`) lo que hace falta para Inicio, para no descargar los ficheros de uno en uno. Si Inicio empieza a usar un módulo nuevo, se añade ahí. `herramientas/comprobar.mjs` avisa si uno ya no existe.
 - `js/novedades.js` se carga después de abrir, cuando hay que mirar si queda algo por enseñar.
 - `sw.js` guarda todos los ficheros en el móvil: desde la segunda visita se abre sin esperar a la red.
@@ -229,6 +257,8 @@ Con cada subida a `main`, GitHub calcula la versión (`AAAA.MM.N`), la escribe e
 | `js/config.js`, `RECORTE` | Fotos de los jugadores sin su fondo. Ver «Las fotos de los jugadores, sin fondo» |
 | `js/config.js`, `SEDE` y `TIEMPO` | Campo del equipo (código de la RFFM, dirección y coordenadas) y previsión del tiempo. Ver «El tiempo» |
 | `js/config.js`, `WRAPPED` | «Tu temporada»: cuántos días sale, cuánto dura cada escena, cada edición (apagarla, fijar su día o su duración), las multas, las partículas de fondo, desde qué media es cada carta y los apodos. No necesita SQL |
+| `js/config.js`, `DIRECTO` | El partido en directo: apagarlo, cuándo se puede dar el comienzo, minutos de cada parte, cada cuánto se lee, color, celebración, textos, sucesos y frases de la crónica |
+| `js/config.js`, `VALORACIONES` | Valorar a los jugadores: apagarlo, nombres y preguntas de cada criterio, la escala, los textos de privacidad y cuándo se dice que alguien sube o baja. Los números, en `valorar_reglas()` |
 | `js/config.js`, `PRESENCIA` | El halo de quien está en la app: apagarlo, color, quién lo ve y cuánto dura al salir. Ver «Quién está en la app» |
 | `js/config.js`, `CHAT` | Los mensajes entre activos: dónde se ve quién está (`entrada`: `INICIO`, `CABECERA` o nada), si la ve también un gestor sin nombre (`gestorSinNombre`, solo para mirar), si llevan el nombre debajo (`nombres`), letras por mensaje y texto del aviso. Lo que manda (encendido, quién escribe, límites y mayores de edad) se cambia en la app. Ver «Mensajes entre activos» |
 | `js/config.js`, `PARTIDOS_DE` | Convocado, jugados, titular y porterías a cero, iguales para todos: nombres e iconos en el cromo, en «Participación» y en «Frente al equipo». Una portería a cero es un partido en el que jugó al menos `MINUTOS_A_CERO` y el equipo no encajó (`aCero()`, en `js/calculos.js`; la usan también «Tu temporada» e Inteligencia deportiva). El aviso al móvil del portero lleva sus minutos en `supabase/1_base_de_datos.sql` |

@@ -499,6 +499,7 @@ function cosas() {
     alguien && ['multas', 'multas', 'Multas', 'Nada por pagar', 'multas'],
     (yo || estado.usuario) && hayCuotas() && ['cuotas', 'cuotas', 'Cuotas', resumenCuotas(), 'cuotas'], // sin identificarse no se ven
     yo && hayRopa() && ['ropa', 'ropa', 'Ropa', (c => (!c.total ? 'Tus tallas' : c.tiene === c.total ? 'Todo entregado' : `${c.tiene} de ${c.total} entregadas`))(equipado(yo)), 'ropa'],
+    faltan.some(x => x.atajo === 'valorar') && ['valorar', 'valorar', 'Compañeros', '', 'valorar'],
   ].filter(Boolean);
   return lista.map(([clave, dibujo, titulo, resumen, ruta], i) => {
     const suyos = faltan.filter(x => (x.atajo ?? x.seccion) === clave), n = suyos.length;

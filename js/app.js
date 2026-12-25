@@ -27,6 +27,7 @@ import { vigilarVersion } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
 import { vigilarWrapped } from './wrapped.js';
 import { vigilarPresencia } from './presencia.js';
+import './directo/gol.js'; // el partido en directo: se pone al día solo y avisa de los goles
 import './activos.js'; // la tira de Inicio, los mensajes y su aviso
 import './avisos.js'; // botón de ajustes y alta de este móvil
 import { html, plantilla, icono, imgFoto, claveDe, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
@@ -45,7 +46,9 @@ const RUTAS = [
   [/^fotos$/, () => import('./vistas/fotos.js')],
   [/^partido\/([\w-]+)(?:\/(previa|asistencia|resumen))?$/, () => import('./vistas/partido.js')],
   [/^partido\/([\w-]+)\/alineacion$/, () => import('./vistas/alineacion.js')],
+  [/^partido\/([\w-]+)\/rival$/, () => import('./vistas/previa.js'), false, true],
   [/^partido\/([\w-]+)\/fotos$/, () => import('./vistas/fotos-partido.js')],
+  [/^partido\/([\w-]+)\/directo$/, () => import('./vistas/partido-directo.js')],
   [/^partido\/([\w-]+)\/datos$/, () => import('./vistas/apuntes.js')],
   [/^partido\/([\w-]+)\/convocatoria$/, () => import('./vistas/convocatoria.js')],
   [/^(?:partido\/([\w-]+)\/)?disponibilidad$/, () => import('./vistas/disponibilidad.js')],
@@ -64,6 +67,8 @@ const RUTAS = [
   [/^imagenes$/, () => import('./vistas/imagenes.js'), true, true],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
   [/^estadisticas\/inteligencia(?:\/(simulador|vestuario|adn))?$/, () => import('./vistas/inteligencia.js'), true, true],
+  [/^valorar$/, () => import('./vistas/valorar.js'), false, true],
+  [/^estadisticas\/valoraciones(?:\/(partido|jugador)\/([\w-]+))?$/, () => import('./vistas/valoraciones.js'), true, true],
   [/^eventos$/, () => import('./vistas/eventos.js')],
   [/^evento\/([\w-]+)$/, () => import('./vistas/evento.js')],
   // Entrenos. Para la plantilla: sus entrenos de la semana y la estrategia (js/vistas/vestuario.js y jugada.js).
@@ -360,7 +365,17 @@ function revisarEntrenos() {
   rutaActual = '';
   navegar();
 }
-alCambiar(() => { revisarEntrenos(); if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); });
+// Con el dedo puesto en algo se espera un momento: si se repintara justo entonces, ese toque se perdería.
+let bajado = 0, enEspera = 0;
+for (const [tipo, pon] of [['pointerdown', () => { bajado = performance.now(); }], ['click', () => { bajado = 0; }], ['pointercancel', () => { bajado = 0; }]]) addEventListener(tipo, pon, { capture: true, passive: true });
+function ponerAlDia() {
+  clearTimeout(enEspera);
+  if (bajado && performance.now() - bajado < 500) { enEspera = setTimeout(ponerAlDia, 60); return; }
+  revisarEntrenos();
+  if (vista?.sucio?.()) pintarMarco(); else pintar();
+  pintarMenu();
+}
+alCambiar(ponerAlDia);
 addEventListener('cdv:jugador', () => { if (vista?.sucio?.()) pintarMarco(); else pintar(); pintarMenu(); }); // «¿Quién eres?» desde la cuenta
 addEventListener('cdv:pantalla', async () => { // se gira la tablet o se estira la ventana
   if (!base || vista.sucio?.()) return pintarMenu();

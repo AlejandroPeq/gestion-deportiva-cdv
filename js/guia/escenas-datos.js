@@ -33,6 +33,22 @@ export function escenaOrigen() {
   { texto: 'Lo apuntado vale hasta que llega el acta de la RFFM', foto: 6, alto: 140 });
 }
 
+/** Un gestor apunta el gol en la banda y el otro móvil lo ve al momento. */
+export function escenaDirecto() {
+  const t = linea(9);
+  const caja = (x, titulo) => `<rect x="${x}" y="16" width="126" height="122" rx="16" fill="${SUP}"/><text x="${x + 14}" y="36" font-size="11" fill="${SUAVE}">${titulo}</text>`;
+  const banda = `${caja(14, 'En la banda')}${balon(36, 58)}<text x="48" y="62" font-size="11.5" fill="${BLANCO}">Goles</text>
+    <rect x="24" y="78" width="106" height="28" rx="14" fill="${SUP3}"/><circle cx="39" cy="92" r="9" ${AZUL}/><text x="54" y="96" font-size="11.5" fill="${BLANCO}">Alex</text>
+    <text x="118" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="${BLANCO}">${entre(t, 0, 2.6)}0</text><text x="118" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="${BLANCO}" opacity="0">${entre(t, 2.6, 9)}1</text>
+    <circle cx="77" cy="92" r="16" fill="#fff" fill-opacity=".35" opacity="0">${t.anim('opacity', [[1.9, 0], [2.4, 1], [2.9, 0]])}</circle>`;
+  const viaje = [0, 1].map(i => `<circle cx="146" cy="77" r="4" ${CIELO} opacity="0">${t.anim('opacity', [[2.7 + i * .3, 0], [2.8 + i * .3, 1], [3.4 + i * .3, 1], [3.5 + i * .3, 0]])}${t.mover([[2.7 + i * .3, [0, 0]], [3.5 + i * .3, [28, 0]]])}</circle>`).join('');
+  const casa = `${caja(180, 'En casa')}<circle cx="196" cy="56" r="4" fill="var(--pd-vivo, #ff3d45)">${t.anim('opacity', [[0, 1], [1, .3], [2, 1], [3, .3], [4, 1], [5, .3], [6, 1], [7, .3], [8, 1]])}</circle><text x="206" y="60" font-size="11" fill="${BLANCO}">En directo</text>
+    <text x="243" y="100" text-anchor="middle" font-size="30" font-weight="600" fill="${BLANCO}">${entre(t, 0, 3.6)}0-0</text><text x="243" y="100" text-anchor="middle" font-size="30" font-weight="600" fill="${BLANCO}" opacity="0">${entre(t, 5.4, 9)}1-0</text>
+    <text x="243" y="122" text-anchor="middle" font-size="10.5" fill="${SUAVE}" opacity="0">${t.ver(5.6)}Alex 34′</text>
+    <g opacity="0">${t.anim('opacity', [[3.5, 0], [3.7, 1], [5.2, 1], [5.4, 0]])}<rect x="180" y="16" width="126" height="122" rx="16" ${AZUL}/><text x="243" y="88" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">¡Gol!</text></g>`;
+  return lamina(ciclo(t, banda + viaje + casa), { texto: 'Lo que se apunta en la banda se ve al momento en los demás móviles', foto: 6.5, alto: 154 });
+}
+
 /** La consulta a la RFFM llega a la app y a todos los móviles. */
 export function escenaActualizacion() {
   const t = linea(8);

@@ -12,6 +12,8 @@ import { tarjetaCumple } from '../cumples.js';
 import { tarjetaWrapped } from '../wrapped.js';
 import { planEquipo } from '../vistas/inicio.js';
 import { tiraActivos } from '../activos.js';
+import { tarjetaVivo } from '../directo/piezas.js';
+import { tarjetaValorar } from '../valorar/inicio.js';
 import { tarjetaReto } from '../juegos/inicio.js';
 import { panel, cifras, chip, persona } from './piezas.js';
 
@@ -63,14 +65,14 @@ export default base => ({
     const activos = estado.jugadores.filter(j => j.activo).sort(porPlantilla), conRespuestas = sig && verTodos() && admite(sig);
     const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length || (conRespuestas && respuestaDe(sig, j.id)?.estado === 'NO')) : [];
     const deben = deudas(), entreno = tarjetaEntreno(), semana = tarjetaSemana(), evento = planEquipo(), cumple = tarjetaCumple();
-    const despues = ps.filter(p => sig && p !== sig && p.estado === 'PROGRAMADO' && p.fecha > sig.fecha), agenda = [tarjetaWrapped(), cumple, entreno, semana, evento].filter(x => String(x)), gestor = estado.esEditor && sig;
+    const despues = ps.filter(p => sig && p !== sig && p.estado === 'PROGRAMADO' && p.fecha > sig.fecha), agenda = [tarjetaWrapped(), tarjetaValorar(), cumple, entreno, semana, evento].filter(x => String(x)), gestor = estado.esEditor && sig;
     const top = campo => estadisticas(estado, oficiales(ps)).filter(s => s.jugador && s[campo] > 0).sort((x, y) => y[campo] - x[campo]).slice(0, 6);
     const goleadores = top('goles'), dif = b.gf - b.gc;
     const local = deLiga(hechos).filter(p => p.local_visitante === 'LOCAL'), visita = deLiga(hechos).filter(p => p.local_visitante !== 'LOCAL');
     const enCorto = xs => ['V', 'E', 'D'].map(r => `${xs.filter(p => resultado(p) === r).length}${r}`).join(' · ');
     return html`<header class="m-cabeza m-saludo"><div class="m-titulo"><h1>${yo ? `Hola, ${aliasCorto(yo)}` : 'Hola'}</h1><p>${diaLargo(new Date().toISOString())}</p></div>${tiraActivos()}</header>
       <div class="m-inicio ${!gestor && 'equipo'}">
-        ${siguiente(sig)}
+        ${tarjetaVivo('m-panel m-proximo') || siguiente(sig)}
         ${gestor && panel({ titulo: 'Para preparar', clase: 'preparar' }, preparar(sig))}
         ${agenda.length > 0 ? panel({ titulo: 'Lo que viene', clase: 'agenda' }, html`<div class="m-agenda">${agenda}${tarjetaReto()}</div>${agenda.length < 3 && html`<ul class="m-filas">${despues.slice(0, 3 - agenda.length).map(jugado)}</ul>`}`)
           : panel({ titulo: 'Casa y fuera', ruta: 'estadisticas', enlace: 'Datos', clase: 'agenda' }, html`<ul class="m-filas"><li><div class="m-fila"><span><strong>En casa</strong><small>${plural(local.length, 'partido')}</small></span>${chip(enCorto(local))}</div></li><li><div class="m-fila"><span><strong>Fuera</strong><small>${plural(visita.length, 'partido')}</small></span>${chip(enCorto(visita))}</div></li></ul><div class="m-agenda">${tarjetaReto()}</div>`)}

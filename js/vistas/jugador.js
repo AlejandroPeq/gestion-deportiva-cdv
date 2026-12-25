@@ -1,3 +1,4 @@
+import { enlaceJugador } from '../valorar/inicio.js';
 import { estado, jugador, esTecnico } from '../datos.js';
 import { oficiales, demarcacion, edad, estadisticas, partidosTemporada, jugados, resultado, multasTemporada, recientes, bloquea, participacionesDe, bajasVigentes, bajaEn, MOTIVOS_BAJA, APUNTES, dorsalesActas, expulsado, proximasSanciones, cicloAmarillas, esPortero, encajadosDe } from '../calculos.js';
 import { html, icono, alias, vacio, dia, diaISO, plural } from '../ui.js';
@@ -166,6 +167,7 @@ export default {
             ['bajas', 'Bajas', estado.esEditor && (!j.juvenil || bajas.length > 0) && html`<section><header class="titulo-seccion"><h2>Disponibilidad</h2><button type="button" class="boton mini" data-accion="nueva-baja" data-jugador="${j.id}">Apuntar baja</button></header>
             ${bajas.length ? html`<ul class="lista">${bajas.map(filaBaja)}</ul>` : html`<p class="nota">Disponible. Si se lesiona o no puede venir, apúntalo aquí y la app avisará al convocar.</p>`}
             </section>${filaMovil(id)}`]] })}
+          ${enlaceJugador(id)}
         </div>
       </div>`;
   },

@@ -43,6 +43,9 @@ const COLUMNAS = {
   // El minuto de cada gol, nuestro y del rival, de las actas
   goles_partido: 'id,partido_id,a_favor,orden,minuto,jugador_id,tipo',
   partido_asistencia: 'id,partido_id,jugador_id,tecnico_id,estado,motivo,tarde',
+  // El partido en directo: su reloj y cada suceso con su minuto (js/directo.js)
+  partido_directo: 'partido_id,inicio_1,fin_1,inicio_2,fin_2,parte',
+  partido_sucesos: 'id,partido_id,tipo,parte,minuto,jugador_id,otro_id,cuando',
   // Cuotas
   cuotas: 'id,concepto,importe,fecha',
   cuota_pagos: 'id,cuota_id,jugador_id,importe,pagado,fecha_pago',
@@ -60,7 +63,7 @@ const COLUMNAS = {
   ropa_personal_lineas: 'id,personal_id,tipo,nombre,talla,cantidad,dorsal,precio',
 };
 // Clave de cada tabla (las de la RFFM sin id usan el código de la RFFM).
-const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'reclamado_at', editores: 'vinculado_at', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo' };
+const CLAVE = { campos: 'rffm_codigo', convocatoria_lecturas: 'partido_id', jugador_moviles: 'reclamado_at', editores: 'vinculado_at', ropa_tallas: 'jugador_id', club_votos: 'idea_id', ropa_precios: 'tipo', partido_directo: 'partido_id' };
 const clave = t => CLAVE[t] ?? 'id';
 // Datos privados: solo los leen los gestores, y a los demás ni se les piden.
 const DE_GESTORES = new Set(['bajas', 'disponibilidad', 'partido_asistencia']);
@@ -180,6 +183,7 @@ async function supabase() {
   return cliente;
 }
 
+let porComprobar = false; // no se ha podido preguntar si es gestor (sin red): se repite al volver
 async function comprobarEditor() {
   const antes = estado.esEditor;
   if (estado.usuario) {
@@ -188,6 +192,7 @@ async function comprobarEditor() {
     // Una base de datos sin las cuentas unidas: los gestores siguen con la llave del móvil, como los demás.
     if (error?.code === 'PGRST202') ({ data, error } = await cliente.rpc('es_editor'));
     if (quien !== estado.usuario?.id) return; // ha salido mientras tanto
+    porComprobar = !!error;
     if (!error) {
       estado.esEditor = !!data;
       ponerCuenta(cuenta ? deCuenta(cuenta) : null);
@@ -221,7 +226,7 @@ function traducir(e, tabla) {
 export async function pedir(tabla, consulta) {
   let r;
   try { r = await consulta((await supabase()).from(tabla)); } catch (e) { r = { error: e }; }
-  if (r.error) throw new Error(traducir(r.error, tabla));
+  if (r.error) throw Object.assign(new Error(traducir(r.error, tabla)), { codigo: r.error.code });
   return r.data;
 }
 
@@ -410,7 +415,7 @@ async function leerTodo() {
     avisar();
   }
 }
-export const refrescar = () => enCurso ??= leerTodo().finally(() => { enCurso = null; });
+export const refrescar = () => enCurso ??= Promise.resolve(porComprobar && navigator.onLine && comprobarEditor()).then(leerTodo).finally(() => { enCurso = null; });
 export const refrescarSiToca = () => { if (Date.now() - ultima > 60_000) refrescar(); };
 
 // ---- Escritura --------------------------------------------------------------
@@ -478,6 +483,37 @@ export async function eliminarPartido(p) {
   aplicar('participaciones', [], (await pedir('participaciones', t => t.delete().eq('partido_id', p.id).select('id'))).map(x => x.id));
   await eliminar('partidos', p.id);
   vaciarFotosPartido(p.id).catch(e => console.warn('Fotos del partido sin borrar', e));
+}
+
+// ---- El partido en directo (js/directo.js) ----------------------------------
+/** Lee solo lo que cambia mientras se juega un partido. Repinta si trae algo nuevo. */
+export async function leerDirecto(id) {
+  const de = (tabla, clave = 'partido_id') => pedir(tabla, t => t.select(COLUMNAS[tabla]).eq(clave, id));
+  const TABLAS_VIVAS = { partido_directo: 'partido_id', partido_sucesos: 'partido_id', participaciones: 'partido_id', partidos: 'id' };
+  let antes, leidas;
+  do { // si mientras tanto se ha guardado algo, lo leído puede ser anterior
+    antes = escrituras;
+    leidas = await Promise.all(Object.entries(TABLAS_VIVAS).map(([t, c]) => de(t, c)));
+  } while (antes !== escrituras);
+  const orden = (t, filas) => JSON.stringify([...filas].sort((a, b) => (a[clave(t)] < b[clave(t)] ? -1 : 1)));
+  let cambia = false;
+  Object.entries(TABLAS_VIVAS).forEach(([t, c], i) => {
+    if (orden(t, estado[t].filter(f => f[c] === id)) === orden(t, leidas[i])) return;
+    cambia = true;
+    estado[t] = estado[t].filter(f => f[c] !== id).concat(leidas[i]);
+  });
+  if (!cambia) return;
+  escrituras++; // una lectura completa que estuviera a medias se repite
+  guardarCache();
+  avisar();
+}
+/** Manda una operación de la cola del directo. Repetirla no hace nada: se puede reintentar sin miedo. */
+export function mandarDirecto({ op, fila }) {
+  if (op === 'reloj') return pedir('partido_directo', t => t.upsert(fila, { onConflict: 'partido_id' }));
+  if (op === 'sin-reloj') return pedir('partido_directo', t => t.delete().eq('partido_id', fila.partido_id));
+  if (op === 'poner') return pedir('partido_sucesos', t => t.upsert(fila, { onConflict: 'id', ignoreDuplicates: true }));
+  if (op === 'quitar') return pedir('partido_sucesos', t => t.delete().eq('id', fila.id));
+  return pedir('partido_sucesos', t => t.update({ minuto: fila.minuto }).eq('id', fila.id));
 }
 
 /** El jugador confirma que ha leído la convocatoria publicada. */

@@ -33,6 +33,7 @@ Arriba salen los compañeros que tienen la app abierta. Los mayores de edad conf
 - Los gestores ven cada partido en tres pestañas, como los entrenos: Partido, Asistencia y Resumen.
 - Con la convocatoria publicada, los gestores pasan lista en el partido igual que en un entreno: retrasos, ausencias, motivos y sus multas, con los importes de partido. En los dos, el cuerpo técnico va al final de la lista, con sus multas.
 - El detalle de cada partido incluye el rival, el campo, el marcador y la alineación sobre el terreno de juego, con los goles, asistencias y tarjetas de cada jugador del once.
+- **Previa del rival**: en cada partido de liga, cómo llega el rival, dónde hacerle daño, con qué tener cuidado, cuándo marca y encaja, sus goleadores, su once más habitual, su edad media y cómo plantear el partido. Al detalle: en su campo y fuera, según contra quién, el descanso, los cambios, la plantilla, los rivales comunes y los resultados inusuales. Con informe en PDF. Sale de las actas de la RFFM.
 - Los partidos de liga llegan de la RFFM. Los gestores pueden crear además amistosos y partidos de copa, con su convocatoria, alineación, datos y resultado, y editarlos o eliminarlos. La sincronización no los toca.
 - En los de liga, los gestores pueden corregir la fecha, la hora, el campo y su dirección. Lo suyo manda sobre la RFFM hasta que vuelvan a los datos oficiales.
 - Los amistosos llevan su etiqueta y no cuentan para los puntos ni para las estadísticas de los jugadores: se consultan aparte, en Datos.
@@ -70,6 +71,12 @@ La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las
 
 ### Club: Studio (solo gestores)
 Carteles para redes: el once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. La app recorta a la persona de la foto en el propio móvil, y las fotos que se suben no se guardan. Los diseños son los ficheros de `resources/carteles`, y su [LEEME](resources/carteles/LEEME.md) explica cómo añadir otros.
+
+### Partido en directo
+Un gestor da el comienzo en Datos y apunta desde la banda goles, cambios y tarjetas, también sin cobertura. Los demás lo siguen al momento con «Seguir en directo»: marcador, minuto a minuto, quién está en el campo y números. Al terminar queda la crónica en la ficha del partido.
+
+### Valorar a los jugadores
+Después de cada partido, cada convocado pone nota a unos pocos compañeros en criterios fijos, distintos para los porteros. Los resultados solo los ven los gestores, con la evolución de cada jugador; los que son del cuerpo técnico ponen además su propia nota. No se guarda qué ha puesto cada uno. Los números están en `valorar_reglas()` (`supabase/1_base_de_datos.sql`) y los textos en `VALORACIONES` (`js/config.js`).
 
 ### Desafíos
 Juegos con los datos del equipo. Cada uno acaba con una imagen para compartir, en publicación y en historia.
@@ -119,6 +126,8 @@ Cada persona elige en su móvil qué avisos quiere recibir:
 - Convocatoria publicada o modificada, recordatorio si falta confirmarla y petición de disponibilidad antes del partido.
 - Recordatorio antes de la hora de la convocatoria.
 - Comidas y eventos: plan nuevo, si falta responder o votar, qué se ha decidido y recordatorio el mismo día.
+- Partido en directo: cuando empieza, cada gol y el resultado final.
+- Desafíos: si falta poner el once antes del cierre y los puntos cuando ya se sabe el del míster.
 - Avisos personales: multas, cuotas, sanción por amarillas y logros.
 
 ## De dónde salen los datos

@@ -328,6 +328,70 @@ export const CHAT = {
 export const MES_INICIO_TEMPORADA = 7;
 /** Horas desde el inicio en que un partido sigue siendo el actual en la portada de Inicio. */
 export const HORAS_PARTIDO = 3;
+// ---- El partido en directo ------------------------------------------------------------------
+// Un gestor da el comienzo en Datos y apunta desde la banda; los demás lo siguen al momento con «Seguir en directo» (js/directo.js).
+//   activo    con false no sale en ningún sitio y Datos funciona como antes
+//   antes     minutos antes de la hora en que el gestor ya puede dar el comienzo
+//   parte     minutos de cada parte
+//   horas     si nadie da el final, deja de salir en directo a las tantas horas de empezar
+//   cada      segundos entre lecturas: con el aviso inmediato de Supabase funcionando y sin él
+//   color     el del punto de «En directo»
+//   gol       cuánto dura la celebración, en segundos; 0 la quita
+//   sucesos   cómo se cuenta cada cosa: { icono (de js/ui.js) o tarjeta, texto con {j} (el jugador), {o} (el otro) y {rival}, menor }.
+//             Los `menor` salen en directo, más discretos, y no en la crónica
+export const DIRECTO = {
+  activo: true,
+  antes: 30,
+  parte: 45,
+  horas: 4,
+  cada: { conAviso: 60, sinAviso: 15 },
+  color: MARCA.acento,
+  gol: 3.2,
+  sucesos: {
+    goles: { icono: 'gol', texto: 'Gol de {j}', detalle: 'Asistencia de {o}' },
+    propia: { icono: 'gol', texto: 'Gol en propia puerta del rival' },
+    gol_rival: { icono: 'gol', texto: 'Gol de {rival}' },
+    amarillas: { tarjeta: 'amarilla', texto: 'Amarilla a {j}' },
+    segunda: { tarjeta: 'roja', texto: 'Segunda amarilla a {j}', detalle: 'Expulsado' },
+    roja: { tarjeta: 'roja', texto: 'Roja a {j}', detalle: 'Expulsado' },
+    cambio: { icono: 'relevo', texto: 'Entra {o}', detalle: 'Sale {j}' },
+    asistencias: { icono: 'asistencia', texto: 'Asistencia de {j}', menor: true },
+    disparos: { icono: 'apuerta', texto: 'Disparo a puerta de {j}', menor: true },
+    disparos_fuera: { icono: 'fuera', texto: 'Disparo fuera de {j}', menor: true },
+    corners: { icono: 'corner', texto: 'Córner de {j}', menor: true },
+    saques_puerta: { icono: 'saque', texto: 'Saque de puerta de {j}', menor: true },
+    faltas: { icono: 'silbato', texto: 'Falta de {j}', menor: true },
+    fueras_juego: { icono: 'banderin', texto: 'Fuera de juego de {j}', menor: true },
+  },
+  textos: {
+    vivo: 'En directo',
+    seguir: ['Seguir en directo', 'Goles, cambios y tarjetas, al momento'],
+    comienzo: ['Dar el comienzo', 'Quien no ha ido lo seguirá desde la app'],
+    fases: { PRIMERA: '1.ª parte', DESCANSO: 'Descanso', SEGUNDA: '2.ª parte', FINAL: 'Final' },
+    hitos: { inicio_1: 'Comienza el partido', fin_1: 'Descanso', inicio_2: 'Comienza la segunda parte', fin_2: 'Final del partido' },
+    pestanas: { minuto: 'Minuto a minuto', campo: 'En el campo', datos: 'Datos' },
+    sinNadaAun: 'El balón ya rueda. Aquí irá saliendo todo lo que pase.',
+    sinEmpezar: ['Aún no ha empezado', 'En cuanto un gestor dé el comienzo, se verá aquí al momento.'],
+    provisional: 'Provisional, hasta que llegue el acta',
+    gol: '¡Gol!',
+    cronica: 'Crónica',
+    menores: 'Ver también disparos, córners y faltas',
+  },
+  // La frase que abre la crónica: sale la primera que se cumpla. {m} es el marcador; {j}, el autor del gol que decide, y {t}, su minuto.
+  cronica: {
+    remontada: 'Remontada: {m}, después de ir por detrás.',
+    agonico: 'Victoria por {m} con un gol de {j} en el {t}.',
+    victoria: 'Victoria por {m}.',
+    igualada: 'Empate a {n}, después de ir por detrás.',
+    escapado: 'Empate a {n}. Llegamos a ir por delante.',
+    empate: 'Empate a {n}.',
+    remontados: 'Derrota por {m}, después de ir por delante.',
+    derrota: 'Derrota por {m}.',
+    agonicoDesde: 85, // minuto desde el que un gol decisivo se destaca
+    porteria: 'Portería a cero.',
+    goles: 'Goles de {g}.',
+  },
+};
 /** Días antes del partido en que la app empieza a pedir a cada jugador si puede ir. */
 export const DIAS_DISPONIBILIDAD = 7;
 /** Tarjeta de Inicio con el próximo entreno. Lleva a su detalle y, a quien no ha dicho si va, se lo pide ahí mismo. */
@@ -999,6 +1063,92 @@ export const INTELIGENCIA = {
     },
     niveles: [[80, 'Vestuario muy unido'], [65, 'Buen compromiso'], [50, 'Hay margen de mejora'], [0, 'Hace falta hablarlo']], // desde qué índice
   },
+};
+
+// ---- La previa del rival ------------------------------------------------------------
+// El botón «Previa» de un partido de liga por jugar: js/vistas/previa.js, y su PDF en js/previa/hoja.js.
+// Cuántos partidos hacen falta para opinar, los tramos y los tercios del grupo son los de INTELIGENCIA.
+// De cuántos rivales se leen las actas se decide en supabase/functions/sync-rffm (RIVALES).
+export const PREVIA = {
+  activa: true,               // con false, el botón no sale
+  jugadores: true,            // con false, el botón solo les sale a los gestores (las actas de los rivales las sigue pudiendo leer cualquiera)
+  boton: 'Previa', entrada: 'Cómo llega el rival y dónde hacerle daño', textoBoton: 'Previa: cómo llega el rival y dónde hacerle daño',
+  ultimos: 5,                 // partidos que se miran como «los últimos»
+  claves: 4,                  // cuántas salen, como mucho, en cada lista
+  relleno: 3,                 // si salen menos, se completa con lo que tiene por debajo (o por encima) de la mitad del grupo, dicho así
+  goleadores: 5,              // cuántos goleadores salen
+  desvios: 2,                 // cuánto tiene que destacar un tramo sobre los demás para decirlo: más alto, más prudente
+  mitad: { dano: 'En la mitad de abajo del grupo', cuidado: 'En la mitad de arriba del grupo' },
+  goleador: { goles: 4, parte: 0.3 }, // desde cuántos goles, y desde qué parte de los del equipo, uno es un peligro aparte
+  ventaja: { partidos: 4, seguro: 2.25, escapa: 1.25, remonta: 1.3, hundido: 0.5 }, // puntos por partido al marcar primero y al encajar primero
+  expulsiones: 3,             // partidos acabados con uno menos desde los que se dice
+  fijo: 0.8,                  // en qué parte de los últimos partidos tiene que ser titular uno para llamarle fijo
+  penaltis: 3,                // goles de penalti desde los que se avisa
+  cambios: { cortes: [46, 60, 75], entran: 5, goles: 3 }, // en qué minutos se parten los cambios, cuántos suplentes salen y desde cuántos goles del banquillo se avisa
+  // Resultados inusuales: puestos de diferencia para que ganar o perder sea raro (y cuántos más si empató), jornadas desde las que vale la
+  // clasificación de ese momento, y cuánto se tiene que salir de lo suyo una goleada (desvíos y goles de diferencia). `salen`: cuántos, como mucho.
+  raros: { puestos: 5, empate: 2, jornadas: 3, desvios: 2, goles: 4, salen: 5 },
+  planes: 4,                  // cuántas ideas salen en el planteamiento
+  titulos: { dano: 'Dónde hacerle daño', cuidado: 'Con qué tener cuidado', plan: 'Cómo plantear el partido', detalle: 'Al detalle' },
+  // Qué se propone según lo que sale en los datos. Debajo va siempre el dato. {nombre}: el jugador o los minutos.
+  plan: {
+    primerGol: 'Buscad el primer gol', noEncajar: 'Que no marque primero', insiste: 'Si marca antes, insistid', noRelajarse: 'No os relajéis con ventaja',
+    encajaInicio: 'Salid a por él desde el principio', encajaDescanso: 'Apretad al volver del descanso', encajaFinal: 'Guardad piernas para el final', encajaTramo: 'Apretad {nombre}',
+    marcaInicio: 'Entrad concentrados', marcaDescanso: 'Atentos al volver del descanso', marcaFinal: 'Cerrad bien el final', marcaTramo: 'Atentos {nombre}',
+    goleador: 'Vigilad a {nombre}', junta: 'Juntad las líneas', paciencia: 'Tened paciencia', ataca: 'Atacad sin miedo', cierra: 'No lo dejéis para el final', aguanta: 'Llegad vivos al final',
+    calma: 'Jugad con calma', banquillo: 'Cuidado con sus cambios', penaltis: 'Cuidado dentro del área', bajas: 'Aprovechad sus bajas',
+  },
+  espera: 8,                  // segundos que se esperan las actas del rival antes de abrir la previa solo con los resultados
+  tarda: 'Sus actas están tardando en llegar. Lo demás ya se puede ver.',
+  sin: { dano: 'Con los datos de ahora no se le ve un punto débil claro.', cuidado: 'Con los datos de ahora no destaca en nada sobre el resto del grupo.' },
+  // Qué se dice de él según su puesto en el grupo: [si está en el primer tercio, si está en el último].
+  facetas: {
+    ataque: ['Marca mucho', 'Le cuesta marcar'], defensa: ['Encaja poco', 'Encaja mucho'],
+    casa: ['Fuerte en su campo', 'Flojo en su campo'], fuera: ['Fuerte fuera de casa', 'Flojo fuera de casa'],
+    cero: ['Deja muchas veces la portería a cero', 'Casi siempre encaja'], seco: ['Marca casi siempre', 'Se queda muchas veces sin marcar'],
+    alta: ['Crece contra los de arriba', 'Sufre contra los de arriba'], resto: ['Fiable contra los que no están arriba', 'Se deja puntos con los que no están arriba'],
+    igualados: ['Saca adelante los partidos igualados', 'Se le escapan los partidos igualados'], forma: ['Llega en buen momento', 'Llega en mal momento'],
+  },
+  identidades: { // la frase de la cabecera, según su puesto en ataque y en defensa y cuándo marca
+    COMPLETO: 'De los mejores del grupo, atrás y arriba', CERROJO: 'Cuesta hacerle un gol', VENDAVAL: 'Su fuerte es el ataque',
+    FONDISTA: 'Va a más según avanza el partido', MADRUGADOR: 'Hace daño en las primeras partes', EQUILIBRIO: 'Un rival equilibrado', OBRAS: 'Sufre atrás y le cuesta marcar',
+  },
+};
+
+// ---- Valorar a los jugadores -----------------------------------------------------
+/**
+ * Tras un partido, cada convocado valora a unos compañeros y el cuerpo técnico a los que quiera. Los resultados solo los ven los gestores.
+ * A cuántos valora cada uno, cuántas notas hacen falta para enseñar una media, cuánto dura abierta y qué criterios hay lo decide la base de datos: valorar_reglas(), en supabase/1_base_de_datos.sql. Un criterio nuevo se añade allí y aquí.
+ */
+export const VALORACIONES = {
+  activa: true,
+  pestana: 'Valoraciones', pestanaMovil: 'Notas', // su pestaña en Datos
+  escala: ['Muy flojo', 'Flojo', 'Normal', 'Bien', 'Muy bien'], // del 1 al 5
+  // Cada criterio: [nombre, qué se pregunta, nombre corto para las tablas]
+  criterios: {
+    defensa: ['Defensa', 'Marcas, robos y ayudas'],
+    ataque: ['Ataque', 'Desmarques, pases y ocasiones'],
+    decisiones: ['Decisiones', 'Elegir bien con y sin balón', 'Decis.'],
+    esfuerzo: ['Esfuerzo', 'Correr, volver y no rendirse'],
+    actitud: ['Actitud', 'Ánimo y respeto con el equipo'],
+    paradas: ['Paradas', 'Reflejos y colocación'],
+    aereo: ['Juego aéreo', 'Salidas y balones altos', 'Aéreo'],
+    pie: ['Juego con el pie', 'Pases y salida de balón', 'Pie'],
+  },
+  // {rival}, {cuando}, {n}: el rival, hasta cuándo y cuántos compañeros.
+  tarjeta: { titulo: 'Valora a tus compañeros', texto: 'Contra {rival} · {cuando}', boton: 'Valorar' },
+  staff: { titulo: 'Valora el partido', ficha: 'Lo que opinan el vestuario y el cuerpo técnico' }, // la misma tarjeta, para el cuerpo técnico, y el acceso desde la ficha de un jugador
+  privacidad: [
+    ['ojo', 'Lo ven solo los gestores del equipo', 'La media de cada jugador. Los demás no ven ninguna, ni siquiera la suya.'],
+    ['candado', 'Sin tu nombre', 'La app guarda que has valorado, pero no qué nota has puesto a cada uno.'],
+    ['hecho', 'No se puede cambiar', 'Como no se guarda quién puso cada nota, al enviarlas ya son definitivas.'],
+  ],
+  entrada: 'Te han tocado {n} compañeros. Piensa solo en este partido. Si no has visto algo, déjalo en blanco.',
+  gracias: ['Gracias', 'Tus notas ya cuentan en la media.'],
+  dias: 10, // la app pregunta si hay algo que valorar solo a quien ha estado convocado en estos días
+  cambia: 0.5, // cuánto tiene que variar la nota de los últimos partidos para decir que sube o baja
+  curva: 12, // cuántos partidos caben en la gráfica de cada jugador
+  ultimos: 3,  // cuántos partidos son «los últimos»
 };
 
 // ---- Orden de las listas ----------------------------------------------------------

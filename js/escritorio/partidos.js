@@ -3,7 +3,7 @@
 import { estado, config, jugador } from '../datos.js';
 import { partidosTemporada, balance, jugados, deLiga, proximo, resultado, participacionesDe } from '../calculos.js';
 import { html, vacio, dia, hora, aFecha, aliasCorto, fichas, plural } from '../ui.js';
-import { flotante, nombreEquipo, equipos, marcaResultado, tipoPartido, racha, tablaLiga } from '../vistas/comunes.js';
+import { flotante, nombreEquipo, equipos, marcaResultado, tipoPartido, racha, tablaLiga, chapaVivo } from '../vistas/comunes.js';
 import { jornadas, accionesJornadas, centrarJornada } from '../vistas/jornadas.js';
 import { MESES, mes, mesInicial, otroMes, evolucion } from '../vistas/temporada.js';
 import { faltaEn } from '../pendientes.js';
@@ -26,7 +26,7 @@ export function listaPartidos(actual) {
     antes = m;
     return html`${cambia && html`<h3>${m}</h3>`}<a class="m-fila partido" href="#/partido/${p.id}" ${p.id === actual && html`aria-current="true"`}><span class="m-dia"><b>${n}</b>${p.jornada ? `J${p.jornada}` : ''}</span>
       <span><strong>${nombreEquipo(p.rival)}</strong><small>${aviso ? html`<span class="texto-aviso">${aviso}</span>` : html`${tipoPartido(p)}${donde(p)}`}</small></span>
-      ${p.estado === 'JUGADO' ? html`<b class="m-marcador">${marcador(p)}</b>${marcaResultado(p)}` : html`<span class="m-chip">${p.estado === 'APLAZADO' ? 'Aplazado' : hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha)}</span>`}</a>`;
+      ${p.estado === 'JUGADO' ? html`<b class="m-marcador">${marcador(p)}</b>${marcaResultado(p)}` : chapaVivo(p) || html`<span class="m-chip">${p.estado === 'APLAZADO' ? 'Aplazado' : hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha)}</span>`}</a>`;
   });
 }
 

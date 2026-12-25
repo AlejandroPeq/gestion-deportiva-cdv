@@ -6,6 +6,8 @@ import { meFalta, deLaSemana, partidosAbiertos } from './disponibilidad.js';
 import { faltas } from './eventos/calculos.js';
 import { hayCuotas, pendientesDe } from './cuotas/calculos.js';
 import { pendientesRopa } from './ropa/calculos.js';
+import { cargarMia, porValorar } from './valorar/datos.js';
+import { VALORACIONES } from './config.js';
 import { pideLectura, lecturas } from './vistas/lecturas.js';
 
 const deEventos = id => estado.eventos.map(e => [e, faltas(e, id)]).filter(([, f]) => f.length).map(([e, f]) => ({ seccion: 'eventos', texto: f.join(' · '), ruta: `evento/${e.id}` }));
@@ -26,6 +28,9 @@ export function pendientes() {
     }
   }
   if (meFalta()) { const p = deLaSemana(); lista.push({ seccion: 'partidos', atajo: 'disponibilidad', texto: 'Di si puedes ir', ruta: `partido/${p.id}`, partido: p.id }); }
+  cargarMia();
+  const v = porValorar();
+  if (v) lista.push({ seccion: 'partidos', atajo: 'valorar', texto: VALORACIONES.tarjeta.titulo, ruta: 'valorar', partido: v.partido });
   lista.push(...deEventos(yo.id), ...deMultas(yo.id));
   if (hayCuotas()) for (const c of pendientesDe(yo.id)) lista.push({ seccion: 'cuotas', texto: `Cuota por pagar: ${c.cuota.concepto}`, ruta: 'cuotas' });
   lista.push(...pendientesRopa(yo.id)); // tallas por elegir y ropa por recoger

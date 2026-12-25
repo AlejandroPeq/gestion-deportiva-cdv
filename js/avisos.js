@@ -1,7 +1,7 @@
 // Avisos push: alta, preferencias y baja de este móvil.
 // El envío está en supabase/functions/enviar-push y en las funciones avisos_* de la base de datos.
 import { estado, alCambiar, refrescar, rpc, rpcLlave, quienEs, esTecnico } from './datos.js';
-import { SUPABASE_URL } from './config.js';
+import { SUPABASE_URL, DIRECTO } from './config.js';
 import { html, hoja, plantilla, mensaje } from './ui.js';
 import { miPersona, ponerJugador, campoJugador, montarJugador, revisarEleccion, pinesDe, avisoUnaVez, unido } from './identidad.js';
 
@@ -11,10 +11,12 @@ const TIPOS = [
   ['eventos', 'Comidas y eventos', 'Al publicar un plan, si te falta responder o votar, y ese mismo día'],
   ['entrenos', 'Entrenos y estrategia', 'Al poner un entreno y al compartir una jugada. Solo si has dicho quién eres'],
   ['club', 'Ideas y pedidos de ropa', 'Cuando alguien propone una idea o se abre un pedido'],
+  ...(DIRECTO.activo ? [['directo', 'Partido en directo', 'Cuando empieza, con cada gol y al final']] : []),
+  ['desafios', 'Desafíos', 'Si te falta tu once y queda poco para el cierre, y cuando ya tiene puntos. Solo si has dicho qué jugador eres'],
   ['cumples', 'Cumpleaños', 'El día del cumple de un compañero, para felicitarle'],
 ];
 // Avisos que llegaron después de los primeros. Los móviles que ya tenían avisos los estrenan una vez.
-const NUEVOS = ['eventos', 'cumples', 'entrenos', 'club'];
+const NUEVOS = ['eventos', 'cumples', 'entrenos', 'club', 'desafios', ...(DIRECTO.activo ? ['directo'] : [])];
 /** Los nuevos que este móvil aún no ha estrenado. */
 const porEstrenar = g => NUEVOS.filter(t => !!g && !g[t]);
 const ESTRENADOS = Object.fromEntries(NUEVOS.map(t => [t, true]));

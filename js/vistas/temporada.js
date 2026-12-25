@@ -4,7 +4,7 @@
 import { CLUB } from '../config.js';
 import { resultado, jugados } from '../calculos.js';
 import { html, icono, dia, hora, diaISO, aFecha, plural } from '../ui.js';
-import { nombreEquipo, equipos, adjudicado, filaPartido, etiquetaPartido, tipoPartido } from './comunes.js';
+import { nombreEquipo, equipos, adjudicado, filaPartido, etiquetaPartido, tipoPartido, chapaVivo } from './comunes.js';
 import { faltaEn } from '../pendientes.js';
 
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
@@ -35,7 +35,7 @@ export function lineaTiempo(ps) {
         <span class="tl-punto">${r ?? icono(casa(p) ? 'inicio' : 'mapa')}</span>
         <span class="tl-dia"><b>${numero}</b>${p.jornada && html`<small>J${p.jornada}</small>`}</span>
         <span class="tl-cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${tipoPartido(p)}${casa(p) ? 'En casa' : 'Fuera'}${i === corte ? ' · Próximo partido' : ''}${adjudicado(p) ? ' · Adjudicado' : ''}</small></span>
-        <span class="tl-dato">${r ? marcador(p) : adjudicado(p) ? marcador(p) : horaDe(p)}</span>
+        <span class="tl-dato">${r ? marcador(p) : adjudicado(p) ? marcador(p) : chapaVivo(p) || horaDe(p)}</span>
       </a></li>`;
   });
   return html`<section class="tl" aria-label="Línea de tiempo de la temporada">

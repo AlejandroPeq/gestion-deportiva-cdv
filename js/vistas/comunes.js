@@ -6,6 +6,7 @@ import { fueraDePlazo, vecesDebidas, bloquea, resultado, multado, total, agrupar
 import { textoMotivo, DEPORTIVAS } from '../normativa.js';
 import { html, icono, euros, dia, hora, alias, aliasCorto, avatar, plural, aFecha, tono, segmentos, sinTildes } from '../ui.js';
 import { colocarTiras } from '../tiras.js';
+import { enJuego, conMarcador } from '../directo.js';
 
 export const COMPETICION = { LIGA: 'Liga', COPA: 'Copa', AMISTOSO: 'Amistoso' };
 const RESULTADO = { V: 'Victoria', E: 'Empate', D: 'Derrota' };
@@ -23,6 +24,8 @@ export const lugar = p => sitioEscrito(p.campo_manual || p.campo).nombre || (p.l
 
 /** Resultado publicado antes de la fecha del partido: la RFFM lo ha adjudicado (rival retirado...). */
 export const adjudicado = p => p.estado === 'JUGADO' && aFecha(p.fecha) > Date.now();
+/** Un partido que se está jugando, en una lista: su marcador y el punto que late. '' si no. */
+export const chapaVivo = p => { if (!enJuego(p)) return ''; const [a, b] = equipos(conMarcador(p)); return html`<span class="etiqueta dv-chapa"><i class="dv-punto"></i>${a[1]}-${b[1]}<span class="oculto"> en directo</span></span>`; };
 /** `aviso`: lo que le falta por hacer en él al jugador de este móvil. */
 export const filaPartido = (p, aviso = '') => {
   const [numero, mes] = dia(p.fecha).split(' ');
@@ -30,7 +33,7 @@ export const filaPartido = (p, aviso = '') => {
     <span class="cuando"><strong>${numero}</strong><small>${mes}</small></span>
     <span class="cuerpo"><strong>${nombreEquipo(p.rival)}</strong><small>${tipoPartido(p) || `${etiquetaPartido(p)} · `}${p.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}${adjudicado(p) && ' · Adjudicado'}</small>${aviso && html`<small class="falta-hacer">${aviso}</small>`}</span>
     ${p.estado === 'JUGADO' ? html`<span class="marcador">${equipos(p)[0][1]}-${equipos(p)[1][1]}</span>${marcaResultado(p)}`
-      : html`<span class="etiqueta">${p.estado === 'APLAZADO' ? 'Aplazado' : hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha)}</span>`}
+      : chapaVivo(p) || html`<span class="etiqueta">${p.estado === 'APLAZADO' ? 'Aplazado' : hora(p.fecha) === '00:00' ? 'Sin hora' : hora(p.fecha)}</span>`}
   </a></li>`;
 };
 
@@ -175,8 +178,8 @@ export const convocatoria = p => {
 // Se recuerda cuáles están abiertas para que no se cierren al repintar la vista.
 const abiertas = new Map();
 document.addEventListener('toggle', e => { const k = e.target.dataset?.plegable; if (k) abiertas.set(k, e.target.open); }, true);
-/** true si el desplegable con esa clave (data-plegable) está abierto. */
-export const estaAbierta = clave => !!abiertas.get(clave);
+/** true si el desplegable con esa clave (data-plegable) está abierto. `deEntrada`: cómo sale si aún no se ha tocado. */
+export const estaAbierta = (clave, deEntrada = false) => abiertas.get(clave) ?? deEntrada;
 /** Lista que se abre al pulsar. Cerrada enseña el título, un detalle y las caras de los primeros. */
 export const listaPlegable = ({ clave, titulo, detalle, jugadores, abierta = false, contenido }) => html`
   <details class="plegable plegable-lista" data-plegable="${clave}" ${(abiertas.get(clave) ?? abierta) && 'open'}>

@@ -1,5 +1,5 @@
 // La hoja blanca en PDF, para imprimir o enviar: el lápiz y el montaje que comparten la hoja del
-// entreno (js/entrenos/hoja.js) y el informe de los eventos (js/eventos/informe.js).
+// entreno (js/entrenos/hoja.js), el informe de los eventos (js/eventos/informe.js) y la previa del rival (js/previa/hoja.js).
 import { CLUB, MARCA } from './config.js';
 import { tono } from './marca.js';
 import { html, hoja, entregar, plural } from './ui.js';

@@ -1,12 +1,13 @@
 // Portada a pantalla completa. Se pinta una vez; los datos se actualizan aparte
 // para no reiniciar la animación.
 import { estado, persona } from '../datos.js';
-import { CLUB, MARCA, PORTADA } from '../config.js';
+import { CLUB, MARCA, PORTADA, DIRECTO } from '../config.js';
 import { escritorio } from '../escritorio.js';
 import { enjambre } from '../particulas.js';
 import { partidosTemporada, proximo, jugados, sinHora } from '../calculos.js';
 import { html, plantilla, dia, hora, aliasCorto } from '../ui.js';
 import { equipos, cuentaAtras, nombreEquipo } from './comunes.js';
+import { partidoVivo, conMarcador, textoReloj } from '../directo.js';
 import { miPersona } from '../identidad.js';
 
 let motor = null;
@@ -20,6 +21,11 @@ function saludo() {
 
 function cita() {
   if (!estado.cargado) return '';
+  const ahora = partidoVivo();
+  if (ahora) {
+    const [a, b] = equipos(conMarcador(ahora));
+    return html`<a class="cubierta-partido dv-portada" href="#/partido/${ahora.id}/directo"><span><small class="dv-vivo"><i class="dv-punto"></i>${DIRECTO.textos.vivo} · <b data-pd-reloj="${ahora.id}">${textoReloj(ahora.id)}</b></small><strong>${a[0]} ${a[1]} - ${b[1]} ${b[0]}</strong></span><b class="dv-ir">${DIRECTO.textos.seguir[0]}</b></a>`;
+  }
   const ps = partidosTemporada(estado);
   const sig = proximo(ps);
   if (sig) {

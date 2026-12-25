@@ -11,6 +11,8 @@ import { lineaTiempo, dePartido } from '../tiempo.js';
 import { tarjetaCumple, accionesCumple } from '../cumples.js';
 import { tarjetaWrapped, accionesWrapped } from '../wrapped.js';
 import { tiraActivos } from '../activos.js';
+import { tarjetaVivo } from '../directo/piezas.js';
+import { tarjetaValorar } from '../valorar/inicio.js';
 import { tarjetaReto } from '../juegos/inicio.js';
 
 // Las clases de esta tarjeta llevan el prefijo "prox-" para no chocar con las de la portada.
@@ -133,12 +135,13 @@ export default {
     const faltaCita = sig && estado.esEditor && !sig.hora_convocatoria;
 
     return html`${tiraActivos()}<div class="bento">
-      ${sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`}
+      ${tarjetaVivo() || (sig ? cartel(sig) : html`<div class="cartel"><span class="luz" data-fluido></span><span class="cartel-arriba"><span>Temporada ${estado.temporada}</span></span><h1>Sin partidos a la vista</h1><p>Cuando haya fecha para el siguiente, aparecerá aquí.</p></div>`)}
       ${tarjetaWrapped()}
       ${tarjetaCumple()}
       ${tarjetaEntreno()}
       ${tarjetaSemana()}
       ${planEquipo()}
+      ${tarjetaValorar()}
       ${tarjetaReto()}
       ${faltaCita && html`<div class="pieza ancha aviso-cita"><span class="pieza-fila"><span><span class="pieza-titulo">Falta la hora de convocatoria</span>
         <span class="pieza-pie">${nombreEquipo(sig.rival)} · ${diaLargo(sig.fecha)}</span></span>

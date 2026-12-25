@@ -1,5 +1,6 @@
 // Un partido en ordenador y tablet: la temporada a la izquierda y, al lado, el partido con todo a la vista
 // (el once, los minutos de cada uno, la convocatoria, el rival, las multas y las fotos).
+import { enlacePartido } from '../valorar/inicio.js';
 import { conCamiseta } from '../camisetas.js';
 import { estado, config, partido, jugador } from '../datos.js';
 import { participacionesDe, porPuesto, dorsales, colocarOnce, esPropio, sinHora, expulsado, deLiga, jugados, POSICIONES, porFecha } from '../calculos.js';
@@ -11,6 +12,10 @@ import { tarjetaPartido, accionesDisponibilidad, verTodos, admite, repaso, cuant
 import { lineaTiempo, dePartido } from '../tiempo.js';
 import { seccionPartido, accionesPartido } from '../lista.js';
 import { cargarFotos, situacion, fotosDe, seccionFotos, accionesFotos } from '../fotos.js';
+import { enJuego, recienAcabado, porEmpezar, fase } from '../directo.js';
+import { enVivo, resultadoVivo, seguir, verCronica } from '../directo/piezas.js';
+import { DIRECTO, PREVIA } from '../config.js';
+import { conPrevia, rutaPrevia } from '../previa/boton.js';
 import { amplia } from '../escritorio.js';
 import { panel, tabla, montarMaestro } from './piezas.js';
 import { listaPartidos } from './partidos.js';
@@ -18,24 +23,25 @@ import { listaPartidos } from './partidos.js';
 const ESTADO = { PROGRAMADO: 'Por jugar', JUGADO: 'Final', APLAZADO: 'Aplazado' };
 
 function cartel(p) {
-  const [a, b] = equipos(p), jugado = p.estado === 'JUGADO', d = destino(p), sitio = d.nombre || capitalizar(lugar(p));
+  const [a, b] = equipos(p), jugado = p.estado === 'JUGADO', vivo = enJuego(p), acabado = recienAcabado(p), d = destino(p), sitio = d.nombre || capitalizar(lugar(p));
   const escudos = new Map(estado.clasificacion.filter(f => f.escudo_url).map(f => [f.rffm_equipo, f.escudo_url])), nuestro = escudos.get(config()?.rffm_equipo), suyo = escudos.get(p.rffm_rival);
   const equipo = (nombre, url) => html`<span class="m-equipo"><span class="escudo" aria-hidden="true">${nombre.charAt(0)}${url && html`<img src="${url}" alt="" decoding="async" referrerpolicy="no-referrer">`}</span><span>${nombre}</span></span>`;
   const casa = p.local_visitante === 'LOCAL';
   return html`<header class="m-cartel"><span class="luz" data-fluido></span>
-    <p class="m-cartel-arriba"><span>${etiquetaPartido(p)}</span><span>${ESTADO[p.estado]}</span></p>
-    <h1>${equipo(a[0], casa ? nuestro : suyo)}<b>${jugado ? `${a[1]}-${b[1]}` : sinHora(p) ? 'vs' : hora(p.fecha)}</b>${equipo(b[0], casa ? suyo : nuestro)}</h1>
+    <p class="m-cartel-arriba"><span>${etiquetaPartido(p)}</span>${vivo ? enVivo(p) : html`<span>${acabado ? DIRECTO.textos.fases.FINAL : ESTADO[p.estado]}</span>`}</p>
+    <h1>${equipo(a[0], casa ? nuestro : suyo)}<b>${jugado ? `${a[1]}-${b[1]}` : vivo || acabado ? resultadoVivo(p) : sinHora(p) ? 'vs' : hora(p.fecha)}</b>${equipo(b[0], casa ? suyo : nuestro)}</h1>
+    ${seguir(p)}
     <div class="m-cartel-pie"><span>${icono('partidos')}${diaLargo(p.fecha)}${sinHora(p) && ' · Hora por confirmar'}</span>
       ${d.ruta && !jugado ? html`<a href="${d.ruta}" target="_blank" rel="noopener" aria-label="Cómo llegar a ${sitio} con Google Maps">${icono('mapa')}${sitio}${icono('ruta')}</a>` : html`<span>${icono('mapa')}${sitio}</span>`}
       ${!jugado && p.hora_convocatoria && html`<span>${icono('reloj')}Convocatoria a las ${p.hora_convocatoria.slice(0, 5)}</span>`}
-      ${p.estado === 'PROGRAMADO' && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}</div></header>`;
+      ${p.estado === 'PROGRAMADO' && !fase(p.id) && aFecha(p.fecha) > Date.now() && cuentaAtras(p.fecha)}</div></header>`;
 }
 function botones(p, antes, hayGente) {
   const jugado = p.estado === 'JUGADO', ir = (ruta, i, t) => html`<a href="#/partido/${p.id}/${ruta}">${icono(i)}${t}</a>`, hacer = (accion, i, t, mas) => html`<button type="button" data-accion="${accion}" ${mas}>${icono(i)}${t}</button>`;
-  if (!estado.esEditor) return !jugado && html`<nav class="m-barra-accion" aria-label="Del partido">${ir('convocatoria', 'plantilla', 'Convocatoria')}</nav>`;
+  if (!estado.esEditor) return !jugado && html`<nav class="m-barra-accion" aria-label="Del partido">${conPrevia(p) && ir('rival', 'ojo', PREVIA.boton)}${ir('convocatoria', 'plantilla', 'Convocatoria')}</nav>`;
   return html`<nav class="m-barra-accion" aria-label="Del partido">
-    ${verTodos() && admite(p) && ir('disponibilidad', 'disponible', 'Disponibilidad')}${!jugado && ir('convocatoria', 'plantilla', 'Convocatoria')}${ir('alineacion', 'campo', 'Alineación')}
-    ${!antes && ir('datos', 'estadisticas', 'Datos')}${hacer('nueva-multa', 'multas', 'Multa', html`data-partido="${p.id}"`)}
+    ${conPrevia(p) && ir('rival', 'ojo', PREVIA.boton)}${verTodos() && admite(p) && ir('disponibilidad', 'disponible', 'Disponibilidad')}${!jugado && ir('convocatoria', 'plantilla', 'Convocatoria')}${ir('alineacion', 'campo', 'Alineación')}
+    ${(!antes || porEmpezar(p)) && ir('datos', 'estadisticas', 'Datos')}${hacer('nueva-multa', 'multas', 'Multa', html`data-partido="${p.id}"`)}
     ${!antes && (situacion() === 'listas' && !fotosDe(p.id).length ? hacer('subir-fotos', 'camara', 'Fotos', html`data-partido="${p.id}"`) : ir('fotos', 'camara', 'Fotos'))}
     ${hacer(accionEditar(p), 'editar', !esPropio(p) || jugado || antes ? 'Editar' : 'Resultado', html`data-id="${p.id}"`)}${!antes && hayGente && hacer('informe', 'informe', 'Informe PDF', html`data-id="${p.id}"`)}</nav>`;
 }
@@ -44,7 +50,7 @@ function rival(p) {
   const f = tablaLiga(estado, config()).find(x => x.rffm_equipo === p.rffm_rival);
   const otros = jugados(deLiga(estado.partidos)).filter(x => x.id !== p.id && x.rffm_rival != null && x.rffm_rival === p.rffm_rival).sort(porFecha).reverse().slice(0, 3);
   if (!f && !otros.length) return '';
-  return panel({ titulo: 'El rival' }, html`${f && html`<ul class="m-datos"><li><b>${f.posicion}º</b>Puesto</li><li><b>${f.puntos}</b>Puntos</li><li><b>${f.gf}</b>Goles a favor</li><li><b>${f.gc}</b>En contra</li></ul>${f.racha && html`<p class="m-linea"><span>Sus últimos partidos</span>${rachaLiga(f.racha)}</p>`}`}
+  return panel({ titulo: 'El rival', ...(conPrevia(p) && { ruta: rutaPrevia(p), enlace: PREVIA.boton }) }, html`${f && html`<ul class="m-datos"><li><b>${f.posicion}º</b>Puesto</li><li><b>${f.puntos}</b>Puntos</li><li><b>${f.gf}</b>Goles a favor</li><li><b>${f.gc}</b>En contra</li></ul>${f.racha && html`<p class="m-linea"><span>Sus últimos partidos</span>${rachaLiga(f.racha)}</p>`}`}
     ${otros.map(x => { const [a, b] = equipos(x); return html`<a class="m-fila" href="#/partido/${x.id}"><span><strong>${x.local_visitante === 'LOCAL' ? 'En casa' : 'Fuera'}, ${dia(x.fecha)}</strong><small>Nuestro partido anterior</small></span><b class="m-marcador">${a[1]}-${b[1]}</b>${marcaResultado(x)}</a>`; })}`);
 }
 /** Los citados, por líneas. */
@@ -54,10 +60,10 @@ export function detalle(id) {
   const p = partido(id);
   if (!p) return html`${volver('partidos', 'Partidos')}${vacio('Partido no encontrado', 'Puede que se haya eliminado.')}`;
   cargarFotos();
-  const dorsal = dorsales(estado), jugado = p.estado === 'JUGADO', antes = !jugado && (aFecha(p.fecha) > Date.now() || hora(p.fecha) === '00:00');
+  const dorsal = dorsales(estado), jugado = p.estado === 'JUGADO', antes = !jugado && !fase(id) && (aFecha(p.fecha) > Date.now() || hora(p.fecha) === '00:00');
   const lista = participacionesDe(estado, id).map(x => ({ ...x, jugador: jugador(x.jugador_id) })).filter(x => x.jugador).map(x => ({ ...x, dorsal: x.dorsal ?? dorsal(x.jugador) })).sort(porPuesto);
   const conLecturas = antes && pideLectura(p) && lista.length > 0, once = antes ? [] : lista.filter(x => x.titular), { lista: puestos, formacion } = colocarOnce(once);
-  const multas = estado.sanciones.filter(s => s.partido_id === id), tecnicos = !antes && banquillo(id), n = (c, t, largo, k) => ({ c, t, largo, num: true, v: x => x[k] ?? 0 });
+  const multas = estado.sanciones.filter(s => s.partido_id === id), tecnicos = !antes && banquillo(id), relato = !antes && verCronica(p), n = (c, t, largo, k) => ({ c, t, largo, num: true, v: x => x[k] ?? 0 });
   const r = verTodos() && admite(p) && cuantos(repaso(p));
   const jugadores = xs => tabla({ clave: `partido`, etiqueta: 'Jugadores del partido', clase: 'compacta', filas: xs, abrir: x => ({ ruta: `jugador/${x.jugador.id}` }), apagada: x => !x.titular && !x.minutos, columnas: [
     { c: 'nombre', t: 'Jugador', v: x => alias(x.jugador), h: x => html`<span class="m-jugador"><b>${x.dorsal ?? '–'}</b><strong>${alias(x.jugador)}</strong>${x.capitan && html`<span class="m-chip">C</span>`}</span>` },
@@ -70,7 +76,7 @@ export function detalle(id) {
       : !lista.length ? vacio('Sin jugadores', estado.esEditor ? 'Elígelos en Alineación o espera al acta de la RFFM.' : 'Aparecerán con el acta de la RFFM.')
       : html`<div class="m-partes jugado"><div>${once.length > 0 && panel({ titulo: 'El once', lado: formacion && html`<small>Colocación orientativa</small>`, clase: 'once' }, campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia(), conCamiseta(p)))}
           ${tecnicos && panel({ titulo: 'En el banquillo' }, tecnicos)}${multas.length > 0 && panel({ titulo: 'Multas', n: multas.length, lado: html`<small>${euros(multas.reduce((t, m) => t + Number(m.importe_total), 0))}</small>` }, html`<ul class="lista">${multas.map(m => filaMulta(m, true))}</ul>`)}${rival(p)}</div>
-        <div>${seccionPartido(p)}${jugadores(lista)}</div></div>`}
+        <div>${enlacePartido(id)}${relato && panel({ titulo: DIRECTO.textos.cronica, clase: 'dv-cronica' }, html`<div class="dv-cronica-cuerpo">${relato}</div>`)}${seccionPartido(p)}${jugadores(lista)}</div></div>`}
     ${seccionFotos(id)}`;
 }
 export const accionesDetalle = { ...accionesPartido, ...accionesLectura, ...accionesDisponibilidad, ...accionesFotos };

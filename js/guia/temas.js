@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, JUEGOS, PRESENCIA, TIEMPO, WRAPPED, MINUTOS_A_CERO } from '../config.js';
+import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, JUEGOS, PRESENCIA, PREVIA, TIEMPO, WRAPPED, MINUTOS_A_CERO, DIRECTO, VALORACIONES } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -108,7 +108,27 @@ export const GRUPOS = [
         [9.3, 'La clasificación', 'Toca un equipo para ver su detalle. En Resultados está también el resto del grupo.'],
       ],
       notas: [['Los amistosos', 'Llevan su etiqueta y no cuentan para la liga. Sus estadísticas están en Datos, al elegir «Amistoso».'],
+        ...(PREVIA.activa && PREVIA.jugadores ? [['Conoce al rival', 'Antes de cada partido de liga, «Previa» cuenta cómo llega: dónde hacerle daño, con qué tener cuidado, cuándo marca y encaja, sus goleadores, su edad media y cómo plantear el partido. En «Al detalle» se despliega el resto. También en PDF.']] : []),
         ['Las fotos', 'En la pestaña Fotos, un álbum por partido. Toca una para verla en grande y pásalas con el dedo. Tienes que haber dicho quién eres.']] },
+    ...(VALORACIONES.activa ? [{ id: 'valorar', icono: 'valorar', titulo: 'Valorar a los compañeros', resumen: 'Cómo ha jugado cada uno', escena: equipo('escenaValorar'),
+      pasos: [
+        [0, 'Sale en Inicio tras el partido', 'Cuando se sabe quién ha jugado, si estabas convocado. También en la ficha del partido.'],
+        [3, 'Pon tus notas', `Del 1 al 5 a los pocos compañeros que te tocan. ${VALORACIONES.escala[0]} es un 1 y ${VALORACIONES.escala.at(-1).toLowerCase()}, un 5. Si no has visto algo, déjalo en blanco.`],
+        [8.4, 'Envíalas', 'De una vez, al terminar con todos. Después ya no se pueden cambiar.'],
+      ],
+      notas: [['Quién lo ve', 'Solo los gestores del equipo, y solo la media de cada jugador. Los demás no ven ninguna, ni siquiera la suya.'],
+        ['Tus notas no llevan tu nombre', 'Se suman a las de los demás. Solo queda guardado que ya has valorado ese partido.'],
+        ['¿Eres gestor?', `En Datos te sale «${VALORACIONES.pestana}», con lo que opina el vestuario de cada jugador. Si además eres del cuerpo técnico y lo has dicho en tu cuenta, pones ahí tus notas mientras el partido está abierto y las ves al lado.`]] }] : []),
+    ...(DIRECTO.activo ? [{ id: 'directo', icono: 'silbato', titulo: DIRECTO.textos.seguir[0], resumen: 'El partido, desde donde estés', escena: datos('escenaDirecto'),
+      pasos: [
+        [0, 'Cuando empieza, sale solo', `En Inicio, en la portada y dentro del partido aparece «${DIRECTO.textos.seguir[0]}».`],
+        [2.6, 'Un gestor apunta en la banda', 'Goles, cambios, tarjetas y lo demás, con su minuto.'],
+        [3.6, 'Y tú lo ves al momento', 'El marcador, el minuto a minuto, quién está en el campo y los números. No hay que recargar.'],
+      ],
+      notas: [['Los avisos', 'Te llega uno cuando empieza, con cada gol y al final. Se quitan en los avisos de tu cuenta, en «Partido en directo».'],
+        ['Compártelo', 'Con el botón de arriba mandas el enlace por WhatsApp. Se puede seguir sin entrar con ningún nombre.'],
+        [DIRECTO.textos.cronica, 'Al terminar, en la ficha del partido queda cómo fue, con los goles, los cambios y las tarjetas. Los partidos con acta también la tienen.'],
+        ['El resultado oficial', 'Es el del acta de la RFFM. Hasta que llega, lo que ves es provisional.']] }] : []),
     { id: 'disponibilidad', icono: 'disponible', titulo: 'Di si puedes ir', resumen: 'A los partidos y a los entrenos', escena: cuentas('escenaDisponibilidad'),
       pasos: [
         [0, 'Un toque por día', 'En Inicio, la tarjeta del próximo entreno te lo pide si aún no has contestado. Debajo, el partido de la semana: puedo, no lo sé o no puedo.'],
@@ -170,6 +190,7 @@ export const GRUPOS = [
       ],
       notas: [['Los puntos', 'Cada pleno vale 100: 8 por titular y 12 por el capitán en el once; hasta 40 por el resultado, 15 por goleador y 5 por cada cosa que pase en el pronóstico; 25 por pregunta en el reto.'],
         ['Si algo cambia', 'Los puntos salen siempre de los datos del partido: si se corrige el once o el acta, se recalculan solos. Un partido aplazado guarda tu apuesta hasta que se juegue. Los amistosos no cuentan.'],
+        ['Los avisos', 'Si te falta tu once, te avisamos la tarde antes del cierre, y otra vez cuando ya tiene puntos. Se quitan en los avisos de tu cuenta, en «Desafíos».'],
         ['Quién puede apostar', 'Los jugadores. Un gestor no puede hacer su once ni su reto si el once del míster ya está puesto en Alineación.'],
         ['Desafíos diarios', '«¿Quién es el jugador?» y «Cara a cara» cambian a medianoche y son iguales para todos. Cuenta la primera partida de cada día. Tienen su clasificación, de la semana y de la temporada, aparte de la general.'],
         ['Compártelo', 'Cada juego acaba con una imagen para Instagram, X o WhatsApp.']] }] : []),
@@ -233,11 +254,14 @@ export const GRUPOS = [
       notas: [['También en los entrenos', 'En Asistencia, quien ha dicho que no puede sale ya como «no viene», con su motivo.'], ['Aviso automático', 'La app pregunta sola a quien no ha contestado cuando se acerca el partido.'], ['Quien no paga', 'Si no es convocable por una multa, sale en «No pueden» con el motivo, aunque haya dicho que puede. Al pagar vuelve a contar su respuesta. Lo mismo quien tiene una sanción deportiva para ese partido.']] },
     { id: 'partido-gestor', icono: 'ajustes', titulo: 'Llevar un partido', resumen: 'Todo desde su cartel', escena: gestores('escenaPartidoGestor'),
       pasos: [
-        [0, 'Las acciones, en círculos', 'Sobre el cartel del partido: convocatoria, alineación, datos, multa, fotos y editar. Un check señala lo que ya está publicado.'],
+        [0, 'Las acciones, en círculos', 'Sobre el cartel del partido: previa, convocatoria, alineación, datos, multa y editar. Desde que empieza, también fotos. Un check señala lo que ya está publicado.'],
         [3.2, 'Corrige los datos', 'Con «Editar» cambias la fecha, la hora y el campo, también en los de liga. Lo tuyo manda sobre la RFFM.'],
         [9.7, 'Pasa lista', 'En Asistencia salen los convocados. Marca el reloj a quien llegue tarde y la multa se pone sola.'],
       ],
-      notas: [['Partido, Asistencia y Resumen', 'Partido tiene lo que se prepara: disponibilidad, convocatoria y once. Resumen, cómo fue, con el informe en PDF.'],
+      notas: [['Previa: conoce al rival', 'En los de liga. Con los datos de la RFFM: su puesto y su racha, dónde hacerle daño, con qué tener cuidado, cuándo marca y encaja, sus goleadores, su once más habitual y cómo plantear el partido. «Informe de la previa» lo pasa a PDF, con sitio para notas.'],
+        ['Previa, al detalle', 'Abajo, plegado: en su campo y fuera, según contra quién, el descanso, sus cambios, toda la plantilla, los rivales que ya hemos jugado los dos y los resultados inusuales, con la clasificación que había ese día.'],
+        ['Cuándo está completa', 'Las actas de los dos próximos rivales se leen el domingo por la noche y el lunes. De los demás se ve lo que sale de los resultados. Con pocos partidos no saca conclusiones y lo dice.'],
+        ['Partido, Asistencia y Resumen', 'Partido tiene lo que se prepara: disponibilidad, convocatoria y once. Resumen, cómo fue, con el informe en PDF.'],
         ['Si la RFFM cambia la fecha', 'El partido te avisa y eliges: te quedas con la tuya o vuelves a sus datos.'],
         ['Igual en eventos y entrenos', 'Sus acciones también son círculos sobre el cartel: editar, avisar, compartir, PDF, repetir…']] },
     { id: 'crear-partido', icono: 'partidos', titulo: 'Crear un amistoso', resumen: 'Partidos que no están en la RFFM', escena: gestores('escenaCrearPartido'),
@@ -268,11 +292,11 @@ export const GRUPOS = [
       notas: [['En ordenador y tablet', 'El campo y la lista de jugadores salen juntos, y el banquillo, debajo: toca a un suplente para ponerlo en el once. Con la pantalla en horizontal, el campo está tumbado y se ataca hacia la derecha. También puedes elegir un jugador y moverlo con las flechas del teclado.'], ['El capitán', 'Elígelo debajo del campo, entre los once: lleva la C. Los jugadores lo ven, como el once, a la hora del partido, y es el que puntúa en Desafíos. Si no lo eliges, se pone el del acta. Otro toque lo quita.'], ['Con el acta', 'Los titulares salen ya puestos según su posición habitual. Solo hay que retocar si alguno jugó en otro sitio.']] },
     { id: 'apuntar', icono: 'estadisticas', titulo: 'Apuntar datos del partido', resumen: 'En directo, hasta que llega el acta', escena: datos('escenaOrigen'),
       pasos: [
-        [0, 'Durante el partido', 'En el botón Datos, elige qué apuntas y toca al jugador para sumarle uno.'],
+        [0, 'Durante el partido', 'En Datos, pulsa «Dar el comienzo» cuando pite el árbitro. Desde entonces, cada toque a un jugador se guarda solo, con su minuto.'],
         [2.3, 'La app consulta la RFFM', `${HORARIO_RFFM}. Recoge el acta, si ya está publicada.`],
         [4.8, 'Llega el acta', 'Goles y tarjetas pasan a ser los oficiales y ya no se pueden cambiar.'],
       ],
-      notas: [['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Informe en PDF', 'Desde la hora del partido, en su pestaña Resumen puedes sacar un informe con el once, los números y los jugadores.']] },
+      notas: [['El descanso y el final', 'Los das tú, en el mismo sitio. Si te equivocas, toca el reloj: puedes mover el minuto o volver atrás. Al dar el final se ponen los minutos de cada uno.'], ['Los cambios', 'Elige «Cambios», toca a quien sale y después a quien entra. Antes hay que tener el once puesto en Alineación.'], ['¿Te has equivocado?', 'Arriba está lo último que has apuntado, con «Deshacer». Tocando el reloj le cambias el minuto. Con el botón − quitas uno a un jugador.'], ['Sin cobertura', 'Sigue apuntando: se guarda en tu móvil y se manda solo al volver la conexión.'], ['Si no das el comienzo', 'Funciona como siempre: apuntas los totales desde la hora del partido y pulsas «Guardar datos». Nadie lo sigue en directo.'], ['Si la RFFM corrige un acta', 'La app lo recoge durante las tres semanas siguientes al partido.'], ['Informe en PDF', 'Desde la hora del partido, en su pestaña Resumen puedes sacar un informe con el once, los números y los jugadores.']] },
     ...(CARTEL.activo ? [{ id: 'studio', icono: 'camara', titulo: CARTEL.textos.pestana, resumen: 'Carteles para las redes del equipo', escena: gestores('escenaStudio'),
       pasos: [
         [0, 'Elige qué anuncias', `En Club > ${CARTEL.textos.pestana}: la previa, el once, el resultado, la victoria, la convocatoria o el jugador del partido. Los datos salen solos.`],
