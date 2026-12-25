@@ -7,7 +7,7 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { CARTEL, CHAT, FOTOS, HORARIO_RFFM, JUEGOS, PRESENCIA, PREVIA, TIEMPO, WRAPPED, MINUTOS_A_CERO, DIRECTO, VALORACIONES } from '../config.js';
+import { CARTEL, FOTOS, HORARIO_RFFM, JUEGOS, PREVIA, TIEMPO, WRAPPED, MINUTOS_A_CERO, DIRECTO, VALORACIONES } from '../config.js';
 import { MAX_RECARGOS } from '../normativa.js';
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
@@ -77,19 +77,7 @@ export const GRUPOS = [
         [4.4, 'Abre una ficha', 'Toca un cromo. Arriba, sus veces convocado, partidos jugados, de titular y porterías a cero. Debajo, sus minutos partido a partido: toca una barra para ver el detalle.'],
         [8.8, 'Cambia de pestaña', 'Estadísticas compara a cada jugador con el resto. En Multas ves las suyas.'],
       ],
-      notas: [['Porterías a cero', `Son los partidos en los que ha jugado al menos ${MINUTOS_A_CERO} minutos y el equipo no encajó. Las tienen todos, no solo los porteros.`], ['Los porteros', 'En su cromo y en su ficha salen los goles que ha encajado, en lugar de los marcados.'], ['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.'],
-        ...(PRESENCIA.activo ? [['El halo verde', `Rodea la foto de quien tiene la app abierta en ese momento, en todas las pantallas, y se apaga solo al salir.${PRESENCIA.ven === 'TODOS' ? '' : ' Lo ven quienes han dicho quién son y los gestores.'}`]] : [])] },
-    ...(PRESENCIA.activo && CHAT.activo && CHAT.entrada ? [{ id: 'mensajes', icono: 'charla', titulo: 'Mensajes', resumen: 'Escribe a quien está en la app', escena: equipo('escenaMensajes'),
-      pasos: [
-        [0, 'Mira quién está', CHAT.entrada === 'CABECERA' ? 'El número de arriba dice cuántos tienen la app abierta. Tócalo para ver quiénes son.' : 'Cuando alguien abre la app, su foto aparece arriba en Inicio. Si no hay nadie más, no sale nada.'],
-        [2.6, 'Toca su foto y escríbele', 'Es solo entre vosotros dos. Debajo de tu mensaje pone si le ha llegado.'],
-        [7.6, 'Si te escriben, te sale arriba', 'Estés en la pantalla que estés. Toca «Responder» para abrir la conversación.'],
-      ],
-      notas: [['No se guardan', 'Ni en tu móvil ni en ningún otro sitio. Al cerrar la app desaparecen. Ten en cuenta que el otro puede hacer una captura.'],
-        ...(CHAT.entrada === 'INICIO' ? [['No quiero ver las fotos', 'En tu cuenta, apaga «Quién está en la app». Queda un punto verde junto a tu foto con cuántos hay: tócalo para ver quiénes son. Si te escriben, sale de él la cara de quien lo hace, con los mensajes sin leer: tócala para responder. Se guarda en cada dispositivo y solo cambia lo que ves tú: los demás te siguen viendo.']] : []),
-        ['Si no te deja escribir', 'Al tocar la foto se abre su ficha. Los mensajes son solo para mayores de edad y un gestor los activa a cada uno. También puede apagarlos o dejar que escriban solo los gestores.'],
-        ['Silenciar o bloquear', 'En los tres puntos de la conversación. Silenciado, te llegan sin aviso. Bloqueado, no puede escribirte y no se le dice.'],
-        ['Hay un límite', 'De mensajes al día y por minuto, para que nadie se pase. Lo ponen los gestores.']] }] : []),
+      notas: [['Porterías a cero', `Son los partidos en los que ha jugado al menos ${MINUTOS_A_CERO} minutos y el equipo no encajó. Las tienen todos, no solo los porteros.`], ['Los porteros', 'En su cromo y en su ficha salen los goles que ha encajado, en lugar de los marcados.'], ['El cuerpo técnico', 'Está en su propia pestaña, en el menú de abajo, con su buscador y el balance de sus partidos.']] },
     { id: 'cumples', icono: 'tarta', titulo: 'Cumpleaños', resumen: 'Felicita, deja regalos y abre los tuyos', escena: equipo('escenaCumple'),
       pasos: [
         [0, 'Pon tu cumpleaños', 'En tu cuenta, toca «Tu cumpleaños» y elige el día. Sale en tu ficha. Ponlo bien: después solo lo cambia un gestor.'],
@@ -126,6 +114,7 @@ export const GRUPOS = [
         [3.6, 'Y tú lo ves al momento', 'El marcador, el minuto a minuto, quién está en el campo y los números. No hay que recargar.'],
       ],
       notas: [['Los avisos', 'Te llega uno cuando empieza, con cada gol y al final. Se quitan en los avisos de tu cuenta, en «Partido en directo».'],
+        ...(DIRECTO.viendo.activo ? [['Quién lo está viendo', `Debajo del marcador salen las fotos de quienes tienen el partido abierto en ese momento. Tócalas para ver sus nombres. Al salir de la pantalla, desaparecen.${DIRECTO.viendo.ven === 'TODOS' ? '' : ' Lo ven quienes han dicho quién son y los gestores.'}`]] : []),
         ['Compártelo', 'Con el botón de arriba mandas el enlace por WhatsApp. Se puede seguir sin entrar con ningún nombre.'],
         [DIRECTO.textos.cronica, 'Al terminar, en la ficha del partido queda cómo fue, con los goles, los cambios y las tarjetas. Los partidos con acta también la tienen.'],
         ['El resultado oficial', 'Es el del acta de la RFFM. Hasta que llega, lo que ves es provisional.']] }] : []),
@@ -234,10 +223,7 @@ export const GRUPOS = [
       notas: [['¿Quién eres?', 'La primera vez que entras, la app te lo pregunta. Tu nombre queda unido a tu cuenta y vale en todos tus dispositivos, sin PIN. Si ya lo tenías en un móvil, mete su PIN esa vez. Si no estás en la lista, dilo y no vuelve a preguntar.'],
         ['¿Un gestor se ha equivocado de nombre?', 'En «Móviles del equipo», al final, están las cuentas de gestor y quién es cada una. Las corrige el superusuario.'],
         ['El superusuario', 'Es el único que añade y quita gestores. En su cuenta tiene «Gestores»: pone el nombre y el correo, la app le da una contraseña provisional para pasársela, y ahí dice también quién es cada uno.'],
-        ['Mensajes: quién es mayor de edad', 'En «Mensajes», «Mayores de edad» tienes a todos con su fecha. Con «Marcar los que tienen fecha» los confirmas de una vez; a los demás, ponles la fecha y se marcan solos. Hasta que no lo hagas, nadie puede escribir. A los menores se les activa solo el día que cumplen 18.'],
-        ['Quién está en la app', 'Lo ves en Inicio aunque no hayas elegido tu nombre, pero solo para mirar: no puedes escribir y a ti no te ve nadie.'],
-        ['Mensajes: cómo funcionan', 'En la misma ventana los enciendes o los apagas, eliges si escriben todos o solo los gestores, si se les puede responder, y cuántos mensajes puede enviar cada uno. Para escribir tú, di antes quién eres.'],
-        ['La fecha de nacimiento', 'Cada jugador la pone una vez. Cambiarla o quitarla es cosa tuya, desde su ficha. Si la pones tú, queda confirmada.']] },
+        ['La fecha de nacimiento', 'Cada jugador la pone una vez. Cambiarla o quitarla es cosa tuya, desde su ficha.']] },
     { id: 'gestion-plantilla', icono: 'plantilla', titulo: 'Fichas y bajas', resumen: 'Dorsal, posición, foto y lesiones', escena: gestores('escenaGestionPlantilla'),
       pasos: [
         [0, 'Completa la ficha', 'Con el lápiz pones la foto, el apodo y el dorsal. La posición se elige tocando el campo: central izquierdo o derecho, pivote, interior, mediapunta, extremo...'],
@@ -284,7 +270,7 @@ export const GRUPOS = [
         [7.6, 'Mira quién la ha leído', 'Va contando las confirmaciones de toda la plantilla.'],
         [10.2, 'Avisa o compártela', 'Con los círculos de su tarjeta: «Avisar» llega a quien falta por leerla. «Compartir» la manda al grupo con el enlace.'],
       ],
-      notas: [['Qué falta', 'El círculo junto al título avanza según preparas la convocatoria. Tócalo para ver los pasos y ve a cada uno desde ahí. Los convocados se completan con 18 o, si hay menos disponibles, con todos ellos; puedes marcar a más. La indumentaria cuenta cuando la abres, porque viene propuesta del último partido. Solo te orienta: puedes publicar aunque falte algo.'], ['En ordenador y tablet', 'Los convocados y la indumentaria salen a la vez, sin pestañas. En una pantalla ancha, los jugadores van en dos columnas y la indumentaria, al lado. Los botones de guardar y publicar están arriba a la derecha.'], ['La indumentaria', 'En la pestaña «Indumentaria», toca el maniquí o las prendas de al lado para cambiar camiseta, pantalón y medias, y abajo marca chándal, sudadera, camiseta de entreno o abrigo. Toca al portero, detrás, para elegir la suya: con la camiseta, el pantalón y las medias van a juego. Si dudas con el color, toca «Añadir por si acaso», marca las prendas de repuesto y pulsa «Listo»: vale solo para ese partido. Empieza con la del último partido y se publica con la convocatoria.'], ['Si cambias algo', 'Al publicar los cambios, todos tienen que volver a confirmar.'], ['Retirar o eliminar', '«Guardar borrador» guarda lo elegido sin que lo vean los jugadores. «Retirar» oculta la que ya está publicada sin perder nada. La papelera, al lado de publicar, elimina la convocatoria: borra los convocados, el once, la hora, el lugar y la indumentaria.']] },
+      notas: [['El reloj de Inicio', 'Mientras falte la hora o publicarla, en la ficha del próximo partido late un reloj. Tócalo para prepararla. Solo lo ven los gestores.'], ['Qué falta', 'El círculo junto al título avanza según preparas la convocatoria. Tócalo para ver los pasos y ve a cada uno desde ahí. Los convocados se completan con 18 o, si hay menos disponibles, con todos ellos; puedes marcar a más. La indumentaria cuenta cuando la abres, porque viene propuesta del último partido. Solo te orienta: puedes publicar aunque falte algo.'], ['En ordenador y tablet', 'Los convocados y la indumentaria salen a la vez, sin pestañas. En una pantalla ancha, los jugadores van en dos columnas y la indumentaria, al lado. Los botones de guardar y publicar están arriba a la derecha.'], ['La indumentaria', 'En la pestaña «Indumentaria», toca el maniquí o las prendas de al lado para cambiar camiseta, pantalón y medias, y abajo marca chándal, sudadera, camiseta de entreno o abrigo. Toca al portero, detrás, para elegir la suya: con la camiseta, el pantalón y las medias van a juego. Si dudas con el color, toca «Añadir por si acaso», marca las prendas de repuesto y pulsa «Listo»: vale solo para ese partido. Empieza con la del último partido y se publica con la convocatoria.'], ['Si cambias algo', 'Al publicar los cambios, todos tienen que volver a confirmar.'], ['Retirar o eliminar', '«Guardar borrador» guarda lo elegido sin que lo vean los jugadores. «Retirar» oculta la que ya está publicada sin perder nada. La papelera, al lado de publicar, elimina la convocatoria: borra los convocados, el once, la hora, el lugar y la indumentaria.']] },
     { id: 'once', icono: 'campo', titulo: 'Colocar el once', resumen: 'Formación y posiciones', escena: gestores('escenaOnce'),
       pasos: [
         [0, 'Marca a los titulares', 'En Alineación, elige «Once» y cada uno aparece en el campo.'],

@@ -179,9 +179,9 @@ function acierto(ps) {
 function lados(ps) {
   const [c, f] = casaFuera(ps);
   if (!c.pj || !f.pj) return '';
-  const balanceDe = l => `${l.b.v}G ${l.b.e}E ${l.b.d}P`;
+  const balanceDe = l => html`<small>${l.b.v}G ${l.b.e}E ${l.b.d}P</small><small>${l.b.v * 3 + l.b.e} de ${l.pj * 3} puntos</small>`;
   return html`<section><h2>En casa y fuera</h2>
-    <div class="dt-lados"><span><b>Casa</b><small>${balanceDe(c)}</small></span><span><b>Fuera</b><small>${balanceDe(f)}</small></span></div>
+    <div class="dt-lados"><span><b>Casa</b>${balanceDe(c)}</span><span><b>Fuera</b>${balanceDe(f)}</span></div>
     <ul class="dt-mariposa">${[['Puntos', 'puntos'], ['Goles a favor', 'favor'], ['Goles en contra', 'contra']].map(([t, k]) => {
       const max = Math.max(c[k], f[k]) || 1;
       return html`<li><small>${t} por partido</small><span><b>${decimal(c[k])}</b><i style="--n:${c[k] / max}"></i><i style="--n:${f[k] / max}"></i><b>${decimal(f[k])}</b></span></li>`;

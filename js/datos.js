@@ -13,7 +13,7 @@ const COLUMNAS = {
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,entrenamiento_id,de_lista,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
   // Datos de la RFFM (los escribe la sincronización semanal, ver supabase/1_base_de_datos.sql)
-  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades,chat_activo,chat_escriben,chat_responden,chat_dia,chat_minuto',
+  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades',
   clasificacion: 'id,temporada,rffm_grupo,jornada,posicion,rffm_equipo,equipo,escudo_url,pj,pg,pe,pp,gf,gc,puntos,puntos_sancion,racha,actualizado_at',
   goleadores: 'id,temporada,rffm_equipo,rffm_jugador,jugador_id,nombre,partidos,goles,goles_penalti',
   cuerpo_tecnico: 'id,rffm_equipo,rffm_codigo,cargo,funcion,nombre,orden,apodo,foto_url,funcion_manual,activo',
@@ -85,7 +85,7 @@ export const estado = {
   ...Object.fromEntries(TABLAS.map(t => [t, []])), // una lista de filas por tabla: estado.jugadores, estado.partidos...
   cargado: false, sinConexion: false, actualizado: null,
   usuario: null, esEditor: false,
-  cuenta: null, // con sesión de gestor: { usuario, persona, buzon }. persona: quién es en el equipo, o null si aún no lo ha dicho
+  cuenta: null, // con sesión de gestor: { usuario, persona, superusuario }. persona: quién es en el equipo, o null si aún no lo ha dicho
   temporada: temporadaDe(diaISO()),
 };
 
@@ -98,7 +98,7 @@ function ponerCuenta(c) {
   try { c ? localStorage.setItem(CUENTA, JSON.stringify(c)) : localStorage.removeItem(CUENTA); } catch { /* solo dura esta visita */ }
   avisar();
 }
-const deCuenta = d => ({ usuario: estado.usuario.id, persona: dueno(d), buzon: d.buzon, superusuario: d.superusuario === true });
+const deCuenta = d => ({ usuario: estado.usuario.id, persona: dueno(d), superusuario: d.superusuario === true });
 
 const oyentes = new Set();
 export const alCambiar = f => oyentes.add(f);
@@ -157,7 +157,7 @@ export function leerCache() {
 // ---- Cliente ----------------------------------------------------------------
 let cliente;
 let fallos = 0;
-/** El cliente de Supabase, para el tiempo real (js/presencia.js). Lo demás va con pedir() y rpc(). */
+/** El cliente de Supabase, para el tiempo real (js/directo/canal.js). Lo demás va con pedir() y rpc(). */
 export const conexion = () => supabase();
 async function supabase() {
   if (cliente) return cliente;
@@ -315,44 +315,6 @@ async function funcionGestores(cuerpo) {
 }
 /** Entra con su usuario de gestor, y no es quien tiene abierta esta sesión. */
 export const conUsuario = id => estado.cuenta?.persona !== id && estado.editores.some(e => dueno(e) === id);
-// ---- Mensajes entre activos (js/activos.js) ---------------------
-const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), b => b.toString(16).padStart(2, '0')).join('');
-/**
- * El canal por el que llegan los mensajes a este móvil. Sale de su llave: solo lo conocen él y el servidor (autorizar_mensaje).
- * El de un gestor, de su cuenta: es el mismo en todos sus dispositivos.
- */
-export const miBuzon = async () => `buzon:${await sha(`buzon:${estado.cuenta?.persona ? estado.cuenta.buzon : await sha(llave())}`)}`;
-/** { activo, yo, con }: si hay mensajes, si puedo usarlos y a quién puedo escribir. */
-export const miChat = id => rpcLlave('mi_chat', quienEs(id));
-/** Entrega un mensaje por la función enviar-mensaje, que no lo guarda. Devuelve { quedan }: los que le quedan hoy. */
-export async function enviarMensaje(m) {
-  let r;
-  try {
-    // Con la sesión de gestor, si la hay: el servidor mira si lo es.
-    const token = estado.usuario && (await (await supabase()).auth.getSession()).data.session?.access_token;
-    r = await fetch(`${SUPABASE_URL}/functions/v1/enviar-mensaje`, {
-      method: 'POST', headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
-      body: JSON.stringify({ ...m, llave: llave() }),
-    });
-  } catch { throw new Error('No hay conexión.'); }
-  const d = await r.json().catch(() => ({}));
-  if (d.codigo === 'CDV02') alDiaDeQuien();
-  if (!r.ok) throw new Error(d.error ?? 'No se ha podido enviar. Prueba otra vez.');
-  return d;
-}
-/** Le dice a quien me ha escrito que su mensaje ha llegado, por el canal al azar que venía en él. */
-export async function acusarRecibo(acuse, id) {
-  if (!/^[0-9a-f]{32}$/.test(acuse)) return;
-  await fetch(`${SUPABASE_URL}/realtime/v1/api/broadcast`, {
-    method: 'POST', headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: [{ topic: `acuse:${acuse}`, event: 'recibido', payload: { id }, private: false }] }),
-  });
-}
-/** Gestores: ids de quienes tienen confirmado que son mayores de edad. */
-export const edadesChat = () => rpc('edades_chat');
-/** Gestores: confirma o retira a varios de una vez. [{ jugador, fecha, ok } | { tecnico, ok }]. Devuelve como edadesChat(). */
-export const confirmarEdades = cambios => rpc('confirmar_edades', { p_cambios: cambios });
-
 /** El móvil de alguien, si ya lo ha elegido. */
 export const movil = id => estado.jugador_moviles.find(m => dueno(m) === id);
 /** Gestores: quién tiene los avisos activados. Map de id a si también recibe los personales. */

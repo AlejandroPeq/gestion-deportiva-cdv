@@ -26,11 +26,9 @@ import { verTiempo } from './tiempo.js';
 import { vigilarVersion } from './actualizar.js';
 import { vigilarCumples } from './cumples.js';
 import { vigilarWrapped } from './wrapped.js';
-import { vigilarPresencia } from './presencia.js';
 import './directo/gol.js'; // el partido en directo: se pone al día solo y avisa de los goles
-import './activos.js'; // la tira de Inicio, los mensajes y su aviso
 import './avisos.js'; // botón de ajustes y alta de este móvil
-import { html, plantilla, icono, imgFoto, claveDe, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
+import { html, plantilla, icono, imgFoto, alias, mensaje, traer, vacio, confirmar, diaISO } from './ui.js';
 
 // [dirección, cómo se carga, solo gestores, no se precarga]. Studio e Inteligencia pesan y se abren poco: se traen al entrar.
 const RUTAS = [
@@ -174,7 +172,6 @@ function pintarMarco() {
     cuenta.innerHTML = html`${icono('usuario')}${foto && (yo ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" decoding="async" referrerpolicy="no-referrer">`)}`;
     cuenta.classList.toggle('con-jugador', !!yo && !!foto);
   }
-  cuenta.dataset.quien = claveDe(yo) ?? ''; // su halo (js/presencia.js)
   cuenta.classList.toggle('activo', estado.esEditor);
   // En la portada, encajado en la foto: un check si la app sabe quién eres; un círculo vacío si aún no lo has dicho.
   const soy = !!miPersona() && unido();
@@ -429,4 +426,3 @@ window.cdvLista = true; // la app ha arrancado: lo mira index.html
 vigilarVersion(() => !!vista?.sucio?.());
 vigilarCumples(); // la ventana del cumpleaños de un compañero, una vez al día
 vigilarWrapped(); // «Tu temporada», cuando toca
-setTimeout(vigilarPresencia, 1500); // el halo de quien está en la app: después de pintar, que no es urgente

@@ -11,7 +11,6 @@ import { lineaTiempo, dePartido } from '../tiempo.js';
 import { tarjetaCumple } from '../cumples.js';
 import { tarjetaWrapped } from '../wrapped.js';
 import { planEquipo } from '../vistas/inicio.js';
-import { tiraActivos } from '../activos.js';
 import { tarjetaVivo } from '../directo/piezas.js';
 import { tarjetaValorar } from '../valorar/inicio.js';
 import { tarjetaReto } from '../juegos/inicio.js';
@@ -64,22 +63,18 @@ export default base => ({
     const pendiente = total(estado.sanciones.filter(s => !s.pagada)), cobrado = total(multasTemporada(estado).filter(s => s.pagada));
     const activos = estado.jugadores.filter(j => j.activo).sort(porPlantilla), conRespuestas = sig && verTodos() && admite(sig);
     const fuera = sig ? activos.filter(j => impedimentos(estado, j.id, sig).length || (conRespuestas && respuestaDe(sig, j.id)?.estado === 'NO')) : [];
-    const deben = deudas(), entreno = tarjetaEntreno(), semana = tarjetaSemana(), evento = planEquipo(), cumple = tarjetaCumple();
+    const deben = deudas(), entreno = tarjetaEntreno(), semana = tarjetaSemana(), evento = planEquipo(), cumple = tarjetaCumple(), reto = tarjetaReto();
     const despues = ps.filter(p => sig && p !== sig && p.estado === 'PROGRAMADO' && p.fecha > sig.fecha), agenda = [tarjetaWrapped(), tarjetaValorar(), cumple, entreno, semana, evento].filter(x => String(x)), gestor = estado.esEditor && sig;
     const top = campo => estadisticas(estado, oficiales(ps)).filter(s => s.jugador && s[campo] > 0).sort((x, y) => y[campo] - x[campo]).slice(0, 6);
     const goleadores = top('goles'), dif = b.gf - b.gc;
-    const local = deLiga(hechos).filter(p => p.local_visitante === 'LOCAL'), visita = deLiga(hechos).filter(p => p.local_visitante !== 'LOCAL');
-    const enCorto = xs => ['V', 'E', 'D'].map(r => `${xs.filter(p => resultado(p) === r).length}${r}`).join(' · ');
-    return html`<header class="m-cabeza m-saludo"><div class="m-titulo"><h1>${yo ? `Hola, ${aliasCorto(yo)}` : 'Hola'}</h1><p>${diaLargo(new Date().toISOString())}</p></div>${tiraActivos()}</header>
+    return html`<header class="m-cabeza m-saludo"><div class="m-titulo"><h1>${yo ? `Hola, ${aliasCorto(yo)}` : 'Hola'}</h1><p>${diaLargo(new Date().toISOString())}</p></div></header>
       <div class="m-inicio ${!gestor && 'equipo'}">
         ${tarjetaVivo('m-panel m-proximo') || siguiente(sig)}
         ${gestor && panel({ titulo: 'Para preparar', clase: 'preparar' }, preparar(sig))}
-        ${agenda.length > 0 ? panel({ titulo: 'Lo que viene', clase: 'agenda' }, html`<div class="m-agenda">${agenda}${tarjetaReto()}</div>${agenda.length < 3 && html`<ul class="m-filas">${despues.slice(0, 3 - agenda.length).map(jugado)}</ul>`}`)
-          : panel({ titulo: 'Casa y fuera', ruta: 'estadisticas', enlace: 'Datos', clase: 'agenda' }, html`<ul class="m-filas"><li><div class="m-fila"><span><strong>En casa</strong><small>${plural(local.length, 'partido')}</small></span>${chip(enCorto(local))}</div></li><li><div class="m-fila"><span><strong>Fuera</strong><small>${plural(visita.length, 'partido')}</small></span>${chip(enCorto(visita))}</div></li></ul><div class="m-agenda">${tarjetaReto()}</div>`)}
+        ${(agenda.length > 0 || despues.length > 0 || String(reto)) && panel({ titulo: 'Lo que viene', clase: 'agenda' }, html`${(agenda.length > 0 || String(reto)) && html`<div class="m-agenda">${agenda}${reto}</div>`}${agenda.length < 3 && despues.length > 0 && html`<ul class="m-filas">${despues.slice(0, 3 - agenda.length).map(jugado)}</ul>`}`)}
         ${cifras([
           puesto && { t: 'Clasificación', v: `${puesto.posicion}º`, d: plural(puesto.puntos, 'punto'), ruta: 'clasificacion' },
-          b.pj > 0 && { t: 'En casa', v: `${local.reduce((s, p) => s + { V: 3, E: 1, D: 0 }[resultado(p)], 0)}`, d: `puntos · ${enCorto(local)}`, ruta: 'estadisticas' },
-          b.pj > 0 && { t: 'Fuera', v: `${visita.reduce((s, p) => s + { V: 3, E: 1, D: 0 }[resultado(p)], 0)}`, d: `puntos · ${enCorto(visita)}`, ruta: 'estadisticas' },
+          b.pj > 0 && { t: `Últimos ${b.racha.length} de liga`, v: html`${b.racha.reduce((s, p) => s + { V: 3, E: 1, D: 0 }[resultado(p)], 0)}<small>/${b.racha.length * 3}</small>`, d: 'puntos sumados', ruta: 'partidos' },
           b.pj > 0 && { t: 'Diferencia de goles', v: dif > 0 ? `+${dif}` : dif, d: `${b.gf} a favor · ${b.gc} en contra`, ruta: 'estadisticas' },
           gestor && { t: 'Disponibles', v: html`${activos.length - fuera.length}<small>/${activos.length}</small>`, d: fuera.length ? `Sin ${fuera.slice(0, 2).map(aliasCorto).join(', ')}${fuera.length > 2 ? ` y ${fuera.length - 2} más` : ''}` : 'Toda la plantilla', ruta: conRespuestas ? `partido/${sig.id}/disponibilidad` : 'plantilla' },
           { t: 'Multas por cobrar', v: euros(pendiente), d: `${euros(cobrado)} cobrados`, ruta: 'multas' },

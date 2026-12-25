@@ -18,8 +18,6 @@ El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria
 
 Los entrenos llevan también su previsión. Los datos son de [Open-Meteo](https://open-meteo.com/).
 
-Arriba salen los compañeros que tienen la app abierta. Los mayores de edad confirmados por un gestor pueden escribirse mensajes, que no se guardan.
-
 ### Plantilla
 - Cada jugador tiene su cromo, con foto, dorsal, posición y números de la temporada. Si la foto tiene el fondo liso, la app lo quita sola.
 - Se puede buscar y filtrar por posición.

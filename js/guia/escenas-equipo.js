@@ -1,7 +1,7 @@
 // Escenas de la guía para todo el equipo: la app en pequeño, con un dedo que la va usando.
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
 import { dedo, linea } from '../escenas.js';
-import { CLUB, MARCA, PRESENCIA, SELLO_PORTADA } from '../config.js';
+import { CLUB, MARCA, SELLO_PORTADA } from '../config.js';
 import {
   lamina, movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, selector, enSelector, capsula, enCapsula, fila, aviso, hojita, tapa,
   BLANCO, TINTA, SUAVE, SUP, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE, BOTON_MENU, enPanel, enPestana, panelMenu,
@@ -90,23 +90,6 @@ export function escenaQuien() {
   return movil(t, `${titulo('Tu app')}${cabecera()}${hojita(t, .6, 5.3, 52, '¿Quién eres?', elegir)}${tuya}`, {
     texto: 'Elige tu nombre una vez y la app ya sabe quién eres', foto: 10,
     mano: [[[0, FUERA], [2.6, [130, 108]], [3.8, [130, 108]], [4.6, [110, 217]], [5.4, [110, 217]], [6.4, FUERA], [9.6, FUERA], [10.4, [57, 118]], [11.3, [57, 118]]], [3.1, 5, 10.7]],
-  });
-}
-
-// ---- Mensajes entre activos ------------------------------------------------------------------
-export function escenaMensajes() {
-  const t = linea(11.5), VERDE = PRESENCIA.color;
-  const activo = (x, i) => `<circle cx="${x}" cy="86" r="15.5" fill="none" stroke="${VERDE}" stroke-width="1.6"/>${cara(x, 86, 13.5, i)}`;
-  const inicio = `${titulo('Inicio')}${[0, 1, 2].map(i => aparece(t, .5 + i * .35, activo(29 + i * 42, i))).join('')}${caja(12, 114, 176, 62, { r: 16, f: AZUL })}${texto(24, 134, 'Próximo partido', { t: 9 })}${texto(24, 156, 'Domingo, 12:00', { t: 16, peso: 600 })}`;
-  const globo = (y, w, s, mio) => `${caja(mio ? 188 - w : 12, y, w, 24, { r: 12, f: mio ? AZUL : SUP2 })}${texto(mio ? 188 - w / 2 : 12 + w / 2, y + 15.5, s, { t: 9, ancla: 'middle' })}`;
-  const charla = `${aparece(t, 5, `${globo(116, 104, '¿Vas en coche?', 1)}`)}${aparece(t, 5.6, texto(186, 151, 'Le ha llegado', { t: 7.5, color: SUAVE, ancla: 'end' }), { hasta: 6.3 })}${aparece(t, 6.4, globo(148, 78, 'Sí, a las 8'))}
-    ${caja(12, 200, 146, 28, { r: 14, f: SUP2 })}${entre(t, 0, 4, texto(24, 217.5, 'Escribe un mensaje', { t: 9, color: SUAVE }))}${entre(t, 4, 4.9, texto(24, 217.5, '¿Vas en coche?', { t: 9 }))}${entre(t, 4.9, null, texto(24, 217.5, 'Escribe un mensaje', { t: 9, color: SUAVE }))}
-    ${pulsa(t, 175, 214, 4.8, `<circle cx="175" cy="214" r="13.5" fill="${BLANCO}"/>${ico('subir', 175, 214, 13, TINTA)}`)}`;
-  const plantilla = `${titulo('Plantilla')}${[3, 4, 5].map((i, k) => fila(68 + k * 35, { i, uno: GENTE[i], dos: ['Delantero', 'Central', 'Medio'][k], lado: flecha(176, 84 + k * 35) })).join('')}`;
-  return movil(t, `${pantalla(t, 0, 7.4, inicio)}${pantalla(t, 7.6, null, plantilla)}${tapa}${cabecera()}${hojita(t, 3, 7.3, 58, GENTE[1], charla)}
-    ${aparece(t, 8.6, `${caja(8, 10, 184, 38, { r: 19, f: BLANCO })}${cara(28, 29, 11, 1)}${texto(46, 26.5, GENTE[1], { t: 9.5, peso: 700, color: TINTA })}${texto(46, 38, '¿Te recojo?', { t: 8.5, peso: 400, color: '#5a5f70' })}${pulsa(t, 158, 29, 10.4, boton(158, 29, 56, 'Responder', { f: AZUL, tinta: BLANCO, h: 22, t: 9 }))}`, { dy: -30 })}`, {
-    texto: 'Toca la foto de quien está en la app, escríbele y sabrás si le ha llegado', foto: 6.8,
-    mano: [[[0, FUERA], [1.8, [71, 88]], [2.8, [71, 88]], [4.3, [175, 216]], [5, [175, 216]], [6, FUERA], [9.4, FUERA], [10.2, [160, 31]], [10.9, [160, 31]]], [2.6, 4.8, 10.4]],
   });
 }
 

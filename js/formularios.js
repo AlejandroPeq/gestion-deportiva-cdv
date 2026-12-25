@@ -3,14 +3,13 @@ import { abrirAvisos, avisosActivos } from './avisos.js';
 import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, sePuedeCorregir, esSuperusuario, refrescar } from './datos.js';
 import { POSICION, DEMARCACION, dorsalesActas, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, pesoTecnico, esPropio, sinHora } from './calculos.js';
 import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
-import { html, plantilla, icono, imgFoto, avatar, marcaDe, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
+import { html, plantilla, icono, imgFoto, avatar, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
 import { CLUB, CAMPO_PARTIDO, CORREGIR_PARTIDO, GESTORES, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
 import { prepararFoto } from './recortes.js';
 import { tiempoLeido } from './tiempo.js';
 import { verNovedades } from './actualizar.js';
 import { campoPersona, montarCampoPersona } from './personas.js';
 import { miJugador, miTecnico, miPersona, porCuenta, cuentaSinNombre, unido, elegirJugador, verMoviles } from './identidad.js';
-import { activosOcultos, sePuedenOcultar, ocultarActivos } from './activos.js';
 import { campoFecha, campoHora, fijarFecha, montarFechas } from './fecha.js';
 import { nombreEquipo, destino, capitalizar } from './vistas/comunes.js';
 import { CAMPOS } from './campos.js';
@@ -484,7 +483,7 @@ export function formBaja(b, previo = {}) {
 const jugadorDeAqui = () => !estado.usuario && persona(miPersona());
 /** Foto y nombre. Si se puede cambiar, la foto es un botón con una cámara. */
 function perfil(foto, nombre, nota, editable, jugador = null) { // jugador: de quién es; su foto va sin fondo, sobre blanco
-  const dentro = html`<span class="perfil-foto" ${marcaDe(jugador)}>${icono('usuario')}${foto && (jugador ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" referrerpolicy="no-referrer">`)}</span>`;
+  const dentro = html`<span class="perfil-foto">${icono('usuario')}${foto && (jugador ? imgFoto(foto, { perezosa: false }) : html`<img src="${foto}" alt="" referrerpolicy="no-referrer">`)}</span>`;
   return html`<div class="perfil">${editable
     ? html`<button type="button" class="perfil-boton" data-perfil aria-label="${foto ? 'Cambiar o quitar tu foto' : 'Poner tu foto'}">${dentro}<span class="perfil-camara">${icono('camara')}</span></button>` : dentro}
     <span><strong>${nombre}</strong>${nota && html`<small>${nota}</small>`}</span></div>`;
@@ -543,7 +542,6 @@ function atajos(agrupar = false) {
       : miPersona() && unido() ? html`<button type="button" class="atajo-yo" data-yo>${icono('candado')}<span><b>${estado.usuario ? `Eres ${alias(persona(miPersona()))}` : 'Tu PIN'}</b><small>Para seguir en otro móvil</small></span>${icono('siguiente')}</button>`
       : html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>${jugadorDeAqui() ? 'No soy yo' : '¿Quién eres?'}</b><small>${jugadorDeAqui() ? 'Elegir otro nombre' : 'Jugador o cuerpo técnico: para felicitar, eventos y avisos'}</small></span>${icono('siguiente')}</button>`}
     ${!agrupar && html`<button type="button" data-avisos>${icono('campana')}<span><b>Avisos</b><small>${avisosActivos() ? 'Activados' : 'Actívalos aquí'}</small></span></button>`}
-    ${sePuedenOcultar() && html`<label class="atajo-ver interruptor">${icono('ojo')}<span><b>Quién está en la app</b><small>Solo cambia lo que ves tú</small></span><input type="checkbox" role="switch" data-ver-activos ${!activosOcultos() && 'checked'}></label>`}
     <button type="button" class="${agrupar && 'entera'}" data-info>${icono('reloj')}<span><b>Datos</b><small>${leida ? `RFFM, ${dia(leida)}` : 'Cuándo se actualizan'}</small></span>${agrupar && icono('siguiente')}</button>
   </div>`;
 }
@@ -556,7 +554,6 @@ function montarAtajos(form, cerrar) {
   form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
   form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));
   form.querySelector('[data-avisos]')?.addEventListener('click', () => { cerrar(); volverCuenta(); abrirAvisos(); });
-  form.querySelector('[data-ver-activos]')?.addEventListener('change', e => ocultarActivos(!e.target.checked));
   form.querySelector('[data-info]').addEventListener('click', () => { cerrar(); volverCuenta(); infoDatos(); });
   form.querySelector('[data-yo]')?.addEventListener('click', () => { cerrar(); volverCuenta(); elegirJugador(); });
   form.querySelector('[data-notis]')?.addEventListener('click', () => { cerrar(); volverCuenta(); verNotificaciones(); });
@@ -597,7 +594,6 @@ export async function formCuenta() {
         <section class="cuenta-gestion"><h3>Gestión administrativa</h3><div class="atajos">
           ${esSuperusuario() && html`<button type="button" class="entera" data-gestores>${icono('usuario')}<span><b>Gestores</b><small>Añadir, quitar y quién es cada uno</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-moviles>${icono('movil')}<span><b>Móviles del equipo</b><small>Quién es cada uno y desbloquear</small></span>${icono('siguiente')}</button>`}
-          ${estado.esEditor && html`<button type="button" class="entera" data-chat>${icono('charla')}<span><b>Mensajes</b><small>Quién escribe y mayores de edad</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && WRAPPED.activo && html`<button type="button" class="entera" data-wrapped>${icono('trofeo')}<span><b>Tu temporada: vista previa</b><small>El resumen de cada jugador y cuándo sale</small></span>${icono('siguiente')}</button>`}
           ${estado.esEditor && html`<button type="button" class="entera" data-excel>${icono('descargar')}<span><b>Exportar datos a Excel</b><small>Elige las hojas y el formato</small></span>${icono('siguiente')}</button>`}
           <button type="button" class="entera" data-clave>${icono('candado')}<span><b>Cambiar contraseña</b><small>La de tu usuario</small></span>${icono('siguiente')}</button>
@@ -613,9 +609,6 @@ export async function formCuenta() {
           b.disabled = true;
           try { const m = await traer(() => import('./gestores.js')); await m.verGestores(formCuenta); cerrar(); } catch (err) { fallo(err.message); }
           b.disabled = false;
-        });
-        form.querySelector('[data-chat]')?.addEventListener('click', async () => {
-          try { const m = await traer(() => import('./charla-gestores.js')); cerrar(); volverCuenta(); m.ajustesChat(); } catch (e) { fallo(e.message); }
         });
         const excel = form.querySelector('[data-excel]');
         // Se pide ya: en el móvil, compartir solo funciona justo después de tocar el botón.

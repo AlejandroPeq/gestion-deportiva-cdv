@@ -27,6 +27,14 @@
 .dv-goles { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; color: #dfe6ff; font-size: .875rem; line-height: 1.35; } .dv-goles ul:first-child { text-align: right; } .dv-goles ul:last-child { text-align: left; }
 .dv-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .dv-cabeza > * { margin: 0 !important; }
 
+/* Quién lo está viendo (js/directo/viendo.js) */
+.dv-viendo { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 10px 4px 0; color: var(--suave); font-size: .875rem; text-align: left; } .dv-viendo[hidden] { display: none; }
+.dv-viendo ul { display: flex; } .dv-viendo li { flex: none; border-radius: 50%; box-shadow: 0 0 0 2px var(--fondo); } .dv-viendo li + li { margin-left: -9px; }
+.dv-viendo .avatar { width: 32px; height: 32px; font-size: .7rem; } .dv-viendo b { color: var(--texto); font-weight: 500; }
+.dv-viendo .entra { animation: dv-entra .6s var(--muelle) backwards; }
+@keyframes dv-entra { from { opacity: 0; scale: .3; } }
+@media (prefers-reduced-motion: reduce) { .dv-viendo .entra { animation: none; } }
+
 /* ---- Seguir en directo ---- */
 .dv-seguir { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 14px; margin: 16px 0 4px; padding: 13px 18px 13px 14px; border-radius: 26px; background: #fff; color: var(--tinta); text-align: left; transition: scale .45s var(--muelle); }
 .dv-seguir:active, .dv-boton:active { scale: .97; }

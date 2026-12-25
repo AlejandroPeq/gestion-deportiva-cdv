@@ -24,6 +24,10 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-25', puntos: [
+    { seccion: 'partidos', titulo: 'Mira quién ve el partido contigo', texto: 'Mientras se juega, debajo del marcador salen las fotos de quienes lo siguen en directo. Tócalas para ver sus nombres.' },
+    { seccion: 'app', titulo: 'Sin mensajes ni conectados', texto: 'Los mensajes entre compañeros y las fotos de quién está en la app se han quitado. Inicio queda más limpio y nadie ve cuándo entras.' },
+    { seccion: 'app', titulo: 'Inicio, más corto', texto: 'El último partido ocupa una sola fila, y lo de casa y fuera está en Datos, en «Localía».' },
+    { seccion: 'partidos', titulo: 'Si falta la convocatoria, se nota', texto: 'En Inicio, la ficha del próximo partido lleva un reloj que late hasta que pones la hora y la publicas.', gestores: true },
     { seccion: 'cuotas', titulo: 'Recortes que no se notan', texto: 'En Studio, los jugadores salen enteros, con su pelo, sus manos y el balón, sin el verde del césped. Y cogen la luz y el color del cartel. Si una foto no se recorta bien, la app te avisa.', gestores: true },
     { seccion: 'app', titulo: 'El superusuario gestiona a los gestores', texto: 'Da y quita permisos y dice quién es cada cuenta, desde la suya. Los demás gestores siguen haciendo todo lo demás.', gestores: true },
     { seccion: 'cuotas', titulo: 'La talla de la ropa que ya tienes', texto: 'En Club > Ropa, toca la talla de una prenda para ponerla o cambiarla, aunque el pedido esté cerrado.' },
@@ -94,15 +98,12 @@ export const NOVEDADES = [
   ] },
   { fecha: '2026-12-22', puntos: [
     { seccion: 'entrenos', titulo: 'Lesionados y enfermos también pueden ir', texto: 'En Asistencia, toca a quien esté de baja por lesión o enfermedad si va a entrenar aparte: queda «aparte» y no entra en los ejercicios. Los entrenos que se pierde por eso ya no le bajan la asistencia.', gestores: true },
-    { seccion: 'app', titulo: 'Escribe a quien está en la app', texto: 'En Inicio ves quién la tiene abierta ahora. Toca su foto y mándale un mensaje. No se guardan: al cerrar la app desaparecen. Solo para mayores de edad, y un gestor tiene que activártelo.' },
-    { seccion: 'app', titulo: 'Tú decides cómo son los mensajes', texto: 'En tu cuenta, «Mensajes»: enciéndelos o apágalos, elige si escriben todos o solo los gestores y pon el límite al día. Antes de nada, confirma ahí quién es mayor de edad: hasta entonces nadie puede escribir.', gestores: true },
     { seccion: 'app', titulo: 'Tu fecha de nacimiento, una sola vez', texto: 'La pones tú en tu cuenta y, a partir de ahí, solo la puede cambiar un gestor.' },
     { seccion: 'app', titulo: 'Encuéntrate antes en «¿Quién eres?»', texto: 'Los jugadores salen por líneas, con foto y dorsal, y el cuerpo técnico, en su pestaña. También puedes buscar por nombre, apodo o cargo.' },
     { seccion: 'multas', titulo: 'Elige a la persona con su foto', texto: 'Al poner una multa, apuntar una baja o decir con quién viene un acompañante, sale el mismo listado con buscador que en «¿Quién eres?».', gestores: true },
     { seccion: 'app', titulo: 'El cuerpo técnico también dice quién es', texto: 'Entrenadores y delegados están en «¿Quién eres?», con su PIN. Pueden felicitar, dejar regalos, apuntarse a los eventos, votar ideas, ver las fotos, los entrenos y la estrategia, y recibir avisos de sus multas.' },
     { seccion: 'app', titulo: 'Felicita también como gestor', texto: 'Elige tu nombre en tu cuenta, sin cerrar la sesión, y podrás felicitar y participar con tu nombre. En «Móviles del equipo» ves quién lo ha hecho.', gestores: true },
     { seccion: 'entrenos', titulo: 'Fichas más pequeñas en la pizarra', texto: 'Los jugadores y el material ocupan menos, a la medida de cada campo, y caben más en el área. También en los ejercicios que ya tenías. Se cogen igual de fácil con el dedo.', gestores: true },
-    { seccion: 'app', titulo: 'Mira quién está en la app', texto: 'Un halo verde rodea la foto de quien la tiene abierta en ese momento, en cualquier pantalla. Para verlo, di quién eres.' },
     { seccion: 'partidos', titulo: 'El once empieza en 4-2-3-1', texto: 'Al preparar la alineación, el campo se abre con ese sistema y cada titular va directo a su posición.', gestores: true },
     { seccion: 'partidos', titulo: 'Listas por posición', texto: 'El once, los suplentes y los convocados salen ordenados de portero a delantero, también al compartir la convocatoria y en el informe.' },
     { seccion: 'partidos', titulo: 'Ordena las fotos del partido', texto: 'Dentro del partido, «Fotos» te enseña ahora las que ya hay. Mantén pulsada una y arrástrala para ordenarlas: la primera es la portada. Tócala para cambiarla, recortarla o eliminarla.', gestores: true },

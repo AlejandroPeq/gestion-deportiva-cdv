@@ -10,6 +10,7 @@ import { amplia } from '../escritorio.js';
 import { directoDe, enJuego, recienAcabado, enCampo, participacionesVivas, textoReloj } from '../directo.js';
 import { momentos } from '../directo/momentos.js';
 import { cartelDirecto, lineaMomento, resultadoVivo } from '../directo/piezas.js';
+import { viendolo, verViendo } from '../directo/viendo.js';
 
 const T = DIRECTO.textos;
 let pestana = 'minuto', menores = false;
@@ -54,7 +55,7 @@ export default {
       return html`${arriba}${cartelDirecto(p)}${jugado ? vacio('Este partido no se siguió en directo', 'En su ficha tienes la crónica y los números.', html`<a class="boton principal" href="#/partido/${id}">Ver el partido</a>`) : vacio(T.sinEmpezar[0], `${diaLargo(p.fecha)}, ${hora(p.fecha)}. ${T.sinEmpezar[1]}`)}`;
     }
     const paneles = [['minuto', T.pestanas.minuto, minuto(p)], ['campo', T.pestanas.campo, campoAhora(p)], ['datos', T.pestanas.datos, numeros(p)]];
-    return html`${arriba}${cartelDirecto(p)}${recienAcabado(p) && html`<p class="nota">${T.provisional}.</p>`}
+    return html`${arriba}${cartelDirecto(p)}${enJuego(p) && viendolo()}${recienAcabado(p) && html`<p class="nota">${T.provisional}.</p>`}
       ${amplia() ? html`<div class="dv-mesa">${paneles.map(([k, t, x]) => html`<section class="panel dv-${k}"><h2>${t}</h2>${x}</section>`)}</div>`
         : html`<div class="dv-bloque">${bloque({ accion: 'directo-panel', actual: pestana, etiqueta: 'Contenido del partido', paneles })}</div>`}`;
   },
@@ -66,6 +67,7 @@ export default {
   },
   acciones: {
     'directo-panel'(b) { pestana = b.dataset.valor; verBloque(b.closest('.bloque'), pestana); },
+    viendo() { verViendo(); },
     menores() { menores = !menores; return 'repintar'; },
     async 'compartir-directo'(b) {
       const p = partido(b.dataset.id), vivo = enJuego(p), rival = nombreEquipo(p.rival), casa = p.local_visitante === 'LOCAL', duelo = casa ? `${CLUB.siglas} ${resultadoVivo(p)} ${rival}` : `${rival} ${resultadoVivo(p)} ${CLUB.siglas}`;

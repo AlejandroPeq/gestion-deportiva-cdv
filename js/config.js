@@ -298,22 +298,22 @@ export const RECORTE = {
   consejo: 'De cintura para arriba queda mejor. Si el fondo es liso, la app lo quita sola.', // al elegir la foto
 };
 
-// ---- Quién está en la app ------------------------------------------------------------
-// El halo verde en la foto de quien tiene la app abierta en ese momento, en todas las pantallas (js/presencia.js).
-// Va con Supabase Realtime, sin guardar nada: al cerrar la app o dejarla en segundo plano, se apaga solo.
-export const PRESENCIA = {
-  activo: true,            // con false no hay halo ni se abre la conexión
-  color: '#3ddc97',        // el verde. Solo lo usan el halo y el check de la portada: así no se confunde con otra marca
-  ven: 'IDENTIFICADOS',    // quién ve los halos: 'IDENTIFICADOS' (quien ha dicho quién es, y los gestores) o 'TODOS'
-  margen: 20,              // segundos que dura al salir, para que no parpadee si solo se mira otra app un momento
-  canal: 'en-la-app',      // nombre del canal en Supabase. Dos equipos con la misma base de datos necesitan uno cada uno
+// ---- La convocatoria, pendiente ----------------------------------------------------------
+// En Inicio, en la ficha del próximo partido: mientras falte la hora o publicarla, los gestores ven esta fila, con un reloj en marcha
+// y un aura que late. Los demás no ven nada de esto.
+export const CONVOCATORIA_PENDIENTE = {
+  sinHora: 'Falta la hora de convocatoria', // aún no tiene hora
+  sinPublicar: 'Falta la convocatoria',     // ya tiene hora, pero no está publicada
+  anima: true,                              // con false, reloj y aura quietos. Con «reducir movimiento» en el móvil, también
+  vuelta: 4,                                // segundos que tarda la aguja larga en dar la vuelta
+  latido: 1.8,                              // segundos entre un latido del aura y el siguiente
 };
 
 // ---- El check del avatar, en la portada ----
 // Con check: la app sabe quién eres. Un círculo vacío: aún no lo has dicho.
 export const SELLO_PORTADA = {
   activo: true,            // con false el avatar sale sin él
-  color: PRESENCIA.color,  // el del check
+  color: '#3ddc97',        // el del check: un verde que no se usa para nada más
 };
 
 // ---- La lista para elegir a una persona: «¿Quién eres?», multas, bajas y «Viene con» ----
@@ -340,20 +340,6 @@ export const GESTORES = {
   },
 };
 
-// ---- Mensajes entre quienes están en la app ------------------------------------------------
-// De uno a uno, entre dos personas que tengan la app abierta. No se guardan: al cerrar la app desaparecen (js/activos.js).
-// Necesita PRESENCIA.activo. Aquí va lo que se ve. Lo que manda lo cambian los gestores en la app (su cuenta, «Mensajes»), porque lo hace
-// cumplir el servidor: encenderlos o apagarlos, si escriben todos o solo los gestores, el límite de mensajes y quién es mayor de edad.
-export const CHAT = {
-  activo: true,            // con false esta app no los usa. Para apagarlos en todos los móviles al momento, desde la app
-  entrada: 'INICIO',       // dónde se ve quién está: 'INICIO' (tira de fotos; sin nadie, no sale), 'CABECERA' (botón arriba, en todas las pantallas) o '' (en ningún sitio)
-  gestorSinNombre: true,   // un gestor que no ha elegido su nombre también ve quién está, solo para mirar: ni escribe ni le ven
-  nombres: false,          // con true, el nombre debajo de cada círculo de la tira
-  nadie: { yo: 'Ahora mismo solo estás tú', gestor: 'Ahora mismo no hay nadie' }, // en la lista de la cabecera, si se van todos: a quien tiene nombre y al gestor que no
-  largo: 300,              // letras de cada mensaje. El servidor admite 500 como mucho
-  aviso: 'Estos mensajes no se guardan. Al cerrar la app desaparecen.', // al empezar cada conversación
-};
-
 // ---- Temporada y partidos ----------------------------------------------------
 /** Mes en que empieza la temporada (7 = julio). */
 export const MES_INICIO_TEMPORADA = 7;
@@ -368,6 +354,10 @@ export const HORAS_PARTIDO = 3;
 //   cada      segundos entre lecturas: con el aviso inmediato de Supabase funcionando y sin él
 //   color     el del punto de «En directo»
 //   gol       cuánto dura la celebración, en segundos; 0 la quita
+//   viendo    quién lo está viendo ahora, con sus fotos, dentro de la pantalla del partido (js/directo/viendo.js). No se guarda nada:
+//               activo  con false no sale          caras   fotos que se ven; el número cuenta a todos
+//               ven     quién lo ve: 'IDENTIFICADOS' (quien ha dicho quién es, y los gestores) o 'TODOS'
+//               margen  segundos que se le sigue viendo al salir, para que no parpadee si solo mira otra app un momento
 //   sucesos   cómo se cuenta cada cosa: { icono (de js/ui.js) o tarjeta, texto con {j} (el jugador), {o} (el otro) y {rival}, menor }.
 //             Los `menor` salen en directo, más discretos, y no en la crónica
 export const DIRECTO = {
@@ -378,6 +368,7 @@ export const DIRECTO = {
   cada: { conAviso: 60, sinAviso: 15 },
   color: MARCA.acento,
   gol: 3.2,
+  viendo: { activo: true, caras: 6, ven: 'IDENTIFICADOS', margen: 20 },
   sucesos: {
     goles: { icono: 'gol', texto: 'Gol de {j}', detalle: 'Asistencia de {o}' },
     propia: { icono: 'gol', texto: 'Gol en propia puerta del rival' },
@@ -407,6 +398,7 @@ export const DIRECTO = {
     gol: '¡Gol!',
     cronica: 'Crónica',
     menores: 'Ver también disparos, córners y faltas',
+    viendo: { contigo: 'viéndolo contigo', otros: 'viéndolo ahora', titulo: 'Viendo el partido', nota: 'Quien tiene abierta esta pantalla ahora. Al salir, deja de verse.' },
   },
   // La frase que abre la crónica: sale la primera que se cumpla. {m} es el marcador; {j}, el autor del gol que decide, y {t}, su minuto.
   cronica: {

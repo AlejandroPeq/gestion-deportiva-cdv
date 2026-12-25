@@ -307,7 +307,7 @@ export const filaMiCumple = j => html`<button type="button" class="cumple-mio" d
   <span><b>Tu cumpleaños</b><small>${j.fecha_nacimiento ? `${diaCumple(j)} · ${faltan(j.fecha_nacimiento) === 0 ? '¡es hoy!' : `faltan ${plural(faltan(j.fecha_nacimiento), 'día')}`}` : 'Añádelo y el equipo te felicitará'}</small></span>${icono(j.fecha_nacimiento ? 'candado' : 'editar')}</button>`;
 
 const hace = anosAtras => { const d = new Date(); d.setFullYear(d.getFullYear() - anosAtras); return diaISO(d); };
-/** Ventana para poner tu fecha de nacimiento. Una vez puesta solo la cambia un gestor, también en la base de datos: de ella depende quién puede chatear. */
+/** Ventana para poner tu fecha de nacimiento. Una vez puesta solo la cambia un gestor, también en la base de datos. */
 export function formMiCumple(j) {
   if (j.fecha_nacimiento) {
     hoja({

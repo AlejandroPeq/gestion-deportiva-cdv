@@ -9,7 +9,7 @@
 // Las piezas que se pintan están en js/directo/. Todo se ajusta en DIRECTO, en js/config.js.
 import { DIRECTO, HORAS_PARTIDO } from './config.js';
 import { estado, partido, jugador, alCambiar, avisar, leerDirecto, mandarDirecto, tablaLeida, hayTabla } from './datos.js';
-import { conConexion } from './presencia.js';
+import { canal } from './directo/canal.js';
 import { sinHora, colocarOnce, participacionesDe } from './calculos.js';
 import { aFecha, mensaje } from './ui.js';
 
@@ -214,7 +214,7 @@ export function ajustarReloj(id, n) {
 }
 
 // ---- Seguirlo -------------------------------------------------------------------------------
-let canal = null, escucha = false, leido = 0, leyendo = null, otra = false;
+let escucha = false, leido = 0, leyendo = null, otra = false;
 /** Trae lo último de un partido. Devuelve si lo ha conseguido. */
 async function leer(id) {
   if (leyendo) { otra = true; return leyendo; }
@@ -230,23 +230,26 @@ async function leer(id) {
 }
 /** El partido que hay que vigilar: el que se juega o el que está a punto de empezar. */
 const vigilado = () => partidoVivo() ?? estado.partidos.find(porEmpezar) ?? null;
+/** Recién terminado aún puede corregirse algo: se sigue escuchando un rato. */
+const recienTerminado = () => estado.partido_directo.some(d => d.fin_2 && Date.now() - aFecha(d.inicio_1) < DIRECTO.horas * 60 * MIN && recienAcabado(partido(d.partido_id)));
 function latido() {
   if (document.hidden || !navigator.onLine || !estado.cargado || !hayDirecto()) return;
   const p = vigilado();
   if (p && Date.now() - leido > DIRECTO.cada[escucha ? 'conAviso' : 'sinAviso'] * 1000) leer(p.id);
 }
-conConexion({
+/** El aviso de «hay algo nuevo». Solo se escucha cuando hay partido: el resto del tiempo no hay ninguna conexión abierta. */
+const escuchar = canal({
+  cual: () => (DIRECTO.activo && !document.hidden && estado.cargado && hayDirecto() && (vigilado() || recienTerminado()) ? 'directo' : null),
   abrir(cliente) {
-    if (!DIRECTO.activo) return;
-    const c = canal = cliente.channel('directo'); // el mismo nombre que en avisar_directo(), en la base de datos
+    const c = cliente.channel('directo'); // el mismo nombre que en avisar_directo(), en la base de datos
     c.on('broadcast', { event: 'cambio' }, ({ payload }) => {
       const id = payload?.partido;
       // Muchos avisos seguidos son una sola lectura, y solo de un partido que exista.
       if (partido(id) && !document.hidden) setTimeout(() => leer(id), Math.max(0, 700 - (Date.now() - leido)));
     });
-    c.subscribe(s => { if (c === canal) escucha = s === 'SUBSCRIBED'; });
+    return c.subscribe(s => { escucha = s === 'SUBSCRIBED'; });
   },
-  cerrar() { canal?.unsubscribe().catch(() => {}); canal?.teardown(); canal = null; escucha = false; },
+  cerrar() { escucha = false; },
 });
 
 // ---- Los goles que llegan -------------------------------------------------------------------
@@ -266,6 +269,7 @@ let ultimaFase = '';
 function tic() {
   document.querySelectorAll('[data-pd-reloj]').forEach(e => { const t = textoReloj(e.dataset.pdReloj); if (e.textContent !== t) e.textContent = t; });
   document.querySelectorAll('[data-pd-avance]').forEach(e => e.style.setProperty('--avance', avance(e.dataset.pdAvance).toFixed(4)));
+  escuchar();
   // Al llegar la hora de poder dar el comienzo, o al caducar un directo abandonado, se repinta una vez.
   const p = vigilado(), f = p ? `${p.id}${fase(p.id)}` : '';
   if (f !== ultimaFase) { const primera = ultimaFase === ''; ultimaFase = f; if (!primera || f) avisar(); }
@@ -275,6 +279,6 @@ if (DIRECTO.activo) {
   alCambiar(mirarGoles);
   setInterval(tic, 1000);
   setInterval(latido, 3000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { leido = 0; latido(); vaciarCola(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { leido = 0; latido(); vaciarCola(); } escuchar(); });
   alCambiar(() => { if (!sinRed) vaciarCola(); }); // lo que quedara por mandar al cerrar la app
 }
