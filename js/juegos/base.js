@@ -41,7 +41,6 @@ export function hastaManana() {
 }
 
 // ---- Las partidas, en este móvil ----------------------------------------------------------
-// `subida`, en una partida: ya está en la base de datos.
 // { dias: { 'AAAA-MM-DD': { quien: partida, cara: partida } }, once: el del entrenador, a medias, borradores: { pronostico, reto }, vistos: { juego: partido } }
 const CLAVE = 'cdv:juegos', DIAS = 120; // los días que se recuerdan
 let todo = null;
@@ -59,40 +58,18 @@ function escribir() {
 }
 export const partidaDe = (juego, dia = hoy()) => leer().dias[dia]?.[juego] ?? null;
 export function guardarPartida(juego, partida) { const d = leer().dias; (d[partida.dia] ??= {})[juego] = partida; escribir(); }
-/** Las acabadas en los últimos días que aún no están en la base de datos: [{ dia, juego, partida }]. */
-export function sinSubir() {
-  const desde = diaAntes(hoy(), JUEGOS.diario.guardar - 1);
-  return Object.entries(leer().dias).filter(([dia]) => dia >= desde).flatMap(([dia, d]) => Object.entries(d).filter(([, p]) => p.fin && !p.subida).map(([juego, partida]) => ({ dia, juego, partida })));
-}
-export function subida(partida) { partida.subida = true; escribir(); }
-/** Las del jugador que ya están en la base de datos: mandan sobre las de este móvil. `mias`: [{ dia, juego, puntos, partida }], con la partida solo en las de hoy. */
-export function ponerMias(mias) {
-  const dias = leer().dias;
-  let cambia = false;
-  for (const { dia, juego, puntos, partida } of mias) {
-    const p = dias[dia]?.[juego];
-    if (p?.subida && p.puntos === puntos) continue;
-    (dias[dia] ??= {})[juego] = { fin: 'si', ...partida, dia, puntos, subida: true };
-    cambia = true;
-  }
-  if (cambia) escribir();
-}
 export const miOnce = () => leer().once ?? null;
 export function guardarOnce(once) { leer().once = once; escribir(); }
 
 // ---- Las marcas ---------------------------------------------------------------------------
 export const juegosDe = bloque => Object.entries(JUEGOS.lista).filter(([, j]) => j.bloque === bloque).map(([clave, j]) => ({ clave, ...j }));
 const acabadas = dia => Object.values(leer().dias[dia] ?? {}).filter(p => p.fin);
-const puntosDe = dia => acabadas(dia).reduce((t, p) => t + p.puntos, 0);
 /** Días seguidos con algún desafío acabado. El de hoy no la rompe hasta que se acaba. */
-export function marcas() {
-  const h = hoy(), dias = Object.keys(leer().dias);
-  let racha = 0;
-  for (let i = acabadas(h).length ? 0 : 1; acabadas(diaAntes(h, i)).length; i++) racha++;
-  const lunes = (new Date(`${h}T12:00`).getDay() + 6) % 7;
-  let semana = 0;
-  for (let i = 0; i <= lunes; i++) semana += puntosDe(diaAntes(h, i));
-  return { racha, semana, mejor: Math.max(0, ...dias.map(puntosDe)), jugado: dias.some(d => acabadas(d).length) };
+export function racha() {
+  const h = hoy();
+  let n = 0;
+  for (let i = acabadas(h).length ? 0 : 1; acabadas(diaAntes(h, i)).length; i++) n++;
+  return n;
 }
 /** Una apuesta de la jornada a medias, hasta que se guarda en la base de datos. Solo vale para su partido. */
 export const borradorDe = (clave, partidoId) => { const b = leer().borradores?.[clave]; return b?.partido === partidoId ? b.apuesta : null; };

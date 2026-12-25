@@ -665,8 +665,8 @@ export const CARTEL = {
 // Juegos con los datos reales del equipo, en su propia sección.
 //   Los de la jornada (el once, el pronóstico y el reto) son apuestas para el próximo partido de liga. Se guardan en la base de datos, que es
 //   también quien cierra, comprueba y puntúa: sus puntos están en desafio_reglas(), en supabase/1_base_de_datos.sql, y la app los lee de ahí.
-//   Los diarios se juegan en el móvil, que al acabar manda la partida a la base de datos. Son iguales para todo el equipo cada día y cambian
-//   a medianoche; después se puede seguir jugando sin que cuente. Tienen su propia clasificación, que no suma en la de la jornada.
+//   Los diarios se juegan y se comparten, sin clasificación: la partida se queda en el móvil y no se guarda en la base de datos. Son iguales
+//   para todo el equipo cada día y cambian a medianoche; después se puede seguir jugando.
 //   activo       false: no sale en ningún sitio, tampoco en el menú
 //   inicio       false: sin el aviso en Inicio (lo que falta por apostar, el resultado nuevo o el reto del día)
 //   partidos     cuántos tiene que haber jugado el equipo esta temporada para poder jugar
@@ -722,18 +722,6 @@ export const JUEGOS = {
       noDisponible: ['Muy pronto', 'La clasificación del equipo se está preparando. Mientras, tienes los desafíos diarios.'],
       inicio: { hacer: 'Apuesta para el próximo partido', nuevo: 'Ya hay resultado', ver: 'Ver' },
       imagen: { titulo: 'Clasificación', reto: '¿Me alcanzas?' },
-    },
-  },
-
-  // Los desafíos diarios. Tienen su propia clasificación: no suman en la de la jornada.
-  //   guardar   días que espera un móvil sin cobertura para mandar lo jugado. La base de datos no admite más (guardar_diario)
-  diario: {
-    guardar: 7,
-    textos: {
-      corto: 'Diarios', columnas: { quien: '¿Quién es?', cara: 'Cara a cara' }, nombre: 'Desafíos diarios', semana: 'Esta semana', hoy: 'Hoy',
-      nota: 'Suman ¿Quién es el jugador? y Cara a cara de cada día. No cuentan en la general.',
-      quien: 'Di quién eres en tu cuenta para salir en la clasificación.',
-      sinRanking: ['Aún no ha jugado nadie', 'Los desafíos cambian cada día a medianoche.'],
     },
   },
 
@@ -830,7 +818,7 @@ export const JUEGOS = {
   textos: {
     jugar: 'Jugar', seguir: 'Seguir', ver: 'Ver resultado', otra: 'Jugar otra', compartir: 'Compartir',
     libre: 'Partida libre: no suma puntos.', reto: 'Reto del día',
-    marcas: { racha: ['día seguido', 'días seguidos'], semana: 'puntos esta semana', mejor: 'tu mejor día' },
+    racha: 'días seguidos',
     pronto: ['Aún es pronto', 'Los juegos salen de los datos del equipo. Podrás jugar cuando se hayan jugado {n} partidos esta temporada.'],
     menor: CARTEL.textos.menor,
   },
@@ -1124,7 +1112,7 @@ export const PREVIA = {
  */
 export const VALORACIONES = {
   activa: true,
-  pestana: 'Valoraciones', pestanaMovil: 'Notas', // su pestaña en Datos
+  pestana: 'Rendimiento', // su pestaña en Datos, en el móvil y en el ordenador
   escala: ['Muy flojo', 'Flojo', 'Normal', 'Bien', 'Muy bien'], // del 1 al 5
   // Cada criterio: [nombre, qué se pregunta, nombre corto para las tablas]
   criterios: {

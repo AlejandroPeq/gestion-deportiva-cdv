@@ -76,13 +76,13 @@ Carteles para redes: el once, la previa, el resultado, el próximo partido, la v
 Un gestor da el comienzo en Datos y apunta desde la banda goles, cambios y tarjetas, también sin cobertura. Los demás lo siguen al momento con «Seguir en directo»: marcador, minuto a minuto, quién está en el campo y números. Al terminar queda la crónica en la ficha del partido.
 
 ### Valorar a los jugadores
-Después de cada partido, cada convocado pone nota a unos pocos compañeros en criterios fijos, distintos para los porteros. Los resultados solo los ven los gestores, con la evolución de cada jugador; los que son del cuerpo técnico ponen además su propia nota. No se guarda qué ha puesto cada uno. Los números están en `valorar_reglas()` (`supabase/1_base_de_datos.sql`) y los textos en `VALORACIONES` (`js/config.js`).
+Después de cada partido, cada convocado pone nota a unos pocos compañeros en criterios fijos, distintos para los porteros. Los resultados solo los ven los gestores, en Datos, pestaña «Rendimiento», con la evolución de cada jugador; los que son del cuerpo técnico ponen además su propia nota. No se guarda qué ha puesto cada uno. Los números están en `valorar_reglas()` (`supabase/1_base_de_datos.sql`) y los textos en `VALORACIONES` (`js/config.js`).
 
 ### Desafíos
 Juegos con los datos del equipo. Cada uno acaba con una imagen para compartir, en publicación y en historia.
 - **La jornada:** tres apuestas para el próximo partido de liga. *El entrenador eres tú* (el once y el capitán del míster), *Pronosticador* (resultado, goleadores y tres sucesos) y *El reto de la jornada* (cuatro preguntas que salen solas de los datos de la temporada). El once se cierra el viernes a medianoche; los otros dos, a la hora de la convocatoria o, si no la hay, una hora antes del partido. El once se resuelve a la hora del partido, con el once y el capitán que han puesto los gestores; los otros dos, con el acta.
 - **Clasificación:** suma los tres juegos de la temporada y dice quién sube y quién baja. Con más de una temporada, también la histórica.
-- **Desafíos diarios:** *¿Quién es el jugador?* y *Cara a cara*, iguales para todos y nuevos cada día. Tienen su propia clasificación, de la semana y de la temporada, que no suma en la general.
+- **Desafíos diarios:** *¿Quién es el jugador?* y *Cara a cara*, iguales para todos y nuevos cada día. Se juegan y se comparten, sin clasificación ni puntos guardados.
 
 Las apuestas se guardan en Supabase, que es quien cierra, comprueba y puntúa. Los textos, los juegos y las preguntas se configuran en `JUEGOS`, en `js/config.js`; los puntos, en `desafio_reglas()`, en `supabase/1_base_de_datos.sql`.
 

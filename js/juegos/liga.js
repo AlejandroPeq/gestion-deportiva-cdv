@@ -5,7 +5,7 @@ import { JUEGOS } from '../config.js';
 import { miJugador, unido } from '../identidad.js';
 import { sinHora } from '../calculos.js';
 import { aFecha, diaLargo, hora } from '../ui.js';
-import { vistoDe, sinSubir, subida, ponerMias } from './base.js';
+import { vistoDe } from './base.js';
 
 const CLAVE = 'cdv:desafios', CADA = 60_000;
 let datos = null; // { de, d }: para quién se leyeron y lo que llegó
@@ -30,7 +30,7 @@ export function cargarLiga(ya = false) {
   const yo = quien();
   if (!ya && Date.now() - ultima < CADA && (datos?.de === yo || fallo)) return null;
   ultima = Date.now();
-  enCurso = leer(yo).then(subirDiarios).finally(() => { enCurso = null; if (quien() !== yo) cargarLiga(); });
+  enCurso = leer(yo).finally(() => { enCurso = null; if (quien() !== yo) cargarLiga(); });
   return enCurso;
 }
 async function leer(yo) {
@@ -39,7 +39,6 @@ async function leer(yo) {
   try {
     try { d = yo ? await rpcLlave('desafios', { p_jugador: yo }) : await rpc('desafios', {}); }
     catch (e) { if (e.codigo !== 'CDV02') throw e; d = await rpc('desafios', {}); } // este móvil ya no es suyo: se ve sin su apuesta
-    if (!d.diario) throw Object.assign(new Error('Falta ejecutar supabase/1_base_de_datos.sql.'), { codigo: 'PGRST202' }); // la base de datos es de antes
   } catch (e) {
     const cambia = fallo !== e.message;
     fallo = e.message; falta = e.codigo === 'PGRST202';
@@ -49,7 +48,6 @@ async function leer(yo) {
   if (antes !== cambios) { ultima = 0; return; } // se ha apostado mientras: lo de ahora es más nuevo
   const cambia = fallo || datos?.de !== yo || JSON.stringify(d) !== JSON.stringify(datos.d);
   fallo = ''; falta = false; datos = { de: yo, d };
-  if (yo && d.diario) ponerMias(d.diario.mias);
   if (!cambia) return;
   otros.clear();
   try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin sitio */ }
@@ -70,29 +68,6 @@ export async function apostar(clave, funcion, args, mio) {
   await enCurso;
   cargarLiga(true);
 }
-
-let subiendo = false;
-/** Manda los desafíos diarios acabados que faltan por guardar. Si no hay red, se quedan para la próxima. */
-export async function subirDiarios() {
-  const yo = quien();
-  if (subiendo || !yo || datos?.de !== yo || !datos.d.diario) return;
-  const l = sinSubir();
-  if (!l.length) return;
-  subiendo = true;
-  try {
-    for (const { dia, juego, partida } of l) {
-      const { subida: _, ...p } = partida;
-      try { await rpcLlave('guardar_diario', { p_jugador: yo, p_juego: juego, p_dia: dia, p_puntos: partida.puntos, p_partida: p }); }
-      catch (e) { if (e.codigo !== 'CDV01') return; } // no la admite: no se vuelve a intentar
-      subida(partida);
-    }
-    cambios++;
-    ultima = 0; // la clasificación ya es otra
-  } finally { subiendo = false; }
-  setTimeout(() => cargarLiga(true));
-}
-/** Lo de los desafíos diarios: { hoy: { quien, cara }, semana, temporada }, o null si la base de datos aún no lo tiene. */
-export const diario = () => liga()?.diario ?? null;
 
 /** El resultado de un partido anterior. */
 export async function resultadoDe(clave, partidoId) {

@@ -1,4 +1,4 @@
-// Valoraciones en ordenador y tablet: la tabla de todos con sus criterios y, al lado, el jugador elegido.
+// Datos > Rendimiento (las valoraciones) en ordenador y tablet: la tabla de todos con sus criterios y, al lado, el jugador elegido.
 import { VALORACIONES } from '../config.js';
 import { html, alias } from '../ui.js';
 import { volver } from '../vistas/comunes.js';

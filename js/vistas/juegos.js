@@ -6,15 +6,15 @@ import { jugador, estado, partido } from '../datos.js';
 import { html, icono, imgFoto, diaLargo, hora } from '../ui.js';
 import { sinHora } from '../calculos.js';
 import { etiquetaPartido } from './comunes.js';
-import { hayDatos, hastaManana, juegosDe, marcas, partidaDe } from '../juegos/base.js';
+import { hayDatos, hastaManana, juegosDe, partidaDe } from '../juegos/base.js';
 import { aunNo, silueta } from '../juegos/piezas.js';
 import { liga, situacion, falloLiga, cargarLiga, partidoLiga, estadoLiga, cierre } from '../juegos/liga.js';
-import { clasificacion, suma, sumaDiaria } from '../juegos/apuesta.js';
+import { clasificacion, suma } from '../juegos/apuesta.js';
 import { nombreEquipo } from './comunes.js';
 import * as cara from '../juegos/cara.js';
 
 await listos;
-const D = JUEGOS.diario.textos, T = JUEGOS.textos, L = JUEGOS.jornada, X = L.textos;
+const T = JUEGOS.textos, L = JUEGOS.jornada, X = L.textos;
 export const pestanasJuegos = [['desafios', T.jugar], ['desafios/clasificacion', L.clasificacion]];
 
 /** El dibujo de cada tarjeta. Un juego nuevo sin dibujo sale con su icono. */
@@ -58,9 +58,9 @@ export default {
     cargarLiga();
     const titulo = html`<header class="titulo-vista ju-sala"><h1>${JUEGOS.titulo}</h1></header>`;
     if (!JUEGOS.activo) return html`${titulo}${aunNo()}`;
-    const m = marcas(), d = liga();
+    const d = liga();
     const bloque = { competicion: l => html`<div class="ju-jornada">${jornada(l)}${d && quienGana(d)}</div>`,
-      diario: l => (hayDatos() ? html`${m.jugado && html`<dl class="ju-marcas"><div><dd>${m.racha}</dd><dt>${T.marcas.racha[m.racha === 1 ? 0 : 1]}</dt></div><div><dd>${m.semana}</dd><dt>${T.marcas.semana}</dt></div><div><dd>${m.mejor}</dd><dt>${T.marcas.mejor}</dt></div></dl>`}<ul>${l.map(tarjeta)}</ul>${d?.diario?.semana.length > 0 && html`<section class="ju-quien-gana ju-semana"><header class="titulo-seccion"><h2>${D.semana}</h2><a href="#/desafios/clasificacion/diario">${X.verTodo}</a></header>${clasificacion(d.diario.semana, { cuantas: 5, debajo: sumaDiaria })}</section>`}` : aunNo()) };
+      diario: l => (hayDatos() ? html`<ul>${l.map(tarjeta)}</ul>` : aunNo()) };
     return html`${titulo}<div class="ju-bloques">${Object.entries(JUEGOS.bloques).map(([k, [nombre, texto]]) => { const l = juegosDe(k);
       return l.length > 0 && html`<section class="ju-bloque ju-de-${k}"><header class="titulo-seccion"><h2>${nombre}</h2>${texto && html`<span>${texto.replace('{t}', hastaManana())}</span>`}</header>${bloque[k]?.(l) ?? html`<ul>${l.map(tarjeta)}</ul>`}</section>`; })}</div>`;
   },

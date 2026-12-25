@@ -3,10 +3,8 @@ import { listos } from '../juegos/estilos.js';
 import { JUEGOS } from '../config.js';
 import { jugador } from '../datos.js';
 import { html, icono, avatar, aliasCorto, imgFoto } from '../ui.js';
-import { hayDatos, plantel, hoy, partidaDe } from '../juegos/base.js';
+import { hayDatos, plantel, hoy } from '../juegos/base.js';
 import * as K from '../juegos/cara.js';
-import { cargarLiga, subirDiarios } from '../juegos/liga.js';
-import { hoyTodos } from '../juegos/apuesta.js';
 import { cabeza, aunNo, botones, silueta, contar, fiesta } from '../juegos/piezas.js';
 
 await listos;
@@ -38,7 +36,6 @@ function final() {
   const n = K.aciertos(p);
   return html`<div class="ju-final ${nuevo && 'estrena'}"><section class="ju-total"><h2>${K.notaDe(p)}</h2><strong><span ${nuevo && html`data-hasta="${n}"`}>${n}</span><i>/${p.duelos.length}</i></strong><span>${n * PUNTOS} puntos</span>${marcas()}</section>
     ${botones(['ju-compartir', T.compartir], [['ju-otra', T.otra]])}
-    ${!p.libre && hoyTodos('cara')}
     <ul class="ju-repaso">${p.duelos.map((d, i) => { const g = K.ganador(d), bien = p.dichos[i] === g, [v, w] = g === d.a ? [d.va, d.vb] : [d.vb, d.va], otro = g === d.a ? d.b : d.a;
       return html`<li><i class="ju-sello ${bien ? 'bien' : 'mal'}">${icono(bien ? 'hecho' : 'cerrar')}</i><span class="cuerpo"><small>${preguntas[d.k]?.texto}</small><strong>${aliasCorto(jugador(g))} <b>${v}</b></strong><small>${aliasCorto(jugador(otro))} ${w}</small></span>${avatar(jugador(g))}</li>`; })}</ul></div>`;
 }
@@ -46,12 +43,11 @@ function final() {
 export default {
   seccion: 'desafios',
   titulo: () => JUEGOS.lista.cara?.nombre ?? JUEGOS.titulo,
-  alEntrar() { p = null; cargarLiga(); },
+  alEntrar() { p = null; },
   acciones: {
     'ju-gana'(b) {
       const bien = K.contestar(p, b.dataset.id);
       dicho = nuevo = true;
-      if (p.fin && !p.libre) subirDiarios();
       if (bien) setTimeout(() => fiesta(document.querySelector('.ju-rival.gana .ju-nombre'), 40), 450);
       return 'repintar';
     },
@@ -69,7 +65,7 @@ export default {
   montar(el) { el.querySelectorAll('[data-hasta]').forEach(contar); nuevo = false; },
   pintar() {
     if (!JUEGOS.activo || !hayDatos()) return html`${cabeza('cara')}${aunNo()}`;
-    if (!p || (!p.libre && p.dia !== hoy()) || (!p.libre && !p.fin && partidaDe('cara')?.subida)) { p = K.deHoy(); viendo = p.dichos.length; dicho = false; }
+    if (!p || (!p.libre && p.dia !== hoy())) { p = K.deHoy(); viendo = p.dichos.length; dicho = false; }
     if (!p.duelos.length) return html`${cabeza('cara')}${aunNo()}`;
     return html`${cabeza('cara', p.libre)}<div class="ju-partida ju-p-cara">${p.fin && viendo >= p.duelos.length ? final() : duelo()}</div>`;
   },

@@ -24,7 +24,7 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-25', puntos: [
-    { seccion: 'partidos', titulo: 'Valora a tus compañeros', texto: 'Después de cada partido te tocan unos pocos. Solo los gestores del equipo ven los resultados, y nunca qué has puesto tú.' },
+    { seccion: 'partidos', titulo: 'Valora a tus compañeros', texto: 'Después de cada partido te tocan unos pocos. Solo los gestores del equipo ven los resultados, en Datos, «Rendimiento», y nunca qué has puesto tú.' },
     { seccion: 'partidos', titulo: 'Sigue el partido en directo', texto: 'Cuando empiece, toca «Seguir en directo»: el marcador, los goles, los cambios y quién está en el campo, al momento.' },
     { seccion: 'partidos', titulo: 'Avisos del partido', texto: 'Al móvil, cuando empieza, con cada gol y al final. Se quitan en los avisos de tu cuenta.' },
     { seccion: 'partidos', titulo: 'La crónica de cada partido', texto: 'En su ficha, cómo fue: los goles, los cambios y las tarjetas con su minuto. También en los partidos ya jugados.' },
@@ -34,7 +34,7 @@ export const NOVEDADES = [
     { seccion: 'desafios', titulo: 'Apuesta el once del míster', texto: 'Tienes hasta el viernes a medianoche para hacer el tuyo. A la hora del partido se comparan, con los puntos de cada uno.' },
     { seccion: 'desafios', titulo: 'Pronosticador', texto: 'Di cómo quedamos, quién marca y qué va a pasar en el próximo partido.' },
     { seccion: 'desafios', titulo: 'El reto de la jornada', texto: 'Cuatro preguntas nuevas para cada partido, sacadas de los datos del equipo.' },
-    { seccion: 'desafios', titulo: 'Un reto nuevo cada día', texto: 'Adivina al jugador con las menos pistas posibles y elige quién gana en Cara a cara. Con clasificación de la semana y de la temporada.' },
+    { seccion: 'desafios', titulo: 'Un reto nuevo cada día', texto: 'Adivina al jugador con las menos pistas posibles y elige quién gana en Cara a cara. Son iguales para todos y puedes compartir cómo te ha ido.' },
     { seccion: 'desafios', titulo: 'Avisos de Desafíos', texto: 'Si te falta tu once, te llega un aviso unas horas antes del cierre. Y otro con tus puntos cuando ya se sabe el del míster. Se quitan en los avisos de tu cuenta.' },
     { seccion: 'partidos', titulo: 'El once, con su camiseta', texto: 'En el campo, cada uno sale con su camiseta y su dorsal, en azul o en blanco según la convocatoria.' },
     { seccion: 'partidos', titulo: 'El capitán, en Alineación', texto: 'Elígelo debajo del campo, con el once. Lleva la C en el campo y los jugadores lo ven a la hora del partido.', gestores: true },

@@ -6,8 +6,8 @@ import { miJugador, miTecnico, unido, elegirJugador } from '../identidad.js';
 import { html, icono, avatar, aliasCorto, dia, plural, segmentos, vacio, mensaje } from '../ui.js';
 import { equipos, nombreEquipo } from '../vistas/comunes.js';
 import { amplia } from '../escritorio.js';
-import { liga, situacion, falloLiga, cargarLiga, apostar, resultadoDe, partidoLiga, estadoLiga, cierre, deJornada, diario } from './liga.js';
-import { borradorDe, guardarBorrador, marcarVisto, juegosDe } from './base.js';
+import { liga, situacion, falloLiga, cargarLiga, apostar, resultadoDe, partidoLiga, estadoLiga, cierre, deJornada } from './liga.js';
+import { borradorDe, guardarBorrador, marcarVisto } from './base.js';
 import { cabeza, contar, fiesta } from './piezas.js';
 
 const L = JUEGOS.jornada, X = L.textos;
@@ -28,13 +28,6 @@ export function clasificacion(filas, { debajo, columnas = [], cuantas = Infinity
 }
 /** De dónde salen los puntos de la general: lo de cada juego, con su icono. */
 export const suma = f => html`<span class="ju-suma">${deJornada().map(j => html`<span aria-label="${L.corto[j.liga]}: ${f[j.liga]}">${icono(j.icono)}${f[j.liga]}</span>`)}</span>`;
-/** De dónde salen los puntos de los desafíos diarios. */
-export const sumaDiaria = f => html`<span class="ju-suma">${juegosDe('diario').map(j => html`<span aria-label="${j.nombre}: ${f[j.clave]}">${icono(j.icono)}${f[j.clave]}</span>`)}<span>${plural(f.dias, 'día')}</span></span>`;
-/** Lo que han sacado hoy todos en un desafío diario, debajo del propio. */
-export function hoyTodos(clave) {
-  const l = diario()?.hoy[clave] ?? [], D = JUEGOS.diario.textos;
-  return !yo() ? !miTecnico() && diario() && html`<p class="ju-nota">${D.quien}</p>` : l.length > 0 && html`<section class="panel ju-hoy"><h2>${D.hoy}</h2>${clasificacion(l.map(f => ({ ...f, antes: null })), { cuantas: 5, debajo: () => '' })}</section>`;
-}
 export const deCuantos = f => `${plural(f.partidos, 'partido')} · mejor, ${f.mejor}`;
 
 /** «Vs. Madrid Sur» y hasta cuándo se puede apostar. */

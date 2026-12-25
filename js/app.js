@@ -58,7 +58,7 @@ const RUTAS = [
   [/^ideas(?:\/([\w-]+))?$/, () => import('./vistas/ideas.js')],
   // Desafíos: la sala, la clasificación entre jugadores y cada juego (JUEGOS en js/config.js).
   [/^desafios$/, () => import('./vistas/juegos.js')],
-  [/^desafios\/clasificacion(?:\/(diario))?$/, () => import('./vistas/juegos-clasificacion.js')],
+  [/^desafios\/clasificacion$/, () => import('./vistas/juegos-clasificacion.js')],
   [/^desafios\/(entrenador)$/, () => import('./vistas/juego-entrenador.js')],
   [/^desafios\/(pronostico)$/, () => import('./vistas/juego-pronostico.js')],
   [/^desafios\/(reto)$/, () => import('./vistas/juego-reto.js')],

@@ -5,10 +5,6 @@
 .ju-sala h1, .ju-cabeza h1, .ju-escena h2, .ju-total h2, .ju-duelo h2, .ju-elegir h2, .ju-texto strong { font-family: var(--ju-letra); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.08; text-wrap: balance; }
 .ju-sala.titulo-vista { padding-top: 6px; }
 .ju-sala h1 { width: 100%; font-size: min(17.9vw, 5.6rem); line-height: 1.12; white-space: nowrap; }
-.ju-marcas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 16px; }
-.ju-marcas > div { padding-left: 12px; border-left: 3px solid var(--ju-azul); }
-.ju-marcas > :last-child { border-color: var(--ju-rojo); } .ju-marcas > :nth-child(2) { border-color: var(--ju-claro); }
-.ju-marcas dd { font: 400 2.3rem/1.1 var(--ju-letra); } .ju-marcas dt { color: var(--suave); font-size: .875rem; line-height: 1.25; }
 .ju-bloques { display: grid; gap: 30px; }
 .ju-bloque > ul { display: grid; gap: 10px; }
 
@@ -140,7 +136,6 @@ button.ju-rival:active { scale: .96; }
 .ju-va { display: inline-flex; align-items: center; gap: 1px; color: var(--cielo); font-size: .82rem; font-weight: 600; } .ju-va .icono { width: 13px; height: 13px; rotate: -90deg; stroke-width: 3; } .ju-va.baja { color: #ff8a90; } .ju-va.baja .icono { rotate: 90deg; } .yo .ju-va { color: #fff; }
 .ju-col, .ju-tabla .ju-titulos { display: none; }
 .ju-apuesta .ju-cierra { display: flex; align-items: center; gap: 5px; } .ju-cierra .icono { flex: none; width: 15px; height: 15px; }
-.ju-semana { margin-top: 18px; } .ju-hoy h2 { margin-bottom: 4px; }
 .ju-suma { display: flex; gap: 10px; } .ju-suma span { display: inline-flex; align-items: center; gap: 4px; } .ju-suma .icono { width: 15px; height: 15px; }
 .ju-sala.menor h1 { width: auto; font-size: min(11.5vw, 3.4rem); } .ju-clasifica { display: grid; gap: 18px; } .ju-clasifica > * { min-width: 0; } .ju-clasifica > :not(.fichas) { margin: 0; } .ju-clasifica .panel { padding-block: 8px; }
 .ju-podio { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; max-width: 560px; width: 100%; margin-inline: auto; }
@@ -189,7 +184,7 @@ button.ju-rival:active { scale: .96; }
 
 /* Ordenador y tablet */
 @media (min-width: 744px) and (min-height: 500px) {
-  .ju-sala h1 { font-size: 3.4rem; } .ju-marcas { max-width: 640px; } .ju-cabeza { grid-template-columns: auto 1fr; align-items: center; gap: 18px; } .ju-cabeza .volver + * { margin-top: 0; } .ju-cabeza h1 { font-size: 2.2rem; }
+  .ju-sala h1 { font-size: 3.4rem; } .ju-cabeza { grid-template-columns: auto 1fr; align-items: center; gap: 18px; } .ju-cabeza .volver + * { margin-top: 0; } .ju-cabeza h1 { font-size: 2.2rem; }
   .ju-de-diario > ul { grid-template-columns: 1fr 1fr; }
   .ju-jornada { grid-template-columns: minmax(0, 1fr) minmax(290px, 360px); align-items: stretch; gap: 24px; } .ju-cartel { display: grid; grid-template-rows: auto 1fr; padding: 26px 12px 12px; background-size: 100% 100%; } .ju-cartel header { min-height: 110px; } .ju-cartel h3 { font-size: 3rem; } .ju-cartel ul { gap: 8px; } .ju-apuesta { min-height: 84px; }
   :is(.ju-centro, .ju-clasifica, .ju-onces) > .segmentos { width: 100%; max-width: 460px; }
@@ -198,8 +193,8 @@ button.ju-rival:active { scale: .96; }
   .ju-entrada { grid-template-columns: minmax(0, 460px) minmax(220px, 1fr); gap: 28px; } .ju-entrada > div:last-child { order: 0; } .ju-l-reto .ju-preguntas { grid-template-columns: 1fr 1fr; gap: 30px 24px; } .ju-tarjeta { min-height: 270px; } .ju-decir { position: sticky; bottom: 24px; width: fit-content; max-width: 360px; margin: 18px 0 0 auto; padding-left: 14px; } .ju-tras .ju-decir { margin-inline: auto; padding-left: 26px; }
   .ju-duelo > h2 { min-height: 0; font-size: 2.4rem; text-align: center; } .ju-p-cara { max-width: 900px; margin-inline: auto; } .ju-rival { height: clamp(260px, 46vh, 460px); } .ju-duelo.dicho .ju-tras { max-width: 640px; width: 100%; margin-inline: auto; }
   .ju-p-quien { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 22px 28px; } .ju-p-quien > .ju-lado { grid-column: 1; } .ju-p-quien > .ju-elegir { grid-area: 1 / 2 / span 3; } .ju-elegir > .ju-caras { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
-  .ju-p-quien .ju-caras .avatar { width: 62px; height: 62px; } .ju-p-quien.acabada, .ju-final { grid-template-rows: auto auto 1fr; } .ju-p-quien.acabada > .ju-lado { grid-area: 1 / 2 / span 3; } .ju-p-quien.acabada > :is(.ju-botones, .ju-hoy, .ju-nota) { grid-column: 1; }
-  .ju-final { grid-template-columns: 1fr 1fr; align-items: start; } .ju-final > .ju-repaso { grid-area: 1 / 2 / span 3; } .ju-final > :is(.ju-botones, .ju-hoy, .ju-nota) { grid-column: 1; }
+  .ju-p-quien .ju-caras .avatar { width: 62px; height: 62px; } .ju-p-quien.acabada, .ju-final { grid-template-rows: auto 1fr; } .ju-p-quien.acabada > .ju-lado { grid-area: 1 / 2 / span 2; } .ju-p-quien.acabada > .ju-botones { grid-column: 1; }
+  .ju-final { grid-template-columns: 1fr 1fr; align-items: start; } .ju-final > .ju-repaso { grid-area: 1 / 2 / span 2; } .ju-final > .ju-botones { grid-column: 1; }
   .ju-p-once { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); align-items: start; gap: 28px; }
 }
 @media (min-width: 744px) and (max-width: 1099px) and (min-height: 500px) { .ju-p-quien .ju-escena { grid-template-columns: 96px 1fr; gap: 14px; padding: 16px; } .ju-p-quien .ju-marcador > strong, .ju-escena.fin .ju-marcador > strong { font-size: 3.8rem; } .ju-escena.fin { grid-template-columns: 118px 1fr; } .ju-escena.fin h2 { font-size: 1.2rem; } }

@@ -1,4 +1,4 @@
-// Datos > Valoraciones: solo para gestores. Los del cuerpo técnico ponen además sus notas.
+// Datos > Rendimiento (las valoraciones): solo para gestores. Los del cuerpo técnico ponen además sus notas.
 import { VALORACIONES } from '../config.js';
 import { jugador } from '../datos.js';
 import { html, icono, avatar, alias, segmentos } from '../ui.js';

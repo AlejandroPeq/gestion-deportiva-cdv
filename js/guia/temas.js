@@ -192,7 +192,7 @@ export const GRUPOS = [
         ['Si algo cambia', 'Los puntos salen siempre de los datos del partido: si se corrige el once o el acta, se recalculan solos. Un partido aplazado guarda tu apuesta hasta que se juegue. Los amistosos no cuentan.'],
         ['Los avisos', 'Si te falta tu once, te avisamos la tarde antes del cierre, y otra vez cuando ya tiene puntos. Se quitan en los avisos de tu cuenta, en «Desafíos».'],
         ['Quién puede apostar', 'Los jugadores. Un gestor no puede hacer su once ni su reto si el once del míster ya está puesto en Alineación.'],
-        ['Desafíos diarios', '«¿Quién es el jugador?» y «Cara a cara» cambian a medianoche y son iguales para todos. Cuenta la primera partida de cada día. Tienen su clasificación, de la semana y de la temporada, aparte de la general.'],
+        ['Desafíos diarios', '«¿Quién es el jugador?» y «Cara a cara» cambian a medianoche y son iguales para todos. Son para jugar y compartir: no dan puntos en la clasificación.'],
         ['Compártelo', 'Cada juego acaba con una imagen para Instagram, X o WhatsApp.']] }] : []),
     { id: 'asistir', icono: 'eventos', titulo: 'Eventos: di si vas', resumen: 'Comidas, cenas y otros planes', escena: equipo('escenaAsistir'),
       pasos: [
