@@ -17,14 +17,20 @@ export const SECCIONES = {
   multas: ['multas', 'Multas'],
   eventos: ['eventos', 'Eventos'],
   entrenos: ['entrenos', 'Entrenos'],
+  desafios: ['juegos', 'Desafíos'],
   cuotas: ['club', 'Club'],
   app: ['movil', 'La app'],
 };
 
 export const NOVEDADES = [
   { fecha: '2026-12-25', puntos: [
-    { seccion: 'cuotas', titulo: 'Llega el Game Center', texto: 'En Club > Juegos. Cada día, dos retos nuevos con el equipo: adivina al jugador con las menos pistas posibles y elige quién gana en Cara a cara.' },
-    { seccion: 'cuotas', titulo: 'El entrenador eres tú', texto: 'Haz tu once, elige capitán y mira cuánto te pareces al míster. Cada juego acaba con una imagen para compartir.' },
+    { seccion: 'desafios', titulo: 'Desafíos, en su propia sección', texto: 'Los juegos salen de Club y tienen sitio en el menú, con una clasificación entre todos los jugadores.' },
+    { seccion: 'desafios', titulo: 'Apuesta el once del míster', texto: 'Tienes hasta el viernes a medianoche para hacer el tuyo. A la hora del partido se comparan, con los puntos de cada uno.' },
+    { seccion: 'desafios', titulo: 'Pronosticador', texto: 'Di cómo quedamos, quién marca y qué va a pasar en el próximo partido.' },
+    { seccion: 'desafios', titulo: 'El reto de la jornada', texto: 'Cuatro preguntas nuevas para cada partido, sacadas de los datos del equipo.' },
+    { seccion: 'desafios', titulo: 'Un reto nuevo cada día', texto: 'Adivina al jugador con las menos pistas posibles y elige quién gana en Cara a cara. Con clasificación de la semana y de la temporada.' },
+    { seccion: 'partidos', titulo: 'El once, con su camiseta', texto: 'En el campo, cada uno sale con su camiseta y su dorsal, en azul o en blanco según la convocatoria.' },
+    { seccion: 'partidos', titulo: 'El capitán, en Alineación', texto: 'Elígelo debajo del campo, con el once. Lleva la C en el campo y los jugadores lo ven a la hora del partido.', gestores: true },
   ] },
   { fecha: '2026-12-24', puntos: [
     { seccion: 'plantilla', titulo: 'Los cromos, con los colores del club', texto: 'En el móvil, detrás de los cromos de Plantilla van ahora las franjas en azul, rojo y blanco.' },

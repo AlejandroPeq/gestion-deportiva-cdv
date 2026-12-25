@@ -12,7 +12,7 @@ export function compartir(clave, partida) {
   const pedir = f => { if (!listas.has(f)) listas.set(f, crearImagen(clave, partida, f)); return listas.get(f); };
   const menores = clave === 'entrenador' && estado.jugadores.some(j => partida.puestos.includes(j.id) && esMenor(j));
   const d = hoja({
-    titulo: JUEGOS.lista[clave].nombre, boton: JUEGOS.textos.compartir,
+    titulo: JUEGOS.lista[clave]?.nombre ?? JUEGOS.jornada.clasificacion, boton: JUEGOS.textos.compartir,
     cuerpo: html`<div class="ju-previa">${formatos.length > 1 && segmentos('formato', formatos.map(f => [f, CARTEL.formatos[f][0]]), ahora, 'Formato')}<span class="ju-hueco"></span>${menores && html`<p>${JUEGOS.textos.menor}</p>`}</div>`,
     alMontar(form) {
       const enviar = form.querySelector('[data-enviar]');

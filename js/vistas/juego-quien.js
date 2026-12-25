@@ -4,14 +4,17 @@ import { JUEGOS } from '../config.js';
 import { html, icono, avatar, aliasCorto, plural } from '../ui.js';
 import { porPlantilla } from '../calculos.js';
 import { cromo } from './cromo.js';
-import { hayDatos, plantel, hoy } from '../juegos/base.js';
+import { hayDatos, plantel, hoy, partidaDe } from '../juegos/base.js';
 import * as Q from '../juegos/quien.js';
+import { cargarLiga, subirDiarios } from '../juegos/liga.js';
+import { hoyTodos } from '../juegos/apuesta.js';
 import { cabeza, aunNo, caras, botones, silueta, contar, fiesta } from '../juegos/piezas.js';
 
 await listos;
 const { textos: X, pistas: NOMBRES, compara } = JUEGOS.quien, T = JUEGOS.textos;
 let p = null, elegido = null, nuevo = ''; // `nuevo`: lo que se acaba de descubrir, para animarlo una sola vez
 
+const otra = () => !p.libre && !p.fin && partidaDe('quien')?.subida; // ya la había jugado en otro móvil
 const SENAL = { igual: ['hecho', 'igual'], otra: ['cerrar', 'otra distinta'], mas: ['subir', 'el que buscas tiene más'], menos: ['subir', 'el que buscas tiene menos'] };
 const escena = s => {
   const acabada = !!p.fin, puntos = acabada ? p.puntos : Q.enJuego(p);
@@ -32,9 +35,9 @@ const fallos = () => { const l = p.intentos.filter(id => id !== p.id); return l.
   return j && html`<li class="${nuevo === 'pista' && !i && 'estrena'}">${avatar(j, 'mini')}<strong>${aliasCorto(j)}</strong><span>${Q.comparar(id, p).map(({ clave, que }) => html`<i class="${que}" aria-label="${compara[clave]}: ${SENAL[que][1]}">${compara[clave]}${icono(SENAL[que][0])}</i>`)}</span></li>`; })}</ul>${!p.fin && html`<p>${X.nota}</p>`}</section>`; };
 
 export default {
-  seccion: 'cuotas',
+  seccion: 'desafios',
   titulo: () => JUEGOS.lista.quien?.nombre ?? JUEGOS.titulo,
-  alEntrar() { p = null; elegido = null; },
+  alEntrar() { p = null; elegido = null; cargarLiga(); },
   acciones: {
     'ju-pista'() { Q.otraPista(p); nuevo = 'pista'; return 'repintar'; },
     'ju-elige': b => { elegido = elegido === b.dataset.id ? null : b.dataset.id; return 'repintar'; },
@@ -42,6 +45,7 @@ export default {
       const bien = Q.decir(p, elegido);
       elegido = null;
       nuevo = p.fin ? 'fin' : 'pista';
+      if (p.fin && !p.libre) subirDiarios();
       if (p.fin) scrollTo({ top: 0, behavior: 'smooth' });
       if (bien) setTimeout(() => fiesta(document.querySelector('.ju-carta')), 260);
       return 'repintar';
@@ -52,11 +56,12 @@ export default {
   montar(el) { el.querySelectorAll('[data-hasta]').forEach(contar); nuevo = ''; },
   pintar() {
     if (!JUEGOS.activo || !hayDatos()) return html`${cabeza('quien')}${aunNo()}`;
-    if (!p || (!p.libre && p.dia !== hoy()) || !Q.buscado(p)) p = Q.deHoy();
+    if (!p || (!p.libre && p.dia !== hoy()) || !Q.buscado(p) || otra()) p = Q.deHoy();
     const s = Q.buscado(p), quien = elegido && plantel().find(x => x.id === elegido);
     return html`${cabeza('quien', p.libre)}<div class="ju-partida ju-p-quien ${p.fin && 'acabada'}">
       ${escena(s)}
       ${p.fin && botones(['ju-compartir', T.compartir], [['ju-otra', T.otra]])}
+      ${p.fin && !p.libre && hoyTodos('quien')}
       <div class="ju-lado">${pistas(s)}${fallos()}</div>
       ${!p.fin && html`<section class="ju-elegir"><h2>${X.busca}</h2>${caras([...plantel()].sort((a, b) => porPlantilla(a.jugador, b.jugador)), { accion: 'ju-elige', elegido, fuera: new Set(p.intentos) })}
         ${quien && html`<button type="button" class="ju-decir" data-accion="ju-decir">${avatar(quien.jugador, 'mini')}<span>${X.decir.replace('{n}', aliasCorto(quien.jugador))}</span>${icono('siguiente')}</button>`}</section>`}</div>`;

@@ -1,7 +1,11 @@
 // Las imágenes de los juegos para compartir. Las de los desafíos no dicen la respuesta: quien la reciba puede jugar el mismo.
-import { JUEGOS, CARTEL, ROPA, MARCA, REGALOS } from '../config.js';
+import { JUEGOS, CARTEL, MARCA, REGALOS, CLUB, CAMISETAS_ONCE } from '../config.js';
 import { aliasCorto, dia, plural, trazo } from '../ui.js';
-import { esPortero } from '../calculos.js';
+import { jugador } from '../datos.js';
+import { camisetasDe, prendaDe } from '../camisetas.js';
+import { nombreEquipo } from '../vistas/comunes.js';
+import { pregunta, respuesta, acierto } from './reto.js';
+import { liga } from './liga.js';
 import { trazosDorsal } from '../ropa/dibujos.js';
 import { lapiz, con, mezcla } from '../cartel/lienzo.js';
 import { SILUETA } from '../wrapped/carta.js';
@@ -83,35 +87,36 @@ function cara(m, p, escudo) {
 }
 
 // ---- El entrenador eres tú -----------------------------------------------------------------------
+/** `o`: su once. Con `real`, ya se sabe el del míster: los que no acertó salen apagados. */
 async function entrenador(m, o, escudo) {
-  const { g, H, rotulo, frase, pastilla } = m, C = JUEGOS.entrenador, I = C.textos.imagen, alta = H > 1600, r = E.resultado(o), l = new Map(E.elegibles().map(x => [x.id, x]));
-  const prendas = { jugador: ROPA.prendas[C.camisetas.jugador], portero: ROPA.prendas[C.camisetas.portero] };
-  const [jug, por] = await Promise.all(['jugador', 'portero'].map(k => cargar(prendas[k].espalda ?? prendas[k].imagen)));
+  const { g, H, rotulo, frase, pastilla } = m, I = JUEGOS.entrenador.textos.imagen, alta = H > 1600, ropa = camisetasDe(o.partido), once = E.colocado(o), oscuro = CAMISETAS_ONCE.oscuro.includes(ropa.jugador);
+  const dibujos = new Map(await Promise.all([...new Set(once.map(x => prendaDe(x.jugador, ropa).espalda))].map(async src => [src, await cargar(src)])));
+  const buenos = o.real && new Set(o.real.once), pieza = o.real ? I.coincide.replace('{n}', o.aciertos) : I.apuesta.replace('{r}', nombreEquipo(o.partido.rival));
   g.fillStyle = m.lineal(0, 0, X, H, [[0, NOCHE], [1, mezcla(AZUL, NOCHE, .72)]]); g.fillRect(0, 0, X, H);
   const cy = alta ? 470 : 288, ch = H - cy - (alta ? 330 : 176);
   g.save(); g.beginPath(); g.rect(0, 0, X, cy); g.clip(); banda(m, alta ? 590 : 620, 210, [[110, AZUL], [24, BLANCO], [900, ROJO]]); g.restore();
-  // Cabecera: el título y cuánto coincide
+  // Cabecera: el título, los puntos si ya los hay y la formación
   const top = alta ? 210 : 142;
-  rotulo(I.titulo[0], 72, top, 84, BLANCO, { max: 480 }); rotulo(I.titulo.slice(1).join(' '), 72, top + 100, 84, BLANCO, { max: 480 });
+  rotulo(I.titulo[0], 72, top, 84, BLANCO, { max: 480 }); rotulo(o.real ? `${o.puntos} puntos` : nombreEquipo(o.partido.rival), 72, top + 100, 84, BLANCO, { max: 470 });
   rotulo(o.formacion, X - 72, top + 4, 74, BLANCO, { a: 'right', max: 250 });
   // El campo
   g.save(); g.beginPath(); g.roundRect(48, cy, X - 96, ch, 44); g.fillStyle = NOCHE; g.fill(); g.clip();
-  for (let i = 0; i < 8; i++) { g.fillStyle = mezcla(AZUL, NOCHE, i % 2 ? .38 : .5); g.fillRect(48, cy + ch * i / 8, X - 96, ch / 8 + 1); }
+  for (let i = 0; i < 8; i++) { g.fillStyle = mezcla(AZUL, NOCHE, (i % 2 ? .38 : .5) + (oscuro ? .36 : 0)); g.fillRect(48, cy + ch * i / 8, X - 96, ch / 8 + 1); }
   const px = x => 48 + (X - 96) * x / 68, py = y => cy + ch * y / 88;
   g.strokeStyle = con(BLANCO, .4); g.lineWidth = 4;
   g.strokeRect(px(2), py(2), px(66) - px(2), py(86) - py(2)); g.beginPath(); g.moveTo(px(2), py(44)); g.lineTo(px(66), py(44)); g.stroke();
   g.beginPath(); g.arc(px(34), py(44), 128, 0, 6.3); g.stroke(); g.strokeRect(px(17), py(2), px(51) - px(17), py(13) - py(2)); g.strokeRect(px(17), py(75), px(51) - px(17), py(86) - py(75));
   g.restore();
   const T = alta ? 172 : 140;
-  E.sitios(o.formacion).forEach((h, i) => {
-    const x = l.get(o.puestos[i]);
-    if (!x) return;
-    const cx = 48 + (X - 96) * h.x / 100, c = cy + ch * (h.y * .94 + 1.500) / 100, portero = esPortero(x.jugador), img = portero ? por : jug, prenda = prendas[portero ? 'portero' : 'jugador'];
+  once.forEach(x => {
+    const cx = 48 + (X - 96) * x.x / 100, c = cy + ch * (x.y * .94 + 1.5) / 100, prenda = prendaDe(x.jugador, ropa), img = dibujos.get(prenda.espalda);
+    g.save();
+    if (buenos && !buenos.has(x.id)) g.globalAlpha = .45;
     g.save(); g.shadowColor = con(NOCHE, .6); g.shadowBlur = 26; g.shadowOffsetY = 10;
     if (img) g.drawImage(img, cx - T / 2, c - T * .56, T, T);
     g.restore();
     if (x.dorsal != null) {
-      const d = prenda.dorsal ?? C.camisetas.dorsalPortero, { k, cifras } = trazosDorsal(x.dorsal, d);
+      const d = prenda.dorsal, { k, cifras } = trazosDorsal(x.dorsal, d);
       g.save(); g.translate(cx - T / 2, c - T * .56); g.scale(T / 200, T / 200); g.translate(0, d.y * 2); g.scale(k, k); g.fillStyle = d.color;
       cifras.forEach(z => { g.save(); g.translate(z.x0, 0); g.fill(new Path2D(z.d), 'evenodd'); g.restore(); });
       g.restore();
@@ -119,13 +124,61 @@ async function entrenador(m, o, escudo) {
     const nombre = aliasCorto(x.jugador); g.font = `600 31px ${SANS}`;
     const w = Math.min(208, g.measureText(nombre).width + 30);
     pastilla(cx - w / 2, c + T * .37, w, 42, NOCHE, 12); frase(nombre, cx, c + T * .37 + 32, 31, BLANCO, { a: 'center', max: w - 20 });
-    if (o.capitan === x.id) { g.fillStyle = ROJO; g.beginPath(); g.arc(cx - T * .38, c - T * .34, 25, 0, 6.3); g.fill(); frase('C', cx - T * .38, c - T * .34 + 11, 31, BLANCO, { a: 'center', peso: 700 }); }
+    if (x.capitan) { g.fillStyle = ROJO; g.beginPath(); g.arc(cx - T * .38, c - T * .34, 25, 0, 6.3); g.fill(); frase('C', cx - T * .38, c - T * .34 + 11, 31, BLANCO, { a: 'center', peso: 700 }); }
+    if (buenos?.has(x.id)) { g.fillStyle = BLANCO; g.beginPath(); g.arc(cx + T * .38, c - T * .34, 25, 0, 6.3); g.fill(); m.signo('hecho', cx + T * .38, c - T * .34, 32, AZUL, 3.4); }
+    g.restore();
   });
-  if (alta) { frase(I.coincide.replace('{n}', r.coinciden.size), X / 2, H - 232, 48, BLANCO, { a: 'center' }); pie(m, escudo, BLANCO, I.reto); }
-  else { const y = H - 66; if (escudo) g.drawImage(escudo, 72, y - 58, 72 * escudo.width / escudo.height, 72); frase(I.coincide.replace('{n}', r.coinciden.size), 156, y - 22, 36, BLANCO, { max: 570 }); frase(`${JUEGOS.imagen.pie} · ${JUEGOS.titulo}`, 156, y + 12, 26, BLANCO, { peso: 500 }); rotulo(I.reto, X - 72, y + 4, 38, BLANCO, { a: 'right', max: 260 }); }
+  if (alta) { frase(pieza, X / 2, H - 232, 48, BLANCO, { a: 'center' }); pie(m, escudo, BLANCO, I.reto); }
+  else { const y = H - 66; if (escudo) g.drawImage(escudo, 72, y - 58, 72 * escudo.width / escudo.height, 72); frase(pieza, 156, y - 22, 36, BLANCO, { max: 570 }); frase(`${JUEGOS.imagen.pie} · ${JUEGOS.titulo}`, 156, y + 12, 26, BLANCO, { peso: 500 }); rotulo(I.reto, X - 72, y + 4, 38, BLANCO, { a: 'right', max: 260 }); }
 }
 
-const DIBUJOS = { quien, cara, entrenador };
+// ---- Pronosticador, el reto y la clasificación ---------------------------------------------------
+/** El fondo de los de la jornada: azul con la banda del club en la esquina de arriba. `cab`: el título, en dos líneas, y una línea debajo. Devuelve dónde acaba. */
+function cabecera(m, titulo, debajo, puntos) {
+  const { g, H, rotulo, frase } = m, alta = H > 1600, y = alta ? 300 : 170;
+  g.fillStyle = m.lineal(0, 0, X * .5, H, [[0, mezcla(AZUL, BLANCO, .16)], [.45, AZUL], [1, mezcla(AZUL, NOCHE, .6)]]); g.fillRect(0, 0, X, H);
+  g.save(); g.beginPath(); g.rect(0, 0, X, y + 220); g.clip(); banda(m, 840, H * .42, [[30, BLANCO], [900, ROJO]]); g.restore();
+  const sitio = b => 840 - (H * .42) * b / H - 72 - 40;
+  titulo.forEach((t, i) => rotulo(t, 72, y + i * 118, 98, BLANCO, { max: sitio(y + i * 118) }));
+  const f = y + (titulo.length - 1) * 118 + 66;
+  frase(debajo, 74, f, 38, BLANCO, { peso: 500, max: sitio(f) });
+  if (puntos || puntos === 0) { rotulo(puntos, X - 72, y, 98, BLANCO, { a: 'right', max: 196 }); frase('puntos', X - 72, y + 46, 34, BLANCO, { a: 'right' }); }
+  return y + 220;
+}
+const contra = p => `${nombreEquipo(p.rival)} · ${dia(p.fecha)}`;
+const lados = (p, x) => { const l = [[CLUB.siglas, x.favor], [nombreEquipo(p.rival), x.contra]]; return p.local_visitante === 'LOCAL' ? l : l.reverse(); };
+function pronostico(m, o, escudo) {
+  const { g, H, rotulo, frase, pastilla, signo } = m, C = JUEGOS.pronostico, I = C.textos.imagen, alta = H > 1600, y = cabecera(m, I.titulo, contra(o.partido), o.real && o.puntos) + (alta ? 60 : 0), l = lados(o.partido, o);
+  pastilla(48, y, X - 96, 330, NOCHE, 44);
+  l.forEach(([n, goles], i) => { const cx = i ? X - 300 : 300; rotulo(goles, cx, y + 220, 160, BLANCO, { a: 'center' }); frase(n, cx, y + 286, 36, BLANCO, { a: 'center', max: 400 }); });
+  rotulo('-', X / 2, y + 220, 160, BLANCO, { a: 'center', opacidad: .5 });
+  let f = y + 330 + (alta ? 90 : 62);
+  const g2 = o.goleadores.map(id => jugador(id)).filter(Boolean).map(aliasCorto);
+  if (g2.length) { frase(I.marcan, 74, f, 34, BLANCO, { peso: 500 }); rotulo(g2.join(' · '), 72, f + 66, 54, BLANCO); f += alta ? 160 : 122; }
+  Object.entries(C.sucesos).forEach(([k, t]) => { const dice = o.sucesos.includes(k), fue = o.real?.sucesos[k], bien = fue != null && fue === dice;
+    pastilla(72, f - 36, 52, 52, dice ? BLANCO : con(NOCHE, .45), 17); signo(dice ? 'hecho' : 'cerrar', 98, f - 10, 30, dice ? AZUL : con(BLANCO, .85), 3.2);
+    frase(t, 146, f + 4, 36, BLANCO, { max: 780 }); if (bien) frase(`+${liga().reglas.pronostico.suceso}`, X - 72, f + 4, 36, BLANCO, { a: 'right', peso: 700 }); f += alta ? 92 : 68; });
+  pie(m, escudo, BLANCO, I.reto);
+}
+function reto(m, o, escudo) {
+  const { g, H, rotulo, frase, pastilla, signo } = m, I = JUEGOS.reto.textos.imagen, alta = H > 1600, y = cabecera(m, I.titulo, contra(o.partido), o.real && o.puntos) + (alta ? 50 : 0), l = o.preguntas, alto = Math.min(alta ? 232 : 186, (H - 150 - y) / l.length - 14);
+  l.forEach((q, i) => { const yy = y + i * (alto + 14), v = o.respuestas[i], bien = 'buenas' in q ? acierto(q, v) : null;
+    pastilla(48, yy, X - 96, alto, NOCHE, 38); frase(pregunta(q), 88, yy + alto * .38, 34, con(BLANCO, .82), { peso: 500, max: X - 280 }); rotulo(respuesta(q, v), 86, yy + alto * .8, 58, BLANCO, { max: X - 280 });
+    if (bien != null) { pastilla(X - 160, yy + alto / 2 - 36, 72, 72, bien ? BLANCO : ROJO, 36); signo(bien ? 'hecho' : 'cerrar', X - 124, yy + alto / 2, 42, bien ? AZUL : BLANCO, 3.2); } });
+  pie(m, escudo, BLANCO, I.reto);
+}
+/** `o`: { filas, nombre, temporada, yo }. Los que caben, y la de quien la comparte aunque vaya más abajo. */
+function clasificacion(m, o, escudo) {
+  const { H, rotulo, frase, pastilla } = m, I = JUEGOS.jornada.textos.imagen, alta = H > 1600, y = cabecera(m, [I.titulo, o.nombre], o.temporada) + (alta ? 40 : -6), alto = 92, caben = Math.floor((H - 150 - y) / (alto + 10));
+  const mia = o.filas.findIndex(f => f.jugador_id === o.yo), l = o.filas.slice(0, caben);
+  if (mia >= caben) l[caben - 1] = o.filas[mia];
+  l.forEach((f, i) => { const yy = y + i * (alto + 10), si = f.jugador_id === o.yo, tinta = si ? TINTA : BLANCO;
+    pastilla(48, yy, X - 96, alto, si ? BLANCO : f.puesto === 1 ? ROJO : NOCHE, 30); rotulo(f.puesto, 122, yy + 66, 44, tinta, { a: 'center', max: 80 });
+    frase(aliasCorto(jugador(f.jugador_id)), 190, yy + 60, 42, tinta, { max: 560 }); rotulo(f.puntos, X - 88, yy + 68, 48, tinta, { a: 'right' }); });
+  pie(m, escudo, BLANCO, mia >= 0 && I.reto);
+}
+
+const DIBUJOS = { quien, cara, entrenador, pronostico, reto, clasificacion };
 /** La imagen de una partida acabada, en un formato de CARTEL.formatos. Devuelve un File. */
 export async function crearImagen(clave, partida, formato) {
   const [, w, h] = CARTEL.formatos[formato];
@@ -135,5 +188,5 @@ export async function crearImagen(clave, partida, formato) {
   await DIBUJOS[clave](mesa(g, h * X / w), partida, await cargar(MARCA.logo ?? REGALOS.escudo.imagen));
   const blob = await new Promise(si => c.toBlob(si, 'image/jpeg', CARTEL.calidad));
   if (!blob) throw new Error('sin imagen');
-  return new File([blob], `${JUEGOS.titulo} - ${JUEGOS.lista[clave].nombre}.jpg`.replace(/[\\/:*?"<>|¿]/g, ''), { type: 'image/jpeg' });
+  return new File([blob], `${JUEGOS.titulo} - ${JUEGOS.lista[clave]?.nombre ?? JUEGOS.jornada.clasificacion}.jpg`.replace(/[\\/:*?"<>|¿]/g, ''), { type: 'image/jpeg' });
 }

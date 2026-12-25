@@ -46,8 +46,10 @@ export function genteDe(p) {
     .map(({ x, jugador }) => ({ jugador, dorsal: x.dorsal ?? dorsal(jugador), titular: x.titular, x: x.pos_x, y: x.pos_y, minutos: x.minutos, goles: x.goles, asistencias: x.asistencias }));
 }
 const enOrden = gente => [...gente].sort((a, b) => porPuesto({ ...a, pos_x: a.x, pos_y: a.y }, { ...b, pos_x: b.x, pos_y: b.y }));
-/** El capitán: el del acta de este partido o, si aún no la hay, el último que lo fue y está en el once. */
+/** El capitán: el elegido en Alineación, el del partido o, si aún no lo hay, el último que lo fue y está en el once. */
 export function capitanDe(p, once) {
+  const elegido = once.find(x => x.capitan);
+  if (elegido) return elegido.jugador.id;
   const dentro = new Set(once.map(x => x.jugador.id)), fecha = new Map(estado.partidos.map(x => [x.id, x]));
   const capitanes = estado.participaciones.filter(x => x.capitan && dentro.has(x.jugador_id) && fecha.has(x.partido_id));
   return (capitanes.find(x => x.partido_id === p.id) ?? capitanes.sort((a, b) => porFecha(fecha.get(b.partido_id), fecha.get(a.partido_id)))[0])?.jugador_id ?? '';

@@ -1,89 +1,77 @@
-// El entrenador eres tú: haz tu once y compáralo con el del míster. Las reglas están en js/juegos/entrenador.js.
+// El entrenador eres tú: el once que va a sacar el míster en el próximo partido. Lo común de las apuestas, en js/juegos/apuesta.js.
 import { listos } from '../juegos/estilos.js';
-import { JUEGOS, ROPA } from '../config.js';
-import { html, icono, avatar, aliasCorto, fichas } from '../ui.js';
-import { numero } from '../ropa/dibujos.js';
-import { DEMARCACION, demarcacion, esPortero } from '../calculos.js';
-import { hayDatos } from '../juegos/base.js';
+import { JUEGOS } from '../config.js';
+import { jugador, partido } from '../datos.js';
+import { html, icono, aliasCorto, fichas, segmentos } from '../ui.js';
+import { DEMARCACION } from '../calculos.js';
 import * as E from '../juegos/entrenador.js';
-import { cabeza, aunNo, caras, botones, contar, fiesta } from '../juegos/piezas.js';
+import { liga, partidoLiga } from '../juegos/liga.js';
+import { vistaApuesta } from '../juegos/apuesta.js';
+import { campoCon, lienzo, vestido } from '../juegos/campo.js';
+import { caras } from '../juegos/piezas.js';
 
 await listos;
-const { textos: X, camisetas } = JUEGOS.entrenador, T = JUEGOS.textos;
-let o = null, sitio = 0, nuevo = ''; // `sitio`: el que se está eligiendo; null, ninguno
-
-const camiseta = x => { const portero = esPortero(x.jugador), prenda = ROPA.prendas[portero ? camisetas.portero : camisetas.jugador];
-  return html`<svg class="ju-camiseta" viewBox="0 0 200 200" aria-hidden="true"><image href="${prenda.espalda ?? prenda.imagen}" width="200" height="200"/>${x.dorsal != null && numero(x.dorsal, { ...(prenda.dorsal ?? camisetas.dorsalPortero), escudo: false })}</svg>`; };
+const X = JUEGOS.entrenador.textos;
+let sitio = null, nuevo = '', cual = 'suyo'; // `sitio`: el que se está eligiendo; null, ninguno. `cual`: en el resultado, 'suyo' o 'mister'
 const enCaps = n => (n ? n[0].toLowerCase() + n.slice(1) : '');
-/** El campo con su once. `r`: ya comparado con el del míster. */
-function campo(r) {
-  const l = new Map(E.elegibles().map(x => [x.id, x]));
-  return html`<div class="ju-campo ${r && 'comparado'}"><svg class="ju-lineas" viewBox="0 0 68 88" aria-hidden="true"><path d="M2 2h64v84H2zM2 44h64M34 53a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 2v13h38V2M25 2v5h18V2M15 86V73h38v13M25 86v-5h18v5"/></svg>
-    ${E.sitios(o.formacion).map((h, i) => { const x = l.get(o.puestos[i]), estilo = html`style="left:${h.x}%;top:${h.y}%;--i:${i}"`;
-      const dentro = x ? html`${camiseta(x)}<span>${aliasCorto(x.jugador)}</span>${o.capitan === x.id && html`<i class="ju-capitan" title="Capitán">C</i>`}${r?.coinciden.has(x.id) && html`<i class="ju-si">${icono('hecho')}</i>`}`
-        : html`<b>${icono('mas')}</b><span>${h.sitio}</span>`;
-      return r ? html`<span class="ju-puesto ${r.coinciden.has(x.id) ? 'si' : 'no'}" ${estilo}>${dentro}</span>`
-        : html`<button type="button" class="ju-puesto ${!x && 'libre'} ${nuevo === `p${i}` && 'estrena'}" ${estilo} data-accion="ju-sitio" data-i="${i}" aria-pressed="${String(i === sitio)}" aria-label="${DEMARCACION[h.sitio][0]}: ${x ? aliasCorto(x.jugador) : 'sin elegir'}">${dentro}</button>`; })}</div>`;
+const delPartido = () => partidoLiga('entrenador')?.p;
+
+/** El campo mientras se elige. */
+function campo(o) {
+  const l = E.todos(), p = delPartido();
+  return lienzo(p, E.sitios(o.formacion).map((h, i) => { const x = l.get(o.puestos[i]);
+    return html`<button type="button" class="ju-puesto ${!x && 'libre'} ${nuevo === `p${i}` && 'estrena'}" style="left:${h.x}%;top:${h.y}%;--i:${i}" data-accion="ju-sitio" data-i="${i}" aria-pressed="${String(i === sitio)}" aria-label="${DEMARCACION[h.sitio][0]}: ${x ? aliasCorto(x.jugador) : 'sin elegir'}">${x ? vestido(x, p, o.capitan === x.id) : html`<b>${icono('mas')}</b><span>${h.sitio}</span>`}</button>`; }));
 }
-function elegir() {
-  const hs = E.sitios(o.formacion), lleno = !o.puestos.includes(null), l = E.elegibles();
-  if (sitio == null && !lleno) sitio = o.puestos.indexOf(null);
+function elegir(o) {
+  const hs = E.sitios(o.formacion), l = E.elegibles();
+  if (sitio == null && o.puestos.includes(null)) sitio = o.puestos.indexOf(null);
   if (sitio != null) {
     const h = hs[sitio], actual = o.puestos[sitio], dentro = new Set(o.puestos.filter(id => id && id !== actual));
     const orden = l.filter(x => !dentro.has(x.id) && E.encaje(h, x.jugador) < 1e3).map((x, i) => [x, E.encaje(h, x.jugador), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x);
     return html`<section class="ju-elegir"><header><h2>${X.elige.replace('{p}', enCaps(DEMARCACION[h.sitio][0]))}</h2>${actual && html`<button type="button" class="boton mini" data-accion="ju-quitar">Quitar</button>`}</header>
       ${caras(orden, { accion: 'ju-pon', elegido: actual, nota: x => (DEMARCACION[x.jugador.posicion_detalle] ? x.jugador.posicion_detalle : x.jugador.posicion ?? '') })}</section>`;
   }
-  const suyos = o.puestos.map(id => l.find(x => x.id === id));
-  return html`<section class="ju-elegir"><header>${o.capitan ? html`<button type="button" class="boton principal ancho" data-accion="ju-comparar">${X.comparar}${icono('siguiente')}</button>` : html`<h2>${X.capitan}</h2>`}</header>
-    ${caras(suyos, { accion: 'ju-capitan', elegido: o.capitan })}</section>`;
+  return html`<section class="ju-elegir"><header>${o.capitan ? html`<button type="button" class="boton principal ancho" data-accion="ju-guardar">${JUEGOS.jornada.textos.guardar}</button>` : html`<h2>${X.capitan}</h2>`}</header>
+    ${caras(o.puestos.map(id => l.find(x => x.id === id)), { accion: 'ju-capitan', elegido: o.capitan })}</section>`;
 }
-function resultado() {
-  const r = E.resultado(o), n = r.coinciden.size, l = new Map(E.elegibles().map(x => [x.id, x])), suCapitan = r.m.capitanes.map(id => l.get(id)).filter(Boolean);
-  const fila = (x, texto) => html`<li>${avatar(x.jugador)}<span class="cuerpo"><strong>${aliasCorto(x.jugador)}</strong><small>${texto}</small></span><b>${x.titular}<small>/${r.m.partidos}</small></b></li>`;
-  return html`<div class="ju-dos"><section class="ju-total ju-blanco ${nuevo === 'fin' && 'estrena'}"><h2>${E.notaDe(r.puntos)}</h2><strong><span ${nuevo === 'fin' && html`data-hasta="${n}"`}>${n}</span><i>/11</i></strong><span>como el míster · ${r.puntos} puntos</span></section>${campo(r)}</div>
-    <div class="ju-lado">${botones(['ju-compartir', T.compartir], [['ju-cambiar', T.cambiar]])}
-    <section class="panel ju-mister"><h2>${X.mister}</h2><p class="ju-nota">${X.nota}</p>
-      <ul class="ju-filas">
-        ${suCapitan.length > 0 && html`<li>${avatar(suCapitan[0].jugador)}<span class="cuerpo"><strong>${suCapitan.map(x => aliasCorto(x.jugador)).join(' o ')}</strong><small>${X.suCapitan}</small></span><i class="ju-sello ${r.capitan ? 'bien' : 'mal'}">${icono(r.capitan ? 'hecho' : 'cerrar')}</i></li>`}
-        ${r.apuesta && fila(r.apuesta, X.apuesta)}</ul>
-      ${r.faltan.length > 0 && html`<h3>${X.faltan}</h3><ul class="ju-filas">${r.faltan.map(x => fila(x, demarcacion(x.jugador)))}</ul>`}</section></div>`;
-}
-const guardar = () => E.guardar(o);
+const reglas = () => { const r = liga().reglas.once; return X.reglas.replace('{j}', r.jugador).replace('{c}', r.capitan); };
 
-export default {
-  seccion: 'cuotas',
-  titulo: () => JUEGOS.lista.entrenador?.nombre ?? JUEGOS.titulo,
-  alEntrar() { o = null; },
-  acciones: {
-    'ju-formacion'(b) { E.cambiarFormacion(o, b.dataset.valor); sitio = null; guardar(); return 'repintar'; },
-    'ju-sitio'(b) { const i = Number(b.dataset.i); sitio = i === sitio && !o.puestos.includes(null) ? null : i; return 'repintar'; },
+export default vistaApuesta('entrenador', {
+  alEntrar() { sitio = null; nuevo = ''; cual = 'suyo'; },
+  alEditar(o) { sitio = o.puestos.includes(null) ? o.puestos.indexOf(null) : null; },
+  alVer() { cual = 'suyo'; },
+  vacia: () => E.once(null),
+  abrir: mio => mio && E.once(mio),
+  lista: o => !o.puestos.includes(null) && !!o.capitan,
+  entrada: (d, o) => html`<section class="ju-entrada">${lienzo(delPartido(), E.sitios(o.formacion).map((h, i) => { const x = E.todos().get(o.puestos[i]); return html`<span class="ju-puesto ${!x && 'libre'}" style="left:${h.x}%;top:${h.y}%">${x ? vestido(x, delPartido(), o.capitan === x.id) : html`<b>?</b>`}</span>`; }))}
+    <div><p>${reglas()}</p><button type="button" class="boton principal ancho" data-accion="ju-editar">${o.puestos.some(Boolean) ? X.seguir : X.empezar}${icono('siguiente')}</button></div></section>`,
+  editor: o => html`<div class="ju-dos">${fichas('ju-formacion', E.FORMACIONES.map(f => [f, f]), o.formacion, 'Formación')}${campo(o)}</div>${elegir(o)}`,
+  enviar(o) { E.guardar(o); return ['guardar_once', { p_formacion: o.formacion, p_puestos: o.puestos, p_capitan: o.capitan }, { formacion: o.formacion, puestos: o.puestos, capitan: o.capitan }]; },
+  resumen: (o, d, p) => campoCon(E.colocado(o), p),
+  titular: (t, r) => [E.notaDe(t.puntos), t.aciertos, `/${r.once.length}`],
+  detalle: (t, r) => `${t.aciertos} de ${r.once.length}${r.capitan && t.capitan === r.capitan ? X.conCapitan : ''}`,
+  resultado(r, t) {
+    const p = partido(r.partido_id), once = new Set(r.once), dentro = new Set(t.puestos), faltan = r.once.filter(id => !dentro.has(id) && jugador(id)), n = aliasCorto(jugador(t.jugador_id));
+    return html`<div class="ju-onces">${segmentos('ju-cual', [['suyo', X.deOtro.replace('{n}', n)], ['mister', X.mister]], cual, 'Once')}
+      ${cual === 'mister' ? campoCon(E.delMister(r), p, new Set(t.puestos)) : campoCon(E.colocado(t), p, once)}</div>
+      <p class="ju-nota ju-del-capitan">${r.capitan ? html`${icono(t.capitan === r.capitan ? 'hecho' : 'cerrar')}${t.capitan === r.capitan ? X.capitanBien : X.capitanMal}: ${aliasCorto(jugador(r.capitan))}` : html`${icono('reloj')}${X.capitanEspera}`}</p>
+      ${faltan.length > 0 && html`<section class="ju-faltan"><h3>${X.faltan}</h3>${caras(faltan.map(id => ({ id, jugador: jugador(id) })))}</section>`}`;
+  },
+  montar() { nuevo = ''; },
+  acciones: ({ leer, cambiar }) => { const guardar = () => { E.guardar(leer()); cambiar(); return 'repintar'; }; return {
+    'ju-cual'(b) { cual = b.dataset.valor; return 'repintar'; },
+    'ju-formacion'(b) { E.cambiarFormacion(leer(), b.dataset.valor); sitio = null; return guardar(); },
+    'ju-sitio'(b) { const i = Number(b.dataset.i); sitio = i === sitio && !leer().puestos.includes(null) ? null : i; return 'repintar'; },
     'ju-pon'(b) {
+      const o = leer();
       if (sitio == null) return;
       if (o.capitan === o.puestos[sitio]) o.capitan = null;
       o.puestos[sitio] = b.dataset.id;
       nuevo = `p${sitio}`;
-      const libre = [...o.puestos.keys()].map(k => (sitio + 1 + k) % 11).find(k => !o.puestos[k]);
-      sitio = libre ?? null;
-      guardar();
-      return 'repintar';
+      sitio = [...o.puestos.keys()].map(k => (sitio + 1 + k) % 11).find(k => !o.puestos[k]) ?? null;
+      return guardar();
     },
-    'ju-quitar'() { if (o.capitan === o.puestos[sitio]) o.capitan = null; o.puestos[sitio] = null; guardar(); return 'repintar'; },
-    'ju-capitan'(b) { o.capitan = b.dataset.id; guardar(); return 'repintar'; },
-    'ju-comparar'() {
-      o.hecho = true; nuevo = 'fin'; guardar();
-      scrollTo({ top: 0, behavior: 'smooth' });
-      if (E.resultado(o).puntos >= 70) setTimeout(() => fiesta(document.querySelector('.ju-total'), 110), 500);
-      return 'repintar';
-    },
-    'ju-cambiar'() { o.hecho = false; sitio = null; guardar(); scrollTo({ top: 0, behavior: 'smooth' }); return 'repintar'; },
-    'ju-compartir': async () => (await import('../juegos/compartir.js')).compartir('entrenador', o),
-  },
-  montar(el) { el.querySelectorAll('[data-hasta]').forEach(contar); nuevo = ''; },
-  pintar() {
-    if (!JUEGOS.activo || !hayDatos()) return html`${cabeza('entrenador')}${aunNo()}`;
-    if (!o) { o = E.once(); sitio = o.puestos.includes(null) ? o.puestos.indexOf(null) : null; }
-    return html`${cabeza('entrenador')}<div class="ju-partida ju-p-once ${o.hecho && 'acabada'}">${o.hecho ? resultado()
-      : html`<div class="ju-dos">${fichas('ju-formacion', E.FORMACIONES.map(f => [f, f]), o.formacion, 'Formación')}${campo()}</div>${elegir()}`}</div>`;
-  },
-};
+    'ju-quitar'() { const o = leer(); if (o.capitan === o.puestos[sitio]) o.capitan = null; o.puestos[sitio] = null; return guardar(); },
+    'ju-capitan'(b) { leer().capitan = b.dataset.id; return guardar(); },
+  }; },
+});

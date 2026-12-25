@@ -1,4 +1,4 @@
-// Lo común del Game Center: quién puede salir, el azar de cada día, las partidas guardadas en este móvil y las marcas.
+// Lo común de Desafíos: quién puede salir, el azar de cada día, las partidas guardadas en este móvil y las marcas.
 // Sin pantalla ni red. Lo usa también Inicio, así que aquí no va nada que pese.
 import { estado } from '../datos.js';
 import { JUEGOS } from '../config.js';
@@ -41,7 +41,8 @@ export function hastaManana() {
 }
 
 // ---- Las partidas, en este móvil ----------------------------------------------------------
-// { dias: { 'AAAA-MM-DD': { quien: partida, cara: partida } }, once: la del entrenador }
+// `subida`, en una partida: ya está en la base de datos.
+// { dias: { 'AAAA-MM-DD': { quien: partida, cara: partida } }, once: el del entrenador, a medias, borradores: { pronostico, reto }, vistos: { juego: partido } }
 const CLAVE = 'cdv:juegos', DIAS = 120; // los días que se recuerdan
 let todo = null;
 function leer() {
@@ -58,6 +59,24 @@ function escribir() {
 }
 export const partidaDe = (juego, dia = hoy()) => leer().dias[dia]?.[juego] ?? null;
 export function guardarPartida(juego, partida) { const d = leer().dias; (d[partida.dia] ??= {})[juego] = partida; escribir(); }
+/** Las acabadas en los últimos días que aún no están en la base de datos: [{ dia, juego, partida }]. */
+export function sinSubir() {
+  const desde = diaAntes(hoy(), JUEGOS.diario.guardar - 1);
+  return Object.entries(leer().dias).filter(([dia]) => dia >= desde).flatMap(([dia, d]) => Object.entries(d).filter(([, p]) => p.fin && !p.subida).map(([juego, partida]) => ({ dia, juego, partida })));
+}
+export function subida(partida) { partida.subida = true; escribir(); }
+/** Las del jugador que ya están en la base de datos: mandan sobre las de este móvil. `mias`: [{ dia, juego, puntos, partida }], con la partida solo en las de hoy. */
+export function ponerMias(mias) {
+  const dias = leer().dias;
+  let cambia = false;
+  for (const { dia, juego, puntos, partida } of mias) {
+    const p = dias[dia]?.[juego];
+    if (p?.subida && p.puntos === puntos) continue;
+    (dias[dia] ??= {})[juego] = { fin: 'si', ...partida, dia, puntos, subida: true };
+    cambia = true;
+  }
+  if (cambia) escribir();
+}
 export const miOnce = () => leer().once ?? null;
 export function guardarOnce(once) { leer().once = once; escribir(); }
 
@@ -75,5 +94,11 @@ export function marcas() {
   for (let i = 0; i <= lunes; i++) semana += puntosDe(diaAntes(h, i));
   return { racha, semana, mejor: Math.max(0, ...dias.map(puntosDe)), jugado: dias.some(d => acabadas(d).length) };
 }
+/** Una apuesta de la jornada a medias, hasta que se guarda en la base de datos. Solo vale para su partido. */
+export const borradorDe = (clave, partidoId) => { const b = leer().borradores?.[clave]; return b?.partido === partidoId ? b.apuesta : null; };
+export function guardarBorrador(clave, partidoId, apuesta) { (leer().borradores ??= {})[clave] = { partido: partidoId, apuesta }; escribir(); }
+/** El último resultado de la jornada que ya ha visto en cada juego. */
+export const vistoDe = clave => leer().vistos?.[clave] ?? null;
+export function marcarVisto(clave, partidoId) { if (vistoDe(clave) === partidoId) return; (leer().vistos ??= {})[clave] = partidoId; escribir(); }
 /** Los desafíos de hoy que faltan por acabar. */
 export const pendientesHoy = () => juegosDe('diario').filter(j => !partidaDe(j.clave)?.fin);

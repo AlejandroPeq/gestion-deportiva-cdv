@@ -1,4 +1,4 @@
-// Estilos y letra del Game Center: solo se descargan al abrirlo.
+// Estilos y letra de Desafíos: solo se descargan al abrirlo.
 import { CARTEL, JUEGOS } from '../config.js';
 
 const hoja = new Promise(resolver => {

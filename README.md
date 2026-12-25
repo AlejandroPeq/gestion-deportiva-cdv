@@ -11,7 +11,7 @@ Está pensada sobre todo para el móvil, donde se puede instalar como una app m�
 
 ## Qué se puede hacer
 
-En el móvil, un botón abajo abre las ocho secciones, con las pestañas de cada una al lado. En ordenador y tablet hay un menú lateral y pantallas propias, con tablas y la ficha al lado de la lista.
+En el móvil, un botón abajo abre las nueve secciones, con las pestañas de cada una al lado. En ordenador y tablet hay un menú lateral y pantallas propias, con tablas y la ficha al lado de la lista.
 
 ### Inicio
 El próximo partido, con la cuenta atrás, la hora y el lugar de la convocatoria, la previsión del tiempo para la hora del partido y un resumen de cómo va el equipo.
@@ -68,16 +68,16 @@ La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las
 - **Ropa:** cada jugador pone sus tallas, ve por dónde va su ropa, dice cuándo la tiene y puede pedir prendas por su cuenta. Los gestores abren los pedidos y los llevan por fases: encargar, recibir y entregar.
 - **Ideas:** cualquiera del equipo propone mejoras y las vota. Los gestores deciden cuáles salen adelante.
 
-### Club: Game Center
-Juegos cortos con los datos del equipo, en la pestaña Juegos. Cada uno acaba con una imagen para compartir, en publicación y en historia.
-- **¿Quién es el jugador?:** una pista tras otra; cuantas menos uses, más puntos. Uno nuevo cada día, igual para todos.
-- **Cara a cara:** dos jugadores y una pregunta. Al contestar salen los números de los dos.
-- **El entrenador eres tú:** formación, once y capitán, comparados con los que más ha puesto el míster.
-
-El reto del día sale también en Inicio. Los juegos, las preguntas, los puntos y los textos se configuran en `JUEGOS`, en `js/config.js`. Lo jugado se guarda en cada móvil.
-
 ### Club: Studio (solo gestores)
 Carteles para redes: el once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. La app recorta a la persona de la foto en el propio móvil, y las fotos que se suben no se guardan. Los diseños son los ficheros de `resources/carteles`, y su [LEEME](resources/carteles/LEEME.md) explica cómo añadir otros.
+
+### Desafíos
+Juegos con los datos del equipo. Cada uno acaba con una imagen para compartir, en publicación y en historia.
+- **La jornada:** tres apuestas para el próximo partido de liga. *El entrenador eres tú* (el once y el capitán del míster), *Pronosticador* (resultado, goleadores y tres sucesos) y *El reto de la jornada* (cuatro preguntas que salen solas de los datos de la temporada). El once se cierra el viernes a medianoche; los otros dos, a la hora de la convocatoria o, si no la hay, una hora antes del partido. El once se resuelve a la hora del partido, con el once y el capitán que han puesto los gestores; los otros dos, con el acta.
+- **Clasificación:** suma los tres juegos de la temporada y dice quién sube y quién baja. Con más de una temporada, también la histórica.
+- **Desafíos diarios:** *¿Quién es el jugador?* y *Cara a cara*, iguales para todos y nuevos cada día. Tienen su propia clasificación, de la semana y de la temporada, que no suma en la general.
+
+Las apuestas se guardan en Supabase, que es quien cierra, comprueba y puntúa. Los textos, los juegos y las preguntas se configuran en `JUEGOS`, en `js/config.js`; los puntos, en `desafio_reglas()`, en `supabase/1_base_de_datos.sql`.
 
 ### Eventos
 - Comidas, cenas, reuniones y otros planes del equipo, con su sitio y un botón para llegar con Google Maps.

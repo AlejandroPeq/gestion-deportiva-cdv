@@ -1,13 +1,14 @@
 // Editor de convocatoria, once y datos de cada jugador en un partido.
 // Trabaja sobre un borrador que solo se envía al pulsar Guardar.
+import { conCamiseta } from '../camisetas.js';
 import { estado, partido, jugador, guardarConvocatoria } from '../datos.js';
 import { porPosicion, impedimentos, dorsales, FORMACIONES, huecoLibre, colocarOnce } from '../calculos.js';
 import { FORMACION, CARTEL } from '../config.js';
 import { amplia } from '../escritorio.js';
-import { html, icono, alias, avatar, vacio, mensaje, fichas, confirmar, traer } from '../ui.js';
+import { html, icono, alias, aliasCorto, avatar, vacio, mensaje, fichas, confirmar, traer } from '../ui.js';
 import { campo, volver, nombreEquipo } from './comunes.js';
 
-const NUEVO = { titular: false, minutos: 0, goles: 0, amarillas: 0, roja: false, pos_x: null, pos_y: null };
+const NUEVO = { titular: false, minutos: 0, goles: 0, amarillas: 0, roja: false, capitan: false, pos_x: null, pos_y: null };
 const CAMPOS = Object.keys(NUEVO);
 const MAX_TITULARES = 11;
 
@@ -137,7 +138,7 @@ export default {
     const dorsal = dorsales(estado), orden = porPosicion(dorsal);
     const jugadores = estado.jugadores.filter(j => j.activo || j.juvenil || borrador.has(j.id))
       .sort((a, b) => !!a.juvenil - !!b.juvenil || orden(a, b)); // los juveniles, al final
-    const once = titulares();
+    const once = titulares(), capitan = once.find(([, v]) => v.capitan)?.[0];
     const jugado = p.estado === 'JUGADO';
     // Las asistencias se apuntan en Datos: aquí solo se enseñan.
     const asistencias = new Map(estado.participaciones.filter(x => x.partido_id === id).map(x => [x.jugador_id, x.asistencias]));
@@ -148,8 +149,10 @@ export default {
       <div class="columnas editor">
         <section><header class="titulo-seccion"><h2>Once</h2><span>${once.length} de ${MAX_TITULARES}</span></header>
           ${fichas('formacion', FORMACIONES.map(f => [f, f]), formacion, 'Formación')}
-          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y, datos: jugado ? { ...v, asistencias: asistencias.get(k) } : {} })), true, amplia())}
+          ${campo(once.filter(([, v]) => v.pos_x != null).map(([k, v]) => ({ jugador: jugador(k), dorsal: dorsal(jugador(k)), x: v.pos_x, y: v.pos_y, datos: jugado ? { ...v, asistencias: asistencias.get(k) } : { capitan: v.capitan } })), true, amplia(), conCamiseta(p))}
           <p class="nota">${once.length ? sugerido ? 'El acta no dice dónde jugó cada uno: están puestos según su posición habitual. Arrástralos si hace falta y guarda.' : 'Arrastra a los jugadores para ajustar su posición. Al tocar una formación se recolocan todos.' : 'Marca "Once" en los titulares y aparecerán en el campo.'}</p>
+          ${once.length > 0 && html`<header class="titulo-seccion titulo-capitan"><h2>Capitán</h2><span>${capitan ? alias(jugador(capitan)) : 'Sin elegir'}</span></header>
+            ${fichas('capitan', once.map(([k]) => jugador(k)).sort(porPosicion(dorsal)).map(j => [j.id, aliasCorto(j)]), capitan, 'Capitán')}`}
           ${CARTEL.activo && once.length > 0 && html`<button type="button" class="conv-once informe-boton" data-accion="cartel">${icono('compartir')}<span><strong>${CARTEL.textos.boton[0]}</strong><small>${CARTEL.textos.boton[1]}</small></span>${icono('siguiente')}</button>`}
           ${amplia() && banco(dorsal)}</section>
         <section><header class="titulo-seccion"><h2>Jugadores</h2>${jugado && html`<span class="${goles > p.goles_favor && 'texto-mal'}">${goles} de ${p.goles_favor} goles</span>`}</header>
@@ -179,7 +182,7 @@ export default {
         if (titulares().length >= MAX_TITULARES) { mensaje('Ya hay once titulares. Quita a uno antes.', { error: true }); return; }
         colocar(jid, v);
         v.titular = true;
-      } else if (valor === 'SUPLENTE') Object.assign(v, { titular: false, pos_x: null, pos_y: null });
+      } else if (valor === 'SUPLENTE') Object.assign(v, { titular: false, capitan: false, pos_x: null, pos_y: null });
       borrador.set(jid, v);
       return 'repintar';
     },
@@ -189,6 +192,8 @@ export default {
       return 'repintar';
     },
     roja(b) { const v = borrador.get(b.dataset.id); v.roja = !v.roja; return 'repintar'; },
+    /** Uno solo, y del once. Otro toque lo quita. */
+    capitan(b) { const ya = borrador.get(b.dataset.valor).capitan; borrador.forEach((v, k) => { v.capitan = !ya && k === b.dataset.valor; }); return 'repintar'; },
     noventa() { titulares().forEach(([, v]) => { v.minutos ||= 90; }); return 'repintar'; },
     formacion(b) {
       formacion = b.dataset.valor;
@@ -201,7 +206,7 @@ export default {
       const faltan = MAX_TITULARES - titulares().length;
       if (faltan) return mensaje(`Completa el once para crear el cartel: ${faltan === 1 ? 'falta uno' : `faltan ${faltan}`}.`);
       const dorsal = dorsales(estado), acta = new Map(estado.participaciones.filter(x => x.partido_id === id).map(x => [x.jugador_id, x.dorsal]));
-      const gente = [...borrador].map(([k, v]) => ({ jugador: jugador(k), dorsal: acta.get(k) ?? dorsal(jugador(k)), titular: v.titular, x: v.pos_x, y: v.pos_y })).filter(x => x.jugador);
+      const gente = [...borrador].map(([k, v]) => ({ jugador: jugador(k), dorsal: acta.get(k) ?? dorsal(jugador(k)), titular: v.titular, capitan: v.capitan, x: v.pos_x, y: v.pos_y })).filter(x => x.jugador);
       b.disabled = true;
       try { await (await traer(() => import('../cartel.js'))).abrirCartel(partido(id), gente); } finally { b.disabled = false; }
     },

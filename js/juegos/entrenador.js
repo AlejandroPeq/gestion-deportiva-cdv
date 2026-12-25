@@ -1,25 +1,24 @@
-// El entrenador eres tú: el once de quien juega, el del míster y en qué se parecen. Sin pantalla.
+// El entrenador eres tú: el once de quien juega, a medias o guardado, y los sitios del campo. Sin pantalla.
+// Los aciertos y los puntos los cuenta la base de datos (once_puntos, en supabase/1_base_de_datos.sql).
 import { estado } from '../datos.js';
 import { JUEGOS, FORMACION } from '../config.js';
-import { huecos, sitioDe, DEMARCACION, colocarOnce, dorsales, estadisticas, porPlantilla, esPortero, FORMACIONES } from '../calculos.js';
-import { partidosJuego, miOnce, guardarOnce } from './base.js';
+import { huecos, sitioDe, DEMARCACION, colocarOnce, dorsales, porPlantilla, esPortero, FORMACIONES } from '../calculos.js';
+import { miOnce, guardarOnce } from './base.js';
 
 const E = JUEGOS.entrenador;
 export { FORMACIONES };
 /** Los sitios del campo de una formación: { x, y, sitio }, con la demarcación que les toca. */
 export const sitios = formacion => huecos(formacion).map(h => ({ ...h, sitio: sitioDe(h.x, h.y) }));
-/** Los que se pueden elegir: los que están en el equipo, con las veces que han sido titulares. */
-export function elegibles() {
-  const s = new Map(estadisticas(estado, partidosJuego()).map(x => [x.jugador?.id, x])), dorsal = dorsales(estado);
-  return estado.jugadores.filter(j => j.activo).sort(porPlantilla)
-    .map(j => ({ id: j.id, jugador: j, dorsal: dorsal(j) ?? null, titular: s.get(j.id)?.titular ?? 0, minutos: s.get(j.id)?.minutos ?? 0 }));
-}
-/** El guardado, sin quien ya no esté; o uno por hacer. `puestos`: el id de cada sitio, en el orden de sitios(). */
-export function once() {
-  const o = miOnce(), hay = new Set(estado.jugadores.filter(j => j.activo).map(j => j.id));
-  if (!o || !FORMACIONES.includes(o.formacion)) return { formacion: FORMACION, puestos: Array(11).fill(null), capitan: null, hecho: false };
-  const puestos = Array.from({ length: 11 }, (_, i) => (hay.has(o.puestos?.[i]) ? o.puestos[i] : null)), capitan = puestos.includes(o.capitan) ? o.capitan : null;
-  return { formacion: o.formacion, puestos, capitan, hecho: !!o.hecho && !puestos.includes(null) && !!capitan };
+/** Todos los jugadores que pueden salir en un once, también los que ya no están: { id, jugador, dorsal }. */
+export function todos() { const dorsal = dorsales(estado); return new Map(estado.jugadores.map(j => [j.id, { id: j.id, jugador: j, dorsal: dorsal(j) ?? null }])); }
+/** Los que se pueden elegir: los que están en el equipo. */
+export const elegibles = () => { const t = todos(); return estado.jugadores.filter(j => j.activo).sort(porPlantilla).map(j => t.get(j.id)); };
+/** Con el que se empieza: el guardado, el que se dejó a medias o uno por hacer, sin quien ya no esté. `puestos`: el id de cada sitio, en el orden de sitios(). */
+export function once(guardado) {
+  const o = guardado ?? miOnce(), hay = new Set(estado.jugadores.filter(j => j.activo).map(j => j.id));
+  if (!o || !FORMACIONES.includes(o.formacion)) return { formacion: FORMACION, puestos: Array(11).fill(null), capitan: null };
+  const puestos = Array.from({ length: 11 }, (_, i) => (hay.has(o.puestos?.[i]) ? o.puestos[i] : null));
+  return { formacion: o.formacion, puestos, capitan: puestos.includes(o.capitan) ? o.capitan : null };
 }
 export const guardar = guardarOnce;
 /** Al cambiar de dibujo, los elegidos pasan al sitio que mejor les va. */
@@ -37,24 +36,15 @@ export function encaje(h, j) {
   if ((h.posicion === 'POR') !== esPortero(j)) return 1e3;
   return j.posicion_detalle === h.sitio ? 0 : d ? 1 + Math.hypot(d[2] - h.x, d[3] - h.y) : j.posicion === h.posicion ? 20 : 60;
 }
-
-/** El once que más ha usado el míster: el portero y los diez de campo con más titularidades. `valen`: también los empatados con el último. */
-export function mister() {
-  const l = elegibles().filter(x => x.titular > 0).sort((a, b) => b.titular - a.titular || b.minutos - a.minutos);
-  const porteros = l.filter(x => esPortero(x.jugador)), campo = l.filter(x => !esPortero(x.jugador)), diez = campo.slice(0, 10);
-  const valen = new Set([...porteros.filter(x => x.titular === porteros[0].titular), ...campo.filter(x => x.titular >= (diez.at(-1)?.titular ?? 1))].map(x => x.id));
-  // El capitán, el que más veces lo ha sido en las actas.
-  const ids = new Set(partidosJuego().map(p => p.id)), hay = new Set(l.map(x => x.id)), veces = new Map();
-  estado.participaciones.forEach(x => { if (x.capitan && ids.has(x.partido_id) && hay.has(x.jugador_id)) veces.set(x.jugador_id, (veces.get(x.jugador_id) ?? 0) + 1); });
-  const tope = Math.max(0, ...veces.values()), once = [porteros[0], ...diez].filter(Boolean);
-  return { once, valen, capitanes: [...veces].filter(([, n]) => n === tope).map(([id]) => id), partidos: ids.size,
-    formacion: colocarOnce(once.map(x => ({ jugador: x.jugador, pos_x: null, pos_y: null }))).formacion };
+/** Un once apostado, sobre el campo: [{ id, jugador, dorsal, x, y, capitan }]. */
+export function colocado(o) {
+  const l = todos();
+  return sitios(o.formacion).map((h, i) => l.has(o.puestos[i]) && { ...l.get(o.puestos[i]), x: h.x, y: h.y, capitan: o.capitan === o.puestos[i] }).filter(Boolean);
 }
-/** { coinciden: Set, puntos, capitan, faltan: los del míster que no están, apuesta: el tuyo que menos ha sido titular } */
-export function resultado(o, m = mister()) {
-  const coinciden = new Set(o.puestos.filter(id => m.valen.has(id))), capitan = m.capitanes.includes(o.capitan), dentro = new Set(o.puestos);
-  const mios = elegibles().filter(x => dentro.has(x.id)).sort((a, b) => a.titular - b.titular || a.minutos - b.minutos);
-  return { m, coinciden, capitan, puntos: coinciden.size * E.puntos.jugador + (capitan ? E.puntos.capitan : 0),
-    faltan: coinciden.size === 11 ? [] : m.once.filter(x => !dentro.has(x.id)).slice(0, 11 - coinciden.size), apuesta: mios[0] && !m.valen.has(mios[0].id) ? mios[0] : null };
+/** El del míster en ese partido, como en su ficha: donde los puso o, si no se sabe, según la posición de cada uno. */
+export function delMister({ partido_id: id, once: ids, capitan }) {
+  const l = todos(), suyo = new Map(estado.participaciones.filter(x => x.partido_id === id).map(x => [x.jugador_id, x]));
+  return colocarOnce(ids.filter(x => l.has(x)).map(x => ({ jugador: l.get(x).jugador, pos_x: suyo.get(x)?.pos_x ?? null, pos_y: suyo.get(x)?.pos_y ?? null }))).lista
+    .map(x => ({ ...l.get(x.jugador.id), x: Number(x.pos_x), y: Number(x.pos_y), capitan: x.jugador.id === capitan }));
 }
 export const notaDe = puntos => E.textos.notas.find(([n]) => puntos >= n)?.[1] ?? '';

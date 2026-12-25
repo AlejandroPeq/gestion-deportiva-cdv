@@ -1,11 +1,11 @@
-/* Game Center (Club > Juegos): se descarga al abrirlo. Los colores y la letra vienen de JUEGOS (js/config.js), por js/juegos/estilos.js.
+/* Desafíos: se descarga al abrirlo. Los colores y la letra vienen de JUEGOS (js/config.js), por js/juegos/estilos.js.
    Tiene estética propia: bloques de color entero, letra de marcador y nada de cajas grises. Todas las clases empiezan por ju-. */
 
 /* ---- La sala ---- */
 .ju-sala h1, .ju-cabeza h1, .ju-escena h2, .ju-total h2, .ju-duelo h2, .ju-elegir h2, .ju-texto strong { font-family: var(--ju-letra); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.08; text-wrap: balance; }
 .ju-sala.titulo-vista { padding-top: 6px; }
 .ju-sala h1 { width: 100%; font-size: min(17.9vw, 5.6rem); line-height: 1.12; white-space: nowrap; }
-.ju-marcas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.ju-marcas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 16px; }
 .ju-marcas > div { padding-left: 12px; border-left: 3px solid var(--ju-azul); }
 .ju-marcas > :last-child { border-color: var(--ju-rojo); } .ju-marcas > :nth-child(2) { border-color: var(--ju-claro); }
 .ju-marcas dd { font: 400 2.3rem/1.1 var(--ju-letra); } .ju-marcas dt { color: var(--suave); font-size: .875rem; line-height: 1.25; }
@@ -37,11 +37,6 @@
 .ju-cara .ju-dibujo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ju-noche) 40%, transparent 62%); }
 .ju-vs { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--tinta); font: 400 1.35rem/1 var(--ju-letra); }
 
-.ju-entrenador { background: #f5f6f8; color: var(--tinta); }
-.ju-campito { position: absolute; right: -44px; top: 50%; width: 178px; translate: 0 -50%; rotate: 14deg; fill: none; stroke: #b9c7f5; stroke-width: .8; overflow: visible; }
-.ju-campito circle { fill: var(--ju-azul); stroke: none; } .ju-campito circle:first-of-type { fill: var(--ju-rojo); }
-.ju-entrenador .ju-pie > b, .ju-entrenador.hecha .ju-pie > b { background: var(--tinta); color: #fff; }
-.ju-entrenador .ju-texto { max-width: 60%; }
 
 /* ---- Una partida ---- */
 .ju-cabeza { display: grid; justify-items: start; } .ju-cabeza .volver + * { margin-top: 14px; }
@@ -116,15 +111,63 @@ button.ju-rival:active { scale: .96; }
 .ju-campo { position: relative; isolation: isolate; width: 100%; max-width: 520px; margin-inline: auto; aspect-ratio: 68 / 77; border-radius: 30px; background: repeating-linear-gradient(#1a37bd 0 12.5%, #1f3fd0 12.5% 25%); }
 .ju-lineas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / .34); stroke-width: .35; } .ju-lineas path { vector-effect: non-scaling-stroke; stroke-width: 1.5; }
 .ju-puesto { position: absolute; display: grid; justify-items: center; width: 74px; translate: -50% -50%; color: #fff; line-height: 1.1; transition: left .5s var(--muelle), top .5s var(--muelle); }
-.ju-camiseta { width: 56px; height: 56px; filter: drop-shadow(0 4px 6px rgb(4 8 40 / .5)); }
+.ju-campo.oscuro { background: repeating-linear-gradient(#0a1244 0 12.5%, #0d1752 12.5% 25%); }
+.ju-puesto > .ju-camiseta { overflow: visible; max-width: none; } .ju-camiseta { display: block; width: 56px; height: 56px; filter: drop-shadow(0 4px 6px rgb(4 8 40 / .5)); }
 .ju-puesto > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; font-weight: 600; text-shadow: 0 1px 5px #0a1440, 0 0 3px #0a1440; }
 .ju-puesto > b { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 50%; background: rgb(6 10 38 / .4); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); } .ju-puesto > b .icono { width: 18px; height: 18px; }
 .ju-puesto[aria-pressed=true] > b { background: #fff; color: var(--ju-azul); scale: 1.12; } .ju-elegir header:has(> .ancho) { padding-block: 4px; } .ju-puesto[aria-pressed=true]:not(.libre) > span { padding: 2px 8px; border-radius: 99px; background: #fff; color: var(--tinta); text-shadow: none; }
 .ju-capitan, .ju-si { position: absolute; top: -3px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; } .ju-capitan { left: 8px; background: var(--ju-rojo); font-size: .8rem; font-weight: 700; } .ju-si { right: 8px; background: #fff; color: var(--ju-azul); } .ju-si .icono { width: 14px; height: 14px; stroke-width: 3; }
 .comparado .no { opacity: .5; }
-.ju-blanco { background: linear-gradient(118deg, #fff 0 70%, var(--ju-azul) 70.200% 84%, var(--ju-rojo) 84.200%); color: var(--tinta); }
-.ju-mister h2 { font-size: 1.35rem; } .ju-mister h3 { margin: 18px 0 2px; font-size: 1rem; font-weight: 500; } .ju-nota { margin: 4px 0 6px; color: var(--suave); font-size: .875rem; }
-.ju-filas li { display: flex; align-items: center; gap: 14px; min-height: 62px; } .ju-filas li + li { border-top: 1px solid var(--linea); } .ju-filas b { font: 400 1.6rem/1 var(--ju-letra); } .ju-filas b small { font-size: .95rem; }
+.ju-nota { margin: 0; color: var(--suave); font-size: .875rem; }
+
+/* ---- La jornada: tres apuestas y quién va ganando ---- */
+.ju-jornada { display: grid; gap: 26px; }
+.ju-cartel { overflow: hidden; padding: 20px 10px 10px; border-radius: 30px; background: linear-gradient(118deg, var(--ju-azul) 0 73%, #fff 73.2% 75%, var(--ju-rojo) 75.2%) top / 100% 190px no-repeat, var(--ju-azul); color: #fff; }
+.ju-cartel header { min-height: 96px; padding: 0 12px 16px; } .ju-cartel header small, .ju-cartel p { color: inherit; font-size: .92rem; font-weight: 500; } .ju-cartel p { display: flex; align-items: center; gap: 7px; margin-top: 6px; max-width: 70%; } .ju-cartel p .icono { flex: none; width: 17px; height: 17px; }
+.ju-cartel h3 { max-width: 72%; font: 400 2.2rem/1.08 var(--ju-letra); text-transform: uppercase; overflow-wrap: anywhere; } .ju-cartel.ju-vacio { padding: 22px 22px 26px; background-size: 100% 100%; } .ju-vacio p { max-width: 66%; }
+.ju-cartel ul { display: grid; gap: 6px; }
+.ju-apuesta { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 78px; padding: 12px 12px 12px 16px; border-radius: 22px; background: var(--ju-noche); transition: scale .4s var(--muelle); } .ju-apuesta:active { scale: .98; }
+.ju-apuesta > .icono { width: 28px; height: 28px; stroke-width: 1.7; } .ju-apuesta strong { display: block; font-size: 1.05rem; line-height: 1.2; } .ju-apuesta small { display: block; margin-top: 2px; color: #c9d4ff; font-size: .875rem; line-height: 1.25; }
+.ju-apuesta > b { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 99px; background: #fff; color: var(--tinta); font-size: .92rem; font-weight: 600; } .ju-apuesta.hecha > b { background: rgb(255 255 255 / .16); color: #fff; } .ju-apuesta > b .icono { width: 15px; height: 15px; stroke-width: 3; }
+.ju-apuesta.nuevo { background: #fff; color: var(--tinta); } .ju-apuesta.nuevo small { color: #3c4569; } .ju-apuesta.nuevo > b { background: var(--ju-rojo); color: #fff; }
+
+/* ---- Clasificación ---- */
+.ju-tabla { display: grid; }
+.ju-tabla li { display: grid; grid-template-columns: 30px 42px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 62px; padding: 6px 10px 6px 4px; } .ju-tabla li + li { border-top: 1px solid var(--linea); } .ju-tabla .salta { border-top: 2px dashed var(--sup-3); }
+.ju-tabla .avatar { width: 42px; height: 42px; } .ju-puestazo { color: var(--suave); font: 400 1.35rem/1 var(--ju-letra); text-align: center; } .p1 > .ju-puestazo { color: #fff; font-size: 1.7rem; }
+.ju-tabla strong { display: flex; align-items: center; gap: 8px; } .ju-tabla small { display: block; color: var(--suave); font-size: .875rem; line-height: 1.25; } .ju-puntos { font: 400 1.75rem/1 var(--ju-letra); }
+.ju-tabla .yo { border-radius: 18px; border-color: transparent; background: var(--ju-azul); } .ju-tabla .yo + li { border-color: transparent; } .ju-tabla .yo :is(small, .ju-puestazo, .ju-col) { color: #fff; }
+.ju-va { display: inline-flex; align-items: center; gap: 1px; color: var(--cielo); font-size: .82rem; font-weight: 600; } .ju-va .icono { width: 13px; height: 13px; rotate: -90deg; stroke-width: 3; } .ju-va.baja { color: #ff8a90; } .ju-va.baja .icono { rotate: 90deg; } .yo .ju-va { color: #fff; }
+.ju-col, .ju-tabla .ju-titulos { display: none; }
+.ju-apuesta .ju-cierra { display: flex; align-items: center; gap: 5px; } .ju-cierra .icono { flex: none; width: 15px; height: 15px; }
+.ju-semana { margin-top: 18px; } .ju-hoy h2 { margin-bottom: 4px; }
+.ju-suma { display: flex; gap: 10px; } .ju-suma span { display: inline-flex; align-items: center; gap: 4px; } .ju-suma .icono { width: 15px; height: 15px; }
+.ju-sala.menor h1 { width: auto; font-size: min(11.5vw, 3.4rem); } .ju-clasifica { display: grid; gap: 18px; } .ju-clasifica > * { min-width: 0; } .ju-clasifica > :not(.fichas) { margin: 0; } .ju-clasifica .panel { padding-block: 8px; }
+.ju-podio { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; max-width: 560px; width: 100%; margin-inline: auto; }
+.ju-podio li { display: grid; justify-items: center; gap: 6px; min-width: 0; } .ju-podio strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ju-podio .avatar { width: 64px; height: 64px; } .ju-podio .p1 .avatar { width: 86px; height: 86px; }
+.ju-podio li > span:last-child { display: grid; align-content: space-between; justify-items: center; width: 100%; height: 104px; padding: 12px 6px 8px; border-radius: 20px 20px 6px 6px; background: var(--ju-noche); box-shadow: inset 0 0 0 1.5px #26348a; } .ju-podio .p1 > span:last-child { height: 142px; background: var(--ju-azul); box-shadow: none; } .ju-podio .p3 > span:last-child { height: 86px; }
+.ju-podio b { font: 400 1.9rem/1 var(--ju-letra); } .ju-podio .p1 b { font-size: 2.6rem; } .ju-podio i { font: 400 1.2rem/1 var(--ju-letra); opacity: .7; }
+
+/* ---- Una apuesta de la jornada ---- */
+.ju-liga, .ju-centro { display: grid; gap: 18px; align-content: start; min-width: 0; } .ju-centro > * { min-width: 0; } .ju-centro > :not(.fichas) { margin: 0; }
+.ju-rotulo { display: grid; gap: 3px; } .ju-rotulo strong { font: 400 1.7rem/1.1 var(--ju-letra); text-transform: uppercase; } .ju-rotulo span { display: flex; align-items: center; gap: 7px; color: var(--cielo); font-size: .95rem; font-weight: 500; } .ju-rotulo .cerrado { color: var(--suave); } .ju-rotulo .icono { width: 17px; height: 17px; }
+.ju-botones.una { grid-template-columns: 1fr; } .ju-aviso { display: grid; gap: 10px; padding: 18px; border-radius: 24px; background: var(--sup); font-size: .95rem; } .ju-aviso h2 { font: 400 1.5rem/1.1 var(--ju-letra); text-transform: uppercase; } .ju-aviso p { color: var(--suave); }
+.ju-hecha { display: grid; gap: 14px; } .ju-hecha > header { display: flex; align-items: center; gap: 12px; } .ju-hecha h2 { font-size: 1.15rem; }
+.ju-entrada { display: grid; gap: 16px; } .ju-entrada > div:last-child { order: -1; display: grid; gap: 14px; align-content: center; } .ju-entrada .ju-puesto > b { font: 400 1.4rem/1 var(--ju-letra); }
+.ju-paso { display: grid; gap: 10px; } .ju-paso h2, .ju-preguntas h2 { font: 400 1.4rem/1.15 var(--ju-letra); text-transform: uppercase; text-wrap: balance; } .ju-paso h3, .ju-faltan h3 { font-size: 1rem; font-weight: 500; }
+.ju-tanteo { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 28px; background: linear-gradient(100deg, var(--ju-azul) 0 49.4%, #fff 49.6% 50.4%, var(--ju-rojo) 50.6%); color: #fff; }
+.ju-tanteo > div { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 14px 10px 16px; text-align: center; } .ju-tanteo strong { font: 400 4.6rem/1 var(--ju-letra); font-variant-numeric: tabular-nums; } .ju-tanteo span { max-width: 100%; font-weight: 600; font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
+.ju-tanteo.hacer > div { grid-template-columns: 48px minmax(44px, auto) 48px; justify-content: center; align-items: center; gap: 8px 6px; } .ju-tanteo.hacer span { grid-column: 1 / -1; min-height: 2.4em; display: grid; align-items: end; } .ju-tanteo.hacer button { order: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgb(6 10 38 / .35); } .ju-tanteo.hacer button[data-n="1"] { order: 3; background: #fff; color: var(--tinta); } .ju-tanteo.hacer strong { order: 2; } .ju-tanteo.hacer span { order: 0; } .ju-tanteo button:disabled { opacity: .35; }
+.ju-sinos li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; } .ju-sinos li + li { border-top: 1px solid var(--linea); } .ju-sinos span[role] { display: flex; flex: none; gap: 4px; padding: 4px; border-radius: 99px; background: var(--sup); } .ju-sinos button { min-width: 52px; height: 42px; border-radius: 99px; color: var(--suave); font-weight: 600; } .ju-sinos [aria-pressed=true] { background: #fff; color: var(--tinta); }
+.ju-dichos li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; } .ju-dichos li + li { border-top: 1px solid var(--linea); } .ju-dichos small { display: block; color: var(--suave); font-size: .875rem; } .ju-dichos strong { display: flex; flex-wrap: wrap; gap: 4px 12px; } .ju-dichos .cuerpo { flex: 1; min-width: 0; } .ju-nombre-si.no { color: var(--suave); text-decoration: line-through; } .ju-mio { padding-block: 8px; } .ju-mio > .ju-tanteo { margin-block: 8px 6px; }
+.ju-preguntas { display: grid; gap: 26px; } .ju-preguntas li { display: grid; gap: 12px; } .ju-preguntas h2 { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; } .ju-preguntas h2 i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sup-2); font-size: 1.1rem; } .ju-preguntas .dicha h2 i { background: var(--ju-azul); }
+.ju-preguntas li > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ju-preguntas button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 18px; background: var(--ju-noche); box-shadow: inset 0 0 0 1.5px #26348a; font-weight: 600; line-height: 1.15; transition: scale .3s var(--muelle), background .2s; } .ju-preguntas button:active { scale: .96; } .ju-preguntas .personas button { justify-content: flex-start; } .ju-preguntas .avatar { width: 40px; height: 40px; flex: none; } .ju-preguntas .avatar .icono { width: 18px; height: 18px; }
+.ju-preguntas [aria-pressed=true] { background: #fff; color: var(--tinta); box-shadow: none; } .ju-preguntas div:not(.personas) > button:last-child:nth-child(odd), .ju-preguntas .personas > button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
+.ju-onces { display: grid; gap: 12px; } .ju-del-capitan { display: flex; align-items: center; gap: 8px; } .ju-del-capitan .icono { width: 17px; height: 17px; } .ju-solo { display: grid; justify-items: center; gap: 5px; }
+.ju-todos { padding-block: 14px 8px; } .ju-todos h2, .ju-ranking h2 { margin-bottom: 6px; font-size: 1.1rem; } .ju-todos button { display: grid; grid-template-columns: 30px 42px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 6px 10px 6px 4px; border-radius: 18px; text-align: left; } .ju-todos .avatar { width: 42px; height: 42px; } .ju-todos small { display: block; color: var(--suave); font-size: .875rem; line-height: 1.25; } .ju-todos [aria-pressed=true] { background: var(--sup-2); } .ju-todos .yo strong::after { content: ' · Tú'; color: var(--cielo); }
+.ju-resultado, .ju-resultado > div:first-child { display: grid; gap: 18px; min-width: 0; } .ju-resultado > * { min-width: 0; margin: 0; } .ju-resultado > div:first-child > * { margin: 0; min-width: 0; }
+.ju-aciertos { display: inline-flex; gap: 4px; margin-top: 4px; } .ju-aciertos i { width: 22px; height: 7px; border-radius: 9px; background: var(--sup-3); } .ju-aciertos .si { background: var(--ju-azul); } .ju-aciertos .no { background: var(--ju-rojo); }
+.ju-liga .ju-total > strong { font-size: 6.4rem; } .ju-liga .ju-total h2 { max-width: 74%; } .ju-total > small { display: block; margin-top: 2px; color: inherit; font-size: .875rem; }
 
 /* La ventana de compartir */
 .ju-previa { display: grid; justify-items: center; gap: 14px; } .ju-previa img, .ju-previa .ju-hueco { height: min(52dvh, 480px); border-radius: 22px; background: var(--sup-2); } .ju-previa .ju-hueco { aspect-ratio: 4 / 5; }
@@ -147,15 +190,25 @@ button.ju-rival:active { scale: .96; }
 /* Ordenador y tablet */
 @media (min-width: 744px) and (min-height: 500px) {
   .ju-sala h1 { font-size: 3.4rem; } .ju-marcas { max-width: 640px; } .ju-cabeza { grid-template-columns: auto 1fr; align-items: center; gap: 18px; } .ju-cabeza .volver + * { margin-top: 0; } .ju-cabeza h1 { font-size: 2.2rem; }
-  .ju-de-diario > ul { grid-template-columns: 1fr 1fr; } .ju-tarjeta { min-height: 270px; } .ju-decir { position: sticky; bottom: 24px; width: fit-content; max-width: 360px; margin: 18px 0 0 auto; padding-left: 14px; } .ju-tras .ju-decir { margin-inline: auto; padding-left: 26px; }
+  .ju-de-diario > ul { grid-template-columns: 1fr 1fr; }
+  .ju-jornada { grid-template-columns: minmax(0, 1fr) minmax(290px, 360px); align-items: stretch; gap: 24px; } .ju-cartel { display: grid; grid-template-rows: auto 1fr; padding: 26px 12px 12px; background-size: 100% 100%; } .ju-cartel header { min-height: 110px; } .ju-cartel h3 { font-size: 3rem; } .ju-cartel ul { gap: 8px; } .ju-apuesta { min-height: 84px; }
+  :is(.ju-centro, .ju-clasifica, .ju-onces) > .segmentos { width: 100%; max-width: 460px; }
+  .ju-quien-gana { padding: 14px 16px 6px; border-radius: 30px; background: var(--sup); } .ju-quien-gana .titulo-seccion { margin: 0 0 6px; }
+  .ju-ranking { padding: 16px; }
+  .ju-entrada { grid-template-columns: minmax(0, 460px) minmax(220px, 1fr); gap: 28px; } .ju-entrada > div:last-child { order: 0; } .ju-l-reto .ju-preguntas { grid-template-columns: 1fr 1fr; gap: 30px 24px; } .ju-tarjeta { min-height: 270px; } .ju-decir { position: sticky; bottom: 24px; width: fit-content; max-width: 360px; margin: 18px 0 0 auto; padding-left: 14px; } .ju-tras .ju-decir { margin-inline: auto; padding-left: 26px; }
   .ju-duelo > h2 { min-height: 0; font-size: 2.4rem; text-align: center; } .ju-p-cara { max-width: 900px; margin-inline: auto; } .ju-rival { height: clamp(260px, 46vh, 460px); } .ju-duelo.dicho .ju-tras { max-width: 640px; width: 100%; margin-inline: auto; }
   .ju-p-quien { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 22px 28px; } .ju-p-quien > .ju-lado { grid-column: 1; } .ju-p-quien > .ju-elegir { grid-area: 1 / 2 / span 3; } .ju-elegir > .ju-caras { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
-  .ju-p-quien .ju-caras .avatar { width: 62px; height: 62px; } .ju-p-quien.acabada > .ju-lado { grid-area: 1 / 2 / span 2; } .ju-p-quien.acabada > .ju-botones { grid-column: 1; }
-  .ju-final { grid-template-columns: 1fr 1fr; align-items: start; } .ju-final > .ju-repaso { grid-area: 1 / 2 / span 2; } .ju-final > .ju-botones { grid-column: 1; }
+  .ju-p-quien .ju-caras .avatar { width: 62px; height: 62px; } .ju-p-quien.acabada, .ju-final { grid-template-rows: auto auto 1fr; } .ju-p-quien.acabada > .ju-lado { grid-area: 1 / 2 / span 3; } .ju-p-quien.acabada > :is(.ju-botones, .ju-hoy, .ju-nota) { grid-column: 1; }
+  .ju-final { grid-template-columns: 1fr 1fr; align-items: start; } .ju-final > .ju-repaso { grid-area: 1 / 2 / span 3; } .ju-final > :is(.ju-botones, .ju-hoy, .ju-nota) { grid-column: 1; }
   .ju-p-once { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); align-items: start; gap: 28px; }
 }
 @media (min-width: 744px) and (max-width: 1099px) and (min-height: 500px) { .ju-p-quien .ju-escena { grid-template-columns: 96px 1fr; gap: 14px; padding: 16px; } .ju-p-quien .ju-marcador > strong, .ju-escena.fin .ju-marcador > strong { font-size: 3.8rem; } .ju-escena.fin { grid-template-columns: 118px 1fr; } .ju-escena.fin h2 { font-size: 1.2rem; } }
-@media (min-width: 1200px) and (min-height: 500px) { .ju-p-quien .ju-caras .avatar { width: 84px; height: 84px; } .ju-p-quien .ju-caras { gap: 20px 8px; } .ju-p-quien .ju-caras span:not(.avatar) { font-size: .9rem; } .ju-p-quien .ju-pistas li { min-height: 96px; } .ju-bloques { grid-template-columns: 2fr 1fr; gap: 24px; } .ju-bloque > ul { grid-auto-rows: 1fr; } .ju-tarjeta { min-height: clamp(340px, 100svh - 250px, 560px); } .ju-tarjeta .ju-texto strong { font-size: 3rem; } .ju-quien .ju-silueta { width: 78%; right: -8%; } .ju-campito { width: 220px; top: 64%; } }
+@media (min-width: 1000px) and (min-height: 500px) { .ju-liga { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); align-items: start; gap: 28px; } .ju-liga > aside { position: sticky; top: 16px; } }
+@media (min-width: 1000px) and (max-width: 1199px) { .ju-l-reto .ju-preguntas { grid-template-columns: 1fr; } .ju-entrada { grid-template-columns: 1fr; } .ju-entrada > div:last-child { order: -1; } }
+@media (min-width: 1200px) and (min-height: 500px) { .ju-p-quien .ju-caras .avatar { width: 84px; height: 84px; } .ju-p-quien .ju-caras { gap: 20px 8px; } .ju-p-quien .ju-caras span:not(.avatar) { font-size: .9rem; } .ju-p-quien .ju-pistas li { min-height: 96px; } .ju-bloques { gap: 34px; } .ju-tarjeta { min-height: 300px; } .ju-tarjeta .ju-texto strong { font-size: 2.8rem; } .ju-quien .ju-silueta { width: 260px; }
+  .ju-cartel ul { grid-template-columns: repeat(3, 1fr); } .ju-apuesta { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; align-items: start; gap: 14px; padding: 20px; } .ju-apuesta > .icono { width: 38px; height: 38px; } .ju-apuesta strong { font: 400 1.5rem/1.1 var(--ju-letra); text-transform: uppercase; } .ju-apuesta small { margin-top: 6px; font-size: .92rem; } .ju-apuesta > b { justify-self: start; }
+  .ju-tabla.con-columnas li { grid-template-columns: 40px 42px minmax(0, 1fr) repeat(3, 104px) 90px; } .con-columnas .ju-col { display: block; color: var(--suave); font-weight: 500; font-size: 1.05rem; text-align: right; } .con-columnas .ju-puntos { text-align: right; } .ju-tabla.con-columnas .ju-titulos { display: grid; min-height: 40px; color: var(--suave); font-size: .875rem; } .ju-titulos span:nth-child(n + 4) { text-align: right; } .con-columnas li:not(.ju-titulos) .cuerpo small { display: none; }
+  .ju-resultado { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 22px; } .ju-clasifica { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 18px 28px; } .ju-clasifica > * { grid-column: 1; } .ju-clasifica > :is(.fichas, .segmentos, .vacio) { grid-column: 1 / -1; } .ju-clasifica > .panel { grid-row: 3 / span 4; } .ju-clasifica > :is(.ju-podio, .ju-nota, .ju-botones) { grid-column: 2; } .ju-clasifica > .ju-podio { grid-row: 3; margin-top: 8px; } .ju-clasifica > .ju-nota { grid-row: 4; } .ju-clasifica > .ju-botones { grid-row: 5; } }
 
 /* ---- Lo que se mueve ---- */
 @media (prefers-reduced-motion: no-preference) {

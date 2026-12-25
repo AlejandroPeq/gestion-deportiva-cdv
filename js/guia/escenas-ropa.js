@@ -1,9 +1,9 @@
-// Escenas de la guía sobre la sección Club: la ropa (para todos y para los gestores) y las ideas.
+// Escenas de la guía sobre la sección Club: la ropa (para todos y para los gestores) y las ideas. También, la de Desafíos.
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
 import { JUEGOS } from '../config.js';
 import { linea } from '../escenas.js';
 import {
-  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, club, hojita, tapa, aviso,
+  movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, club, hojita, tapa, aviso,
   BLANCO, TINTA, SUAVE, SUP2, SUP3, AZUL, CIELO, NOCHE, CLARO, GENTE,
 } from './piezas.js';
 
@@ -58,24 +58,21 @@ export function escenaIdeas() {
   });
 }
 
-// ---- El Game Center ----------------------------------------------------------------------------
+// ---- Desafíos ----------------------------------------------------------------------------------
 export function escenaJuegos() {
-  const t = linea(13), ROJO = JUEGOS.colores.acento;
-  const persona = (x, y, k, f) => `<g fill="${f}" transform="translate(${x} ${y}) scale(${k})"><circle cy="-9" r="8"/><path d="M-17 19c0-13 7-18 17-18s17 5 17 18z"/></g>`;
-  const pista = (x, nombre, v) => `${caja(x, 118, 54, 30, { r: 9, f: '#16245e' })}${texto(x + 8, 129, nombre, { t: 6.5, color: CLARO })}${texto(x + 8, 142, v, { t: 11, peso: 700 })}`;
-  const quien = `${titulo('¿Quién es?')}${caja(12, 62, 176, 50, { r: 16, f: AZUL })}${caja(20, 68, 38, 38, { r: 10, f: NOCHE })}${persona(39, 90, .8, AZUL)}${texto(39, 93, '?', { t: 20, peso: 700, ancla: 'middle' })}
-    ${entre(t, 0, 1.9, texto(72, 92, '100', { t: 26, peso: 700 }))}${entre(t, 1.9, null, texto(72, 92, '89', { t: 26, peso: 700 }))}${texto(72, 104, 'puntos en juego', { t: 7.5 })}
-    ${pista(12, 'Partidos', '11')}${pulsa(t, 100, 133, 1.8, `${caja(73, 118, 54, 30, { r: 9, f: BLANCO })}${texto(100, 136, 'Otra pista', { t: 7.5, peso: 600, ancla: 'middle', color: TINTA })}`)}${aparece(t, 1.9, pista(73, 'Goles', '3'), { dy: 0 })}
-    ${[0, 1, 2, 3, 4].map(i => `${i === 2 ? aparece(t, 3.3, `<circle cx="100" cy="168" r="15" fill="none" stroke="${CIELO}" stroke-width="2.5"/>`, { dy: 0 }) : ''}${cara(28 + i * 36, 168, 12, i)}`).join('')}${nace(t, 4.1, 111, 158, hecho(0, 0, 6))}`;
-  const lado = (x, f, i, n, gana) => `${caja(x, 86, 86, 74, { r: 14, f })}${cara(x + 43, 112, 17, i)}${aparece(t, 6.6, texto(x + 43, 152, n, { t: 17, peso: 700, ancla: 'middle' }), { dy: 6 })}${gana ? nace(t, 6.8, x + 76, 94, hecho(0, 0, 7)) : ''}`;
-  const duelo = `${titulo('Cara a cara')}${texto(12, 77, '¿Quién lleva más goles?', { t: 10.5, peso: 600 })}${lado(12, AZUL, 1, '2', false)}${lado(102, ROJO, 3, '4', true)}<circle cx="100" cy="123" r="12" fill="${BLANCO}"/>${texto(100, 126.5, 'VS', { t: 9, peso: 700, ancla: 'middle', color: TINTA })}
-    ${aparece(t, 7, `${caja(12, 170, 74, 5, { r: 2.5, f: SUP3 })}${caja(49, 170, 37, 5, { r: 2.5, f: AZUL })}${caja(114, 170, 74, 5, { r: 2.5, f: ROJO })}`, { dy: 0 })}`;
-  const puestos = [[100, 80], [54, 94], [100, 96], [146, 94], [78, 113], [122, 113], [36, 130], [78, 133], [122, 133], [164, 130], [100, 150]];
-  const once = `${titulo('Tu once')}${caja(12, 62, 176, 98, { r: 14, f: '#1a37bd' })}<path d="M20 111h160M66 160v-14h68v14M66 62v12h68V62" fill="none" stroke="#fff" stroke-opacity=".35"/>
-    ${puestos.map(([x, y], i) => nace(t, 8.9 + i * .12, x, y, prenda(CAMISETA, 0, 0, 18, i === 10 ? ROJO : BLANCO))).join('')}${pulsa(t, 100, 176, 11.4, boton(100, 176, 172, JUEGOS.textos.compartir, { h: 22, t: 10 }))}`;
-  return movil(t, `${pantalla(t, 0, 4.6, quien)}${pantalla(t, 4.8, 8.4, duelo)}${pantalla(t, 8.6, null, once)}${tapa}${cabecera()}${club(t, 3)}`, {
-    texto: 'Adivina al jugador con pistas, elige quién gana en Cara a cara y haz tu once para compartirlo', foto: 4.3,
-    mano: [[[0, FUERA], [1.2, [102, 138]], [1.9, [102, 138]], [2.8, [102, 172]], [3.6, [102, 172]], [4.4, FUERA], [5.8, [147, 126]], [6.6, [147, 126]], [7.6, FUERA], [10.6, [110, 179]], [11.6, [110, 179]], [12.4, FUERA]], [1.8, 3.3, 6.5, 11.4]],
+  const t = linea(13), ROJO = JUEGOS.colores.acento, L = JUEGOS.jornada;
+  const fila = (y, dibujo, s, desde) => `${caja(18, y, 164, 28, { r: 10, f: '#060a26' })}${ico(dibujo, 32, y + 14, 13)}${texto(44, y + 17.5, s, { t: 9, peso: 600 })}${desde ? entre(t, 0, desde, boton(160, y + 14, 34, 'Jugar', { h: 16, t: 7.5 })) + entre(t, desde, null, hecho(166, y + 14, 7)) : boton(160, y + 14, 34, 'Jugar', { h: 16, t: 7.5 })}`;
+  const jornada = `${titulo(JUEGOS.titulo)}${caja(12, 64, 176, 130, { r: 16, f: AZUL })}<path d="M150 64h22a16 16 0 0 1 16 16v14h-54z" fill="${ROJO}"/>${texto(22, 82, 'Domingo', { t: 11, peso: 700 })}${texto(22, 93, 'Liga · 12:00', { t: 7.5 })}
+    ${fila(100, 'pizarra', 'Tu once', 3.4)}${fila(131, 'gol', 'Pronóstico')}${fila(162, 'trofeo', 'Reto')}`;
+  const puestos = [[100, 100], [54, 112], [100, 114], [146, 112], [78, 129], [122, 129], [36, 146], [78, 148], [122, 148], [164, 146], [100, 164]], fallos = [3, 9];
+  const once = `${caja(12, 42, 176, 40, { r: 14, f: AZUL })}<path d="M150 42h24a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14h-42z" fill="${ROJO}"/>${texto(22, 67, 'Tu once', { t: 10, peso: 600 })}${aparece(t, 7.4, `${texto(70, 71, '9', { t: 24, peso: 700 })}${texto(86, 71, 'de 11', { t: 9 })}`, { dy: 0 })}
+    ${caja(12, 88, 176, 90, { r: 14, f: '#1a37bd' })}<path d="M20 134h160M66 178v-12h68v12M66 88v10h68V88" fill="none" stroke="#fff" stroke-opacity=".35"/>
+    ${puestos.map(([x, y], k) => `${prenda(CAMISETA, x, y, 17, k === 10 ? ROJO : BLANCO)}${fallos.includes(k) ? '' : nace(t, 5.3 + k * .14, x + 9, y - 6, hecho(0, 0, 4.5))}`).join('')}`;
+  const puesto = (y, i, s, p, si) => `${caja(12, y, 176, 24, { r: 9, f: si ? AZUL : SUP2 })}${cara(42, y + 12, 8, i)}${texto(56, y + 15.5, s, { t: 9, peso: 600 })}${texto(180, y + 16, p, { t: 11, peso: 700, ancla: 'end' })}`;
+  const tabla = `${titulo(L.clasificacion)}${puesto(68, 0, GENTE[0], 412)}<g>${t.mover([[0, [0, 0]], [10, [0, 0]], [10.5, [0, 28]]])}${puesto(96, 2, GENTE[2], 371)}</g><g>${t.mover([[0, [0, 0]], [10, [0, 0]], [10.5, [0, -28]]])}${puesto(124, 1, 'Tú', 384, true)}</g>${puesto(152, 3, GENTE[3], 320)}${[1, 2, 3, 4].map(n => texto(24, 56 + n * 28, n, { t: 10, peso: 700, ancla: 'middle' })).join('')}`;
+  return movil(t, `${pantalla(t, 0, 4.6, jornada)}${pantalla(t, 4.8, 8.4, once)}${pantalla(t, 8.6, null, tabla)}${tapa}${cabecera()}${menu(t, [[0, 'desafios', true]])}${pestanas(t, [JUEGOS.textos.jugar, L.clasificacion], [[0, 0], [8.4, 1]])}`, {
+    texto: 'Apuesta el once, el resultado y el reto del próximo partido, mira cuánto has acertado y sube en la clasificación', foto: 8,
+    mano: [[[0, FUERA], [1.8, [165, 117]], [3.3, [165, 117]], [4.3, FUERA], [7.9, [153, 215]], [8.5, [153, 215]], [9.4, FUERA]], [3.2, 8.3]],
   });
 }
 

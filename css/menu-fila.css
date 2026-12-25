@@ -25,7 +25,7 @@
   .menu-fila .pestanas a:hover, .menu-fila .pestanas a[aria-current] { color: #fff; }
 
   /* El panel con todas las secciones nace del botón */
-  body.menu-fila .navegacion { position: absolute; left: 0; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100vw - 24px, 400px); padding: 10px; border-radius: 32px; background: #1d2028; transform-origin: 38px calc(100% + 40px); transform: scale(.3); opacity: 0; visibility: hidden; transition: transform .42s cubic-bezier(.3, 1.2, .4, 1), opacity .18s, visibility 0s .3s; }
+  body.menu-fila .navegacion { position: absolute; left: 0; bottom: calc(100% + 8px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: min(100vw - 24px, 400px); padding: 10px; border-radius: 32px; background: #1d2028; transform-origin: 38px calc(100% + 40px); transform: scale(.3); opacity: 0; visibility: hidden; transition: transform .42s cubic-bezier(.3, 1.2, .4, 1), opacity .18s, visibility 0s .3s; }
   body.menu-abierto .navegacion { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; view-transition-name: secciones; }
   body.menu-fila .muelle .navegacion a[href] { flex-direction: column; gap: 6px; min-width: 0; height: 76px; padding: 0; border-radius: 24px; color: #c3c9de; font-size: .82rem; view-transition-name: none; }
   body.menu-fila .muelle .navegacion a[hidden] { display: none; }

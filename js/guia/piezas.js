@@ -54,15 +54,15 @@ export const cabecera = (conPunto = false) => `<image href="${MARCA.logo}" x="12
 export const tapa = `<rect width="200" height="36" fill="${FONDO}"/>`;
 export const titulo = (s, y = 56) => texto(12, y, s, { t: 20, peso: 600 });
 
-const MENU = ['inicio', 'plantilla', 'multas', 'cuotas', 'partidos', 'entrenos', 'eventos', 'estadisticas'];
+const MENU = ['inicio', 'plantilla', 'multas', 'cuotas', 'partidos', 'entrenos', 'eventos', ...(JUEGOS.activo ? ['desafios'] : []), 'estadisticas'];
 // «cuotas» es la sección Club (cuotas, ropa e ideas): sale con su escudo.
-const dibujoMenu = k => trazo(k === 'cuotas' ? 'club' : k);
+const nombreIcono = k => ({ cuotas: 'club', desafios: 'juegos' })[k] ?? k, dibujoMenu = k => trazo(nombreIcono(k));
 const Y_MENU = 212;
 // el botón con la sección, que se queda solo donde no hay pestañas, y el panel que abre.
 const SIN_PESTANAS = ['inicio', 'eventos'];
-const NOMBRES = { inicio: 'Inicio', plantilla: 'Plantilla', multas: 'Multas', cuotas: 'Club', partidos: 'Partidos', entrenos: 'Entrenos', eventos: 'Eventos', estadisticas: 'Datos' };
+const NOMBRES = { inicio: 'Inicio', plantilla: 'Plantilla', multas: 'Multas', cuotas: 'Club', partidos: 'Partidos', entrenos: 'Entrenos', eventos: 'Eventos', desafios: JUEGOS.titulo, estadisticas: 'Datos' };
 /** Dónde está cada sección en el panel, y el botón que lo abre. */
-export const enPanel = k => [30 + (MENU.indexOf(k) % 4) * 46.7, 136 + Math.floor(MENU.indexOf(k) / 4) * 36];
+export const enPanel = k => [38 + (MENU.indexOf(k) % 3) * 62, 107 + Math.floor(MENU.indexOf(k) / 3) * 34];
 export const BOTON_MENU = [25, Y_MENU];
 /** El menú de abajo. `pasos`: [[segundo, sección], …], y el botón va cambiando. Con false detrás, la pantalla no lleva pestañas. */
 export function menu(t, pasos) {
@@ -77,8 +77,8 @@ export function menu(t, pasos) {
 }
 /** El panel con todas las secciones: se abre en `s` desde el botón y se cierra en `hasta`. `actual`: la sección en la que se está. */
 export const panelMenu = (t, s, hasta, actual) => `<g opacity="0">${t.ver(s, hasta, .12)}<rect width="200" height="${Y_MENU - 17}" fill="#000" fill-opacity=".55"/>
-  <g transform="translate(25 ${Y_MENU})"><g>${t.escala([[s - .1, .3], [s + .3, 1]])}<g transform="translate(-25 ${-Y_MENU})">${caja(4, 112, 192, 80, { r: 18, f: '#1d2028' })}
-  ${MENU.map(k => { const [x, y] = enPanel(k), si = k === actual, color = si ? TINTA : BLANCO; return `${si ? caja(x - 22, y - 17, 44, 34, { r: 12, f: BLANCO }) : ''}${ico(k === 'cuotas' ? 'club' : k, x, y - 5, 14, color)}${texto(x, y + 11, NOMBRES[k], { t: 7.5, ancla: 'middle', color })}`; }).join('')}</g></g></g></g>`;
+  <g transform="translate(25 ${Y_MENU})"><g>${t.escala([[s - .1, .3], [s + .3, 1]])}<g transform="translate(-25 ${-Y_MENU})">${caja(4, 87, 192, 108, { r: 18, f: '#1d2028' })}
+  ${MENU.map(k => { const [x, y] = enPanel(k), si = k === actual, color = si ? TINTA : BLANCO; return `${si ? caja(x - 22, y - 17, 44, 34, { r: 12, f: BLANCO }) : ''}${ico(nombreIcono(k), x, y - 5, 14, color)}${texto(x, y + 11, NOMBRES[k], { t: 7.5, ancla: 'middle', color })}`; }).join('')}</g></g></g></g>`;
 /** Las pestañas de la sección, con la marca azul que se desliza: `pasos` como en `menu`, con el número de pestaña. Van después de `menu`. */
 export function pestanas(t, nombres, pasos) {
   const w = 141 / nombres.length, x = i => 48 + w * i;
@@ -86,7 +86,7 @@ export function pestanas(t, nombres, pasos) {
     ${nombres.map((n, i) => texto(x(i) + w / 2, Y_MENU + 2.8, n, { t: nombres.length > 4 ? 6.3 : nombres.length > 2 ? 7.4 : 8.5, ancla: 'middle', color: pasos[0][1] === i ? '#fff' : '#c3c9de', extra: t.anim('fill', pasos.map(([s, k], j) => [j ? s + .15 : 0, k === i ? '#fff' : '#c3c9de']), { saltos: true }) })).join('')}`;
 }
 /** El menú de Club con sus pestañas y la `i` abierta (-1, la última). `gestor`: con la de Studio. */
-export const club = (t, i, gestor = false) => `${menu(t, [[0, 'cuotas']])}${pestanas(t, ['Cuotas', 'Ropa', 'Ideas', ...(JUEGOS.activo ? [JUEGOS.pestana] : []), ...(gestor ? [CARTEL.textos.pestana] : [])], [[0, i < 0 ? 2 + JUEGOS.activo + gestor : i]])}`;
+export const club = (t, i, gestor = false) => `${menu(t, [[0, 'cuotas']])}${pestanas(t, ['Cuotas', 'Ropa', 'Ideas', ...(gestor ? [CARTEL.textos.pestana] : [])], [[0, i < 0 ? 2 + gestor : i]])}`;
 /** Centro de una pestaña, para tocarla: `n`, cuántas hay. */
 export const enPestana = (i, n) => [48 + 141 / n * (i + .5), Y_MENU];
 /** Selector de dentro de una pantalla, como las pestañas de un evento: `pasos`, [[segundo, número de opción], …]. `suelto`: el de los filtros, sin caja y en azul. */

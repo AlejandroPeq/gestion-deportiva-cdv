@@ -114,17 +114,18 @@ export function volverDe(propia, ruta, texto) {
 // Lo que hizo cada uno, alrededor de su dorsal: goles y asistencias a la izquierda, tarjetas a la derecha.
 const insignia = (clase, dibujo, n) => n > 0 && html`<i class="insignia ${clase}">${icono(dibujo)}${n > 1 && html`<em>${n}</em>`}</i>`;
 const insignias = d => html`${insignia('goles', 'gol', d.goles)}${insignia('asistencias', 'asistencia', d.asistencias)}
-  ${(d.amarillas > 0 || expulsado(d)) && html`<i class="cartulinas">${Array.from({ length: d.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla"></i>`)}${expulsado(d) && html`<i class="tarjeta roja"></i>`}</i>`}`;
-const enPalabras = d => [d.goles > 0 && plural(d.goles, 'gol', 'goles'), d.asistencias > 0 && plural(d.asistencias, 'asistencia'),
+  ${(d.amarillas > 0 || expulsado(d)) && html`<i class="cartulinas">${Array.from({ length: d.amarillas ?? 0 }, () => html`<i class="tarjeta amarilla"></i>`)}${expulsado(d) && html`<i class="tarjeta roja"></i>`}</i>`}${d.capitan && html`<i class="insignia brazalete">C</i>`}`;
+const enPalabras = d => [d.capitan && 'capitán', d.goles > 0 && plural(d.goles, 'gol', 'goles'), d.asistencias > 0 && plural(d.asistencias, 'asistencia'),
   d.amarillas > 0 && plural(d.amarillas, 'amarilla'), expulsado(d) && 'roja'].filter(Boolean).join(', ');
 
-/** Campo de fútbol con jugadores. `fichas`: [{ jugador, dorsal, x, y, datos }]; `datos`: { goles, asistencias, amarillas, roja } del partido. */
+/** Campo de fútbol con jugadores. `fichas`: [{ jugador, dorsal, x, y, datos }]; `datos`: { goles, asistencias, amarillas, roja, capitan } del partido. */
 /** `tumbado`: atacando hacia la derecha, para pantallas anchas. Las posiciones se guardan siempre de pie. */
-export const campo = (fichas, editable = false, tumbado = false) => html`<div class="campo-futbol ${editable && 'editable'} ${tumbado && 'tumbado'}">
+/** `pinta`: cómo se ve cada uno, `({ jugador, dorsal }) => html`; sin ella, un círculo con su dorsal. El once usa camiseta(), de js/camisetas.js. */
+export const campo = (fichas, editable = false, tumbado = false, pinta = null) => html`<div class="campo-futbol ${editable && 'editable'} ${tumbado && 'tumbado'}">
   <svg viewBox="${tumbado ? '0 0 88 68' : '0 0 68 88'}" aria-hidden="true"><path ${tumbado && html`transform="rotate(90) translate(0 -88)"`} d="M2 2h64v84H2zM2 44h64M34 53a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 2v13h38V2M25 2v5h18V2M15 86V73h38v13M25 86v-5h18v5"/></svg>
   ${fichas.map(({ jugador: j, dorsal, x: a, y: b, datos = {} }) => {
     const [x, y] = tumbado ? [100 - b, a] : [a, b];
-    const dentro = html`<b class="${tono(j)}">${dorsal ?? '–'}</b><span>${aliasCorto(j)}</span>${insignias(datos)}`;
+    const dentro = html`${pinta ? html`<b class="vestida">${pinta({ jugador: j, dorsal })}</b>` : html`<b class="${tono(j)}">${dorsal ?? '–'}</b>`}<span>${aliasCorto(j)}</span>${insignias(datos)}`;
     const nombre = [alias(j), enPalabras(datos)].filter(Boolean).join(': ');
     return editable
       ? html`<button type="button" class="ficha" data-jugador="${j.id}" style="left:${x}%;top:${y}%;z-index:${100 - Math.round(y)}" aria-label="${nombre}. Mueve con las flechas">${dentro}</button>`

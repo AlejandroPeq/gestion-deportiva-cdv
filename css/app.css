@@ -696,15 +696,18 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* ---- Campo de fútbol ---- */
 .campo-futbol { position: relative; isolation: isolate; aspect-ratio: 68 / 88; max-width: 480px; margin: 10px auto 0; border-radius: 36px; background: var(--sup); overflow: hidden; }
-.campo-futbol svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / .2); stroke-width: .35; }
+.campo-futbol > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / .2); stroke-width: .35; }
 .ficha { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; width: 78px; }
 .ficha b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--av, linear-gradient(140deg, #5d689c, #2c3459)); color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .4), 0 4px 14px rgb(0 0 0 / .45); font-size: 1.2rem; font-weight: 600; letter-spacing: -.04em; transition: scale .4s var(--muelle); }
+.ficha b.vestida { width: 54px; height: 54px; margin: -4px 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 4px 7px rgb(0 0 0 / .5)); } .camiseta-once { display: block; width: 100%; height: 100%; }
+.ficha b.vestida ~ .insignia { right: calc(50% + 17px); } .ficha b.vestida ~ .insignia:has(em) { right: calc(50% + 11px); } .ficha b.vestida ~ .cartulinas { left: calc(50% + 18px); }
 .ficha span { text-shadow: 0 0 3px #0a0e1f, 0 0 3px #0a0e1f, 0 1px 4px #0a0e1f; max-width: 100%; font-size: .82rem; font-weight: 500; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Goles, asistencias y tarjetas del partido, montados en el borde del dorsal (46px, centrado arriba). */
 .insignia, .cartulinas { position: absolute; display: flex; align-items: center; pointer-events: none; }
 .insignia { right: calc(50% + 12px); justify-content: center; gap: 2px; min-width: 21px; height: 21px; padding: 0 3px; border-radius: 99px; box-shadow: 0 0 0 2px #0a0e1f, 0 4px 10px rgb(0 0 0 / .4); }
 .insignia.goles { top: -4px; background: #fff; color: #1a2f9c; }
 .insignia.asistencias { top: 28px; background: var(--cielo); color: #0a1440; }
+.insignia.brazalete { top: 26px; right: auto; left: calc(50% + 14px); background: var(--azul); color: #fff; font-size: .78rem; font-style: normal; font-weight: 700; line-height: 1; } .titulo-capitan { margin-top: 18px; } .titulo-capitan + .fichas { margin-bottom: 22px; }
 .insignia .icono { position: static; width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.2; }
 .insignia em { padding-right: 3px; font-size: .78rem; font-style: normal; font-weight: 700; line-height: 1; }
 .insignia:has(em) { right: calc(50% + 5px); } .insignia.goles:has(em) { top: -9px; } /* con número, más adentro: en la banda no se corta */

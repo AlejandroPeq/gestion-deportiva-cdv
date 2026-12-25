@@ -33,6 +33,7 @@ const TRAZOS = {
   estadisticas: 'M5 21v-8M12 21V4M19 21v-12',
   mas: 'M12 5v14M5 12h14',
   editar: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  menos: 'M5 12h14',
   atras: 'M15 5l-7 7 7 7',
   abajo: 'M6 9.5l6 6 6-6',
   relevo: 'M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5',

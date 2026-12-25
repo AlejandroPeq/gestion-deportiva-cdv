@@ -1,3 +1,4 @@
+import { conCamiseta } from '../camisetas.js';
 import { amplia } from '../escritorio.js';
 import { estado, partido, jugador } from '../datos.js';
 import { participacionesDe, porPuesto, dorsales, APUNTES, FUNCION_ACTA, colocarOnce, esPropio, sinHora, expulsado, otraFechaRffm } from '../calculos.js';
@@ -22,7 +23,7 @@ const cambio = x => (x.titular ? x.minuto_salida != null && x.minuto_salida < 90
   : x.minuto_entrada != null && `Entra en el ${x.minuto_entrada}′`);
 // Lo apuntado a mano; las asistencias ya salen a la derecha.
 const apuntes = x => APUNTES.slice(1).filter(a => x[a.campo] > 0).map(a => plural(x[a.campo], ...a.frase));
-const fila = (x, jugado, empezado) => html`<li><a class="fila" href="#/jugador/${x.jugador.id}"><b class="puesto">${x.dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(x.jugador)}${x.capitan && html` <span class="etiqueta">C</span>`}</strong>${empezado && html`<small>${[jugado && cambio(x), ...apuntes(x)].filter(Boolean).join(' · ')}</small>`}</span>
+const fila = (x, jugado, empezado) => html`<li><a class="fila" href="#/jugador/${x.jugador.id}"><b class="puesto">${x.dorsal ?? '–'}</b><span class="cuerpo"><strong>${alias(x.jugador)}${empezado && x.capitan && html` <span class="etiqueta">C</span>`}</strong>${empezado && html`<small>${[jugado && cambio(x), ...apuntes(x)].filter(Boolean).join(' · ')}</small>`}</span>
   ${empezado && html`<span class="jugadas">${x.goles > 0 && html`<span>${x.goles} G</span>`}${x.asistencias > 0 && html`<span>${x.asistencias} A</span>`}
     ${Array.from({ length: x.amarillas }, () => html`<i class="tarjeta amarilla" title="Amarilla"></i>`)}${expulsado(x) && html`<i class="tarjeta roja" title="Roja"></i>`}</span>
     ${jugado && html`<span class="minutos">${x.minutos}′</span>`}`}</a></li>`;
@@ -97,7 +98,7 @@ export default {
     if (pestana.id !== id) pestana = { id, v: 'once' };
     const ve = estado.esEditor ? cual(p, t) : 'todo';
     const paneles = [
-      ['once', 'Once', once.length > 0 && html`${campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia())}
+      ['once', 'Once', once.length > 0 && html`${campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia(), conCamiseta(p))}
         ${formacion && html`<p class="nota">Colocación orientativa, según la posición de cada uno.</p>`}`],
       ['titulares', 'Titulares', ul(once)],
       ['suplentes', once.length ? 'Suplentes' : 'Convocados', !conLecturas && ul(suplentes)],

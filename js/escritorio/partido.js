@@ -1,5 +1,6 @@
 // Un partido en ordenador y tablet: la temporada a la izquierda y, al lado, el partido con todo a la vista
 // (el once, los minutos de cada uno, la convocatoria, el rival, las multas y las fotos).
+import { conCamiseta } from '../camisetas.js';
 import { estado, config, partido, jugador } from '../datos.js';
 import { participacionesDe, porPuesto, dorsales, colocarOnce, esPropio, sinHora, expulsado, deLiga, jugados, POSICIONES, porFecha } from '../calculos.js';
 import { html, icono, alias, avatar, diaLargo, dia, hora, vacio, aFecha, euros } from '../ui.js';
@@ -67,7 +68,7 @@ export function detalle(id) {
     ${antes ? html`<div class="m-partes"><div>${tarjetaPartido(p)}${seccionPartido(p)}${conLecturas ? bloqueLecturas(p, { abierta: true }) : lista.length ? citados(lista) : panel({ titulo: 'Convocados' }, html`<p class="m-aviso">${estado.esEditor ? 'Todavía no has elegido a nadie. Prepárala en Convocatoria.' : 'Todavía no se ha publicado la lista.'}</p>`)}</div>
         <div>${r && panel({ titulo: 'Disponibilidad', ruta: `partido/${id}/disponibilidad`, enlace: 'Ver todos' }, html`<ul class="m-datos"><li><b>${r.SI}</b>Pueden</li><li><b>${r.DUDA}</b>Dudan</li><li><b>${r.NO}</b>No pueden</li><li><b>${r.FALTA}</b>Sin responder</li></ul><div class="m-hueco">${barra(r)}</div>`)}${lineaTiempo(dePartido(p), 'suelta')}${rival(p)}</div></div>`
       : !lista.length ? vacio('Sin jugadores', estado.esEditor ? 'Elígelos en Alineación o espera al acta de la RFFM.' : 'Aparecerán con el acta de la RFFM.')
-      : html`<div class="m-partes jugado"><div>${once.length > 0 && panel({ titulo: 'El once', lado: formacion && html`<small>Colocación orientativa</small>`, clase: 'once' }, campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia()))}
+      : html`<div class="m-partes jugado"><div>${once.length > 0 && panel({ titulo: 'El once', lado: formacion && html`<small>Colocación orientativa</small>`, clase: 'once' }, campo(puestos.map(x => ({ jugador: x.jugador, dorsal: x.dorsal, x: x.pos_x, y: x.pos_y, datos: x })), false, amplia(), conCamiseta(p)))}
           ${tecnicos && panel({ titulo: 'En el banquillo' }, tecnicos)}${multas.length > 0 && panel({ titulo: 'Multas', n: multas.length, lado: html`<small>${euros(multas.reduce((t, m) => t + Number(m.importe_total), 0))}</small>` }, html`<ul class="lista">${multas.map(m => filaMulta(m, true))}</ul>`)}${rival(p)}</div>
         <div>${seccionPartido(p)}${jugadores(lista)}</div></div>`}
     ${seccionFotos(id)}`;

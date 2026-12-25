@@ -51,7 +51,7 @@ css/
   eventos.css           Solo se descarga al entrar en Eventos
   lista.css, fotos.css, cumples.css, regalos.css, charla.css, wrapped.css, cartel.css   Cada una, al abrir lo suyo: pasar lista, fotos de los partidos, cumpleaños, regalos, mensajes, «Tu temporada» y Studio
   cuotas.css            Solo se descarga al entrar en Cuotas
-  juegos.css            Solo se descarga al entrar en el Game Center (Club > Juegos)
+  juegos.css            Solo se descarga al entrar en Desafíos
   ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
   menu-fila.css         Menú del móvil: una fila, con el botón de secciones
@@ -64,7 +64,8 @@ js/
   calculos.js           Estadísticas, clasificación y reglas (sin tocar la pantalla)
   insights.js           Titulares y análisis de la sección Datos
   inteligencia/         Inteligencia deportiva (pestaña de Datos, solo gestores). Cuentas sin pantalla: calculos.js (equipo y ADN), simular.js (tabla y finales) y plantel.js (vestuario). Pantallas: equipo, simulador, vestuario y adn. Todo se ajusta en `INTELIGENCIA` (config.js)
-  juegos/               Game Center. Reglas sin pantalla: base.js (azar del día, partidas y marcas), quien.js, cara.js y entrenador.js. Piezas y tarjeta de Inicio: piezas.js e inicio.js. Imagen para compartir: compartir.js e imagen.js. Las pantallas, en js/vistas/juegos.js y juego-*.js
+  juegos/               Desafíos. Apuestas de la jornada: liga.js (lo que dice la base de datos y guardar), apuesta.js (la pantalla común) y campo.js. Reglas sin pantalla: base.js (azar del día, partidas y marcas), quien.js, cara.js, entrenador.js y reto.js. Piezas y tarjeta de Inicio: piezas.js e inicio.js. Imagen para compartir: compartir.js e imagen.js. Las pantallas, en js/vistas/juegos*.js y juego-*.js
+  camisetas.js          Las camisetas con dorsal del once, en azul o blanco según la convocatoria (`CAMISETAS_ONCE`)
   menu.js               Menú de abajo en el móvil: botón de secciones y pestañas
   escritorio/           Pantallas hechas aparte para ordenador y tablet, y sus piezas (cabecera, cifras, tabla, lista con detalle)
   escritorio.js         Si la pantalla es de ordenador o tablet, para lo que cambia de contenido
@@ -127,7 +128,7 @@ docs/
 
 Para cambiar el orden del menú basta con editar `index.html`.
 
-**Club** es una sección con las pestañas Cuotas, Ropa, Ideas, Juegos y, para gestores, Studio (la dirección sigue siendo `#/imagenes`). En el menú es el enlace `#/cuotas` con el escudo, y las vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
+**Club** es una sección con las pestañas Cuotas, Ropa, Ideas y, para gestores, Studio (la dirección sigue siendo `#/imagenes`). En el menú es el enlace `#/cuotas` con el escudo, y las vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
 
 En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
 
@@ -135,12 +136,15 @@ En ordenador y tablet (desde 744 px de ancho y 500 de alto) el aspecto es otro y
 
 Los números azules del menú, del avatar y de las cajitas de la cuenta son lo que le queda por hacer al jugador de ese móvil. Salen todos de `js/pendientes.js`: para avisar de algo nuevo, se añade ahí con su sección.
 
-### El Game Center
+### Desafíos
 
-- **El reto del día no se guarda en ningún sitio:** sale de la fecha (`azarDe()` en `js/juegos/base.js`), así que todos los móviles tienen el mismo sin preguntar a la base de datos. Lo que lleva cada uno jugado está en el `localStorage` (`cdv:juegos`). No hay tablas de los juegos.
-- **Solo usa datos que ya ve todo el equipo.** Las preguntas y pistas para las que faltan datos no salen.
-- **Para añadir un juego:** su entrada en `JUEGOS.lista` (`js/config.js`) con su bloque, sus reglas en `js/juegos/`, su pantalla en `js/vistas/`, su ruta en `RUTAS` y su dibujo en `imagen.js`. La sala, las marcas y la tarjeta de Inicio lo recogen solas. El bloque «Competiciones» ya está previsto y no se ve mientras no tenga juegos.
-- **Una clasificación entre jugadores** sí necesita una tabla: hoy los puntos no salen del móvil.
+- **Las apuestas de la jornada están en la base de datos:** `apuestas_once`, `apuestas_pronostico`, `apuestas_reto` y `retos` (las preguntas). La app no lee esas tablas: todo llega con `desafios()`, que solo da las apuestas de los demás cuando ya hay resultado. Se guarda con `guardar_once()`, `guardar_pronostico()` y `guardar_reto()`, que comprueban la llave y la hora de cierre.
+- **Los puntos no se guardan.** `desafio_puntos()` los calcula cada vez con los titulares, el acta y los goles que hay, así que un cambio en el partido corrige resultados y clasificación. El valor de cada acierto está solo en `desafio_reglas()`.
+- **Cuándo se cierra y se resuelve cada uno:** el once se cierra el viernes a medianoche y los otros dos, a la hora de la convocatoria (`desafio_cierra()`). El once se resuelve a la hora del partido con los titulares y el capitán que han guardado los gestores en Alineación o, si aún no hay once, en cuanto los haya (`once_resueltos()`). Si nadie ha elegido capitán, vale el del acta. El pronóstico y el reto, con el acta, es decir, con los minutos de los titulares (`desafio_jugados()`).
+- **Las preguntas del reto** las crea `preparar_reto()` la primera vez que alguien abre Desafíos después del último partido con acta, y ya no cambian. Pregunta por asistencias o valoraciones solo si se vienen poniendo. Para añadir una: su clave en `preparar_reto()` y en `reto_resueltos()`, y su texto en `JUEGOS.reto.preguntas`.
+- **Los desafíos diarios salen de la fecha** (`azarDe()` en `js/juegos/base.js`), así que todos los móviles tienen el mismo sin preguntar a nadie. La partida se lleva en el `localStorage` (`cdv:juegos`) y, al acabar, `subirDiarios()` la manda con `guardar_diario()` a `partidas_diarias`; sin red, lo reintenta durante una semana. Vale la primera de cada día, y vuelve al móvil con `desafios()` si se estrena otro. Los puntos los cuenta el móvil y la base de datos no puede comprobar la partida: por eso tienen su propia clasificación (`diario()`) y no suman en la general.
+- **Para añadir un juego:** su entrada en `JUEGOS.lista` (`js/config.js`) con su bloque, sus reglas en `js/juegos/`, su pantalla en `js/vistas/`, su ruta en `RUTAS` y su dibujo en `imagen.js`. Si es una apuesta de la jornada, la pantalla usa `vistaApuesta()` y sus puntos entran en `desafio_puntos()`.
+- Las direcciones antiguas (`#/juegos…`) llevan a las nuevas (`#/desafios…`).
 
 ### La guía de la app
 

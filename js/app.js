@@ -12,7 +12,7 @@
 //   desmontar()          opcional, al salir de la vista
 import { estado, config, persona, entrenosPrivados, alCambiar, leerCache, refrescar, refrescarSiToca, elegirTemporada, guardar, fotoPerfil } from './datos.js';
 import { temporadas } from './calculos.js';
-import { SELLO_PORTADA, CLUB } from './config.js';
+import { SELLO_PORTADA, CLUB, JUEGOS } from './config.js';
 import { aplicarMarca } from './marca.js';
 import { latir, verMas, nombreEquipo } from './vistas/comunes.js';
 import { fluir } from './fluido.js';
@@ -53,11 +53,14 @@ const RUTAS = [
   // Club: cuotas, ropa e ideas, con las pestañas unidas (js/ropa/calculos.js, pestanasClub).
   [/^ropa$/, () => import('./vistas/ropa.js')],
   [/^ideas(?:\/([\w-]+))?$/, () => import('./vistas/ideas.js')],
-  // Game Center: la sala y cada juego (JUEGOS en js/config.js).
-  [/^juegos$/, () => import('./vistas/juegos.js')],
-  [/^juegos\/(quien)$/, () => import('./vistas/juego-quien.js')],
-  [/^juegos\/(cara)$/, () => import('./vistas/juego-cara.js')],
-  [/^juegos\/(entrenador)$/, () => import('./vistas/juego-entrenador.js')],
+  // Desafíos: la sala, la clasificación entre jugadores y cada juego (JUEGOS en js/config.js).
+  [/^desafios$/, () => import('./vistas/juegos.js')],
+  [/^desafios\/clasificacion(?:\/(diario))?$/, () => import('./vistas/juegos-clasificacion.js')],
+  [/^desafios\/(entrenador)$/, () => import('./vistas/juego-entrenador.js')],
+  [/^desafios\/(pronostico)$/, () => import('./vistas/juego-pronostico.js')],
+  [/^desafios\/(reto)$/, () => import('./vistas/juego-reto.js')],
+  [/^desafios\/(quien)$/, () => import('./vistas/juego-quien.js')],
+  [/^desafios\/(cara)$/, () => import('./vistas/juego-cara.js')],
   [/^imagenes$/, () => import('./vistas/imagenes.js'), true, true],
   [/^estadisticas(?:\/(jugadores))?$/, () => import('./vistas/estadisticas.js')],
   [/^estadisticas\/inteligencia(?:\/(simulador|vestuario|adn))?$/, () => import('./vistas/inteligencia.js'), true, true],
@@ -176,6 +179,7 @@ function pintarMenu() {
   for (const a of document.querySelector('.navegacion').children) {
     const seccion = a.hash.slice(2);
     if ('gestores' in a.dataset) a.hidden = !gestor();
+    if (seccion === 'desafios') a.hidden = !JUEGOS.activo;
     if (vista?.seccion === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     ponerNumero(a, faltan.filter(x => x.seccion === seccion).length); // lo que le queda por hacer ahí
   }
@@ -237,6 +241,8 @@ async function navegar() {
     vista.descartar();
     history.replaceState(destino, '', `#/${ruta}`);
   }
+  // Los enlaces de cuando los juegos estaban en Club.
+  if (/^juegos(\/|$)/.test(ruta)) { location.replace(`#/desafios${ruta.slice(6)}`); return; }
   const mio = ++turno;
   // La asistencia está dentro de Datos: los gestores, en Equipo; un jugador, la suya en Jugadores.
   if (ruta === 'estadisticas/entrenos') {

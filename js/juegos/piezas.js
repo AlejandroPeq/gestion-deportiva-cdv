@@ -1,4 +1,4 @@
-// Piezas de pantalla que comparten los juegos.
+// Piezas de pantalla que comparten los desafíos.
 import { html, icono, avatar, aliasCorto, vacio } from '../ui.js';
 import { JUEGOS } from '../config.js';
 import { volverDe } from '../vistas/comunes.js';
@@ -9,12 +9,12 @@ export const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').match
 export const silueta = (clase = '') => html`<svg class="ju-silueta ${clase}" viewBox="0 0 200 220" aria-hidden="true"><path d="${SILUETA}"/></svg>`;
 
 /** Lo de arriba de cada juego: volver, su nombre y, si es una partida libre, que no suma. */
-export const cabeza = (clave, libre) => html`<header class="ju-cabeza">${volverDe('juegos/', 'juegos', JUEGOS.titulo)}<div><h1>${JUEGOS.lista[clave].nombre}</h1>${libre && html`<small>${T.libre}</small>`}</div></header>`;
+export const cabeza = (clave, libre) => html`<header class="ju-cabeza">${volverDe('desafios/', 'desafios', JUEGOS.titulo)}<div><h1>${JUEGOS.lista[clave].nombre}</h1>${libre && html`<small>${T.libre}</small>`}</div></header>`;
 export const aunNo = () => vacio(T.pronto[0], T.pronto[1].replace('{n}', JUEGOS.partidos));
 
-/** La plantilla para elegir a alguien. `lista`: [{ id, jugador }]. `fuera`: los que ya no se pueden tocar; `elegido`: el marcado. */
-export const caras = (lista, { accion, elegido, fuera = new Set(), nota = () => '' }) => html`<ul class="ju-caras">${lista.map(s => html`<li><button type="button" data-accion="${accion}" data-id="${s.id}" aria-pressed="${String(s.id === elegido)}" ${fuera.has(s.id) && 'disabled'}>
-  ${avatar(s.jugador)}<span>${aliasCorto(s.jugador)}</span>${nota(s) && html`<small>${nota(s)}</small>`}</button></li>`)}</ul>`;
+/** La plantilla para elegir a alguien. `lista`: [{ id, jugador }]. `fuera`: los que ya no se pueden tocar; `elegido` o `elegidos`: los marcados. Sin `accion`, solo se ven. */
+export const caras = (lista, { accion, elegido, elegidos = [elegido], fuera = new Set(), nota = () => '' } = {}) => html`<ul class="ju-caras">${lista.map(s => { const dentro = html`${avatar(s.jugador)}<span>${aliasCorto(s.jugador)}</span>${nota(s) && html`<small>${nota(s)}</small>`}`;
+  return html`<li>${accion ? html`<button type="button" data-accion="${accion}" data-id="${s.id}" aria-pressed="${String(elegidos.includes(s.id))}" ${fuera.has(s.id) && 'disabled'}>${dentro}</button>` : html`<span class="ju-solo">${dentro}</span>`}</li>`; })}</ul>`;
 
 /** Los botones del final de una partida. */
 export const botones = (principal, otros) => html`<div class="ju-botones"><button type="button" class="boton principal" data-accion="${principal[0]}">${icono('compartir')}${principal[1]}</button>${otros.map(([accion, texto]) => html`<button type="button" class="boton" data-accion="${accion}">${texto}</button>`)}</div>`;
@@ -32,7 +32,7 @@ export function contar(el) {
   requestAnimationFrame(paso);
 }
 
-/** Papelillos con los colores del Game Center, al acertar. Duran menos de dos segundos y no dejan nada. */
+/** Papelillos con los colores de Desafíos, al acertar. Duran menos de dos segundos y no dejan nada. */
 export function fiesta(desde, cuantos = 70) {
   if (quieto() || !desde) return;
   const r = desde.getBoundingClientRect(), l = document.createElement('canvas'), e = Math.min(2, devicePixelRatio), g = l.getContext('2d');

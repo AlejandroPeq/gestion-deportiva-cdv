@@ -597,37 +597,111 @@ export const CARTEL = {
   },
 };
 
-// ---- Game Center (Club > Juegos) -------------------------------------------------------
-// Juegos con los datos reales del equipo. No usan la base de datos: se calculan en el móvil, y las partidas y las marcas se quedan en él.
-// Los desafíos son iguales para todo el equipo cada día y cambian a medianoche; después se puede seguir jugando sin que cuente.
-//   activo       false: no sale en ningún sitio
-//   inicio       false: sin el aviso del reto del día en Inicio (cuando ya se ha jugado todo, no sale)
+// ---- Desafíos --------------------------------------------------------------------------
+// Juegos con los datos reales del equipo, en su propia sección.
+//   Los de la jornada (el once, el pronóstico y el reto) son apuestas para el próximo partido de liga. Se guardan en la base de datos, que es
+//   también quien cierra, comprueba y puntúa: sus puntos están en desafio_reglas(), en supabase/1_base_de_datos.sql, y la app los lee de ahí.
+//   Los diarios se juegan en el móvil, que al acabar manda la partida a la base de datos. Son iguales para todo el equipo cada día y cambian
+//   a medianoche; después se puede seguir jugando sin que cuente. Tienen su propia clasificación, que no suma en la de la jornada.
+//   activo       false: no sale en ningún sitio, tampoco en el menú
+//   inicio       false: sin el aviso en Inicio (lo que falta por apostar, el resultado nuevo o el reto del día)
 //   partidos     cuántos tiene que haber jugado el equipo esta temporada para poder jugar
-//   minutos      los que tiene que llevar un jugador para salir en las preguntas
+//   minutos      los que tiene que llevar un jugador para salir en las preguntas de los diarios
 //   letra        la de los títulos y los números: una de CARTEL.letras
-//   colores      los del Game Center, en pantalla y en las imágenes
+//   colores      los de la sección, en pantalla y en las imágenes
 //   bloques      los apartados, en orden: [nombre, explicación]. Uno sin juegos no sale
 //   lista        cada juego: su bloque, nombre, qué se hace, cuánto dura y su icono (de js/ui.js). La clave es su dirección: no se cambia.
-//                Quitar uno de la lista lo quita de la app
+//                `liga`: su nombre en la base de datos, en los de la jornada. Quitar uno de la lista lo quita de la app
 //   imagen       las imágenes para compartir: sus formatos, de CARTEL.formatos (el primero es el de entrada), y el pie
 export const JUEGOS = {
   activo: true,
   inicio: true,
-  pestana: 'Juegos',
-  titulo: 'Game Center',
+  titulo: 'Desafíos',
   partidos: 3,
   minutos: 90,
   letra: 'impacto',
   colores: { principal: MARCA.color, acento: MARCA.acento, claro: '#ffffff', noche: '#060a26' },
   bloques: {
+    competicion: ['La jornada', ''],
     diario: ['Desafíos diarios', 'Nuevos en {t}'], // {t}: lo que falta para medianoche
-    competicion: ['Competiciones', ''],
     crea: ['Crea y comparte', ''],
   },
   lista: {
+    entrenador: { bloque: 'competicion', liga: 'once', nombre: 'El entrenador eres tú', gancho: 'Acierta el once que va a sacar el míster', dura: '2 min', icono: 'pizarra' },
+    pronostico: { bloque: 'competicion', liga: 'pronostico', nombre: 'Pronosticador', gancho: 'Resultado, goleadores y lo que va a pasar', dura: '1 min', icono: 'gol' },
+    reto: { bloque: 'competicion', liga: 'reto', nombre: 'El reto de la jornada', gancho: 'Cuatro preguntas nuevas para cada partido', dura: '1 min', icono: 'trofeo' },
     quien: { bloque: 'diario', nombre: '¿Quién es el jugador?', gancho: 'Adivínalo con las menos pistas posibles', dura: '1 min', icono: 'duda' },
     cara: { bloque: 'diario', nombre: 'Cara a cara', gancho: 'Dos jugadores y una pregunta', dura: '45 s', icono: 'cambiar' },
-    entrenador: { bloque: 'crea', nombre: 'El entrenador eres tú', gancho: 'Haz tu once y compáralo con el del míster', dura: '2 min', icono: 'pizarra' },
+  },
+
+  // Lo común de los tres de la jornada, y la clasificación entre jugadores.
+  jornada: {
+    clasificacion: 'Clasificación',
+    general: 'General',
+    pestanas: { apuesta: 'Mi apuesta', resultado: 'Resultado', ranking: 'Clasificación' },
+    corto: { once: 'Once', pronostico: 'Pronóstico', reto: 'Reto' }, // las columnas de la general
+    textos: {
+      cierra: 'Cierra el {d} a las {h}', cierraNoche: 'Cierra el {d} a medianoche', cierraCorto: 'Hasta el {d}', cierraYa: 'Cierra en {t}', cerrado: 'Cerrado',
+      sinPartido: ['Todavía no hay partido', 'Cuando la RFFM publique el siguiente, podrás apostar aquí.'],
+      soloJugadores: 'Aquí apuestan los jugadores. El cuerpo técnico ya sabe quién juega.',
+      quien: ['¿Quién eres?', 'Dilo una vez para apostar y salir en la clasificación.', 'Decir quién soy'],
+      visto: 'El once del míster ya está en Alineación y, como gestor, puedes verlo. Ya no se puede apostar.',
+      noHecha: 'No apostaste en este partido.', pasado: 'Se cerró sin tu apuesta.',
+      esperaOnce: 'El resultado sale a la hora del partido, cuando esté puesto el once.', espera: 'El resultado sale con el acta del partido.',
+      sinResultado: ['Aún no hay resultados', 'Saldrán aquí después del partido, con lo que ha apostado cada uno.'],
+      sinRanking: ['Aún no hay clasificación', 'Empieza con el primer partido en el que alguien apueste.'],
+      guardar: 'Guardar apuesta', guardada: 'Apuesta guardada', cambiar: 'Cambiar', apostada: 'Tu apuesta está dentro',
+      han: ['Aún no ha apostado nadie', '{n} compañero ya ha apostado', '{n} compañeros ya han apostado'],
+      historico: 'Histórico', temporada: 'Temporada',
+      todos: 'Lo que apostó cada uno', yo: 'Tú', verTodo: 'Ver entera',
+      nota: 'Suman los tres juegos de la jornada. Cada pleno vale 100 puntos.',
+      noDisponible: ['Muy pronto', 'La clasificación del equipo se está preparando. Mientras, tienes los desafíos diarios.'],
+      inicio: { hacer: 'Apuesta para el próximo partido', nuevo: 'Ya hay resultado', ver: 'Ver' },
+      imagen: { titulo: 'Clasificación', reto: '¿Me alcanzas?' },
+    },
+  },
+
+  // Los desafíos diarios. Tienen su propia clasificación: no suman en la de la jornada.
+  //   guardar   días que espera un móvil sin cobertura para mandar lo jugado. La base de datos no admite más (guardar_diario)
+  diario: {
+    guardar: 7,
+    textos: {
+      corto: 'Diarios', columnas: { quien: '¿Quién es?', cara: 'Cara a cara' }, nombre: 'Desafíos diarios', semana: 'Esta semana', hoy: 'Hoy',
+      nota: 'Suman ¿Quién es el jugador? y Cara a cara de cada día. No cuentan en la general.',
+      quien: 'Di quién eres en tu cuenta para salir en la clasificación.',
+      sinRanking: ['Aún no ha jugado nadie', 'Los desafíos cambian cada día a medianoche.'],
+    },
+  },
+
+  // El Pronosticador. Los puntos los pone la base de datos.
+  pronostico: {
+    sucesos: { descanso: 'Marcamos antes del descanso', banquillo: 'Marca alguien que sale del banquillo', amarillas: 'Nos sacan dos amarillas o más' },
+    textos: {
+      resultado: '¿Cómo quedamos?', goleadores: '¿Quién marca?', hasta: 'Elige hasta {n}. Es opcional.', sinGoles: 'Con cero goles no hay goleadores.', sucesos: '¿Qué va a pasar?', si: 'Sí', no: 'No',
+      real: 'Lo que pasó', exacto: 'Resultado exacto', ganador: 'Acertaste quién ganaba', empate: 'Acertaste el empate', fallo: 'Resultado fallado', nadie: 'Sin goleadores', nosabe: 'No se sabe',
+      imagen: { titulo: ['Mi', 'pronóstico'], marcan: 'Marcan', reto: '¿Y tú qué dices?' },
+    },
+  },
+
+  // El reto de la jornada. Las preguntas de cada partido las elige la base de datos (preparar_reto) con los datos de la temporada.
+  //   preguntas   su texto. Las de elegir entre jugadores no llevan `opciones`; en las demás, cómo se lee cada una
+  reto: {
+    preguntas: {
+      goles: { texto: '¿Cuántos goles marcaremos?', opciones: { 0: 'Ninguno', 1: 'Uno', 2: 'Dos', '3+': 'Tres o más' } },
+      descanso: { texto: '¿Cómo iremos al descanso?', opciones: { ganando: 'Ganando', empate: 'Empatando', perdiendo: 'Perdiendo' } },
+      primer_gol: { texto: '¿Cuándo llegará el primer gol del partido?', opciones: { '1-30': 'Hasta el 30′', '31-60': 'Del 31′ al 60′', '61+': 'Desde el 61′', ninguno: 'Sin goles' } },
+      amarillas: { texto: '¿Cuántas amarillas veremos?', opciones: { '0-1': 'Una o ninguna', 2: 'Dos', '3+': 'Tres o más' } },
+      cambio: { texto: '¿Cuándo hará el míster el primer cambio?', opciones: { '1-55': 'Hasta el 55′', '56-65': 'Del 56′ al 65′', '66+': 'Desde el 66′' } },
+      minutos: { texto: '¿Quién de los cuatro jugará más minutos?' },
+      goleador: { texto: '¿Cuál de ellos marcará?' },
+      asistencias: { texto: '¿Cuál de ellos dará una asistencia?' },
+      valoracion: { texto: '¿Quién tendrá la mejor valoración?' },
+    },
+    textos: {
+      ninguno: 'Ninguno', nosabe: 'Sin dato: no puntúa', era: 'Era: {r}', notas: [[1, 'Pleno'], [.7, 'Casi pleno'], [.5, 'A medias'], [.2, 'Algo es algo'], [0, 'Hoy no era el día']], // desde esa parte de aciertos
+      pronto: ['El reto está en camino', 'Sale en cuanto llega el acta del último partido.'],
+      imagen: { titulo: ['El reto de', 'la jornada'], mio: 'Mis respuestas', reto: '¿Y las tuyas?' },
+    },
   },
 
   // ¿Quién es el jugador? Se empieza con la primera pista. Pedir otra o fallar descubre la siguiente, y cada una baja los puntos.
@@ -678,29 +752,33 @@ export const JUEGOS = {
     },
   },
 
-  // El entrenador eres tú. El once del míster son los que más veces han sido titulares esta temporada: el portero y los diez que más.
-  //   puntos      por cada jugador que coincide y por acertar el capitán (con 8 y 12, el máximo es 100)
-  //   camisetas   prendas de ROPA; dorsalPortero, dónde va su número, si la suya no lo dice
+  // El entrenador eres tú. Los puntos, en la base de datos; las camisetas, las de la convocatoria (CAMISETAS_ONCE).
   entrenador: {
-    puntos: { jugador: 8, capitan: 12 },
-    camisetas: { jugador: 'PARTIDO_BLANCA', portero: 'PORTERO_ROSA', dorsalPortero: { x: 50, y: 40, alto: 38, color: '#ffffff' } },
     textos: {
-      elige: 'Elige {p}', capitan: 'Elige a tu capitán', comparar: 'Comparar con el míster', mister: 'El once del míster', faltan: 'Los suyos que no has puesto', apuesta: 'Tu apuesta más personal', suCapitan: 'Su capitán más habitual',
-      nota: 'Los que más veces han sido titulares esta temporada. A igualdad de titularidades, valen todos.',
+      elige: 'Elige {p}', capitan: 'Elige al capitán', empezar: 'Hacer mi once', seguir: 'Seguir con mi once', mister: 'El del míster', faltan: 'Los que te faltaron', conCapitan: ' y el capitán', capitanBien: 'Capitán acertado', capitanMal: 'Capitán fallado', capitanEspera: 'Falta saber quién fue el capitán', deOtro: 'El once de {n}',
+      reglas: '{j} puntos por cada titular que aciertes y {c} por el capitán. Se compara con el once del partido.',
       notas: [[90, 'Míster, le quitas el puesto'], [70, 'Tienes ojo de entrenador'], [45, 'Tenéis ideas parecidas'], [0, 'Tú lo ves de otra manera']], // desde esa cantidad de puntos
-      imagen: { titulo: ['Mi once', 'ideal'], coincide: 'Coincido con el míster en {n} de 11', reto: '¿Cuál es el tuyo?' },
+      imagen: { titulo: ['Mi once'], apuesta: 'Mi apuesta para {r}', coincide: 'He acertado {n} de 11', reto: '¿Cuál es el tuyo?' },
     },
   },
 
   imagen: { formatos: ['PUBLICACION', 'HISTORIA'], pie: CLUB.corto },
   textos: {
-    jugar: 'Jugar', seguir: 'Seguir', ver: 'Ver resultado', otra: 'Jugar otra', compartir: 'Compartir', cambiar: 'Cambiar mi once',
+    jugar: 'Jugar', seguir: 'Seguir', ver: 'Ver resultado', otra: 'Jugar otra', compartir: 'Compartir',
     libre: 'Partida libre: no suma puntos.', reto: 'Reto del día',
     marcas: { racha: ['día seguido', 'días seguidos'], semana: 'puntos esta semana', mejor: 'tu mejor día' },
     pronto: ['Aún es pronto', 'Los juegos salen de los datos del equipo. Podrás jugar cuando se hayan jugado {n} partidos esta temporada.'],
     menor: CARTEL.textos.menor,
   },
 };
+
+// ---- Las camisetas del once ------------------------------------------------------------
+// En el campo, cada jugador lleva la camiseta elegida en la convocatoria (INDUMENTARIA), de espaldas y con su dorsal: en azul o en blanco.
+// Si ese partido no la tiene, la del último que la tenga; si no hay ninguno, la primera opción.
+//   portero        prenda de ROPA para el portero, si la convocatoria no dice la suya
+//   oscuro         las que se confunden con el azul del campo de Desafíos: con ellas, el campo se oscurece
+//   dorsalPortero  dónde va su número, como en `dorsal` de ROPA: las de portero no se piden con número y no lo traen
+export const CAMISETAS_ONCE = { portero: 'PORTERO_ROSA', dorsalPortero: { x: 50, y: 40, alto: 38, color: '#ffffff' }, oscuro: ['PARTIDO'] };
 
 /** Formación con la que se abre el campo en Alineación: 4-2-3-1, 4-4-2, 4-3-3, 3-5-2 o 5-3-2. */
 export const FORMACION = '4-2-3-1';
