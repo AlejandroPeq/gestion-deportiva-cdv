@@ -50,6 +50,24 @@ if (hay('supabase/2_tu_equipo.sql')) {
   const enBase = leer('supabase/2_tu_equipo.sql').match(/v_equipo\s+integer := (\d+)/)?.[1], aqui = config.match(/rffmEquipo: (\d+)/)?.[1];
   if (enBase !== aqui) avisos.push(`SEDE.rffmEquipo de js/config.js (${aqui}) no es el equipo de supabase/2_tu_equipo.sql (${enBase}).`);
 }
+if (hay('supabase/1_base_de_datos.sql')) {
+  const enBase = leer('supabase/1_base_de_datos.sql').match(/canciones_max\(\)[\s\S]*?as \$function\$ select (\d+)/)?.[1], aqui = config.match(/export const MUSICA = \{[\s\S]*?maximo: (\d+)/)?.[1];
+  if (enBase !== aqui) avisos.push(`MUSICA.maximo de js/config.js (${aqui}) no es canciones_max() de supabase/1_base_de_datos.sql (${enBase}).`);
+}
+// Las multas: lo que dice js/normativa.js y lo que admite la base de datos.
+{
+  const N = await import(`data:text/javascript,${encodeURIComponent(leer('js/normativa.js'))}`);
+  const claves = Object.values(N.NORMATIVA).flatMap(Object.keys);
+  for (const m of new Set(claves)) if (!N.MOTIVOS[m]) avisos.push(`Al motivo ${m} le falta su nombre en MOTIVOS (js/normativa.js).`);
+  if (!N.NORMATIVA[N.SECCION.ejemplo[0]]?.[N.SECCION.ejemplo[1]]) fallos.push('SECCION.ejemplo, en js/normativa.js, no es un motivo de NORMATIVA: «Normativa de multas» no se abriría.');
+  if (hay('supabase/1_base_de_datos.sql')) {
+    const sql = leer('supabase/1_base_de_datos.sql');
+    const enBase = [...sql.match(/create type public\.motivo_sancion as enum \(([^)]*)\)/)[1].matchAll(/'(\w+)'/g), ...sql.matchAll(/^\s*alter type public\.motivo_sancion add value (?:if not exists )?'(\w+)'/gm)].map(m => m[1]);
+    for (const m of new Set(claves)) if (!enBase.includes(m)) avisos.push(`El motivo ${m} de js/normativa.js no está en 1_base_de_datos.sql. Si no lo has añadido en Supabase con alter type, no se podrá poner esa multa.`);
+    const tope = Number(sql.match(/'sanciones_recargos_check'.*?recargos <= (\d+)/)?.[1]);
+    if (tope !== N.MAX_RECARGOS) avisos.push(`MAX_RECARGOS de js/normativa.js (${N.MAX_RECARGOS}) no es el de la base de datos (${tope}).`);
+  }
+}
 for (const [, script] of index.replaceAll('\r\n', '\n').matchAll(/<script>([\s\S]*?)<\/script>/g)) {
   const huella = `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
   if (!politica.includes(huella)) fallos.push(`Ha cambiado un <script> de index.html. Pon su huella en script-src: ${huella}`);

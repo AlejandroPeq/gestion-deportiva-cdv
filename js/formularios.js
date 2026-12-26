@@ -2,7 +2,7 @@
 import { abrirAvisos, avisosActivos } from './avisos.js';
 import { estado, config, persona, guardar, eliminar, entrar, salir, cambiarClave, fotoPerfil, guardarFoto, quitarFoto, fotoJugador, miFotoJugador, borrarFotoJugador, fotoTecnico, hayConvocatoria, borrarConvocatoria, eliminarPartido, sePuedeCorregir, esSuperusuario, refrescar } from './datos.js';
 import { POSICION, DEMARCACION, dorsalesActas, porFecha, temporadaDe, bloquea, MOTIVOS_BAJA, ROLES_TECNICO, CARGO, funcionTecnico, pesoTecnico, esPropio, sinHora } from './calculos.js';
-import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, textoMotivo } from './normativa.js';
+import { NORMATIVA, CONTEXTOS, DEPORTIVAS, MAX_RECARGOS, SECCION, textoMotivo } from './normativa.js';
 import { html, plantilla, icono, imgFoto, avatar, hoja, conVolver, confirmar, mensaje, alias, aFecha, diaISO, dia, diaLargo, hora, euros, plural, traer, paraCampo, sinTildes } from './ui.js';
 import { ULTIMA_CONEXION, CLUB, CAMPO_PARTIDO, CORREGIR_PARTIDO, GESTORES, HORARIO_RFFM, RECORTE, TIEMPO, VERSION_APP, WRAPPED } from './config.js';
 import { prepararFoto } from './recortes.js';
@@ -361,7 +361,7 @@ export function formMulta(s, previo = {}) {
       <div data-partido>${campo('Partido', html`<select name="partido_id"><option value="">Sin asociar</option>${opciones(partidos.map(p => [p.id, nombrePartido(p)]), ini.partido_id)}</select>`)}</div>
       ${campoFecha({ nombre: 'fecha', etiqueta: 'Fecha', valor: ini.fecha })}
       ${campo('Importe (€)', html`<input name="importe_base" type="number" inputmode="decimal" min="0" max="9999" step="0.01" required value="${ini.importe_base}">`)}
-      ${radios('recargos', 'Recargos por no pagar a tiempo', [['0', 'Ninguno'], ['1', '×2'], ['2', '×4']], String(ini.recargos))}
+      ${radios('recargos', 'Recargos por no pagar a tiempo', Array.from({ length: MAX_RECARGOS + 1 }, (_, i) => [String(i), i ? `×${2 ** i}` : 'Ninguno']), String(ini.recargos))}
       ${campo('Sanción deportiva', html`<select name="sancion_deportiva">${opciones(Object.entries(DEPORTIVAS), ini.sancion_deportiva)}</select>`)}
       <p class="nota" data-nota hidden></p>
       ${interruptor('pagada', 'Pagada', ini.pagada)}
@@ -392,7 +392,7 @@ export function formMulta(s, previo = {}) {
         const notas = [];
         const n = norma();
         if (n?.opcional && c.sancion_deportiva.value === 'NINGUNA') notas.push(`La normativa permite añadir "${DEPORTIVAS[n.opcional]}" a este motivo.`);
-        if (Number(c.recargos.value) === MAX_RECARGOS && !c.pagada.checked) notas.push('Con dos recargos, si no paga en la siguiente quedada, no será convocable hasta que pague.');
+        if (Number(c.recargos.value) === MAX_RECARGOS && !c.pagada.checked) notas.push('Es el último recargo: si no paga a tiempo, no será convocable hasta que pague.');
         if (c.multado.value && c.motivo.value && c.fecha.value) {
           const previas = estado.sanciones.filter(x => x.id !== s?.id && deQuien(x) === c.multado.value && x.motivo === c.motivo.value
             && temporadaDe(x.fecha) === temporadaDe(c.fecha.value)).length;
@@ -537,6 +537,7 @@ function atajos(agrupar = false) {
   const leida = config()?.sincronizado_at;
   return html`<div class="atajos">${agrupar ? notificaciones() : cosas()}
     <button type="button" class="atajo-guia" data-guia>${icono('pizarra')}<span><b>Guía de la app</b><small>Aprende a usarla con animaciones</small></span>${icono('siguiente')}</button>
+    ${SECCION.activa && (!SECCION.soloIdentificados || agrupar || !!miPersona()) && html`<button type="button" class="entera" data-normas>${icono('multas')}<span><b>${SECCION.titulo}</b><small>${SECCION.resumen}</small></span>${icono('siguiente')}</button>`}
     ${cuentaSinNombre() ? html`<button type="button" class="atajo-yo" data-yo>${icono('usuario')}<span><b>¿Quién eres?</b><small>Elige tu nombre una sola vez</small></span>${icono('siguiente')}</button>`
       : porCuenta() ? html`<button type="button" class="atajo-yo" data-yo>${avatar(persona(porCuenta()))}<span><b>Eres ${alias(persona(porCuenta()))}</b><small>En todos tus dispositivos</small></span>${icono('siguiente')}</button>`
       : miPersona() && unido() ? html`<button type="button" class="atajo-yo" data-yo>${icono('candado')}<span><b>${estado.usuario ? `Eres ${alias(persona(miPersona()))}` : 'Tu PIN'}</b><small>Para seguir en otro móvil</small></span>${icono('siguiente')}</button>`
@@ -550,6 +551,9 @@ function montarAtajos(form, cerrar) {
     cerrar();
     volverCuenta();
     try { (await traer(() => import('./guia.js'))).abrirGuia(); } catch (e) { mensaje(e.message, { error: true }); }
+  });
+  form.querySelector('[data-normas]')?.addEventListener('click', async () => {
+    try { const m = await traer(() => import('./normas.js')); await m.listos; cerrar(); volverCuenta(); m.verNormas(); } catch (e) { mensaje(e.message, { error: true }); }
   });
   form.querySelectorAll('[data-n]').forEach(b => ponerNumero(b, Number(b.dataset.n)));
   form.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => { cerrar(); location.hash = `#/${b.dataset.ir}`; }));

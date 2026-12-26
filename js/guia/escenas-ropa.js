@@ -1,6 +1,6 @@
 // Escenas de la guía sobre la sección Club: la ropa (para todos y para los gestores) y las ideas. También, la de Desafíos.
 // Los segundos de cada paso (js/guia/temas.js) son los de estas líneas de tiempo.
-import { JUEGOS } from '../config.js';
+import { JUEGOS, MUSICA } from '../config.js';
 import { linea } from '../escenas.js';
 import {
   movil, texto, caja, ico, boton, cara, hecho, aparece, entre, nace, pulsa, pantalla, cabecera, titulo, menu, pestanas, club, hojita, tapa, aviso,
@@ -55,6 +55,21 @@ export function escenaIdeas() {
   return movil(t, `${pantalla(t, 0, 7.6, lista)}${pantalla(t, 7.9, null, logro)}${tapa}${cabecera()}${club(t, 2)}${hojita(t, 4.6, 7.2, 50, 'Nueva idea', nueva)}`, {
     texto: 'Apoya las ideas que más te gustan con tus 3 votos y propón las tuyas', foto: 3.6,
     mano: [[[0, FUERA], [2.2, [167, 118]], [3.4, [167, 118]], [4.2, FUERA], [6.2, [110, 162]], [7, [110, 162]], [7.6, FUERA]], [3.2, 6.8]],
+  });
+}
+
+// ---- La música del vestuario -------------------------------------------------------------------
+export function escenaMusica() {
+  const t = linea(9.5);
+  const fila = (y, n, uno, dos) => `${caja(12, y, 176, 32, { r: 12 })}${cara(30, y + 16, 9, n)}${texto(46, y + 14.5, uno, { t: 9, peso: 600 })}${texto(46, y + 25, dos, { t: 7, color: SUAVE })}${ico('tocar', 172, y + 16, 10, CIELO)}`;
+  const hueco = y => `<rect x="12" y="${y}" width="176" height="26" rx="11" fill="none" stroke="${CIELO}" stroke-opacity=".5" stroke-dasharray="4 3"/>${texto(100, y + 16.5, '+ Añadir canción', { t: 8.5, peso: 600, ancla: 'middle', color: CIELO })}`;
+  const mias = `${titulo(MUSICA.textos.pestana)}${texto(14, 78, 'Tus canciones', { t: 10, peso: 600 })}${entre(t, 0, 4.6, hueco(86))}${aparece(t, 4.7, `${caja(12, 86, 176, 26, { r: 11, f: NOCHE })}${texto(24, 102.5, 'Freed from Desire', { t: 9, peso: 600 })}`, { dy: 0 })}${hueco(118)}${hueco(150)}`;
+  const todas = `${titulo(MUSICA.textos.pestana)}${fila(66, 0, 'Freed from Desire', 'Gala')}${fila(103, 1, 'Danza Kuduro', 'Don Omar')}${fila(140, 2, 'Thunderstruck', 'AC/DC')}`;
+  const nueva = `${texto(16, 84, 'Canción', { t: 8, color: SUAVE })}${caja(14, 90, 172, 24, { r: 10, f: SUP2 })}${aparece(t, 2.3, texto(24, 105.5, 'Freed from Desire', { t: 9 }), { dy: 0 })}
+    ${texto(16, 127, 'Artista', { t: 8, color: SUAVE })}${caja(14, 133, 172, 24, { r: 10, f: SUP2 })}${aparece(t, 2.9, texto(24, 148.5, 'Gala', { t: 9 }), { dy: 0 })}${pulsa(t, 100, 178, 3.8, boton(100, 178, 172, 'Añadir', { h: 24, t: 10 }))}`;
+  return movil(t, `${pantalla(t, 0, 5.6, mias)}${pantalla(t, 5.6, null, todas)}${tapa}${cabecera()}${club(t, 3)}${hojita(t, 1.4, 4.3, 50, 'Tu canción', nueva)}`, {
+    texto: 'Pon tus canciones y mira la lista de todos', foto: 7,
+    mano: [[[0, FUERA], [.6, [110, 100]], [1.3, [110, 100]], [2, FUERA], [3.4, [110, 180]], [4, [110, 180]], [4.6, FUERA]], [1.1, 3.8]],
   });
 }
 

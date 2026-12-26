@@ -107,6 +107,8 @@ export function hojas() {
   hoja('Ideas', 'Ideas para mejorar el club y sus votos', [...e.club_ideas].sort((a, b) => votosDe(b.id).length - votosDe(a.id).length), [['Idea', i => i.titulo], ['Por qué', i => i.detalle], ['Tema', i => TEMAS[i.tema]?.[0]],
     ['Propuesta por', i => (dueno(i) ? nombre(persona(dueno(i))) : 'Gestores')], ['Situación', i => ESTADOS_IDEA[i.estado]], ['Votos', i => votosDe(i.id).length], ['Fecha', i => i.created_at, 'hora']], { tabla: 'club_ideas' });
 
+  if (e.club_canciones?.length) hoja('Música', 'La lista del vestuario', e.club_canciones.map(c => ({ ...c, jugador: jugadores.get(c.jugador_id) })), [...elJugador, ['Canción', c => c.titulo], ['Artista', c => c.artista], ['Fecha', c => c.created_at, 'hora']], { tabla: 'club_canciones' });
+
   // ---- Partidos --------------------------------------------------------------------
   grupo = 'Partidos';
   const hechos = new Set(jugados(e.partidos).map(p => p.id));

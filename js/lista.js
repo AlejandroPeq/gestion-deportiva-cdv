@@ -1,8 +1,8 @@
 // Pasar lista, igual en un entreno y en un partido: quién viene, quién llega tarde, por qué se falta y la multa que toca.
 // Todo en una sola lista: cada persona lleva sus botones y, debajo, lo que haga falta concretar.
 //
-// Qué multas hay y cuánto cuestan sale de js/normativa.js, que no es igual en entrenos y en partidos. Cómo se llaman aquí
-// y cuáles se ponen solas, de ASISTENCIA (js/config.js). Las pone y las quita la base de datos: marcar_asistencia().
+// Qué multas hay, cómo se llaman aquí y cuánto cuestan sale de js/normativa.js, que no es igual en entrenos y en partidos.
+// Cuáles se ponen solas, de ASISTENCIA (js/config.js). Las pone y las quita la base de datos: marcar_asistencia().
 // Clases con prefijo pl- (css/lista.css).
 import { estado, partido, jugador, rpc, hayTabla, multaDeLista, apuntarEnPartido, tecnicosEnLista, dueno, quienEs } from './datos.js';
 import { ASISTENCIA, BAJA_ENTRENA } from './config.js';
@@ -94,10 +94,10 @@ const pastilla = (accion, id, valor, elegida, dentro) => html`<button type="butt
 function grupoMultas(l, a, clase) {
   if (futura(l)) return '';
   if (sinMultas(a.jugador)) return html`<p class="pl-pista">${a.jugador.juvenil ? 'Es juvenil: no lleva multas.' : 'No está en activo: no lleva multas.'}</p>`;
-  const actual = laSuya(l, a, clase), nombres = ASISTENCIA.multas[l.contexto], pista = ASISTENCIA.pistas[l.contexto]?.[clase], n = actual && NORMATIVA[l.contexto][actual];
+  const actual = laSuya(l, a, clase), pista = ASISTENCIA.pistas[l.contexto]?.[clase], n = actual && NORMATIVA[l.contexto][actual];
   return html`<div class="pl-grupo" role="group" aria-label="Multa de ${aliasCorto(a.jugador)}"><h3>Multa</h3><div class="pl-ops multas">
       ${pastilla('lista-multa', idDe(a), '', !actual, html`<b>${euros(0)}</b><span>Sin multa</span>`)}
-      ${opciones(l, clase).map(([k, x]) => pastilla('lista-multa', idDe(a), k, k === actual, html`<b>${euros(x.importe)}</b><span>${nombres[k] ?? x.texto}</span>`))}</div>
+      ${opciones(l, clase).map(([k, x]) => pastilla('lista-multa', idDe(a), k, k === actual, html`<b>${euros(x.importe)}</b><span>${x.lista ?? x.texto}</span>`))}</div>
     ${n?.deportiva && !a.jugador.esTecnico ? html`<p class="pl-pista">Lleva además: ${DEPORTIVAS[n.deportiva].toLowerCase()}.</p>` : pista && html`<p class="pl-pista">${pista}</p>`}</div>`;
 }
 function detalle(l, a) {

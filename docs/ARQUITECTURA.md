@@ -56,6 +56,7 @@ css/
   valorar.css           Solo se descarga al valorar a los compañeros o al ver los resultados
   directo.css           El partido en directo: su tarjeta, su pantalla, el mando de Datos y la crónica
   ropa.css              Solo se descarga al entrar en Ropa o en Ideas (sección Club)
+  musica.css            Solo se descarga al entrar en Música (sección Club)
   guia.css              Solo se descarga al abrir la guía de la app
   menu-fila.css         Menú del móvil: una fila, con el botón de secciones
   mesa.css              Ordenador y tablet: paneles, tablas, lista con detalle y ventanas laterales de js/escritorio/
@@ -91,6 +92,7 @@ js/
   fotos.js, fotos/      Fotos de los partidos: lista, mosaicos, visor, subida, recorte y reducción (preparar.js). Gestión de las de un partido: vistas/fotos-partido.js
   actualizar.js, novedades.js   Aviso de versión nueva y lista de novedades
   carga.js              Pantalla de carga al actualizar. No es un módulo: va en la cabecera de index.html
+  normas.js             «Normativa de multas», solo para leer
   guia.js, escenas.js   Guía de la app (índice y recorrido) y motor de sus animaciones
   informe.js, pdf.js, excel.js  PDF del partido y Excel, sin librerías
   cartel.js, cartel/    Imágenes para redes: diseñador (disenador.js; lo abren vistas/imagenes.js y, desde Alineación, cartel.js), datos (datos.js), qué diseños hay (indice.js, con las reglas de indice-reglas.js, que también usa herramientas/indice-carteles.mjs al publicar), lectura de plantillas (disenos.js), las imágenes sueltas (suelta.js), la ventana para elegir a la persona y corregir el recorte (recorte.js), piezas (piezas.js), lápiz (lienzo.js) y fotos (figuras.js: pide a figuras-tarea.js, en otro hilo, que quite el fondo y aplique el efecto; figuras-tarea.js abre a su vez varios hilos con los modelos, `CARTEL.hilos`; tinta.js, los cálculos por píxel) y por dónde va cada foto, con su porcentaje y los segundos que quedan (avance.js, con los pasos de `CARTEL.avance`). Los modelos del recorte están en resources/recorte, no entran en `ARCHIVOS` de sw.js y se guardan aparte. Todo se ajusta en `CARTEL` (config.js); los diseños son los ficheros de resources/carteles, con su LEEME.md
@@ -137,7 +139,9 @@ docs/
 
 Para cambiar el orden del menú basta con editar `index.html`.
 
-**Club** es una sección con las pestañas Cuotas, Ropa, Ideas y, para gestores, Studio (la dirección sigue siendo `#/imagenes`). En el menú es el enlace `#/cuotas` con el escudo, y las vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
+**Club** es una sección con las pestañas Cuotas, Ropa, Ideas, Música y, para gestores, Studio (la dirección sigue siendo `#/imagenes`). En el menú es el enlace `#/cuotas` con el escudo, y las vistas comparten `seccion: 'cuotas'` y las pestañas `pestanasClub()` de `js/ropa/calculos.js`. Así el menú sigue con 8 secciones.
+
+**Música** (`js/musica.js`, `js/vistas/musica.js`, `js/musica/formularios.js`) guarda la lista en `club_canciones`. `poner_cancion()` comprueba la llave y el máximo de `canciones_max()`, que tiene que ser el de `MUSICA.maximo`. Spotify va detrás: un disparador apunta en `musica_conexion.cambio_at` que hay cambios, la app llama a la función `musica` y esta coge turno con `tomar_musica()`, compara con `musica_spotify` (lo que ha puesto ella) y solo añade o quita la diferencia. Si falla, espera y lo repite cuando alguien vuelve a abrir la lista. En `musica_spotify` no se guardan títulos ni portadas de Spotify, solo códigos, porque sus condiciones no lo permiten. El permiso de la cuenta está en `musica_conexion`, que no se lee desde la app, y caduca a los 180 días.
 
 En el móvil, el menú es una sola fila: un botón que abre todas las secciones y las pestañas al lado (`css/menu-fila.css`, `js/menu.js`).
 
@@ -277,7 +281,7 @@ Al tocar «Actualizar» sale la pantalla de carga (`js/carga.js`, ajustes en `AC
 | `js/config.js`, `PORTEROS` | Textos del cromo y la ficha de los porteros. Los goles encajados los calcula `encajadosDe()`, en `js/calculos.js`. Aún no usa el minuto de los goles del rival (está en `goles_partido`): si juegan dos porteros, o el único se va antes del final, y el equipo encajó, ese partido no se suma y la ficha lo dice |
 | `js/config.js`, `SANCION_TARJETAS` | Sanciones de la federación por tarjetas: cuántas amarillas, partidos sin jugar y textos. Las calcula `sancionesTarjetas()`, en `js/calculos.js`, con las actas. El 5 del aviso al móvil está también en `supabase/1_base_de_datos.sql` |
 | `js/config.js`, `PIZARRA` | Tamaño de las fichas en cada campo, del material y del nombre, y radio que responde al dedo. Lo aplica `js/entrenos/campo.js` al dibujar: no se guarda con el ejercicio |
-| `js/normativa.js` | Motivos de multa, importes, sanción deportiva, plazo de pago y recargos |
+| `js/normativa.js` | Motivos de multa con su letra pequeña, importes, sanción deportiva, familias e iconos, y los textos de la sección «Normativa de multas» |
 | `js/config.js`, `CORREGIR_PARTIDO` | Textos de «Editar» en un partido de liga. Se guarda en `partidos.campo_manual`, `direccion_manual` y `fecha_manual`; `sincronizar_rffm()` respeta la fecha y deja la suya en `fecha_rffm` |
 | `js/campos.js` | Cómo llegar a cada campo, cuando la dirección de la RFFM no es buena. Orden en `destino()`: lo que haya corregido un gestor en ese partido, este fichero, coordenadas de la RFFM, su dirección y, en los partidos creados en la app, lo escrito en el campo (`sitioEscrito()`) |
 | `js/config.js`, `CAMPO_PARTIDO` | Ayuda del campo al crear un amistoso o un partido de copa |
@@ -293,7 +297,8 @@ Al tocar «Actualizar» sale la pantalla de carga (`js/carga.js`, ajustes en `AC
 
 Dos avisos:
 
-- **Multas:** los códigos de los motivos (`TARDE`, `MOVIL`...) existen también en la base de datos. Para añadir uno, primero ejecuta `alter type public.motivo_sancion add value 'NUEVO';`. El plazo de pago lo calcula la base de datos con las quedadas (entrenos y partidos) a las que fue el jugador después de la multa. Cuántas, en `supabase/2_tu_equipo.sql`. El máximo de 2 recargos está en `MAX_RECARGOS` y también en la base de datos.
+- **Multas:** los códigos de los motivos (`TARDE`, `MOVIL`...) existen también en la base de datos. Para añadir uno, primero ejecuta `alter type public.motivo_sancion add value 'NUEVO';`. El plazo de pago lo calcula la base de datos con las quedadas (entrenos y partidos) a las que fue el jugador después de la multa. Cuántas, en `supabase/2_tu_equipo.sql`. El máximo de 2 recargos está en `MAX_RECARGOS` y también en la base de datos: `recargos_debidos()`, `no_convocable()`, `ultima_ocasion()` y la regla `sanciones_recargos_check`. Que cada recargo duplique está en la columna calculada `importe_total`. `comprobar.mjs` avisa si los motivos o el máximo no coinciden.
+- **Normativa de multas** (`js/normas.js`, desde la ventana del avatar): solo se lee y no tiene datos propios. Motivos, importes y notas salen de `js/normativa.js`, lo mismo que usan el formulario y la lista. El plazo sale de `configuracion`, con `plazo()` de `js/calculos.js`; la guía usa la misma función. La ve quien ha dicho quién es y los gestores (`SECCION.soloIdentificados`).
 - **Color:** la app está diseñada en azul. Al poner otro color en `MARCA.color`, todos los azules pasan a ese tono. No hace falta tocar el CSS.
 
 ### Base de datos
@@ -302,7 +307,7 @@ Dos avisos:
 | --- | --- |
 | Tabla `configuracion`, con `supabase/2_tu_equipo.sql` | Temporada, competición, grupo y equipo de la RFFM. El nombre del grupo, que sale en la cabecera, lo pone la sincronización. `web_url`: dirección de la web publicada, de donde `enviar-push` lee `avisos.json` |
 | Tabla `editores`, con `supabase/2_tu_equipo.sql` | El superusuario y los primeros gestores. Los demás los añade él en la app, en «Gestores», y quién es cada uno se elige también en la app |
-| **Edge Functions > Secrets** | Claves de los avisos: `VAPID_PUBLICA`, `VAPID_PRIVADA` y, opcional, `VAPID_CONTACTO` |
+| **Edge Functions > Secrets** | Claves de los avisos: `VAPID_PUBLICA`, `VAPID_PRIVADA` y, opcional, `VAPID_CONTACTO`. Solo si se conecta Spotify: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` y `SPOTIFY_LISTA` |
 
 ### Textos de los avisos
 

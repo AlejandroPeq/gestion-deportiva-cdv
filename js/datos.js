@@ -13,7 +13,7 @@ const COLUMNAS = {
   sanciones: 'id,jugador_id,partido_id,fecha,contexto,motivo,importe_base,recargos,importe_total,sancion_deportiva,pagada,fecha_pago,observaciones,tecnico_id,entrenamiento_id,de_lista,quedadas,recargos_debidos,no_convocable',
   participaciones: 'id,partido_id,jugador_id,convocado,titular,minutos,goles,asistencias,amarillas,roja,pos_x,pos_y,minuto_entrada,minuto_salida,dorsal,capitan,goles_penalti,origen,disparos,faltas,fueras_juego,disparos_fuera,corners,saques_puerta',
   // Datos de la RFFM (los escribe la sincronización semanal, ver supabase/1_base_de_datos.sql)
-  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades',
+  configuracion: 'id,activa,rffm_grupo,rffm_equipo,temporada,equipo,competicion,grupo,escudo_url,jornada_actual,sincronizado_at,avisos_novedades,quedadas_para_pagar,quedadas_entre_recargos',
   clasificacion: 'id,temporada,rffm_grupo,jornada,posicion,rffm_equipo,equipo,escudo_url,pj,pg,pe,pp,gf,gc,puntos,puntos_sancion,racha,actualizado_at',
   goleadores: 'id,temporada,rffm_equipo,rffm_jugador,jugador_id,nombre,partidos,goles,goles_penalti',
   cuerpo_tecnico: 'id,rffm_equipo,rffm_codigo,cargo,funcion,nombre,orden,apodo,foto_url,funcion_manual,activo',
@@ -58,6 +58,8 @@ const COLUMNAS = {
   ropa_entregas: 'id,prenda_id,jugador_id,talla,cantidad,estado,encargada_el,recibida_el,entregada_el,nota',
   club_ideas: 'id,titulo,detalle,tema,jugador_id,tecnico_id,estado,created_at',
   club_votos: 'idea_id,jugador_id,tecnico_id,created_at',
+  // La lista de música del vestuario (js/musica.js)
+  club_canciones: 'id,jugador_id,titulo,artista,spotify_id,pasada,created_at',
   ropa_precios: 'tipo,precio',
   ropa_personales: 'id,jugador_id,estado,nota,importe,cuota_id,created_at,encargado_el,recibido_el,entregado_el',
   ropa_personal_lineas: 'id,personal_id,tipo,nombre,talla,cantidad,dorsal,precio',
@@ -301,18 +303,20 @@ export async function quitarGestor(cuenta) {
   refrescar();
 }
 /** Crear usuarios y cambiar la contraseña de otro solo se puede en el servidor: lo hace la función gestores. */
-async function funcionGestores(cuerpo) {
+const funcionGestores = cuerpo => llamarFuncion('gestores', cuerpo);
+/** Llama a una Edge Function con la sesión de quien usa la app, si la hay. */
+async function llamarFuncion(nombre, cuerpo) {
   const token = (await (await supabase()).auth.getSession()).data.session?.access_token;
   let r;
   try {
-    r = await fetch(`${SUPABASE_URL}/functions/v1/gestores`, {
-      method: 'POST', headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(cuerpo),
+    r = await fetch(`${SUPABASE_URL}/functions/v1/${nombre}`, {
+      method: 'POST', headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) }, body: JSON.stringify(cuerpo),
     });
   } catch { // sin desplegar, Supabase contesta sin permiso para leerlo y el navegador da el mismo error que sin red
-    throw new Error(navigator.onLine ? 'No se ha podido llegar a la función «gestores». Comprueba que está desplegada en Supabase.' : 'No hay conexión.');
+    throw new Error(navigator.onLine ? `No se ha podido llegar a la función «${nombre}». Comprueba que está desplegada en Supabase.` : 'No hay conexión.');
   }
   const d = await r.json().catch(() => ({}));
-  if (r.status === 404) throw new Error('Falta desplegar la función «gestores» en Supabase.');
+  if (r.status === 404) throw new Error(`Falta desplegar la función «${nombre}» en Supabase.`);
   if (!r.ok || !d) throw new Error(d?.error ?? 'No se ha podido hacer. Prueba otra vez.');
   return d;
 }
@@ -908,6 +912,26 @@ export async function votarIdea(quien, ideaId, si) {
   });
   return quedan;
 }
+// ---- La lista de música del vestuario (js/musica.js) ------------
+/** Un jugador pone una canción. `enlace`: el de Spotify, si lo tiene. El máximo lo aplica la base de datos. */
+export async function ponerCancion(jugadorId, { titulo, artista, enlace }) {
+  const [fila] = await rpcLlave('poner_cancion', { p_jugador: jugadorId, p_titulo: titulo, p_artista: artista, p_enlace: enlace || null });
+  ponerFilas('club_canciones', f => f.id === fila.id, filasDe('club_canciones', [fila]));
+}
+/** Cada uno quita las suyas, con la llave de su móvil. Un gestor, cualquiera. */
+export async function quitarCancion(c, jugadorId) {
+  if (c.jugador_id === jugadorId) await rpcLlave('quitar_cancion', { p_jugador: jugadorId, p_cancion: c.id });
+  else await pedir('club_canciones', x => x.delete().eq('id', c.id).select('id').single());
+  ponerFilas('club_canciones', f => f.id === c.id, []);
+}
+/** Gestores: apunta que esas canciones ya están, o no, en la lista de Spotify. */
+export async function pasarCanciones(ids, pasada) {
+  const filas = await pedir('club_canciones', x => x.update({ pasada }).in('id', ids).select(COLUMNAS.club_canciones));
+  ponerFilas('club_canciones', f => filas.some(x => x.id === f.id), filas);
+}
+/** La conexión con Spotify: accion es sincronizar, estado o autorizar (supabase/functions/musica). */
+export const funcionMusica = accion => llamarFuncion('musica', { accion });
+
 // ---- Pedido personal y precios ----------------------------------
 /** Vuelve a leer un cargo de Cuotas (o lo quita, si la base de datos lo ha borrado). */
 async function leerCargo(cuotaId) {

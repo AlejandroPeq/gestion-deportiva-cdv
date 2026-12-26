@@ -1,26 +1,16 @@
 // Podio de multas: quién ha pagado más y quién repite más en cada concepto.
 import { estado } from '../datos.js';
 import { multasTemporada, total, podioPagadores, podioMotivo, sinMultas, dorsalesActas, rutaFicha } from '../calculos.js';
-import { MOTIVOS } from '../normativa.js';
+import { FAMILIAS, MOTIVOS, familia } from '../normativa.js';
 import { html, icono, alias, avatar, euros, plural, partirNombre } from '../ui.js';
 import { miniCromo } from './cromo.js';
 import { listaLarga, bloque, verBloque, encuadrarBloque, deslizarBloque } from './comunes.js';
 import { anillo, leyenda, arana } from '../graficos.js';
 
-// Cada concepto pertenece a una de estas seis familias: son los vértices de la araña,
-// en el orden en que se dibujan. Todo va en azul; solo las tarjetas llevan su color.
-const FAMILIAS = {
-  puntualidad: { texto: 'Puntualidad', icono: 'reloj', motivos: ['TARDE', 'TARDE_15', 'TARDE_30'] },
-  ausencias: { texto: 'Ausencias', icono: 'ausencia', motivos: ['AUSENCIA_AVISO', 'AUSENCIA_SIN_AVISO', 'NO_CONVOCADO'] },
-  movil: { texto: 'Móvil', icono: 'movil', motivos: ['MOVIL'] },
-  respeto: { texto: 'Respeto', icono: 'respeto', motivos: ['RESPETO'] },
-  ropa: { texto: 'Ropa', icono: 'plantilla', motivos: ['ROPA', 'ROPA_CLUB'] },
-  tarjetas: { texto: 'Tarjetas', icono: 'tarjeta', motivos: ['AMARILLA', 'DOBLE_AMARILLA', 'ROJA'] },
-};
+// Cada concepto es de una familia (js/normativa.js), los vértices de la araña. Todo va en azul; solo las tarjetas llevan su color.
 const COLOR_TARJETA = { AMARILLA: 'var(--amarilla)', DOBLE_AMARILLA: 'var(--amarilla)', ROJA: 'var(--roja)' };
 /** Icono de un concepto en su círculo. */
 const insignia = m => html`<span class="concepto-icono" ${COLOR_TARJETA[m] && html`style="--trazo:${COLOR_TARJETA[m]}"`}>${icono(m === 'PAGADO' ? 'trofeo' : familia(m).icono)}</span>`;
-const familia = m => Object.values(FAMILIAS).find(f => f.motivos.includes(m)) ?? FAMILIAS.respeto;
 // En el podio, la ropa de los entrenos y la del club en los partidos cuentan como un solo concepto.
 const concepto = m => (m === 'ROPA_CLUB' ? 'ROPA' : m);
 const veces = n => plural(n, 'vez', 'veces');

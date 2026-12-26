@@ -67,6 +67,9 @@ La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las
 - **Ropa:** cada jugador pone sus tallas, ve por dónde va su ropa, dice cuándo la tiene y puede pedir prendas por su cuenta. Los gestores abren los pedidos y los llevan por fases: encargar, recibir y entregar. Lo que ya se repartió se apunta de una vez con «Ropa ya entregada», sin avisar a nadie. Cada prenda es para todos, para los porteros o para los jugadores de campo, y cada uno ve solo la suya.
 - **Ideas:** cualquiera del equipo propone mejoras y las vota. Los gestores deciden cuáles salen adelante.
 
+### Club: música
+La lista del vestuario: cada jugador pone hasta 3 canciones. La app no reproduce música. Los gestores la pasan a Spotify a mano o, si se conecta una cuenta Premium, la función `musica` la lleva sola. Los pasos y los ajustes están en `MUSICA`, en `js/config.js`. Los datos secretos de Spotify solo van en los secretos de Supabase.
+
 ### Club: Studio (solo gestores)
 Carteles para redes: el once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. La app recorta a la persona de la foto en el propio móvil, y las fotos que se suben no se guardan. Los diseños son los ficheros de `resources/carteles`, y su [LEEME](resources/carteles/LEEME.md) explica cómo añadir otros.
 

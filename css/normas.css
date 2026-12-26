@@ -1,0 +1,62 @@
+/* «Normativa de multas» (js/normas.js). En el móvil, una parte cada vez; en pantalla grande, las tres a la vista. */
+.nm-hoja form { height: 88dvh; }
+.nm-hoja .hoja-cuerpo { flex: 1; align-content: start; }
+.nm-pestanas { position: sticky; z-index: 2; top: -10px; background: var(--sup-2); box-shadow: 0 0 0 10px var(--sup); }
+.nm-partes h3 { display: none; font-size: 1.05rem; font-weight: 500; letter-spacing: -.02em; }
+.nm-partes section { display: none; }
+.nm-partes .nm-ver { display: block; animation: asoma .45s var(--muelle) both; }
+
+.nm-lista, .nm-notas { display: grid; gap: 6px; padding: 0; list-style: none; }
+.nm-lista li, .nm-notas li { border-radius: 20px; background: var(--sup-2); }
+.nm-fila { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 14px; list-style: none; }
+.nm-fila::-webkit-details-marker { display: none; }
+summary.nm-fila { cursor: pointer; border-radius: 20px; }
+.nm-fila > .icono { flex: none; width: 21px; height: 21px; color: var(--cielo); }
+.nm-que { flex: 1; display: grid; min-width: 0; line-height: 1.25; }
+.nm-que b { font-weight: 500; } .nm-que small { color: var(--suave); font-size: .84rem; }
+.nm-fila strong, .nm-plazo strong { flex: none; font-size: 1.15rem; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.nm-mas summary > .icono:last-child { width: 16px; height: 16px; margin-left: -4px; color: var(--suave); transition: rotate .35s cubic-bezier(.3, 1.2, .4, 1); }
+.nm-lista div.nm-fila { padding-right: 38px; } /* sin flecha, el importe queda en la misma columna */
+.nm-mas[open] summary > .icono:last-child { rotate: 180deg; }
+.nm-mas { interpolate-size: allow-keywords; }
+.nm-mas::details-content { height: 0; overflow: clip; transition: height .35s ease, content-visibility .35s allow-discrete; }
+.nm-mas[open]::details-content { height: auto; }
+.nm-mas p { padding: 0 16px 14px 47px; color: var(--suave); font-size: .84rem; line-height: 1.4; }
+.nm-notas .nm-mas p { padding-left: 14px; }
+
+/* El plazo: una línea que baja de una quedada a la siguiente. */
+.nm-intro { color: var(--suave); font-size: .92rem; line-height: 1.4; }
+.nm-ejemplo { margin-top: 14px; font-size: .84rem; color: var(--suave); }
+.nm-plazo { position: relative; display: grid; gap: 6px; margin: 8px 0 18px; padding: 0; list-style: none; }
+.nm-plazo li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 10px 16px 10px 42px; border-radius: 20px; background: var(--sup-2); }
+.nm-plazo li::before { content: ''; position: absolute; left: 17px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--cielo); }
+.nm-plazo li:not(:last-child)::after { content: ''; position: absolute; left: 21px; top: calc(50% + 9px); bottom: calc(-50% + 5px); z-index: 1; width: 2px; border-radius: 2px; background: rgb(143 180 255 / .35); }
+.nm-plazo .nm-fin { padding-left: 42px; background: var(--azul); }
+.nm-plazo .nm-fin::before { display: none; }
+.nm-plazo .nm-fin .icono { position: absolute; left: 12px; width: 20px; height: 20px; color: #fff; }
+.nm-plazo .nm-fin small { color: #e3eaff; }
+
+@media (min-width: 744px) and (min-height: 500px) {
+  body .nm-hoja { width: min(1120px, calc(100vw - 48px)); max-width: none; }
+  .nm-hoja form { height: auto; }
+  body .nm-hoja footer { justify-content: flex-end; align-items: center; } body .nm-hoja [data-enviar] { flex: none; min-width: 220px; }
+  .nm-pestanas { display: none; }
+  .nm-partes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  .nm-partes section, .nm-partes .nm-ver { display: block; animation: none; }
+  .nm-partes h3 { display: block; margin-bottom: 10px; }
+  .nm-lista, .nm-notas { gap: 0; }
+  .nm-lista li, .nm-notas li { border-radius: 0; background: none; border-bottom: 1px solid var(--linea); }
+  .nm-fila { min-height: 44px; padding: 6px 4px; border-radius: 12px; font-size: .95rem; }
+  .nm-lista div.nm-fila { padding-right: 28px; }
+  .nm-mas p { padding: 0 28px 10px 37px; } .nm-notas .nm-mas p { padding-left: 4px; }
+  summary.nm-fila:hover { background: rgb(255 255 255 / .05); }
+  .nm-plazo li { min-height: 52px; padding-block: 7px; border-radius: 16px; }
+}
+@media (min-width: 744px) and (max-width: 1000px) {
+  .nm-partes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nm-partes [data-parte=PARTIDO] { grid-row: span 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-partes .nm-ver { animation: none; }
+  .nm-mas::details-content, .nm-mas summary > .icono { transition: none; }
+}

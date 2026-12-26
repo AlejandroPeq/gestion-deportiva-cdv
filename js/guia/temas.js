@@ -7,8 +7,15 @@
 //   pasos    [segundo, título, texto]: se resalta mientras la animación va por ese segundo
 //   notas    opcional, [título, texto]: lo que conviene saber y no sale en la animación
 // Los grupos con `gestores: true` solo los ven los gestores.
-import { CARTEL, FOTOS, HORARIO_RFFM, JUEGOS, PREVIA, TIEMPO, WRAPPED, MINUTOS_A_CERO, DIRECTO, VALORACIONES } from '../config.js';
-import { MAX_RECARGOS } from '../normativa.js';
+import { CARTEL, FOTOS, HORARIO_RFFM, JUEGOS, MUSICA, PREVIA, TIEMPO, WRAPPED, MINUTOS_A_CERO, DIRECTO, VALORACIONES } from '../config.js';
+import { MAX_RECARGOS, SECCION } from '../normativa.js';
+import { config } from '../datos.js';
+import { plazo } from '../calculos.js';
+import { plural } from '../ui.js';
+
+// El plazo de las multas, con los números de la base de datos (js/calculos.js). Sin haberlos leído nunca, se cuenta sin ellos.
+const PLAZO = plazo(config());
+const recargos = PLAZO?.tramos.slice(1).map((t, i) => `${i ? 'otra vez ' : ''}en el ${t.de}.º`).join(' y ');
 
 const equipo = f => ['escenas-equipo.js', f], gestores = f => ['escenas-gestores.js', f], datos = f => ['escenas-datos.js', f], entrenos = f => ['escenas-entrenos.js', f], cuentas = f => ['escenas-cuotas.js', f], estrategia = f => ['escenas-estrategia.js', f];
 const ropa = f => ['escenas-ropa.js', f]; // la sección Club: ropa e ideas
@@ -145,10 +152,12 @@ export const GRUPOS = [
     { id: 'multas', icono: 'multas', titulo: 'Multas', resumen: 'Quién debe, plazos y podio', escena: equipo('escenaMultas'),
       pasos: [
         [0, 'Lo que está por cobrar', 'El total del equipo y quién debe qué.'],
-        [4.8, 'Tienes dos quedadas para pagar', 'Los dos entrenos o partidos a los que vayas después de la multa. Si no, en el 3.º se duplica y en el 4.º otra vez.'],
+        PLAZO ? [4.8, `Tienes ${plural(PLAZO.pagar, 'quedada')} para pagar`, `Cuentan los entrenos y los partidos a los que vayas después de la multa. Si no pagas, un gestor la duplica ${recargos}.`]
+          : [4.8, 'Págala a tiempo', 'Si dejas pasar los entrenos y los partidos sin pagar, se duplica.'],
         [8.6, 'El podio', 'Quién ha pagado más y quién repite en cada motivo.'],
       ],
-      notas: [['Sin pagar no se juega', `Si después de los ${MAX_RECARGOS} recargos sigues sin pagar, no puedes ir convocado hasta que pagues.`]] },
+      notas: [['Sin pagar no se juega', `Si después de los ${MAX_RECARGOS} recargos sigues sin pagar, no puedes ir convocado hasta que pagues.`],
+        ...(SECCION.activa ? [['Qué se multa y cuánto cuesta', `Toca tu foto y abre «${SECCION.titulo}»: los motivos de los entrenos y de los partidos, y el plazo para pagar.`]] : [])] },
     { id: 'cuotas', icono: 'cuotas', titulo: 'Cuotas', resumen: 'Si estás al día y cuánto falta', escena: cuentas('escenaCuotas'),
       pasos: [
         [0, 'Ábrelas en el menú', 'O desde tu cuenta, donde el botón ya te dice si debes algo.'],
@@ -174,6 +183,12 @@ export const GRUPOS = [
         [7.9, 'Conseguido', 'Cuando los gestores la hacen realidad, pasa a lo conseguido y recuperas tu voto.'],
       ],
       notas: [['¿Sin votos?', 'Quita uno de otra idea: puedes cambiarlos cuando quieras mientras se vote.']] },
+    ...(MUSICA.activo ? [{ id: 'musica', icono: 'musica', titulo: 'La música del vestuario', resumen: `Pon tus ${MUSICA.maximo} canciones en la lista`, escena: ropa('escenaMusica'),
+      pasos: [
+        [0, `Tienes ${MUSICA.maximo} canciones`, 'En Club > Música, toca «Añadir canción». Escribe el título y el artista y, si quieres que suene una versión concreta, pega su enlace de Spotify.'],
+        [5.6, 'La lista de todos', 'Se ve quién ha puesto cada una. Con el triángulo la escuchas en Spotify y con la cruz quitas las tuyas.'],
+      ],
+      notas: [['¿Quieres cambiar una?', 'Quítala y pon otra: recuperas el hueco al momento.'], ['Si eres gestor', 'Puedes quitar la canción de cualquiera. Con Spotify conectado, la lista se pone al día sola. Si no, toca «Pasar a Spotify»: abres cada canción, la añades allí y la marcas.']] }] : []),
     ...(JUEGOS.activo ? [{ id: 'juegos', icono: 'juegos', titulo: JUEGOS.titulo, resumen: 'Apuesta con el equipo en cada partido', escena: ropa('escenaJuegos'),
       pasos: [
         [0, 'Apuesta para el próximo partido', 'En Desafíos hay tres: el once que va a sacar el míster, el pronóstico y el reto de la jornada. El once se cierra el viernes a medianoche; los otros dos, a la hora de la convocatoria o, si no hay, una hora antes del partido.'],
@@ -323,7 +338,7 @@ export const GRUPOS = [
       pasos: [
         [0, 'Pon la multa', 'Elige a quién en la lista, con su buscador, y el motivo: el importe sale de la normativa.'],
         [5.3, 'Cóbrala', 'Un toque en «Cobrar» y queda pagada. Si te equivocas, puedes deshacerlo.'],
-        [8.6, 'Aplica el recargo', 'Las que siguen sin pagar tras dos entrenos o partidos a los que fue el jugador llevan «Fuera de plazo» y el recargo que les toca. Toca la multa y elígelo.'],
+        [8.6, 'Aplica el recargo', `Las que siguen sin pagar ${PLAZO ? `tras ${plural(PLAZO.pagar, 'entreno o partido', 'entrenos o partidos')} a los que fue el jugador` : 'al acabar el plazo'} llevan «Fuera de plazo» y el recargo que les toca. Toca la multa y elígelo.`],
       ],
       notas: [['Desde cualquier sitio', 'También puedes ponerla desde la ficha del jugador o desde un partido.']] },
     { id: 'llevar-cuotas', icono: 'cuotas', titulo: 'Llevar las cuotas', resumen: 'Crearlas y marcar quién paga', escena: cuentas('escenaLlevarCuotas'),

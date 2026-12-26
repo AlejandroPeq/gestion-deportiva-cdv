@@ -67,9 +67,18 @@ export const porPlantilla = porPosicion(j => j?.dorsal);
 export const suPlantilla = (a, b) => porPlantilla(a.jugador, b.jugador);
 
 // ---- Multas -----------------------------------------------------------------
-// Plazo (normativa, nota 1): se paga en las dos quedadas (entreno o partido) a las que va después de
+// Plazo (normativa, nota 1): se paga en las primeras quedadas (entreno o partido) a las que va después de
 // la multa. La base de datos cuenta las quedadas con la asistencia y las convocatorias, y da en
 // `recargos_debidos` cuántos recargos tocan ya.
+/**
+ * El plazo que usa la base de datos, para contarlo. `c`: config(). null si aún no se ha leído.
+ * pagar: quedadas sin recargo. tramos: [{ de, a, veces }], por cuánto se multiplica la multa en cada quedada; después, no convocable.
+ */
+export function plazo(c) {
+  const pagar = c?.quedadas_para_pagar, entre = c?.quedadas_entre_recargos;
+  if (!pagar || !entre) return null;
+  return { pagar, tramos: [{ de: 1, a: pagar, veces: 1 }, ...Array.from({ length: MAX_RECARGOS }, (_, i) => ({ de: pagar + i * entre + 1, a: pagar + (i + 1) * entre, veces: 2 ** (i + 1) }))] };
+}
 const debidos = s => Math.min(MAX_RECARGOS, s.recargos_debidos ?? 0);
 export const fueraDePlazo = s => !s.pagada && debidos(s) > s.recargos;
 /** El recargo que ya le toca: 2 (se duplica) o 4. Lo pone el gestor al editar la multa. */

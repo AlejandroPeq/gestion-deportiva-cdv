@@ -23,7 +23,12 @@ export const SECCIONES = {
 };
 
 export const NOVEDADES = [
+  { fecha: '2026-12-26', puntos: [
+    { seccion: 'cuotas', titulo: 'La música del vestuario', texto: 'En Club > Música, pon tus 3 canciones y mira cuáles han puesto los demás. Entre todos hacéis la lista que suena en los altavoces.' },
+    { seccion: 'cuotas', titulo: 'La lista, en Spotify', texto: 'Con una cuenta Premium conectada, las canciones llegan solas a la lista. Sin conectar, en «Pasar a Spotify» las abres una a una y marcas las que ya están.', gestores: true },
+  ] },
   { fecha: '2026-12-25', puntos: [
+    { seccion: 'multas', titulo: 'La normativa de multas', texto: 'Toca tu foto y ábrela: qué se multa en los entrenos y en los partidos, cuánto cuesta y cuánto tiempo tienes para pagar.' },
     { seccion: 'app', titulo: 'Tu última conexión', texto: 'Los gestores del equipo ven cuándo abriste la app por última vez. Solo se guarda la última fecha, y tus compañeros no la ven.' },
     { seccion: 'app', titulo: 'Quién entra en la app', texto: 'En tu cuenta, «Móviles del equipo» dice cuándo se conectó cada uno por última vez.', gestores: true },
     { seccion: 'app', titulo: 'Todos con PIN', texto: 'Si dijiste quién eres antes de que hubiera PIN, la app te pide crearlo al abrirla. Es una sola vez. Los gestores que entran con su correo no lo necesitan.' },

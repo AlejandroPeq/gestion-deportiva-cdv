@@ -1,0 +1,60 @@
+/* La lista de música del vestuario (js/vistas/musica.js). */
+.mu-cabeza { position: relative; isolation: isolate; overflow: hidden; padding: 22px; border-radius: 32px; background: radial-gradient(90% 120% at 100% 0%, rgb(143 180 255 / .3), transparent 60%), linear-gradient(150deg, #1b2a6b, #111a40 70%); }
+.mu-cabeza > small { color: #c9d4ff; font-weight: 500; }
+.mu-cabeza > strong { display: block; margin-top: 2px; font-size: 2.3rem; letter-spacing: -.045em; line-height: 1.05; }
+.mu-cabeza p { margin-top: 6px; color: #dfe6ff; font-size: .92rem; }
+.mu-cabeza .boton { margin-top: 20px; }
+.mu-cabeza .boton .icono { fill: currentColor; }
+.mu-ondas { position: absolute; z-index: -1; inset: auto 0 0 34%; height: 52%; display: flex; align-items: flex-end; gap: 4px; padding-right: 14px; opacity: .5; mask: linear-gradient(90deg, transparent, #000 70%); }
+.mu-ondas i { flex: 1; height: 100%; border-radius: 99px 99px 0 0; background: linear-gradient(var(--cielo), rgb(61 107 255 / .15)); transform-origin: bottom; transform: scaleY(.2); animation: mu-onda 1.5s calc(var(--i) * -.37s) ease-in-out infinite alternate; }
+.mu-ondas i:nth-child(3n) { animation-duration: 1.1s; } .mu-ondas i:nth-child(4n+1) { animation-duration: 1.9s; }
+@keyframes mu-onda { 0% { transform: scaleY(.12); } 45% { transform: scaleY(.5); } 100% { transform: scaleY(.92); } }
+
+.mu-datos { flex: 1; min-width: 0; }
+.mu-datos strong, .mu-datos small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mu-datos strong { line-height: 1.25; }
+.mu-datos .mu-quien { margin-top: 2px; font-size: .8rem; }
+.mu-pista { color: var(--suave); font-size: .875rem; }
+.hoja .mu-pista { margin-top: -10px; }
+.mu-cabeza ~ .mu-pista { margin-top: 10px; }
+
+/* Tus huecos */
+.mu-huecos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.mu-huecos li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 18px; border-radius: 24px; background: linear-gradient(100deg, rgb(61 107 255 / .24), var(--sup) 70%); }
+.mu-huecos li:has(> .mu-hueco) { padding: 0; background: none; }
+.mu-hueco { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 64px; border-radius: 24px; border: 1.5px dashed rgb(143 180 255 / .4); color: var(--cielo); font-weight: 500; transition: scale .45s var(--muelle), background .2s; }
+.mu-hueco:active { scale: .97; }
+
+/* Toda la lista */
+.mu-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.mu-lista li { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 24px; background: var(--sup); }
+.mu-lista li.mia .mu-quien { color: var(--cielo); }
+.mu-puesto { flex: none; width: 18px; color: var(--suave); font-size: .85rem; text-align: center; }
+:is(.mu-lista, .mu-huecos) .boton-icono { width: 38px; height: 38px; background: var(--sup-2); }
+:is(.mu-lista, .mu-huecos) .boton-icono .icono { width: 16px; height: 16px; }
+.mu-lista .boton-icono + .boton-icono { margin-left: -4px; }
+
+/* Los gestores: pasarla a mano o la conexión */
+.mu-gestion { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: 24px; background: var(--sup); text-align: left; }
+.mu-gestion > .icono { color: var(--suave); }
+.mu-gestion.quieta .mu-datos small { white-space: normal; }
+.mu-gestion .boton { flex: none; }
+.mu-gestion + .mu-gestion { margin-top: 8px; }
+.mu-redondo { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sup-2); color: var(--cielo); }
+.ojo .mu-redondo { color: var(--aviso); }
+.mu-gestion:has(.boton) { flex-wrap: wrap; } .mu-gestion:has(.boton) .mu-datos { flex-basis: 60%; } .mu-gestion .boton.mini { flex: 1 1 100%; }
+.mu-pasar-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mu-pasar-cabeza .boton { background: var(--sup-2); color: var(--texto); }
+.mu-lista.pasar li { padding: 6px 0; background: none; }
+.mu-lista.pasar .ya .mu-datos { opacity: .5; }
+.mu-marca { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--sup-3); color: transparent; transition: background .2s, border-color .2s, scale .45s var(--muelle); }
+.mu-marca:active { scale: .88; }
+.mu-marca[aria-pressed=true] { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+@media (min-width: 900px) {
+  .mu-ondas { left: 50%; }
+  .mu-huecos { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  main > section > .mu-lista { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
+  .mu-gestion .boton.mini, .mu-gestion:has(.boton) .mu-datos { flex: none; } .mu-gestion:has(.boton) .mu-datos { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .mu-ondas i { animation: none; transform: scaleY(calc(.25 + .08 * mod(var(--i), 7))); } }
