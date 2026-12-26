@@ -1263,17 +1263,17 @@ export const ORDEN_POSICIONES = ['POR', 'LD', 'DCD', 'DFC', 'DCI', 'LI', 'MD', '
 // jugadores no necesitan cuenta. Los pasos:
 //   1. En https://developer.spotify.com/dashboard, con esa cuenta, crea una app con esta Redirect URI (tu dirección de Supabase):
 //        https://<tu proyecto>.supabase.co/functions/v1/musica
-//   2. En Spotify, crea la lista, ponla PÚBLICA y copia su enlace en `lista`, aquí abajo.
+//   2. En Spotify, crea la lista con esa cuenta y copia su enlace en `lista`, aquí abajo.
 //   3. En Supabase, Edge Functions > Secrets: SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET y SPOTIFY_LISTA (el código que va en el
 //      enlace entre /playlist/ y el ?). NUNCA los pongas aquí: este fichero es público.
 //   4. Despliega la función supabase/functions/musica con «Verify JWT» desactivado.
 //   5. Pon `spotify.activo: true`, publica y, con la cuenta del superusuario, toca «Conectar con Spotify» en Club > Música.
 // Spotify da el permiso para 180 días. La app avisa a los gestores cuando va a caducar y se renueva con el mismo botón.
-// PARA CAMBIAR DE LISTA: crea otra pública con la misma cuenta, cambia el secreto SPOTIFY_LISTA en Supabase y `lista`, aquí abajo, y
+// PARA CAMBIAR DE LISTA: crea otra con la misma cuenta, cambia el secreto SPOTIFY_LISTA en Supabase y `lista`, aquí abajo, y
 // publica. Las canciones de la app pasan solas a la nueva. La anterior se queda como estaba: bórrala en Spotify si no la quieres.
 export const MUSICA = {
   activo: true,       // false: sin la pestaña Música
-  maximo: 3,          // canciones por jugador. Si lo cambias, cambia también canciones_max() en supabase/1_base_de_datos.sql
+  maximo: 3,          // canciones por jugador y por gestor. Si lo cambias, cambia también canciones_max() en supabase/1_base_de_datos.sql
   lista: 'https://open.spotify.com/playlist/4TkReNEbXrNvNb8cArEtzU', // enlace de la lista en Spotify (https://open.spotify.com/playlist/…). Vacío: sin el botón de abrirla
   spotify: {
     activo: true,     // la app lleva las canciones a la lista ella sola, tras los pasos de arriba. Mientras no esté conectada, o con false, se pasan a mano
@@ -1282,9 +1282,14 @@ export const MUSICA = {
   textos: {
     pestana: 'Música',
     titulo: 'La lista del vestuario',
-    abrir: 'Abrir en Spotify',
+    abrir: 'Abrir la lista en Spotify',
     quien: 'Para poner tus canciones en la lista del vestuario.',
     vacia: ['Dale al play', 'La lista está vacía. Pon la primera canción.'],
+    leyendo: ['Un momento', 'Buscando las canciones…'],
+    sinLeer: ['Sin la lista', 'No se han podido leer las canciones. Comprueba la conexión.'],
+    // Quien no puede poner canciones ve por qué: [título, qué hacer, botón]. {n}: cuántas le tocan.
+    sinNombre: ['Dinos quién eres', 'Elige tu nombre y podrás poner tus {n} canciones.', 'Elegir mi nombre'],
+    tecnico: ['Solo jugadores y gestores', 'Si eres gestor, entra con tu correo y pon tus {n} canciones.', 'Entrar con mi correo'],
   },
 };
 

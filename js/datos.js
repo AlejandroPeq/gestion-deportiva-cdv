@@ -59,7 +59,7 @@ const COLUMNAS = {
   club_ideas: 'id,titulo,detalle,tema,jugador_id,tecnico_id,estado,created_at',
   club_votos: 'idea_id,jugador_id,tecnico_id,created_at',
   // La lista de música del vestuario (js/musica.js)
-  club_canciones: 'id,jugador_id,titulo,artista,spotify_id,pasada,created_at',
+  club_canciones: 'id,jugador_id,tecnico_id,cuenta_id,titulo,artista,spotify_id,pasada,created_at',
   ropa_precios: 'tipo,precio',
   ropa_personales: 'id,jugador_id,estado,nota,importe,cuota_id,created_at,encargado_el,recibido_el,entregado_el',
   ropa_personal_lineas: 'id,personal_id,tipo,nombre,talla,cantidad,dorsal,precio',
@@ -82,18 +82,21 @@ const NO_ESTA = new Set(['42P01', 'PGRST205', '42703', '42501']);
 export const hayTabla = t => !faltan.has(t);
 /** true si en esta visita ya se ha leído esa tabla, así que seguro que existe. */
 export const tablaLeida = t => ultima > 0 && !faltan.has(t) && !dudosas.has(t);
+/** true si la última vez no se ha podido leer. */
+export const tablaDudosa = t => dudosas.has(t);
 
 export const estado = {
   ...Object.fromEntries(TABLAS.map(t => [t, []])), // una lista de filas por tabla: estado.jugadores, estado.partidos...
   cargado: false, sinConexion: false, actualizado: null,
   usuario: null, esEditor: false,
   cuenta: null, // con sesión de gestor: { usuario, persona, superusuario }. persona: quién es en el equipo, o null si aún no lo ha dicho
+  comprobando: false, // hay una sesión guardada y aún no se sabe de quién es
   temporada: temporadaDe(diaISO()),
 };
 
 // Quién es la cuenta de gestor de esta sesión. Se recuerda para saberlo desde el primer momento, antes de que responda el servidor.
 const CUENTA = 'cdv:cuenta';
-try { if (Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k))) estado.cuenta = JSON.parse(localStorage.getItem(CUENTA)); } catch { /* sin almacenamiento */ }
+try { if (Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k))) { estado.cuenta = JSON.parse(localStorage.getItem(CUENTA)); estado.comprobando = !estado.cuenta; } } catch { /* sin almacenamiento */ }
 function ponerCuenta(c) {
   if (JSON.stringify(c) === JSON.stringify(estado.cuenta)) return;
   estado.cuenta = c;
@@ -173,6 +176,7 @@ async function supabase() {
   cliente = modulo.createClient(SUPABASE_URL, SUPABASE_CLAVE);
   cliente.auth.onAuthStateChange((_, sesion) => {
     const usuario = sesion?.user ?? null;
+    if (!usuario && estado.comprobando) { estado.comprobando = false; setTimeout(avisar); } // la sesión guardada ya no vale
     if (estado.cuenta && estado.cuenta.usuario !== usuario?.id) setTimeout(() => { if (estado.cuenta?.usuario !== estado.usuario?.id) ponerCuenta(null); });
     if (usuario?.id === estado.usuario?.id) return;
     estado.usuario = usuario;
@@ -199,6 +203,7 @@ async function comprobarEditor() {
     if (quien !== estado.usuario?.id) return; // ha salido mientras tanto
     porComprobar = !!error;
     if (!error) {
+      estado.comprobando = false;
       estado.esEditor = !!data;
       ponerCuenta(cuenta ? deCuenta(cuenta) : null);
     }
@@ -913,14 +918,21 @@ export async function votarIdea(quien, ideaId, si) {
   return quedan;
 }
 // ---- La lista de música del vestuario (js/musica.js) ------------
-/** Un jugador pone una canción. `enlace`: el de Spotify, si lo tiene. El máximo lo aplica la base de datos. */
+/** Pone una canción: de un jugador, con la llave de su móvil, o de un gestor (`jugadorId` vacío), con su sesión. `enlace`: el de Spotify, si lo tiene. El máximo lo aplica la base de datos. */
 export async function ponerCancion(jugadorId, { titulo, artista, enlace }) {
-  const [fila] = await rpcLlave('poner_cancion', { p_jugador: jugadorId, p_titulo: titulo, p_artista: artista, p_enlace: enlace || null });
+  const datos = { p_titulo: titulo, p_artista: artista, p_enlace: enlace || null };
+  const [fila] = await (jugadorId ? rpcLlave('poner_cancion', { p_jugador: jugadorId, ...datos }) : rpc('poner_cancion_gestor', datos));
   ponerFilas('club_canciones', f => f.id === fila.id, filasDe('club_canciones', [fila]));
+}
+/** Corrige una sin quitarla: quien la puso o un gestor. Si pasa a ser otra canción, la base de datos le da otro id (y Spotify la cambia). */
+export async function editarCancion(c, { titulo, artista, enlace }) {
+  const [fila] = await rpcLlave('editar_cancion', { p_cancion: c.id, p_titulo: titulo, p_artista: artista, p_enlace: enlace || null });
+  ponerFilas('club_canciones', f => f.id === c.id || f.id === fila.id, filasDe('club_canciones', [fila]));
+  return fila;
 }
 /** Cada uno quita las suyas, con la llave de su móvil. Un gestor, cualquiera. */
 export async function quitarCancion(c, jugadorId) {
-  if (c.jugador_id === jugadorId) await rpcLlave('quitar_cancion', { p_jugador: jugadorId, p_cancion: c.id });
+  if (jugadorId && c.jugador_id === jugadorId) await rpcLlave('quitar_cancion', { p_jugador: jugadorId, p_cancion: c.id });
   else await pedir('club_canciones', x => x.delete().eq('id', c.id).select('id').single());
   ponerFilas('club_canciones', f => f.id === c.id, []);
 }
@@ -929,7 +941,7 @@ export async function pasarCanciones(ids, pasada) {
   const filas = await pedir('club_canciones', x => x.update({ pasada }).in('id', ids).select(COLUMNAS.club_canciones));
   ponerFilas('club_canciones', f => filas.some(x => x.id === f.id), filas);
 }
-/** La conexión con Spotify: accion es sincronizar, estado o autorizar (supabase/functions/musica). */
+/** La conexión con Spotify: accion es sincronizar, reintentar, estado o autorizar (supabase/functions/musica). */
 export const funcionMusica = accion => llamarFuncion('musica', { accion });
 
 // ---- Pedido personal y precios ----------------------------------

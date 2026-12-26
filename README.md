@@ -68,7 +68,7 @@ La cuota que se propone está en `js/cuotas.js`. Como las multas, las cuotas las
 - **Ideas:** cualquiera del equipo propone mejoras y las vota. Los gestores deciden cuáles salen adelante.
 
 ### Club: música
-La lista del vestuario: cada jugador pone hasta 3 canciones. La app no reproduce música. Los gestores la pasan a Spotify a mano o, si se conecta una cuenta Premium, la función `musica` la lleva sola. Los pasos y los ajustes están en `MUSICA`, en `js/config.js`. Los datos secretos de Spotify solo van en los secretos de Supabase.
+La lista del vestuario: cada jugador y cada gestor pone hasta 3 canciones. La app no reproduce música. Los gestores la pasan a Spotify a mano o, si se conecta una cuenta Premium, la función `musica` la lleva sola. Los pasos y los ajustes están en `MUSICA`, en `js/config.js`. Los datos secretos de Spotify solo van en los secretos de Supabase.
 
 ### Club: Studio (solo gestores)
 Carteles para redes: el once, la previa, el resultado, el próximo partido, la victoria, la convocatoria y el jugador del partido. La app recorta a la persona de la foto en el propio móvil, y las fotos que se suben no se guardan. Los diseños son los ficheros de `resources/carteles`, y su [LEEME](resources/carteles/LEEME.md) explica cómo añadir otros.

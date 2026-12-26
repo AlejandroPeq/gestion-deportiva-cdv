@@ -1,27 +1,40 @@
 // Ventanas de la lista de música: poner una canción y, para los gestores, pasarlas a mano a Spotify.
 import { MUSICA } from '../config.js';
-import { persona, pasarCanciones } from '../datos.js';
-import { html, icono, hoja, mensaje, alias, aliasCorto, compartirTexto } from '../ui.js';
+import { estado, pasarCanciones } from '../datos.js';
+import { html, icono, hoja, mensaje, confirmar, alias, aliasCorto, compartirTexto } from '../ui.js';
 import * as M from '../musica.js';
 
-export function formCancion() {
+/** Nueva o, con `c`, para corregir una que ya está. */
+export function formCancion(c) {
   hoja({
-    titulo: 'Tu canción', boton: 'Añadir',
-    cuerpo: html`<label class="campo"><span>Canción</span><input name="titulo" required maxlength="100" autocomplete="off" placeholder="Freed from Desire"></label>
-      <label class="campo"><span>Artista</span><input name="artista" required maxlength="100" autocomplete="off" placeholder="Gala"></label>
-      <label class="campo"><span>Enlace de Spotify (opcional)</span><input name="enlace" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Compartir > Copiar enlace"></label>
+    titulo: c ? 'Editar canción' : 'Tu canción', boton: c ? 'Guardar' : 'Añadir',
+    extra: c && html`<button type="button" class="boton discreto-peligro" data-quitar>Quitar</button>`,
+    alMontar: (form, { cerrar }) => form.querySelector('[data-quitar]')?.addEventListener('click', () => { cerrar(); quitarCancion(c); }),
+    cuerpo: html`<label class="campo"><span>Canción</span><input name="titulo" required maxlength="100" autocomplete="off" placeholder="Freed from Desire" value="${c?.titulo}"></label>
+      <label class="campo"><span>Artista</span><input name="artista" required maxlength="100" autocomplete="off" placeholder="Gala" value="${c?.artista}"></label>
+      <label class="campo"><span>Enlace de Spotify (opcional)</span><input name="enlace" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Compartir > Copiar enlace" value="${c?.spotify_id && M.enlaceDe(c)}"></label>
       <p class="mu-pista">Con el enlace seguro que suena esa versión y no otra.</p>`,
     async alEnviar(d) {
       const datos = Object.fromEntries(['titulo', 'artista', 'enlace'].map(k => [k, d.get(k).trim()]));
       if (!datos.titulo || !datos.artista) throw new Error('Escribe la canción y el artista.');
       if (datos.enlace && !M.codigoDe(datos.enlace)) throw new Error('Ese enlace no es de una canción de Spotify. En Spotify, toca los tres puntos de la canción, «Compartir» y «Copiar enlace».');
-      const ya = M.repetida(datos.titulo, datos.artista);
-      if (ya) throw new Error(`Ya está en la lista: la puso ${alias(persona(ya.jugador_id))}.`);
+      const ya = M.repetida(datos.titulo, datos.artista, c);
+      if (ya) throw new Error(`Ya está en la lista: la puso ${alias(M.quien(ya))}.`);
+      if (c) {
+        const fila = await M.editar(c, datos);
+        return mensaje(c.pasada && !fila.pasada && !M.sola() && estado.esEditor ? 'Guardada. Cámbiala también en Spotify.' : 'Canción guardada');
+      }
       await M.poner(datos);
       const q = M.quedan();
       mensaje(q ? `Añadida. Te ${q === 1 ? 'queda 1' : `quedan ${q}`}.` : `Añadida. Ya tienes tus ${MUSICA.maximo}.`);
     },
   });
+}
+
+export async function quitarCancion(c) {
+  if (!await confirmar({ titulo: 'Quitar canción', texto: M.mia(c) ? `«${c.titulo}» sale de la lista y puedes poner otra.` : `«${c.titulo}» la puso ${alias(M.quien(c))}. Sale de la lista y puede poner otra.`, boton: 'Quitar' })) return;
+  try { await M.quitar(c); } catch (e) { return mensaje(e.message); }
+  mensaje(c.pasada && !M.sola() && estado.esEditor ? 'Quitada. Acuérdate de quitarla también en Spotify.' : 'Canción quitada');
 }
 
 /** Las que faltan por poner en Spotify: se abre cada una, se añade allí y se marca aquí. */
@@ -40,7 +53,7 @@ export function formPasar() {
         cuenta.textContent = n ? `${n === 1 ? 'Falta 1' : `Faltan ${n}`} de ${lista.length}` : 'Están todas en Spotify';
         todasBoton.textContent = n ? 'Marcar todas' : 'Desmarcar todas';
         zona.innerHTML = html`${lista.map(c => html`<li class="${c.pasada && 'ya'}"><a class="boton-icono" href="${M.enlaceDe(c)}" target="_blank" rel="noopener" aria-label="Abrir «${c.titulo}» en Spotify">${icono('tocar')}</a>
-          <span class="mu-datos"><strong>${c.titulo}</strong><small>${c.artista} · ${aliasCorto(persona(c.jugador_id))}</small></span>
+          <span class="mu-datos"><strong>${c.titulo}</strong><small>${c.artista} · ${aliasCorto(M.quien(c))}</small></span>
           <button type="button" class="mu-marca" data-id="${c.id}" aria-pressed="${String(c.pasada)}" aria-label="«${c.titulo}» ya está en Spotify">${icono('hecho')}</button></li>`)}`;
       };
       const marcar = async (ids, si) => { try { await pasarCanciones(ids, si); } catch (e) { fallo(e.message); } pintar(); };

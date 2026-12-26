@@ -186,9 +186,9 @@ export const GRUPOS = [
     ...(MUSICA.activo ? [{ id: 'musica', icono: 'musica', titulo: 'La música del vestuario', resumen: `Pon tus ${MUSICA.maximo} canciones en la lista`, escena: ropa('escenaMusica'),
       pasos: [
         [0, `Tienes ${MUSICA.maximo} canciones`, 'En Club > Música, toca «Añadir canción». Escribe el título y el artista y, si quieres que suene una versión concreta, pega su enlace de Spotify.'],
-        [5.6, 'La lista de todos', 'Se ve quién ha puesto cada una. Con el triángulo la escuchas en Spotify y con la cruz quitas las tuyas.'],
+        [5.6, 'La lista de todos', `Se ve quién ha puesto cada una. Con el triángulo escuchas esa canción y con el lápiz corriges las tuyas. Arriba, «${MUSICA.textos.abrir}» abre la lista entera.`],
       ],
-      notas: [['¿Quieres cambiar una?', 'Quítala y pon otra: recuperas el hueco al momento.'], ['Si eres gestor', 'Puedes quitar la canción de cualquiera. Con Spotify conectado, la lista se pone al día sola. Si no, toca «Pasar a Spotify»: abres cada canción, la añades allí y la marcas.']] }] : []),
+      notas: [['¿Quieres cambiar una?', 'Toca el lápiz y corrige el título, el artista o el enlace. Si cambias el enlace, también cambia en Spotify.'], ['Si eres gestor', `También tienes tus ${MUSICA.maximo}, seas o no jugador, y puedes editar o quitar la canción de cualquiera. Con Spotify conectado, la lista se pone al día sola. Si no, toca «Pasar a Spotify»: abres cada canción, la añades allí y la marcas.`]] }] : []),
     ...(JUEGOS.activo ? [{ id: 'juegos', icono: 'juegos', titulo: JUEGOS.titulo, resumen: 'Apuesta con el equipo en cada partido', escena: ropa('escenaJuegos'),
       pasos: [
         [0, 'Apuesta para el próximo partido', 'En Desafíos hay tres: el once que va a sacar el míster, el pronóstico y el reto de la jornada. El once se cierra el viernes a medianoche; los otros dos, a la hora de la convocatoria o, si no hay, una hora antes del partido.'],

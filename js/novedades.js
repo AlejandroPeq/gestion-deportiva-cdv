@@ -24,6 +24,8 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-26', puntos: [
+    { seccion: 'cuotas', titulo: 'Corrige tus canciones', texto: 'En Club > Música, el lápiz cambia el título, el artista o el enlace sin quitarla.' },
+    { seccion: 'cuotas', titulo: 'Tus canciones, también si eres gestor', texto: 'En Club > Música tienes tus 3 huecos, aunque no seas jugador.', gestores: true },
     { seccion: 'cuotas', titulo: 'La música del vestuario', texto: 'En Club > Música, pon tus 3 canciones y mira cuáles han puesto los demás. Entre todos hacéis la lista que suena en los altavoces.' },
     { seccion: 'cuotas', titulo: 'La lista, en Spotify', texto: 'Con una cuenta Premium conectada, las canciones llegan solas a la lista. Sin conectar, en «Pasar a Spotify» las abres una a una y marcas las que ya están.', gestores: true },
   ] },
