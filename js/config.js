@@ -901,7 +901,9 @@ export const JUEGOS = {
   // El entrenador eres tú. Los puntos, en la base de datos; las camisetas, las de la convocatoria (CAMISETAS_ONCE).
   entrenador: {
     textos: {
-      elige: 'Elige {p}', capitan: 'Elige al capitán', empezar: 'Hacer mi once', seguir: 'Seguir con mi once', mister: 'El del míster', faltan: 'Los que te faltaron', conCapitan: ' y el capitán', capitanBien: 'Capitán acertado', capitanMal: 'Capitán fallado', capitanEspera: 'Falta saber quién fue el capitán', deOtro: 'El once de {n}',
+      elige: 'Elige {p}', capitan: 'Elige al capitán para guardar', esperando: 'elige un jugador en la lista', van: '{n} de 11',
+      guardar: 'Guardar mi once', guardarCorto: 'Guardar', guardada: 'Once guardado', apostada: 'Tu once está guardado', hecha: 'Ya cuenta para el reto. Puedes cambiarlo hasta el cierre.',
+      sinAcabar: 'Llevas {n} de 11. Sin guardar.', sinCapitan: 'Falta el capitán. Sin guardar.', sinGuardar: 'Tu once está completo, pero sin guardar.', empezar: 'Hacer mi once', seguir: 'Seguir con mi once', mister: 'El del míster', faltan: 'Los que te faltaron', conCapitan: ' y el capitán', capitanBien: 'Capitán acertado', capitanMal: 'Capitán fallado', capitanEspera: 'Falta saber quién fue el capitán', deOtro: 'El once de {n}',
       reglas: '{j} puntos por cada titular que aciertes y {c} por el capitán. Se compara con el once del partido.',
       notas: [[90, 'Míster, le quitas el puesto'], [70, 'Tienes ojo de entrenador'], [45, 'Tenéis ideas parecidas'], [0, 'Tú lo ves de otra manera']], // desde esa cantidad de puntos
       imagen: { titulo: ['Mi once'], apuesta: 'Mi apuesta para {r}', coincide: 'He acertado {n} de 11', reto: '¿Cuál es el tuyo?' },

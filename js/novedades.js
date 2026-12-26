@@ -24,6 +24,7 @@ export const SECCIONES = {
 
 export const NOVEDADES = [
   { fecha: '2026-12-26', puntos: [
+    { seccion: 'desafios', titulo: 'Guardar tu once, más claro', texto: 'Cuando pones a los once, «Guardar» sale siempre a la vista. Falta elegir al capitán, y te lo dice. Si sales sin guardar, también te avisa.' },
     { seccion: 'cuotas', titulo: 'Corrige tus canciones', texto: 'En Club > Música, el lápiz cambia el título, el artista o el enlace sin quitarla.' },
     { seccion: 'cuotas', titulo: 'Tus canciones, también si eres gestor', texto: 'En Club > Música tienes tus 3 huecos, aunque no seas jugador.', gestores: true },
     { seccion: 'cuotas', titulo: 'La música del vestuario', texto: 'En Club > Música, pon tus 3 canciones y mira cuáles han puesto los demás. Entre todos hacéis la lista que suena en los altavoces.' },

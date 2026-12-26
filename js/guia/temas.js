@@ -191,7 +191,7 @@ export const GRUPOS = [
       notas: [['¿Quieres cambiar una?', 'Toca el lápiz y corrige el título, el artista o el enlace. Si cambias el enlace, también cambia en Spotify.'], ['Si eres gestor', `También tienes tus ${MUSICA.maximo}, seas o no jugador, y puedes editar o quitar la canción de cualquiera. Con Spotify conectado, la lista se pone al día sola. Si no, toca «Pasar a Spotify»: abres cada canción, la añades allí y la marcas.`]] }] : []),
     ...(JUEGOS.activo ? [{ id: 'juegos', icono: 'juegos', titulo: JUEGOS.titulo, resumen: 'Apuesta con el equipo en cada partido', escena: ropa('escenaJuegos'),
       pasos: [
-        [0, 'Apuesta para el próximo partido', 'En Desafíos hay tres: el once que va a sacar el míster, el pronóstico y el reto de la jornada. El once se cierra el viernes a medianoche; los otros dos, a la hora de la convocatoria o, si no hay, una hora antes del partido.'],
+        [0, 'Apuesta para el próximo partido', 'En Desafíos hay tres: el once que va a sacar el míster, el pronóstico y el reto de la jornada. En el once, elige también al capitán y toca «Guardar mi once»: hasta entonces no cuenta. Se cierra el viernes a medianoche; los otros dos, a la hora de la convocatoria o, si no hay, una hora antes del partido.'],
         [4.8, 'Mira cuánto has acertado', 'El once se compara a la hora del partido con el que ha puesto el míster, capitán incluido. El pronóstico y el reto, cuando llega el acta. Entonces ves también lo que apostó cada uno.'],
         [8.6, 'Sube en la clasificación', 'Suma los tres juegos de toda la temporada. La flecha dice cuánto has subido o bajado desde el último partido.'],
       ],

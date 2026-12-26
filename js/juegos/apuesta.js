@@ -46,6 +46,7 @@ const marcador = p => { const [a, b] = equipos(p); return `${a[0]} ${a[1]}-${b[1
  *   resultado(r, t, d)          la de `t` (una fila de r.todos, o null) comparada con lo que pasó
  *   detalle(t, r)               lo que va en pequeño bajo cada uno, en el resultado
  *   titular(t, r)               la frase grande de su resultado y, si hace falta, su número: [frase, número, detrás]
+ *   textos                      opcional: { apostada, hecha, guardada }, lo que se dice al guardarla si no vale lo común
  *   entrada(d, b)               opcional: la tarjeta de antes de empezar, si el editor ocupa toda la pantalla
  */
 export function vistaApuesta(clave, v) {
@@ -70,9 +71,9 @@ export function vistaApuesta(clave, v) {
     if (j === 'reto' && !d.preguntas.length) return html`${rotuloPartido(a)}${vacio(...JUEGOS.reto.textos.pronto)}`;
     const cerrada = !e.abierta, han = html`<p class="ju-nota ju-han">${cuantosHan(x.hechos.filter(id => id !== yo()).length)}</p>`;
     if (x.mio && !editando) {
-      return html`${rotuloPartido(a)}<section class="ju-hecha"><header><span class="ju-sello">${icono('hecho')}</span><h2>${X.apostada}</h2></header>${v.resumen(x.mio, d, a.p)}</section>
+      return html`${rotuloPartido(a)}<section class="ju-hecha"><header><span class="ju-sello">${icono('hecho')}</span><h2>${v.textos?.apostada ?? X.apostada}</h2></header>${v.resumen(x.mio, d, a.p)}</section>
         <div class="ju-botones ${cerrada && 'una'}"><button type="button" class="boton principal" data-accion="ju-compartir">${icono('compartir')}${JUEGOS.textos.compartir}</button>${!cerrada && html`<button type="button" class="boton" data-accion="ju-editar">${icono('editar')}${X.cambiar}</button>`}</div>
-        <p class="ju-nota">${a.visto && a.abierto && j !== 'pronostico' ? X.visto : alEsperar}</p>${han}`;
+        <p class="ju-nota">${a.visto && a.abierto && j !== 'pronostico' ? X.visto : html`${!cerrada && v.textos?.hecha && `${v.textos.hecha} `}${alEsperar}`}</p>${han}`;
     }
     if (cerrada) return html`${rotuloPartido(a)}<p class="ju-aviso">${a.visto && a.abierto ? X.visto : X.pasado}</p>${han}`;
     preparar(t);
@@ -108,12 +109,14 @@ export function vistaApuesta(clave, v) {
       'ju-editar'() { const t = datos(); b = null; if (!t.a) return; preparar(t); editando = true; v.alEditar?.(b); scrollTo({ top: 0 }); return 'repintar'; },
       'ju-dejar'() { editando = false; b = null; return 'repintar'; },
       async 'ju-guardar'() {
+        if (enviando) return;
+        if (!b) preparar(datos());
         const [funcion, args, mio] = v.enviar(b);
         enviando = true;
         try { await apostar(clave, funcion, args, mio); } finally { enviando = false; }
         editando = false; b = null;
         cambiarFin();
-        mensaje(X.guardada);
+        mensaje(v.textos?.guardada ?? X.guardada);
         return 'repintar';
       },
       'ju-ver'(q) { sel = q.dataset.id; v.alVer?.(); document.querySelector('.ju-total')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 'repintar'; },
